@@ -75,5 +75,18 @@ window.SUBTOPICS = {
     { id: "page-replacement", title: "Page Replacement", summary: "FIFO, LRU, Optimal, Clock and thrashing" },
     { id: "file-systems", title: "File Systems", summary: "Inodes, directories, allocation and journaling" },
     { id: "io-interrupts", title: "I/O, Interrupts & DMA", summary: "Polling vs interrupts, DMA and I/O models" }
+  ],
+  cn: [
+    { id: "osi-tcpip", title: "OSI & TCP/IP Models", summary: "Layers, encapsulation and what each layer does" },
+    { id: "ip-subnetting", title: "IP Addressing & Subnetting", summary: "IPv4, CIDR, private ranges, subnet math, IPv6" },
+    { id: "arp-dhcp-nat", title: "ARP, DHCP & NAT", summary: "How a machine gets an IP, finds MACs and reaches the internet" },
+    { id: "tcp-handshake", title: "TCP Handshake & Teardown", summary: "3-way handshake, sequence numbers, 4-way close, TIME_WAIT" },
+    { id: "tcp-vs-udp", title: "TCP vs UDP", summary: "Reliability, ordering, and when to use each" },
+    { id: "flow-congestion", title: "Flow & Congestion Control", summary: "Sliding window, slow start, AIMD, retransmission" },
+    { id: "dns", title: "DNS", summary: "Recursive resolution, record types and caching" },
+    { id: "http", title: "HTTP/1.1, HTTP/2 & HTTP/3", summary: "Methods, status codes, multiplexing, QUIC" },
+    { id: "https-tls", title: "HTTPS & TLS", summary: "TLS 1.3 handshake, certificates and the chain of trust" },
+    { id: "websockets-polling", title: "WebSockets, SSE & Polling", summary: "Real-time communication options" },
+    { id: "proxies-load-balancers", title: "Proxies & Load Balancers", summary: "Forward vs reverse proxy, L4 vs L7, algorithms" }
   ]
 };
