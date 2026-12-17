@@ -133,5 +133,18 @@ window.SUBTOPICS = {
     { id: "url-shortener", title: "Design: URL Shortener", summary: "Capacity estimates, encoding, caching, redirects" },
     { id: "chat-system", title: "Design: Chat System", summary: "WebSockets, presence, fan-out, storage" },
     { id: "news-feed", title: "Design: News Feed", summary: "Fan-out on write vs read, ranking, celebrities" }
+  ],
+  microservices: [
+    { id: "decomposition", title: "Decomposition & Bounded Contexts", summary: "Splitting a monolith by business capability" },
+    { id: "communication", title: "Sync vs Async Communication", summary: "REST, gRPC and events between services" },
+    { id: "api-gateway", title: "API Gateway & BFF", summary: "Single entry point, routing, auth, aggregation" },
+    { id: "service-discovery", title: "Service Discovery", summary: "Registries, client vs server-side discovery, DNS" },
+    { id: "resilience", title: "Circuit Breaker, Retry & Timeout", summary: "Resilience4j patterns to stop cascading failures" },
+    { id: "saga", title: "Saga Pattern", summary: "Distributed transactions with compensations" },
+    { id: "outbox-cdc", title: "Transactional Outbox & CDC", summary: "Reliable event publishing without dual writes" },
+    { id: "cqrs-event-sourcing", title: "CQRS & Event Sourcing", summary: "Separate read models and events as the source of truth" },
+    { id: "distributed-tracing", title: "Distributed Tracing", summary: "Trace ids, spans and OpenTelemetry" },
+    { id: "config-secrets", title: "Configuration & Secrets", summary: "Externalized config, Config Server, Vault" },
+    { id: "service-mesh", title: "Service Mesh", summary: "Sidecars, mTLS, traffic shifting with Istio/Linkerd" }
   ]
 };
