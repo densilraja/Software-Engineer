@@ -214,5 +214,15 @@ window.SUBTOPICS = {
     { id: "environments", title: "Workspaces & Environments", summary: "Managing dev/stage/prod: workspaces vs separate directories and state." },
     { id: "import-drift", title: "Import, Drift & Refactoring", summary: "Bring existing infra under Terraform, detect drift, moved/removed blocks." },
     { id: "terraform-cicd", title: "Terraform in CI/CD", summary: "Plan on PR, apply on merge, policy checks and OIDC credentials." }
+  ],
+  ansible: [
+    { id: "architecture-inventory", title: "Architecture & Inventory", summary: "Agentless push over SSH, control node, managed hosts, static and dynamic inventory, groups." },
+    { id: "ad-hoc-modules", title: "Ad-hoc Commands & Modules", summary: "One-off commands and core modules; idempotency and changed/ok results." },
+    { id: "playbooks", title: "Playbooks", summary: "Plays, tasks, become, check mode and how a playbook runs host by host." },
+    { id: "variables-facts", title: "Variables & Facts", summary: "Variable precedence, group_vars/host_vars, gathered facts, register and conditionals." },
+    { id: "handlers", title: "Handlers & Loops", summary: "Notify handlers only on change, loops, and error handling with block/rescue." },
+    { id: "templates", title: "Jinja2 Templates", summary: "Render config files from variables and facts." },
+    { id: "roles", title: "Roles & Galaxy", summary: "Reusable role structure, dependencies, collections and Galaxy." },
+    { id: "vault", title: "Ansible Vault & Secrets", summary: "Encrypting secrets in Git and integrating external secret stores." }
   ]
 };
