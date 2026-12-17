@@ -256,5 +256,15 @@ window.SUBTOPICS = {
     { id: "sliding-window-counter", title: "Sliding Window Counter", summary: "Weighted blend of current and previous window: accurate and cheap." },
     { id: "distributed", title: "Distributed Rate Limiting", summary: "Shared limits across many servers with Redis and Lua, gateways and trade-offs." },
     { id: "client-handling", title: "Responses, Headers & Client Handling", summary: "HTTP 429, Retry-After, RateLimit headers, backoff with jitter and quotas." }
+  ],
+  prometheus: [
+    { id: "architecture", title: "Architecture & Pull Model", summary: "Scraping /metrics, TSDB, service discovery and why Prometheus pulls." },
+    { id: "metric-types", title: "Metric Types & Labels", summary: "Counters, gauges, histograms, summaries, label design and cardinality." },
+    { id: "promql", title: "PromQL", summary: "Selectors, rate(), aggregation, histogram_quantile and common queries." },
+    { id: "exporters", title: "Exporters & Instrumentation", summary: "node_exporter, blackbox, app client libraries and the Pushgateway." },
+    { id: "service-discovery", title: "Service Discovery & Relabeling", summary: "Finding targets in Kubernetes and the cloud; relabel_configs." },
+    { id: "alerting", title: "Alerting & Alertmanager", summary: "Alert rules, pending/firing, grouping, inhibition, silences and routing." },
+    { id: "recording-rules", title: "Recording Rules & Scaling", summary: "Precomputed queries, federation, remote write, Thanos/Mimir." },
+    { id: "spring-micrometer", title: "Spring Boot + Micrometer", summary: "Expose JVM and HTTP metrics, custom metrics and SLO dashboards." }
   ]
 };
