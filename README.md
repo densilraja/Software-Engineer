@@ -10,6 +10,8 @@ Every topic page has two parts:
 
 Progress ("mark as done"), search across all notes and a light/dark theme are built in.
 
+**233 subtopic pages.** Every topic is split into focused subtopics (Java → overloading, overriding, each OOP pillar, shallow vs deep copy…; AWS → EC2, S3, RDS, VPC, ALB, Auto Scaling…), and **each subtopic has its own notes and its own animation**. Open a topic, then pick a subtopic from its list (`topic.html?t=java&s=overriding`).
+
 ## 📚 Topics
 
 | Category | Topics |
@@ -24,7 +26,20 @@ Progress ("mark as done"), search across all notes and a light/dark theme are bu
 
 ⭐ = bonus topics added because they connect the rest together.
 
-### What the animations show
+### Subtopics per topic
+| Topic | Pages | Topic | Pages | Topic | Pages |
+|---|---|---|---|---|---|
+| Java | 26 | AWS | 18 | LLD | 17 |
+| Kubernetes | 13 | Spring Boot | 12 | OS | 11 |
+| CN | 11 | DBMS | 11 | HLD | 11 |
+| Microservices | 11 | Kafka | 10 | Git | 9 |
+| CI/CD | 9 | Docker | 9 | Redis | 9 |
+| SDLC | 8 | Terraform | 8 | Ansible | 8 |
+| Prometheus | 8 | Rate Limiting | 7 | Grafana | 7 |
+
+The full list with one-line summaries lives in [`assets/js/subtopics.js`](assets/js/subtopics.js); every subtopic's notes are readable on GitHub under `notes/<category>/<topic>/`.
+
+### What the topic-overview animations show
 | Topic | Workflow |
 |---|---|
 | Java | Source → bytecode → class loading → stack/heap → JIT; generational garbage collection |
@@ -55,11 +70,14 @@ Java → OS → CN → DBMS → Git → Spring Boot → LLD → SDLC → Docker 
 ## 🗂️ Repository layout
 ```text
 index.html                 home page (catalog, search, progress)
-topic.html                 topic page (animation + notes), e.g. topic.html?t=kafka
-notes/<category>/<topic>.md   the notes, readable on GitHub too
+topic.html                 topic overview or subtopic page, e.g. topic.html?t=kafka or topic.html?t=kafka&s=offsets
+notes/<category>/<topic>.md           topic overview notes
+notes/<category>/<topic>/<sub>.md     subtopic notes (readable on GitHub too)
 assets/js/topics.js        catalog of categories and topics
+assets/js/subtopics.js     subtopic lists per topic (id, title, summary)
 assets/js/flow-engine.js   the animation engine (SVG, no dependencies)
-assets/js/flows/<topic>.js one animated workflow per topic (plain data)
+assets/js/flows/<topic>.js         topic overview animation (plain data)
+assets/js/flows/<topic>/<sub>.js   subtopic animation, registers FLOWS["<topic>/<sub>"]
 assets/vendor/             marked (Markdown) and highlight.js, vendored so the site has no CDN dependency
 scripts/validate.js        checks every topic has notes and a valid workflow (runs in CI)
 .github/workflows/pages.yml   validates and deploys to GitHub Pages on every push to main
@@ -86,8 +104,14 @@ FLOWS["my-topic"] = {
   }]
 };
 ```
-Nodes use a 1000 × 520 canvas. `to` can be an array to fan out to several nodes.
+Nodes use a 1000 × 520 canvas; `x`, `y` are the node's **centre** (default size 150 × 62, override with `w`/`h`). `to` can be an array to fan out to several nodes; `from` is always a single node id. Optional `code` on a step shows a snippet beside the animation, and `groups` draw labelled boxes (`x`, `y` = top-left).
 4. Run `node scripts/validate.js`, then push.
+
+## ➕ Adding a subtopic
+1. Add `{ id, title, summary }` to the topic's list in `assets/js/subtopics.js`.
+2. Write `notes/<category>/<topic>/<id>.md` (title, `>` summary, sections, interview questions in `<details>`, quick recap).
+3. Create `assets/js/flows/<topic>/<id>.js` with `FLOWS["<topic>/<id>"] = { … }` in the same format as above.
+4. `node scripts/validate.js` checks every subtopic has notes and a valid animation.
 
 ## 💻 Run locally
 The pages load notes with `fetch`, so serve the folder rather than opening the file directly:
