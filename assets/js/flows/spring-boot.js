@@ -1,0 +1,54 @@
+FLOWS["spring-boot"] = {
+  title: "Life of an HTTP request in Spring Boot",
+  groups: [{ label: "Spring Boot application (embedded Tomcat)", x: 200, y: 30, w: 600, h: 470 }],
+  nodes: [
+    { id: "client", label: "Client", sub: "curl / React app", icon: "💻", x: 90, y: 270, w: 140 },
+    { id: "tomcat", label: "Tomcat", sub: "thread pool", icon: "🐱", x: 300, y: 110, w: 150 },
+    { id: "filter", label: "Filter chain", sub: "Spring Security", icon: "🛡️", x: 300, y: 270 },
+    { id: "dispatcher", label: "DispatcherServlet", sub: "front controller", icon: "🚦", w: 170, x: 300, y: 420 },
+    { id: "controller", label: "@RestController", sub: "OrderController", icon: "🎮", w: 165, x: 530, y: 420 },
+    { id: "service", label: "@Service", sub: "@Transactional", icon: "🧩", x: 530, y: 270 },
+    { id: "repo", label: "JpaRepository", sub: "Hibernate", icon: "🗃️", x: 530, y: 110 },
+    { id: "advice", label: "@ControllerAdvice", sub: "error handler", icon: "🚑", w: 165, x: 710, y: 270 },
+    { id: "db", label: "PostgreSQL", sub: "orders table", icon: "🐘", kind: "db", x: 900, y: 110 },
+    { id: "ctx", label: "ApplicationContext", sub: "IoC container", icon: "🫙", w: 175, x: 890, y: 430 }
+  ],
+  scenarios: [
+    {
+      name: "Startup",
+      steps: [
+        { at: "ctx", label: "SpringApplication.run()", note: "main() calls SpringApplication.run, which creates the ApplicationContext (the IoC container)." },
+        { at: "ctx", label: "@ComponentScan", note: "It scans packages under the @SpringBootApplication class for @Component, @Service, @Repository and @Controller and registers bean definitions." },
+        { at: "ctx", label: "auto-configuration", note: "spring-boot-autoconfigure reads AutoConfiguration.imports and applies @ConditionalOnClass / @ConditionalOnMissingBean configs: DataSource, Jackson, Tomcat…" },
+        { from: "ctx", to: ["repo", "service", "controller"], label: "create + inject beans", note: "Beans are instantiated as singletons and dependencies injected through constructors. Proxies are created for @Transactional and security." },
+        { from: "ctx", to: "tomcat", label: "start :8080", note: "The embedded Tomcat starts and the app is ready. No WAR file or external server needed." }
+      ]
+    },
+    {
+      name: "POST /orders",
+      steps: [
+        { from: "client", to: "tomcat", label: "POST /orders", note: "Tomcat accepts the TCP connection and hands the request to a worker thread from its pool (200 threads by default)." },
+        { from: "tomcat", to: "filter", label: "Bearer JWT", note: "Servlet filters run first. Spring Security validates the JWT and puts the user in the SecurityContext." },
+        { from: "filter", to: "dispatcher", label: "authenticated", kind: "ok", note: "The request reaches the DispatcherServlet, Spring MVC's front controller." },
+        { at: "dispatcher", label: "HandlerMapping", note: "It finds the controller method mapped to POST /orders and runs interceptors." },
+        { from: "dispatcher", to: "controller", label: "@RequestBody OrderDto", note: "HttpMessageConverters (Jackson) deserialize JSON into the DTO and @Valid runs bean validation." },
+        { from: "controller", to: "service", label: "placeOrder(dto)", note: "The controller delegates. The call goes through a proxy that opens a transaction because of @Transactional." },
+        { from: "service", to: "repo", label: "save(order)", note: "Business rules run, then the repository is called. Spring Data generated its implementation at startup." },
+        { from: "repo", to: "db", label: "INSERT …", note: "Hibernate flushes the entity as SQL using a pooled connection from HikariCP." },
+        { from: "db", to: "repo", label: "id = 42", kind: "ok", note: "The database returns the generated id. On method exit the proxy commits the transaction." },
+        { from: "service", to: "controller", label: "Order", kind: "ok", note: "The domain object goes back to the controller, which maps it to a response DTO." },
+        { from: "controller", to: "client", label: "201 Created", kind: "ok", note: "Jackson serializes the response, the status and Location header are set, and the worker thread returns to the pool." }
+      ]
+    },
+    {
+      name: "Validation error",
+      steps: [
+        { from: "client", to: "tomcat", label: "POST /orders {qty:-1}", note: "A bad payload arrives." },
+        { from: "tomcat", to: "dispatcher", label: "authenticated", note: "Security passes, MVC dispatches as before." },
+        { from: "dispatcher", to: "controller", label: "@Valid fails", kind: "err", note: "Bean validation (@Min(1)) fails before the controller body runs and MethodArgumentNotValidException is thrown." },
+        { from: "controller", to: "advice", label: "exception", kind: "err", note: "A global @RestControllerAdvice with @ExceptionHandler catches it. No try/catch needed in controllers." },
+        { from: "advice", to: "client", label: "400 ProblemDetail", kind: "err", note: "A consistent RFC 7807 error body is returned with field errors, and nothing touched the database." }
+      ]
+    }
+  ]
+};

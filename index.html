@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Software Engineer · Study Materials</title>
+  <meta name="description" content="Notes and animated real-time workflows for Java, Spring Boot, OS, CN, LLD, HLD, SDLC, AWS, Redis, Kafka, Kubernetes, Terraform, Ansible, Prometheus, Grafana and CI/CD.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧑‍💻</text></svg>">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">🧑‍💻 Software<span>Engineer</span></a>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="theme">🌓 Theme</button>
+  </header>
+
+  <section class="hero">
+    <h1>Everything a <em>Software Engineer</em> needs to study, in one place.</h1>
+    <p>Concise notes, interview questions and an animated real-time workflow for every topic. Press play on any diagram and watch requests, messages and deployments move through the system step by step.</p>
+    <div class="stats">
+      <div class="stat"><b id="s-topics">0</b><small>topics</small></div>
+      <div class="stat"><b id="s-cats">0</b><small>categories</small></div>
+      <div class="stat"><b id="s-flows">0</b><small>animated workflows</small></div>
+      <div class="stat"><b id="s-done">0%</b><small>your progress</small><div class="progress-bar"><i id="s-bar"></i></div></div>
+    </div>
+  </section>
+
+  <div class="search-row">
+    <input id="q" type="search" placeholder="Search topics, e.g. partitions, token bucket, deadlock…" autocomplete="off">
+  </div>
+  <div class="search-row" id="chips"></div>
+
+  <main id="catalog"></main>
+
+  <section class="roadmap">
+    <h2>Suggested study order</h2>
+    <ol id="roadmap"></ol>
+  </section>
+
+  <footer>Built for interview prep and daily reference · Notes live in <code>/notes</code> as Markdown, so they read well on GitHub too.</footer>
+
+  <script src="assets/js/topics.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>
