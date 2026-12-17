@@ -178,5 +178,16 @@ window.SUBTOPICS = {
     { id: "blue-green", title: "Blue-Green Deployment", summary: "Two environments, instant switch and rollback" },
     { id: "canary", title: "Canary Releases & Feature Flags", summary: "Gradual exposure with automated analysis" },
     { id: "gitops", title: "GitOps with Argo CD", summary: "Git as the source of truth, pull-based deploys" }
+  ],
+  docker: [
+    { id: "containers-vs-vms", title: "Containers vs VMs", summary: "Namespaces, cgroups and why containers are light" },
+    { id: "images-layers", title: "Images & Layers", summary: "Union filesystem, layer caching, tags and digests" },
+    { id: "dockerfile", title: "Writing a Dockerfile", summary: "Instructions, build context, best practices" },
+    { id: "multi-stage", title: "Multi-stage Builds", summary: "Small, secure images for Java apps" },
+    { id: "container-lifecycle", title: "Container Lifecycle", summary: "run, stop, exec, logs, restart policies, signals" },
+    { id: "networking", title: "Docker Networking", summary: "bridge, host, overlay, port publishing, DNS" },
+    { id: "volumes", title: "Volumes & Storage", summary: "Bind mounts, named volumes, tmpfs" },
+    { id: "compose", title: "Docker Compose", summary: "Multi-container apps for local development" },
+    { id: "security", title: "Container Security", summary: "Non-root users, scanning, secrets, minimal images" }
   ]
 };
