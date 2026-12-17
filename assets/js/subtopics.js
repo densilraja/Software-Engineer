@@ -235,5 +235,17 @@ window.SUBTOPICS = {
     { id: "replication-sentinel", title: "Replication & Sentinel", summary: "Primary/replica async replication and automatic failover with Sentinel." },
     { id: "cluster", title: "Redis Cluster", summary: "16384 hash slots, sharding, MOVED redirects and hash tags." },
     { id: "transactions-lua", title: "Transactions, Pipelining & Lua", summary: "MULTI/EXEC, WATCH optimistic locking, pipelining and atomic Lua scripts." }
+  ],
+  kafka: [
+    { id: "architecture", title: "Architecture", summary: "Brokers, topics, partitions, KRaft controllers and how clients find leaders." },
+    { id: "topics-partitions", title: "Topics & Partitions", summary: "Partitioning by key, ordering guarantees and choosing partition counts." },
+    { id: "producers", title: "Producers", summary: "Batching, acks, retries, idempotence and the partitioner." },
+    { id: "consumer-groups", title: "Consumer Groups & Rebalancing", summary: "How partitions are shared among consumers and what a rebalance does." },
+    { id: "offsets", title: "Offsets & Commits", summary: "Committed offsets, auto vs manual commit, lag and replay." },
+    { id: "replication-isr", title: "Replication & ISR", summary: "Leaders, followers, in-sync replicas, min.insync.replicas and failover." },
+    { id: "delivery-semantics", title: "Delivery Semantics", summary: "At-most-once, at-least-once, exactly-once with idempotence and transactions." },
+    { id: "retention-compaction", title: "Retention & Log Compaction", summary: "Segments, time/size retention and keeping the latest value per key." },
+    { id: "kafka-streams", title: "Kafka Streams", summary: "Stream processing: KStream, KTable, joins, windows and state stores." },
+    { id: "kafka-connect", title: "Kafka Connect & CDC", summary: "Source/sink connectors, Debezium change data capture and schema registry." }
   ]
 };
