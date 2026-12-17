@@ -156,5 +156,16 @@ window.SUBTOPICS = {
     { id: "testing-pyramid", title: "Testing Levels & Pyramid", summary: "Unit, integration, E2E, and the testing pyramid" },
     { id: "code-review", title: "Code Review & Quality", summary: "Pull request reviews, static analysis, definition of done" },
     { id: "release-management", title: "Release & Incident Management", summary: "Versioning, release trains, incidents and postmortems" }
+  ],
+  git: [
+    { id: "internals", title: "How Git Works Inside", summary: "Blobs, trees, commits, refs and the three areas" },
+    { id: "branching", title: "Branches & HEAD", summary: "Creating, switching and what a branch really is" },
+    { id: "merge-vs-rebase", title: "Merge vs Rebase", summary: "Fast-forward, merge commits, rebasing and the golden rule" },
+    { id: "conflicts", title: "Resolving Conflicts", summary: "Why conflicts happen and how to fix them" },
+    { id: "undoing", title: "Undoing Changes", summary: "restore, reset, revert, reflog" },
+    { id: "stash-cherry-pick", title: "Stash, Cherry-pick & Bisect", summary: "Handy tools for everyday problems" },
+    { id: "remotes", title: "Remotes: fetch, pull, push", summary: "origin, tracking branches and force-push safety" },
+    { id: "workflows", title: "Branching Strategies", summary: "GitHub Flow, Git Flow, trunk-based development" },
+    { id: "pull-requests", title: "Pull Requests & Hooks", summary: "PR flow, branch protection, hooks, tags and releases" }
   ]
 };
