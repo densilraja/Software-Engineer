@@ -167,5 +167,16 @@ window.SUBTOPICS = {
     { id: "remotes", title: "Remotes: fetch, pull, push", summary: "origin, tracking branches and force-push safety" },
     { id: "workflows", title: "Branching Strategies", summary: "GitHub Flow, Git Flow, trunk-based development" },
     { id: "pull-requests", title: "Pull Requests & Hooks", summary: "PR flow, branch protection, hooks, tags and releases" }
+  ],
+  cicd: [
+    { id: "pipeline-stages", title: "Pipeline Stages", summary: "CI vs continuous delivery vs deployment, stage by stage" },
+    { id: "github-actions", title: "GitHub Actions", summary: "Workflows, jobs, runners, secrets, caching, matrices" },
+    { id: "jenkins", title: "Jenkins", summary: "Controller/agents, Jenkinsfile, shared libraries" },
+    { id: "artifacts", title: "Artifacts & Versioning", summary: "Build once, registries, immutable tags, promotion" },
+    { id: "quality-gates", title: "Quality & Security Gates", summary: "Tests, coverage, SAST, dependency and image scanning" },
+    { id: "rolling-recreate", title: "Rolling & Recreate Deploys", summary: "Replacing instances gradually, maxSurge/maxUnavailable" },
+    { id: "blue-green", title: "Blue-Green Deployment", summary: "Two environments, instant switch and rollback" },
+    { id: "canary", title: "Canary Releases & Feature Flags", summary: "Gradual exposure with automated analysis" },
+    { id: "gitops", title: "GitOps with Argo CD", summary: "Git as the source of truth, pull-based deploys" }
   ]
 };
