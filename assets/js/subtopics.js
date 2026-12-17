@@ -120,5 +120,18 @@ window.SUBTOPICS = {
     { id: "state", title: "State", summary: "Behaviour changes with internal state" },
     { id: "chain-of-responsibility", title: "Chain of Responsibility", summary: "Pass a request along handlers" },
     { id: "parking-lot", title: "Case Study: Parking Lot", summary: "Putting SOLID and patterns together" }
+  ],
+  hld: [
+    { id: "scalability", title: "Scalability Basics", summary: "Vertical vs horizontal scaling, stateless services, latency numbers" },
+    { id: "load-balancing", title: "Load Balancing", summary: "Where LBs sit, algorithms, health checks, global balancing" },
+    { id: "caching", title: "Caching Strategies", summary: "Cache-aside, write-through, write-back, invalidation, stampedes" },
+    { id: "db-scaling", title: "Database Scaling", summary: "Replicas, partitioning, sharding, choosing SQL vs NoSQL" },
+    { id: "consistent-hashing", title: "Consistent Hashing", summary: "Hash ring, virtual nodes, minimal remapping" },
+    { id: "consistency-models", title: "CAP & Consistency Models", summary: "Strong, eventual, causal; quorums in practice" },
+    { id: "message-queues", title: "Message Queues & Async", summary: "Decoupling, buffering, delivery guarantees, idempotency" },
+    { id: "id-generation", title: "Unique ID Generation", summary: "UUID, Snowflake, database sequences, ULID" },
+    { id: "url-shortener", title: "Design: URL Shortener", summary: "Capacity estimates, encoding, caching, redirects" },
+    { id: "chat-system", title: "Design: Chat System", summary: "WebSockets, presence, fan-out, storage" },
+    { id: "news-feed", title: "Design: News Feed", summary: "Fan-out on write vs read, ranking, celebrities" }
   ]
 };
