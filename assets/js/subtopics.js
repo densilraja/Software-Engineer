@@ -88,5 +88,18 @@ window.SUBTOPICS = {
     { id: "https-tls", title: "HTTPS & TLS", summary: "TLS 1.3 handshake, certificates and the chain of trust" },
     { id: "websockets-polling", title: "WebSockets, SSE & Polling", summary: "Real-time communication options" },
     { id: "proxies-load-balancers", title: "Proxies & Load Balancers", summary: "Forward vs reverse proxy, L4 vs L7, algorithms" }
+  ],
+  dbms: [
+    { id: "er-modelling", title: "ER Modelling & Keys", summary: "Entities, relationships, cardinality, primary/foreign keys" },
+    { id: "normalization", title: "Normalization", summary: "1NF, 2NF, 3NF, BCNF and when to denormalize" },
+    { id: "sql-joins", title: "SQL & Joins", summary: "SELECT anatomy, inner/outer joins, GROUP BY, window functions" },
+    { id: "indexing", title: "Indexing & B+ Trees", summary: "How indexes work, composite indexes, covering indexes" },
+    { id: "transactions-acid", title: "Transactions & ACID", summary: "Atomicity, consistency, isolation, durability and WAL" },
+    { id: "isolation-levels", title: "Isolation Levels", summary: "Dirty reads, non-repeatable reads, phantoms, anomalies" },
+    { id: "concurrency-control", title: "Locking & MVCC", summary: "2PL, row locks, optimistic locking and MVCC snapshots" },
+    { id: "query-optimization", title: "Query Optimization", summary: "EXPLAIN plans, scans vs seeks, join algorithms" },
+    { id: "replication", title: "Replication", summary: "Primary-replica, sync vs async, replication lag" },
+    { id: "sharding-partitioning", title: "Partitioning & Sharding", summary: "Range/hash partitioning, shard keys, resharding" },
+    { id: "nosql-cap", title: "NoSQL & CAP", summary: "Document, key-value, column, graph stores; CAP and PACELC" }
   ]
 };
