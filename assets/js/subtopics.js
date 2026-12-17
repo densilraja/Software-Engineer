@@ -266,5 +266,14 @@ window.SUBTOPICS = {
     { id: "alerting", title: "Alerting & Alertmanager", summary: "Alert rules, pending/firing, grouping, inhibition, silences and routing." },
     { id: "recording-rules", title: "Recording Rules & Scaling", summary: "Precomputed queries, federation, remote write, Thanos/Mimir." },
     { id: "spring-micrometer", title: "Spring Boot + Micrometer", summary: "Expose JVM and HTTP metrics, custom metrics and SLO dashboards." }
+  ],
+  grafana: [
+    { id: "data-sources", title: "Data Sources & Architecture", summary: "How Grafana queries Prometheus, Loki, Tempo, CloudWatch and SQL without storing data." },
+    { id: "dashboards-panels", title: "Dashboards & Panels", summary: "Panel types, queries, transformations, thresholds and dashboard design (RED/USE)." },
+    { id: "variables", title: "Variables & Templating", summary: "Dropdowns for environment, service and pod that make one dashboard serve all." },
+    { id: "alerting", title: "Grafana Alerting", summary: "Alert rules, contact points, notification policies and silences in Grafana." },
+    { id: "loki-logs", title: "Logs with Loki", summary: "Label-indexed log aggregation, Promtail/Alloy and LogQL." },
+    { id: "tempo-traces", title: "Traces with Tempo", summary: "Distributed traces, OpenTelemetry, and jumping between metrics, logs and traces." },
+    { id: "provisioning", title: "Provisioning & Dashboards as Code", summary: "Data sources and dashboards from files, Terraform and Git workflows." }
   ]
 };
