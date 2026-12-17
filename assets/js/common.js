@@ -5,18 +5,25 @@
 
   window.SE = {
     done() { try { return JSON.parse(localStorage.getItem(KEY_DONE)) || []; } catch { return []; } },
-    isDone(id) { return this.done().includes(id); },
-    toggleDone(id) {
+    isDone(key) { return this.done().includes(key); },
+    toggleDone(key) {
       const d = new Set(this.done());
-      d.has(id) ? d.delete(id) : d.add(id);
+      d.has(key) ? d.delete(key) : d.add(key);
       localStorage.setItem(KEY_DONE, JSON.stringify([...d]));
-      return d.has(id);
+      return d.has(key);
     },
+    key(topicId, subId) { return subId === "overview" ? topicId : `${topicId}/${subId}`; },
+    url(topicId, subId) { return `topic.html?t=${topicId}` + (subId && subId !== "overview" ? `&s=${subId}` : ""); },
     category(id) { return CATEGORIES.find((c) => c.id === id); },
-    ordered() {
-      // topics in category order, the order used for next/previous navigation
-      return CATEGORIES.flatMap((c) => TOPICS.filter((t) => t.category === c.id));
-    }
+    // every topic starts with its overview page, followed by its subtopics
+    subtopics(topicId) {
+      return [{ id: "overview", title: "Overview", summary: "Big picture of the whole topic" }, ...((window.SUBTOPICS || {})[topicId] || [])];
+    },
+    notePath(topic, sub) {
+      return sub.id === "overview" ? topic.note : topic.note.replace(/\.md$/, "") + "/" + sub.id + ".md";
+    },
+    ordered() { return CATEGORIES.flatMap((c) => TOPICS.filter((t) => t.category === c.id)); },
+    pages() { return this.ordered().flatMap((t) => this.subtopics(t.id).map((s) => ({ topic: t, sub: s }))); }
   };
 
   document.addEventListener("DOMContentLoaded", () => {

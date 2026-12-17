@@ -162,6 +162,10 @@
       [...this.tabs.children].forEach((b, j) => b.classList.toggle("active", i === j));
       this.tabs.style.display = this.flow.scenarios.length > 1 ? "" : "none";
       this.drawEdges();
+      // fade nodes that this scenario never touches
+      const used = new Set();
+      this.steps.forEach((st) => [st.at, st.from, ...(st.to ? toList(st.to) : [])].filter(Boolean).forEach((x) => used.add(x)));
+      Object.entries(this.nodeEls).forEach(([id, g]) => g.classList.toggle("unused", !used.has(id)));
       this.log.innerHTML = "";
       this.steps.forEach((s, j) => {
         const li = html("li", "");
@@ -243,6 +247,11 @@
       this.narr.appendChild(tag);
       if (s.label) this.narr.appendChild(html("code", "flow-step-label", s.label));
       this.narr.appendChild(html("span", "", " " + (s.note || "")));
+      if (s.code) {
+        const pre = html("pre", "flow-code");
+        pre.appendChild(html("code", "", s.code));
+        this.narr.appendChild(pre);
+      }
 
       if (s.at) {
         this.nodeEls[s.at].classList.add("active");
