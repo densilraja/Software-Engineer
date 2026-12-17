@@ -204,5 +204,15 @@ window.SUBTOPICS = {
     { id: "statefulsets", title: "StatefulSets, DaemonSets & Jobs", summary: "Stable identity workloads, per-node agents, batch and cron jobs." },
     { id: "rbac", title: "RBAC & Security", summary: "ServiceAccounts, Roles, RoleBindings, NetworkPolicies and pod security." },
     { id: "helm", title: "Helm", summary: "Package manager for Kubernetes: charts, values, releases, upgrades and rollbacks." }
+  ],
+  terraform: [
+    { id: "workflow", title: "Core Workflow", summary: "init → fmt/validate → plan → apply → destroy, and what each step really does." },
+    { id: "providers-resources", title: "Providers & Resources", summary: "HCL blocks, providers, resources, data sources and the dependency graph." },
+    { id: "state", title: "State & Remote Backends", summary: "What state is, S3 + DynamoDB locking, and why you never edit it by hand." },
+    { id: "variables-outputs", title: "Variables, Locals & Outputs", summary: "Inputs, tfvars, validation, locals, outputs, count and for_each." },
+    { id: "modules", title: "Modules", summary: "Reusable building blocks, module sources, versioning and composition." },
+    { id: "environments", title: "Workspaces & Environments", summary: "Managing dev/stage/prod: workspaces vs separate directories and state." },
+    { id: "import-drift", title: "Import, Drift & Refactoring", summary: "Bring existing infra under Terraform, detect drift, moved/removed blocks." },
+    { id: "terraform-cicd", title: "Terraform in CI/CD", summary: "Plan on PR, apply on merge, policy checks and OIDC credentials." }
   ]
 };
