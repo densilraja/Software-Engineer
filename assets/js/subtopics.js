@@ -48,5 +48,19 @@ window.SUBTOPICS = {
     { id: "sqs-sns", title: "SQS, SNS & EventBridge", summary: "Queues, pub/sub fan-out and event buses" },
     { id: "containers", title: "ECS, EKS, Fargate & ECR", summary: "Running containers on AWS" },
     { id: "cloudwatch", title: "CloudWatch & CloudTrail", summary: "Metrics, logs, alarms and API auditing" }
+  ],
+  "spring-boot": [
+    { id: "ioc-di", title: "IoC & Dependency Injection", summary: "Beans, the container and constructor injection" },
+    { id: "bean-lifecycle", title: "Bean Scopes & Lifecycle", summary: "Singleton vs prototype, @PostConstruct, BeanPostProcessor" },
+    { id: "auto-configuration", title: "Auto-configuration & Starters", summary: "How @SpringBootApplication wires everything" },
+    { id: "rest-controllers", title: "REST Controllers", summary: "DispatcherServlet, @RestController, request mapping" },
+    { id: "validation-exceptions", title: "Validation & Error Handling", summary: "@Valid, @ControllerAdvice, ProblemDetail" },
+    { id: "spring-data-jpa", title: "Spring Data JPA", summary: "Repositories, entities, N+1 and fetch strategies" },
+    { id: "transactions", title: "@Transactional", summary: "Proxies, propagation, isolation and rollback rules" },
+    { id: "security-jwt", title: "Spring Security & JWT", summary: "Filter chain, authentication and stateless tokens" },
+    { id: "profiles-config", title: "Profiles & Configuration", summary: "application.yml, @ConfigurationProperties, profiles" },
+    { id: "aop", title: "Spring AOP", summary: "Aspects, pointcuts and proxies" },
+    { id: "actuator", title: "Actuator & Observability", summary: "Health, metrics and Micrometer" },
+    { id: "testing", title: "Testing Spring Boot", summary: "@WebMvcTest, @DataJpaTest, Testcontainers" }
   ]
 };
