@@ -189,5 +189,20 @@ window.SUBTOPICS = {
     { id: "volumes", title: "Volumes & Storage", summary: "Bind mounts, named volumes, tmpfs" },
     { id: "compose", title: "Docker Compose", summary: "Multi-container apps for local development" },
     { id: "security", title: "Container Security", summary: "Non-root users, scanning, secrets, minimal images" }
+  ],
+  kubernetes: [
+    { id: "architecture", title: "Cluster Architecture", summary: "Control plane (API server, etcd, scheduler, controllers) and worker nodes (kubelet, kube-proxy, runtime)." },
+    { id: "pods", title: "Pods", summary: "Smallest deployable unit: one or more containers sharing network and storage; init and sidecar containers." },
+    { id: "deployments", title: "Deployments & ReplicaSets", summary: "Declarative replicas, rolling updates, rollbacks and the reconciliation loop." },
+    { id: "services", title: "Services", summary: "Stable virtual IP and DNS for a changing set of pods: ClusterIP, NodePort, LoadBalancer, headless." },
+    { id: "ingress", title: "Ingress & Gateway API", summary: "HTTP routing by host and path into services, TLS termination, ingress controllers." },
+    { id: "configmaps-secrets", title: "ConfigMaps & Secrets", summary: "Inject configuration and credentials as env vars or mounted files." },
+    { id: "storage", title: "Volumes, PV & PVC", summary: "PersistentVolumeClaims, StorageClasses and dynamic provisioning." },
+    { id: "scheduling", title: "Scheduling", summary: "Requests/limits, node selectors, affinity, taints and tolerations." },
+    { id: "autoscaling", title: "Autoscaling (HPA, VPA, Cluster Autoscaler)", summary: "Scale pods on metrics and nodes on pending pods." },
+    { id: "probes", title: "Health Probes", summary: "Liveness, readiness and startup probes and how they affect traffic and restarts." },
+    { id: "statefulsets", title: "StatefulSets, DaemonSets & Jobs", summary: "Stable identity workloads, per-node agents, batch and cron jobs." },
+    { id: "rbac", title: "RBAC & Security", summary: "ServiceAccounts, Roles, RoleBindings, NetworkPolicies and pod security." },
+    { id: "helm", title: "Helm", summary: "Package manager for Kubernetes: charts, values, releases, upgrades and rollbacks." }
   ]
 };

@@ -1,0 +1,39 @@
+FLOWS["kubernetes/probes"] = {
+  title: "Startup, liveness and readiness probes and what each failure does",
+  nodes: [
+    { id: "kubelet", label: "kubelet", sub: "runs probes", icon: "🤖", x: 120, y: 250 },
+    { id: "startup", label: "startupProbe", sub: "/health/liveness", icon: "🚀", x: 400, y: 80 },
+    { id: "live", label: "livenessProbe", sub: "/health/liveness", icon: "❤️", x: 400, y: 250 },
+    { id: "ready", label: "readinessProbe", sub: "/health/readiness", icon: "✅", x: 400, y: 420 },
+    { id: "app", label: "orders container", icon: "☕", x: 680, y: 250, w: 170 },
+    { id: "svc", label: "Service endpoints", icon: "🔀", x: 880, y: 420, w: 170 },
+    { id: "restart", label: "Restart container", icon: "🔄", x: 880, y: 100, w: 170 }
+  ],
+  scenarios: [
+    {
+      name: "Healthy boot",
+      steps: [
+        { from: "kubelet", to: "startup", label: "every 5s, up to 30×", note: "Until startup succeeds, liveness/readiness are paused, so a slow JVM isn't killed." },
+        { from: "startup", to: "app", label: "200 OK at 40s", kind: "ok", note: "Startup succeeded." },
+        { from: "kubelet", to: "ready", label: "now check readiness", note: "" },
+        { from: "ready", to: "svc", label: "add pod to endpoints", kind: "ok", note: "Only now does the pod receive traffic." }
+      ]
+    },
+    {
+      name: "DB down (readiness)",
+      steps: [
+        { from: "ready", to: "app", label: "/readiness → 503", kind: "warn", note: "The DB pool is down, so readiness fails." },
+        { from: "ready", to: "svc", label: "remove from endpoints", kind: "warn", note: "Traffic stops going to this pod. No restart." },
+        { from: "live", to: "app", label: "/liveness → 200", kind: "ok", note: "Liveness doesn't check the DB, so the pod isn't restarted pointlessly." }
+      ]
+    },
+    {
+      name: "Deadlock (liveness)",
+      steps: [
+        { from: "live", to: "app", label: "timeout ×3", kind: "err", note: "The process is stuck: liveness fails 3 times." },
+        { from: "kubelet", to: "restart", label: "kill & restart", kind: "warn", note: "kubelet restarts the container; startup probe runs again." },
+        { from: "restart", to: "app", label: "fresh process", kind: "ok", note: "Self-healed." }
+      ]
+    }
+  ]
+};
