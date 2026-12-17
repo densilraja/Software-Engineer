@@ -62,5 +62,18 @@ window.SUBTOPICS = {
     { id: "aop", title: "Spring AOP", summary: "Aspects, pointcuts and proxies" },
     { id: "actuator", title: "Actuator & Observability", summary: "Health, metrics and Micrometer" },
     { id: "testing", title: "Testing Spring Boot", summary: "@WebMvcTest, @DataJpaTest, Testcontainers" }
+  ],
+  os: [
+    { id: "processes-threads", title: "Processes & Threads", summary: "PCB, process states, fork/exec, user vs kernel threads" },
+    { id: "cpu-scheduling", title: "CPU Scheduling", summary: "FCFS, SJF, Round Robin, priority and MLFQ" },
+    { id: "context-switching", title: "Context Switching", summary: "Saving and restoring CPU state, and its cost" },
+    { id: "system-calls", title: "System Calls & Kernel Mode", summary: "User mode, kernel mode and the syscall path" },
+    { id: "synchronization", title: "Synchronization", summary: "Race conditions, mutexes, semaphores, monitors" },
+    { id: "deadlocks", title: "Deadlocks", summary: "Coffman conditions, prevention, avoidance (Banker's), detection" },
+    { id: "memory-management", title: "Memory Management", summary: "Address spaces, contiguous allocation, fragmentation" },
+    { id: "paging-virtual-memory", title: "Paging & Virtual Memory", summary: "Page tables, TLB, page faults and demand paging" },
+    { id: "page-replacement", title: "Page Replacement", summary: "FIFO, LRU, Optimal, Clock and thrashing" },
+    { id: "file-systems", title: "File Systems", summary: "Inodes, directories, allocation and journaling" },
+    { id: "io-interrupts", title: "I/O, Interrupts & DMA", summary: "Polling vs interrupts, DMA and I/O models" }
   ]
 };
