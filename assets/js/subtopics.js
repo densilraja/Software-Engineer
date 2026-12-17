@@ -224,5 +224,16 @@ window.SUBTOPICS = {
     { id: "templates", title: "Jinja2 Templates", summary: "Render config files from variables and facts." },
     { id: "roles", title: "Roles & Galaxy", summary: "Reusable role structure, dependencies, collections and Galaxy." },
     { id: "vault", title: "Ansible Vault & Secrets", summary: "Encrypting secrets in Git and integrating external secret stores." }
+  ],
+  redis: [
+    { id: "data-structures", title: "Data Structures", summary: "Strings, lists, hashes, sets, sorted sets, bitmaps, HyperLogLog, streams and when to use each." },
+    { id: "caching-patterns", title: "Caching Patterns", summary: "Cache-aside, read/write-through, write-behind, TTLs, stampede and invalidation." },
+    { id: "eviction", title: "Expiry & Eviction", summary: "How keys expire, maxmemory policies (LRU/LFU) and memory sizing." },
+    { id: "persistence", title: "Persistence (RDB & AOF)", summary: "Snapshots vs append-only file, fsync trade-offs and recovery." },
+    { id: "pub-sub-streams", title: "Pub/Sub & Streams", summary: "Fire-and-forget messaging vs durable streams with consumer groups." },
+    { id: "distributed-locks", title: "Distributed Locks", summary: "SET NX PX locks, safe release with Lua, Redlock and fencing tokens." },
+    { id: "replication-sentinel", title: "Replication & Sentinel", summary: "Primary/replica async replication and automatic failover with Sentinel." },
+    { id: "cluster", title: "Redis Cluster", summary: "16384 hash slots, sharding, MOVED redirects and hash tags." },
+    { id: "transactions-lua", title: "Transactions, Pipelining & Lua", summary: "MULTI/EXEC, WATCH optimistic locking, pipelining and atomic Lua scripts." }
   ]
 };
