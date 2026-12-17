@@ -101,5 +101,24 @@ window.SUBTOPICS = {
     { id: "replication", title: "Replication", summary: "Primary-replica, sync vs async, replication lag" },
     { id: "sharding-partitioning", title: "Partitioning & Sharding", summary: "Range/hash partitioning, shard keys, resharding" },
     { id: "nosql-cap", title: "NoSQL & CAP", summary: "Document, key-value, column, graph stores; CAP and PACELC" }
+  ],
+  lld: [
+    { id: "srp", title: "Single Responsibility (S)", summary: "One reason to change per class" },
+    { id: "ocp", title: "Open/Closed (O)", summary: "Extend behaviour without editing existing code" },
+    { id: "lsp", title: "Liskov Substitution (L)", summary: "Subtypes must honour the parent's contract" },
+    { id: "isp", title: "Interface Segregation (I)", summary: "Small, focused interfaces" },
+    { id: "dip", title: "Dependency Inversion (D)", summary: "Depend on abstractions, not concretions" },
+    { id: "singleton", title: "Singleton", summary: "One instance, thread-safe creation" },
+    { id: "factory", title: "Factory & Abstract Factory", summary: "Centralise object creation" },
+    { id: "builder", title: "Builder", summary: "Readable construction of complex objects" },
+    { id: "adapter", title: "Adapter", summary: "Make incompatible interfaces work together" },
+    { id: "decorator", title: "Decorator", summary: "Add behaviour by wrapping" },
+    { id: "proxy", title: "Proxy", summary: "Control access: lazy, caching, remote, security" },
+    { id: "observer", title: "Observer", summary: "Publish changes to subscribers" },
+    { id: "strategy", title: "Strategy", summary: "Swap algorithms at runtime" },
+    { id: "command", title: "Command", summary: "Requests as objects: queue, log, undo" },
+    { id: "state", title: "State", summary: "Behaviour changes with internal state" },
+    { id: "chain-of-responsibility", title: "Chain of Responsibility", summary: "Pass a request along handlers" },
+    { id: "parking-lot", title: "Case Study: Parking Lot", summary: "Putting SOLID and patterns together" }
   ]
 };
