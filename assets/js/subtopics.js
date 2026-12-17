@@ -247,5 +247,14 @@ window.SUBTOPICS = {
     { id: "retention-compaction", title: "Retention & Log Compaction", summary: "Segments, time/size retention and keeping the latest value per key." },
     { id: "kafka-streams", title: "Kafka Streams", summary: "Stream processing: KStream, KTable, joins, windows and state stores." },
     { id: "kafka-connect", title: "Kafka Connect & CDC", summary: "Source/sink connectors, Debezium change data capture and schema registry." }
+  ],
+  "rate-limiting": [
+    { id: "token-bucket", title: "Token Bucket", summary: "Tokens refill at a fixed rate; requests spend tokens. Allows bursts up to bucket size." },
+    { id: "leaky-bucket", title: "Leaky Bucket", summary: "Requests queue and drain at a constant rate, smoothing bursts." },
+    { id: "fixed-window", title: "Fixed Window Counter", summary: "Count requests per clock window; simple but bursty at window edges." },
+    { id: "sliding-window-log", title: "Sliding Window Log", summary: "Store timestamps of each request for an exact rolling limit." },
+    { id: "sliding-window-counter", title: "Sliding Window Counter", summary: "Weighted blend of current and previous window: accurate and cheap." },
+    { id: "distributed", title: "Distributed Rate Limiting", summary: "Shared limits across many servers with Redis and Lua, gateways and trade-offs." },
+    { id: "client-handling", title: "Responses, Headers & Client Handling", summary: "HTTP 429, Retry-After, RateLimit headers, backoff with jitter and quotas." }
   ]
 };
