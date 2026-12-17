@@ -28,5 +28,25 @@ window.SUBTOPICS = {
     { id: "jvm-architecture", title: "JVM Architecture & Class Loading", summary: "Class loaders, runtime areas, execution engine, JIT" },
     { id: "garbage-collection", title: "Memory & Garbage Collection", summary: "Heap generations, GC roots, collectors, leaks" },
     { id: "modern-java", title: "Java 8 → 21 Features", summary: "Records, sealed types, pattern matching, virtual threads" }
+  ],
+  aws: [
+    { id: "global-infra", title: "Regions, AZs & Shared Responsibility", summary: "Global infrastructure and who secures what" },
+    { id: "iam", title: "IAM", summary: "Users, groups, roles, policies and least privilege" },
+    { id: "ec2", title: "EC2", summary: "Instances, AMIs, types, pricing, user data, key pairs" },
+    { id: "ebs-efs", title: "EBS, EFS & Instance Store", summary: "Block, file and ephemeral storage for EC2" },
+    { id: "s3", title: "S3", summary: "Buckets, objects, storage classes, versioning, security" },
+    { id: "vpc", title: "VPC, Subnets, IGW & NAT", summary: "Your private network in AWS" },
+    { id: "security-groups-nacl", title: "Security Groups vs NACLs", summary: "Stateful vs stateless firewalls" },
+    { id: "elb", title: "Elastic Load Balancing (ALB / NLB)", summary: "Listeners, target groups, health checks, routing" },
+    { id: "auto-scaling", title: "Auto Scaling Groups", summary: "Launch templates, scaling policies, self-healing" },
+    { id: "rds-aurora", title: "RDS & Aurora", summary: "Managed SQL, Multi-AZ, read replicas, backups" },
+    { id: "dynamodb", title: "DynamoDB", summary: "Serverless NoSQL: keys, capacity, GSIs, streams" },
+    { id: "route53", title: "Route 53", summary: "DNS, record types, routing policies, health checks" },
+    { id: "cloudfront", title: "CloudFront", summary: "CDN, edge caching, origins, OAC, invalidations" },
+    { id: "lambda", title: "Lambda", summary: "Serverless functions, triggers, cold starts, limits" },
+    { id: "api-gateway", title: "API Gateway", summary: "Managed APIs: REST/HTTP, auth, throttling, stages" },
+    { id: "sqs-sns", title: "SQS, SNS & EventBridge", summary: "Queues, pub/sub fan-out and event buses" },
+    { id: "containers", title: "ECS, EKS, Fargate & ECR", summary: "Running containers on AWS" },
+    { id: "cloudwatch", title: "CloudWatch & CloudTrail", summary: "Metrics, logs, alarms and API auditing" }
   ]
 };

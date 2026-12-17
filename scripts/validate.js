@@ -21,6 +21,7 @@ function checkFlow(key, file) {
     [st.at, st.from, ...[].concat(st.to || [])].filter(Boolean).forEach((id) => {
       if (!ids.has(id)) fail(`${key} / ${s.name} step ${i + 1}: unknown node "${id}"`);
     });
+    if (st.from && typeof st.from !== "string") fail(`${key} / ${s.name} step ${i + 1}: "from" must be one node id`);
     if (!st.at && !(st.from && st.to)) fail(`${key} / ${s.name} step ${i + 1}: needs "at" or "from" + "to"`);
   }));
   const N = flow.nodes;
