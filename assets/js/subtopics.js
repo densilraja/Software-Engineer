@@ -146,5 +146,15 @@ window.SUBTOPICS = {
     { id: "distributed-tracing", title: "Distributed Tracing", summary: "Trace ids, spans and OpenTelemetry" },
     { id: "config-secrets", title: "Configuration & Secrets", summary: "Externalized config, Config Server, Vault" },
     { id: "service-mesh", title: "Service Mesh", summary: "Sidecars, mTLS, traffic shifting with Istio/Linkerd" }
+  ],
+  sdlc: [
+    { id: "phases", title: "SDLC Phases", summary: "Requirements, design, build, test, deploy, maintain" },
+    { id: "waterfall-vmodel", title: "Waterfall & V-Model", summary: "Sequential models and when they still fit" },
+    { id: "agile-scrum", title: "Agile & Scrum", summary: "Sprints, roles, ceremonies and artifacts" },
+    { id: "kanban", title: "Kanban", summary: "Flow, WIP limits, lead and cycle time" },
+    { id: "requirements-estimation", title: "Requirements & Estimation", summary: "User stories, acceptance criteria, story points" },
+    { id: "testing-pyramid", title: "Testing Levels & Pyramid", summary: "Unit, integration, E2E, and the testing pyramid" },
+    { id: "code-review", title: "Code Review & Quality", summary: "Pull request reviews, static analysis, definition of done" },
+    { id: "release-management", title: "Release & Incident Management", summary: "Versioning, release trains, incidents and postmortems" }
   ]
 };
