@@ -25,17 +25,24 @@ jobs:
       - name: Check every topic has notes and a valid animated workflow
         run: node scripts/validate.js
 
-  deploy:
+  build:
     needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+
+  # Separate job: re-running a failed deploy reuses the one uploaded artifact
+  # instead of uploading a second "github-pages" artifact.
+  deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
       - id: deployment
         uses: actions/deploy-pages@v4
