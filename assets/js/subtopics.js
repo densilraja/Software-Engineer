@@ -2088,5 +2088,43 @@ window.SUBTOPICS = {
       "summary": "REQUIRED vs REQUIRES_NEW, NESTED, rollback rules, self-invocation",
       "level": "Advanced"
     }
+  ],
+  "spring-cloud": [
+    {
+      "id": "eureka",
+      "title": "Service Discovery with Eureka",
+      "summary": "Register, heartbeat, discover and load balance by service name",
+      "level": "Beginner"
+    },
+    {
+      "id": "openfeign",
+      "title": "OpenFeign Declarative Clients",
+      "summary": "Interfaces become HTTP clients with timeouts, error decoders, fallbacks",
+      "level": "Beginner"
+    },
+    {
+      "id": "config-server",
+      "title": "Spring Cloud Config Server",
+      "summary": "Git-backed config per app and profile, refresh and Cloud Bus",
+      "level": "Intermediate"
+    },
+    {
+      "id": "gateway",
+      "title": "Spring Cloud Gateway",
+      "summary": "Routes, predicates, filters, JWT at the edge and Redis rate limiting",
+      "level": "Intermediate"
+    },
+    {
+      "id": "circuit-breaker",
+      "title": "Resilience4j Circuit Breaker",
+      "summary": "Closed, open, half-open, thresholds, fallbacks and monitoring",
+      "level": "Intermediate"
+    },
+    {
+      "id": "retry-ratelimiter-bulkhead",
+      "title": "Resilience4j Retry, Rate Limiter, Bulkhead & TimeLimiter",
+      "summary": "Handle blips, slow calls, partner limits and thread isolation",
+      "level": "Advanced"
+    }
   ]
 };
