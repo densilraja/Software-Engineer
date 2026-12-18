@@ -3580,5 +3580,54 @@ window.SUBTOPICS = {
       "level": "Intermediate",
       "lc": 53
     }
+  ],
+  "dsa-intervals": [
+    {
+      "id": "insert-interval",
+      "title": "Insert Interval",
+      "summary": "Copy those before, merge the overlapping ones, copy those after",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 57
+    },
+    {
+      "id": "merge-intervals",
+      "title": "Merge Intervals",
+      "summary": "Sort by start, extend the last merged interval while it overlaps",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 56
+    },
+    {
+      "id": "non-overlapping-intervals",
+      "title": "Non-overlapping Intervals",
+      "summary": "Sort by end, keep each interval that starts after the last kept end",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 435
+    },
+    {
+      "id": "meeting-rooms",
+      "title": "Meeting Rooms",
+      "summary": "Sort by start; any start < previous end is a clash",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 252
+    },
+    {
+      "id": "meeting-rooms-ii",
+      "title": "Meeting Rooms II",
+      "summary": "Min-heap of end times; its size is the number of rooms",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 253
+    },
+    {
+      "id": "min-interval-each-query",
+      "title": "Minimum Interval to Include Each Query",
+      "summary": "Sort queries; push intervals by start into a heap keyed by size; pop those that ended",
+      "level": "Advanced",
+      "lc": 1851
+    }
   ]
 };
