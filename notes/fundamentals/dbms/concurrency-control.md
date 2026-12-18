@@ -52,6 +52,25 @@ FOR UPDATE SKIP LOCKED LIMIT 10;
 ## Real-world view
 Inventory decrement with atomic `UPDATE … WHERE stock > 0`; admin edits with `@Version`; worker queues with `SKIP LOCKED`; monitoring of lock waits (`pg_locks`, `pg_stat_activity`) and long transactions.
 
+## Lock commands to practise
+```sql
+SELECT * FROM seat WHERE id = 12 FOR UPDATE;                 -- exclusive row lock
+SELECT * FROM seat WHERE id = 12 FOR UPDATE NOWAIT;          -- fail immediately if locked
+SELECT * FROM job WHERE status = 'NEW' ORDER BY id LIMIT 10 FOR UPDATE SKIP LOCKED;  -- queue workers
+SELECT * FROM product WHERE id = 42 FOR SHARE;               -- shared lock
+LOCK TABLE inventory IN SHARE ROW EXCLUSIVE MODE;            -- table lock (rarely needed)
+SET lock_timeout = '3s';
+
+-- who is blocking whom? (PostgreSQL)
+SELECT pid, pg_blocking_pids(pid) AS blocked_by, state, query
+FROM pg_stat_activity WHERE cardinality(pg_blocking_pids(pid)) > 0;
+SELECT pg_cancel_backend(12345);     -- cancel a query   (pg_terminate_backend to kill the session)
+
+-- MySQL
+SHOW ENGINE INNODB STATUS;           -- latest deadlock details
+SELECT * FROM performance_schema.data_locks;
+```
+
 ## Interview questions
 <details><summary>How does MVCC let readers avoid blocking?</summary>Readers read the row version visible to their snapshot instead of waiting for the writer's lock; the writer creates a new version.</details>
 <details><summary>When prefer optimistic locking?</summary>When conflicts are rare and transactions short, e.g. editing user profiles; it avoids holding locks while users think.</details>

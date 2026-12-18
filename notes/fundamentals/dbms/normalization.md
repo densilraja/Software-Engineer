@@ -47,6 +47,32 @@ order_items(order_id → orders, product_id → products, qty, unit_price)
 | Read models / reporting | Star schemas in warehouses, CQRS views |
 Costs: write complexity and risk of inconsistency; keep it in sync with triggers, events or batch jobs.
 
+## Practice: normalize a flat table with SQL
+```sql
+-- 0NF/1NF problem: one row per order with repeated customer data
+CREATE TABLE order_flat (
+  order_id INT, customer_email TEXT, customer_name TEXT, customer_city TEXT,
+  product_sku TEXT, product_name TEXT, qty INT
+);
+
+-- 3NF tables
+CREATE TABLE customer (email TEXT PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE product  (sku TEXT PRIMARY KEY, name TEXT);
+CREATE TABLE orders   (order_id INT PRIMARY KEY, customer_email TEXT REFERENCES customer(email));
+CREATE TABLE order_item (order_id INT REFERENCES orders, sku TEXT REFERENCES product, qty INT,
+                         PRIMARY KEY (order_id, sku));
+
+-- migrate data
+INSERT INTO customer SELECT DISTINCT customer_email, customer_name, customer_city FROM order_flat;
+INSERT INTO product  SELECT DISTINCT product_sku, product_name FROM order_flat;
+INSERT INTO orders   SELECT DISTINCT order_id, customer_email FROM order_flat;
+INSERT INTO order_item SELECT order_id, product_sku, SUM(qty) FROM order_flat GROUP BY order_id, product_sku;
+
+-- find update anomalies before normalizing: same email, different names
+SELECT customer_email, COUNT(DISTINCT customer_name) AS names
+FROM order_flat GROUP BY customer_email HAVING COUNT(DISTINCT customer_name) > 1;
+```
+
 ## Interview questions
 <details><summary>2NF vs 3NF?</summary>2NF removes dependencies on part of a composite key; 3NF removes dependencies of non-key attributes on other non-key attributes.</details>
 <details><summary>Is a 3NF table always in BCNF?</summary>No. BCNF is stricter: a table can be in 3NF but have a determinant that isn't a candidate key, typically with overlapping candidate keys.</details>

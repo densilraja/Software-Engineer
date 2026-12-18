@@ -44,6 +44,31 @@ Benefits: partition pruning, dropping old data instantly (`DROP TABLE events_202
 ## Real-world view
 Most systems first scale with indexes, caching and read replicas. Sharding comes later, often via tools: Vitess (MySQL), Citus (PostgreSQL), or natively distributed databases (DynamoDB, Cassandra, CockroachDB, Spanner).
 
+## More practice: partition maintenance
+```sql
+-- PostgreSQL declarative range partitioning by month
+CREATE TABLE events (
+  id BIGINT, user_id BIGINT, created_at TIMESTAMP NOT NULL, payload JSONB
+) PARTITION BY RANGE (created_at);
+
+CREATE TABLE events_2026_12 PARTITION OF events FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+CREATE TABLE events_2027_01 PARTITION OF events FOR VALUES FROM ('2027-01-01') TO ('2027-02-01');
+CREATE INDEX ON events (user_id);                    -- created on every partition
+
+EXPLAIN SELECT * FROM events WHERE created_at >= '2026-12-15';   -- only events_2026_12 scanned (pruning)
+
+ALTER TABLE events DETACH PARTITION events_2026_12;  -- archive old month instantly
+DROP TABLE events_2026_12;                            -- vs a huge DELETE
+
+-- hash partitioning
+CREATE TABLE sessions (id UUID, user_id BIGINT) PARTITION BY HASH (user_id);
+CREATE TABLE sessions_p0 PARTITION OF sessions FOR VALUES WITH (MODULUS 4, REMAINDER 0);
+
+-- application-level shard routing (Java)
+int shard = Math.floorMod(Long.hashCode(customerId), 4);
+DataSource ds = shards.get(shard);
+```
+
 ## Interview questions
 <details><summary>Partitioning vs sharding?</summary>Partitioning splits data into parts; sharding is horizontal partitioning across multiple database servers.</details>
 <details><summary>Why is hash(key) % N bad for adding servers?</summary>Changing N remaps almost every key; consistent hashing remaps only about 1/N.</details>

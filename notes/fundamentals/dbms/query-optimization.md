@@ -54,6 +54,32 @@ Read bottom-up/inside-out. Compare **estimated vs actual rows**: big mismatches 
 3. Fix the biggest node (time × loops), re-measure.
 4. Consider caching or denormalized read models if still too slow.
 
+## Practice: read a plan and fix a slow query
+```sql
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT c.name, SUM(o.amount_paise)
+FROM orders o JOIN customer c ON c.id = o.customer_id
+WHERE o.created_at >= now() - INTERVAL '30 days'
+GROUP BY c.name;
+-- look for: Seq Scan on large tables, rows estimate vs actual far apart, Sort/Hash spilling to disk
+
+-- fixes
+CREATE INDEX idx_orders_created ON orders(created_at);
+ANALYZE orders;                                         -- refresh statistics
+
+-- anti-patterns → rewrites
+SELECT * FROM orders WHERE date(created_at) = '2026-12-18';                       -- function kills index
+SELECT * FROM orders WHERE created_at >= '2026-12-18' AND created_at < '2026-12-19'; -- sargable
+
+SELECT * FROM orders ORDER BY id LIMIT 20 OFFSET 100000;                          -- slow deep paging
+SELECT * FROM orders WHERE id > 100020 ORDER BY id LIMIT 20;                       -- keyset pagination
+
+-- top slow queries (PostgreSQL, pg_stat_statements extension)
+SELECT query, calls, mean_exec_time, total_exec_time
+FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 10;
+```
+MySQL: `EXPLAIN ANALYZE …`, slow query log (`slow_query_log=ON`, `long_query_time=1`).
+
 ## Interview questions
 <details><summary>Why might the database ignore your index?</summary>Low selectivity makes a sequential scan cheaper, the predicate isn't sargable (function, cast, leading wildcard), or statistics are wrong.</details>
 <details><summary>Why is OFFSET pagination slow?</summary>The database must produce and discard all skipped rows; keyset pagination seeks directly using an index.</details>

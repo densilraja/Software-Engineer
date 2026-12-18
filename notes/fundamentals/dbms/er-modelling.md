@@ -57,6 +57,44 @@ NOT NULL, UNIQUE, CHECK, PRIMARY KEY, FOREIGN KEY (with ON DELETE CASCADE / REST
 ## Real-world view
 Most teams use surrogate keys (BIGINT or UUIDv7) as PKs plus UNIQUE constraints on natural keys. FKs catch bugs early; very high-scale systems sometimes drop them across shards and enforce integrity in code.
 
+## From ER diagram to SQL
+Customer 1—N Order, Order N—M Product (via order_item):
+```sql
+CREATE TABLE customer (
+  id    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name  VARCHAR(100) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE
+);
+CREATE TABLE product (
+  id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  sku         VARCHAR(30) NOT NULL UNIQUE,
+  price_paise BIGINT NOT NULL CHECK (price_paise >= 0)
+);
+CREATE TABLE orders (                                   -- 1:N → FK on the "many" side
+  id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  customer_id BIGINT NOT NULL REFERENCES customer(id),
+  created_at  TIMESTAMP NOT NULL DEFAULT now()
+);
+CREATE TABLE order_item (                               -- M:N → junction table
+  order_id    BIGINT REFERENCES orders(id) ON DELETE CASCADE,
+  product_id  BIGINT REFERENCES product(id),
+  qty         INT NOT NULL CHECK (qty > 0),
+  PRIMARY KEY (order_id, product_id)
+);
+CREATE TABLE customer_profile (                          -- 1:1 → PK is also FK
+  customer_id BIGINT PRIMARY KEY REFERENCES customer(id),
+  date_of_birth DATE
+);
+
+-- practice: everything Asha bought
+SELECT p.sku, oi.qty, o.created_at
+FROM customer c
+JOIN orders o      ON o.customer_id = c.id
+JOIN order_item oi ON oi.order_id = o.id
+JOIN product p     ON p.id = oi.product_id
+WHERE c.email = 'asha@example.com';
+```
+
 ## Interview questions
 <details><summary>How do you implement a many-to-many relationship?</summary>With a junction table holding foreign keys to both tables, usually with a composite primary key.</details>
 <details><summary>Candidate key vs primary key?</summary>Candidate keys are all minimal unique identifiers; the primary key is the one you choose to identify rows.</details>

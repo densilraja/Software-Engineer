@@ -112,6 +112,7 @@ window.SUBTOPICS = {
     { id: "sql-joins", title: "SQL & Joins", summary: "SELECT anatomy, inner/outer joins, GROUP BY, window functions" },
     { id: "group-by-subqueries-ctes", title: "GROUP BY, Subqueries & CTEs", summary: "Aggregates, HAVING, correlated subqueries, EXISTS vs IN and recursive CTEs." },
     { id: "window-functions", title: "Window Functions", summary: "ROW_NUMBER, RANK, DENSE_RANK, LAG/LEAD and running totals with OVER (PARTITION BY …)." },
+    { id: "sql-interview-queries", title: "SQL Interview Queries & Client Commands", summary: "30 classic queries (Nth salary, duplicates, top-N per group, gaps, pivots…) plus psql and mysql client commands." },
     { id: "views", title: "Views & Materialized Views", summary: "Saved queries, updatable views, security views and refreshed materialized results." },
     { id: "sequences-identity", title: "Sequences & Identity Columns", summary: "Generating IDs: sequences, IDENTITY/AUTO_INCREMENT, caching gaps and JPA strategies." },
     { id: "stored-procedures-plsql", title: "Stored Procedures, Functions & PL/SQL", summary: "Server-side logic with variables, IF/LOOP, exceptions; procedures vs functions." },

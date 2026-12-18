@@ -39,6 +39,29 @@ Risk: **split brain** (two primaries) → fencing tokens, quorum-based leader el
 ## Real-world view
 RDS Multi-AZ (sync standby) for HA plus async read replicas for read traffic; read-only endpoints in the app (`@Transactional(readOnly=true)` routed to replicas); lag monitored with alerts; cross-region replica for DR.
 
+## Commands to set up and check replication
+```sql
+-- PostgreSQL primary: check replicas and lag
+SELECT client_addr, state, sync_state,
+       pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn) AS lag_bytes
+FROM pg_stat_replication;
+
+-- on a replica
+SELECT pg_is_in_recovery();                         -- true on replicas
+SELECT now() - pg_last_xact_replay_timestamp() AS replica_delay;
+
+-- logical replication (table-level, cross-version)
+CREATE PUBLICATION orders_pub FOR TABLE orders, order_item;           -- on source
+CREATE SUBSCRIPTION orders_sub CONNECTION 'host=src dbname=shop user=repl password=…'
+  PUBLICATION orders_pub;                                              -- on target
+
+-- MySQL replica
+CHANGE REPLICATION SOURCE TO SOURCE_HOST='10.0.1.10', SOURCE_USER='repl', SOURCE_PASSWORD='…', SOURCE_AUTO_POSITION=1;
+START REPLICA;
+SHOW REPLICA STATUS\G        -- Seconds_Behind_Source, Replica_IO_Running, Replica_SQL_Running
+```
+Spring Boot read/write split: route `@Transactional(readOnly = true)` to the replica with an `AbstractRoutingDataSource`, or use the AWS JDBC wrapper's read/write splitting.
+
 ## Interview questions
 <details><summary>Sync vs async replication trade-off?</summary>Sync gives zero data loss but higher latency and lower availability; async is fast but can lose the last writes on failover.</details>
 <details><summary>How do you give read-your-writes consistency with replicas?</summary>Route a user's reads to the primary after they write (or until the replica has caught up to their write's log position).</details>

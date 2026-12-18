@@ -50,6 +50,41 @@ Across databases/services: **two-phase commit** (prepare, then commit; blocking 
 ## Real-world view
 Keep transactions short, never wait for user input or remote HTTP calls inside them, and retry on serialization/deadlock errors. `synchronous_commit` and group commit trade a little durability/latency for throughput.
 
+## Practice: transactions in SQL and Java
+```sql
+BEGIN;
+UPDATE account SET balance = balance - 500 WHERE id = 1 AND balance >= 500;
+-- check 1 row updated, otherwise ROLLBACK
+UPDATE account SET balance = balance + 500 WHERE id = 2;
+INSERT INTO ledger(from_id, to_id, amount) VALUES (1, 2, 500);
+COMMIT;
+
+-- savepoint: undo part of a transaction
+BEGIN;
+INSERT INTO orders(customer_id) VALUES (7);
+SAVEPOINT before_items;
+INSERT INTO order_item(order_id, product_id, qty) VALUES (currval('orders_id_seq'), 99, 1);  -- fails: FK
+ROLLBACK TO before_items;
+COMMIT;
+```
+Plain JDBC:
+```java
+try (Connection c = dataSource.getConnection()) {
+    c.setAutoCommit(false);
+    try (PreparedStatement debit = c.prepareStatement("UPDATE account SET balance = balance - ? WHERE id = ? AND balance >= ?");
+         PreparedStatement credit = c.prepareStatement("UPDATE account SET balance = balance + ? WHERE id = ?")) {
+        debit.setLong(1, 500); debit.setLong(2, 1); debit.setLong(3, 500);
+        if (debit.executeUpdate() != 1) throw new IllegalStateException("insufficient funds");
+        credit.setLong(1, 500); credit.setLong(2, 2);
+        credit.executeUpdate();
+        c.commit();                       // atomic: both or neither
+    } catch (Exception e) {
+        c.rollback();
+        throw e;
+    }
+}
+```
+
 ## Interview questions
 <details><summary>How does a database guarantee durability?</summary>It forces the WAL record for the commit to stable storage before acknowledging; after a crash, the WAL is replayed.</details>
 <details><summary>Consistency in ACID vs in CAP?</summary>ACID consistency means constraints/invariants hold; CAP consistency means every read sees the latest write (linearizability).</details>

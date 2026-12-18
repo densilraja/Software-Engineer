@@ -41,6 +41,30 @@ N replicas, write to W, read from R. `W + R > N` → reads overlap the latest wr
 ## Eventual consistency tools
 Vector clocks / last-write-wins, read repair, hinted handoff, anti-entropy (Merkle trees), CRDTs.
 
+## Hands-on: same data in different NoSQL stores
+```bash
+# MongoDB (document)
+mongosh "mongodb://localhost:27017/shop"
+db.orders.insertOne({ _id: 1001, customerId: 42, status: "PAID", items: [{ sku: "sku-9", qty: 2 }] })
+db.orders.find({ customerId: 42, status: "PAID" }).sort({ _id: -1 }).limit(10)
+db.orders.createIndex({ customerId: 1, status: 1 })
+db.orders.updateOne({ _id: 1001 }, { $set: { status: "SHIPPED" } })
+db.orders.aggregate([{ $match: { status: "PAID" } }, { $group: { _id: "$customerId", n: { $sum: 1 } } }])
+
+# Redis (key-value)
+redis-cli SET order:1001 '{"status":"PAID"}' EX 3600
+redis-cli HSET order:1001:h status PAID customerId 42
+
+# Cassandra (wide-column, CQL)
+cqlsh -e "CREATE TABLE shop.orders_by_customer (customer_id bigint, created_at timestamp, order_id bigint, status text,
+          PRIMARY KEY ((customer_id), created_at)) WITH CLUSTERING ORDER BY (created_at DESC);"
+cqlsh -e "SELECT * FROM shop.orders_by_customer WHERE customer_id = 42 LIMIT 10;"
+cqlsh -e "CONSISTENCY QUORUM;"          # tune C vs A per query
+
+# DynamoDB (key-value/document)
+aws dynamodb get-item --table-name Orders --key '{"PK":{"S":"CUSTOMER#42"},"SK":{"S":"ORDER#1001"}}' --consistent-read
+```
+
 ## Interview questions
 <details><summary>Explain CAP with an example.</summary>Two data centers lose connectivity. A CP system makes one side reject writes to avoid divergence; an AP system lets both accept writes and reconciles conflicts later.</details>
 <details><summary>When choose NoSQL over SQL?</summary>When access patterns are simple and known, scale or write throughput exceeds a single node, or the data model (documents, graphs) fits better.</details>

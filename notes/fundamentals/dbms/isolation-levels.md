@@ -47,6 +47,27 @@ UPDATE products SET stock = 9, version = 4 WHERE id = 7 AND version = 3;   -- 0 
 ## Choosing
 Read Committed + atomic updates/optimistic locking for most OLTP; Repeatable Read for consistent reports; Serializable for complex invariants (with retry logic for serialization failures).
 
+## Try it: two psql sessions
+```sql
+-- see / set the level
+SHOW transaction_isolation;                                   -- PostgreSQL (default: read committed)
+SELECT @@transaction_isolation;                               -- MySQL (default: REPEATABLE-READ)
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+
+-- Non-repeatable read demo at READ COMMITTED
+-- Session A                                   -- Session B
+BEGIN;
+SELECT balance FROM account WHERE id = 1;      -- 1000
+                                               BEGIN; UPDATE account SET balance = 500 WHERE id = 1; COMMIT;
+SELECT balance FROM account WHERE id = 1;      -- 500 (changed inside A's transaction!)
+COMMIT;
+
+-- Same at REPEATABLE READ: A's second SELECT still returns 1000 (snapshot).
+-- SERIALIZABLE: if A then writes based on the stale value, PostgreSQL aborts with
+-- ERROR: could not serialize access due to concurrent update  → retry the transaction
+```
+Spring: `@Transactional(isolation = Isolation.REPEATABLE_READ)`.
+
 ## Interview questions
 <details><summary>Non-repeatable read vs phantom?</summary>Non-repeatable: the same row's values change. Phantom: the set of rows matching a condition changes.</details>
 <details><summary>What is write skew?</summary>Two transactions read the same data, each updates a different row based on it, and together they violate a constraint. Snapshot isolation allows it; serializable prevents it.</details>
