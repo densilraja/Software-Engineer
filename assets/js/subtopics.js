@@ -3780,5 +3780,19 @@ window.SUBTOPICS = {
       "summary": "Read the constraints, pick the complexity, pick the pattern",
       "level": "Beginner"
     }
+  ],
+  "dsa-roadmap": [
+    {
+      "id": "pattern-cheatsheet",
+      "title": "Pattern Cheatsheet: If You See X, Think Y",
+      "summary": "Problem signals mapped to the pattern, template and complexity to reach for",
+      "level": "Beginner"
+    },
+    {
+      "id": "interview-approach",
+      "title": "How to Approach Any Interview Problem",
+      "summary": "Clarify, brute force, optimise, code, dry run, test: with what to say at each step",
+      "level": "Beginner"
+    }
   ]
 };

@@ -56,6 +56,7 @@ const MODULE_ORDER = [
   { id: "prometheus",     color: "#d97736", accent: "peach",    level: "Intermediate" },
   { id: "grafana",        color: "#3aa17e", accent: "mint",     level: "Intermediate" },
   { id: "interview-prep", color: "#2e7d32", accent: "sage",     level: "All Levels" },
+  { id: "dsa-roadmap",    color: "#3a5a8a", accent: "navy",     level: "Beginner" },
   { id: "dsa-arrays-hashing", color: "#c0703a", accent: "peach",    level: "Beginner" },
   { id: "dsa-two-pointers", color: "#3f7fb0", accent: "sky",      level: "Beginner" },
   { id: "dsa-sliding-window", color: "#2f8f7a", accent: "teal",     level: "Intermediate" },
