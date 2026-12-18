@@ -57,6 +57,7 @@ const MODULE_ORDER = [
   { id: "grafana",        color: "#3aa17e", accent: "mint",     level: "Intermediate" },
   { id: "interview-prep", color: "#2e7d32", accent: "sage",     level: "All Levels" },
   { id: "dsa-arrays-hashing", color: "#c0703a", accent: "peach",    level: "Beginner" },
+  { id: "dsa-two-pointers", color: "#3f7fb0", accent: "sky",      level: "Beginner" },
 ];
 
 // Blueprint lessons (real-world architecture & end-to-end designs)

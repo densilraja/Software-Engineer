@@ -2580,5 +2580,59 @@ window.SUBTOPICS = {
       "level": "Intermediate",
       "lc": 31
     }
+  ],
+  "dsa-two-pointers": [
+    {
+      "id": "valid-palindrome",
+      "title": "Valid Palindrome",
+      "summary": "Compare characters from both ends, skipping non-alphanumerics",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 125
+    },
+    {
+      "id": "remove-duplicates-sorted",
+      "title": "Remove Duplicates from Sorted Array",
+      "summary": "Slow writer and fast reader keep one copy of each value in place",
+      "level": "Beginner",
+      "lc": 26
+    },
+    {
+      "id": "move-zeroes",
+      "title": "Move Zeroes",
+      "summary": "Shift non-zeros forward with a write pointer, keeping their order",
+      "level": "Beginner",
+      "lc": 283
+    },
+    {
+      "id": "two-sum-ii",
+      "title": "Two Sum II (Sorted Input)",
+      "summary": "Opposite-end pointers find the pair in O(n) with O(1) space",
+      "level": "Intermediate",
+      "lc": 167
+    },
+    {
+      "id": "three-sum",
+      "title": "3Sum",
+      "summary": "Sort, fix one number, two-pointer the rest, skip duplicates",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 15
+    },
+    {
+      "id": "container-most-water",
+      "title": "Container With Most Water",
+      "summary": "Start wide and always move the shorter wall inwards",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 11
+    },
+    {
+      "id": "trapping-rain-water",
+      "title": "Trapping Rain Water",
+      "summary": "Two pointers with running left and right maximums",
+      "level": "Advanced",
+      "lc": 42
+    }
   ]
 };
