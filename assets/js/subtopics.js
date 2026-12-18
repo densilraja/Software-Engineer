@@ -3629,5 +3629,66 @@ window.SUBTOPICS = {
       "level": "Advanced",
       "lc": 1851
     }
+  ],
+  "dsa-math-matrix": [
+    {
+      "id": "rotate-image",
+      "title": "Rotate Image",
+      "summary": "Transpose, then reverse each row",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 48
+    },
+    {
+      "id": "spiral-matrix",
+      "title": "Spiral Matrix",
+      "summary": "Walk the four boundaries and shrink them",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 54
+    },
+    {
+      "id": "set-matrix-zeroes",
+      "title": "Set Matrix Zeroes",
+      "summary": "Use row 0 and column 0 as flags, plus one variable for column 0",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 73
+    },
+    {
+      "id": "happy-number",
+      "title": "Happy Number",
+      "summary": "Sum of squared digits until 1, detecting a cycle with fast/slow",
+      "level": "Beginner",
+      "lc": 202
+    },
+    {
+      "id": "plus-one",
+      "title": "Plus One",
+      "summary": "Add from the last digit; 9 becomes 0 and carries",
+      "level": "Beginner",
+      "lc": 66
+    },
+    {
+      "id": "pow-x-n",
+      "title": "Pow(x, n)",
+      "summary": "Binary exponentiation: square the base, halve n",
+      "level": "Intermediate",
+      "lc": 50
+    },
+    {
+      "id": "multiply-strings",
+      "title": "Multiply Strings",
+      "summary": "Grade-school multiplication into an array of m + n digits",
+      "level": "Intermediate",
+      "lc": 43
+    },
+    {
+      "id": "detect-squares",
+      "title": "Detect Squares",
+      "summary": "Count points; for each diagonal partner, multiply counts of the other two corners",
+      "level": "Intermediate",
+      "lc": 2013
+    }
   ]
 };
