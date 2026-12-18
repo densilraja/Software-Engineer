@@ -3690,5 +3690,61 @@ window.SUBTOPICS = {
       "level": "Intermediate",
       "lc": 2013
     }
+  ],
+  "dsa-bit-manipulation": [
+    {
+      "id": "single-number",
+      "title": "Single Number",
+      "summary": "XOR everything; pairs cancel",
+      "level": "Beginner",
+      "lc": 136
+    },
+    {
+      "id": "number-of-1-bits",
+      "title": "Number of 1 Bits",
+      "summary": "n &= n - 1 removes one set bit per loop",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 191
+    },
+    {
+      "id": "counting-bits",
+      "title": "Counting Bits",
+      "summary": "bits[i] = bits[i >> 1] + (i & 1)",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 338
+    },
+    {
+      "id": "reverse-bits",
+      "title": "Reverse Bits",
+      "summary": "Shift result left, add n's lowest bit, shift n right (unsigned), 32 times",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 190
+    },
+    {
+      "id": "missing-number",
+      "title": "Missing Number",
+      "summary": "XOR indices 0..n with all values, or n(n+1)/2 - sum",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 268
+    },
+    {
+      "id": "sum-of-two-integers",
+      "title": "Sum of Two Integers",
+      "summary": "XOR is sum without carry, AND << 1 is the carry; repeat",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 371
+    },
+    {
+      "id": "reverse-integer",
+      "title": "Reverse Integer",
+      "summary": "Pop digits with % 10, check for overflow before each push",
+      "level": "Intermediate",
+      "lc": 7
+    }
   ]
 };
