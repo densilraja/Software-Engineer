@@ -1094,14 +1094,29 @@
     const topics = computeTopicScores();
     const weak = topics.filter((t) => t.samples > 0 && t.score < 0.75).sort((a, b) => a.score - b.score).slice(0, 5);
 
-    // 12-week heatmap ending today
+    // 365-day heatmap ending today, GitHub style: one column per week, rows Sun..Sat
     const end = new Date();
-    const start = new Date(end);
-    start.setDate(start.getDate() - (7 * 12 - 1) - ((end.getDay() + 6) % 7 === 6 ? 0 : 0));
+    end.setHours(0, 0, 0, 0);
+    const first = new Date(end);
+    first.setDate(first.getDate() - 364);
+    const start = new Date(first);
+    start.setDate(start.getDate() - start.getDay()); // back to Sunday so rows line up
     const daysHtml = [];
+    const monthHtml = [];
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    let col = 0, lastMonth = -1, activeDays = 0, yearTotal = 0;
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      if (d.getDay() === 0) {
+        col++;
+        if (d.getMonth() !== lastMonth) {
+          lastMonth = d.getMonth();
+          monthHtml.push(`<span style="grid-column:${col}">${MONTHS[lastMonth]}</span>`);
+        }
+      }
+      if (d < first) { daysHtml.push(`<span class="fx-day fx-day-pad"></span>`); continue; }
       const k = dayKey(d);
       const v = activity[k] || 0;
+      if (v) { activeDays++; yearTotal += v; }
       const lvl = v === 0 ? 0 : v < 5 ? 1 : v < 15 ? 2 : v < 40 ? 3 : 4;
       daysHtml.push(`<span class="fx-day l${lvl}" title="${k}: ${v} activities"></span>`);
     }
@@ -1121,12 +1136,20 @@
         <div class="fx-stat"><span class="eyebrow">FLASHCARDS</span><b>${learned} learned</b><span>${due} due now</span></div>
         <div class="fx-stat"><span class="eyebrow">INTERVIEW</span><b>${ivs}</b><span>questions answered</span></div>
       </div>
-      <div class="fx-panels">
-        <section class="fx-panel">
-          <div class="eyebrow">LAST 12 WEEKS</div>
-          <div class="fx-heat">${daysHtml.join("")}</div>
-          <div class="fx-heat-legend"><span>less</span><span class="fx-day l0"></span><span class="fx-day l1"></span><span class="fx-day l2"></span><span class="fx-day l3"></span><span class="fx-day l4"></span><span>more</span></div>
-        </section>
+      <section class="fx-panel fx-year">
+        <div class="fx-year-head"><div class="eyebrow">LAST 365 DAYS</div><span class="fx-muted">${activeDays} active day${activeDays === 1 ? "" : "s"} · longest streak ${best} · current ${cur}</span></div>
+        <div class="fx-heat-scroll">
+          <div class="fx-heat-wrap">
+            <div class="fx-heat-months" style="grid-template-columns:repeat(${col},13px)">${monthHtml.join("")}</div>
+            <div class="fx-heat-body">
+              <div class="fx-heat-days"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+              <div class="fx-heat">${daysHtml.join("")}</div>
+            </div>
+          </div>
+        </div>
+        <div class="fx-heat-legend"><span>less</span><span class="fx-day l0"></span><span class="fx-day l1"></span><span class="fx-day l2"></span><span class="fx-day l3"></span><span class="fx-day l4"></span><span>more</span></div>
+      </section>
+      <div class="fx-panels fx-panels-one">
         <section class="fx-panel">
           <div class="eyebrow">WEAK AREAS</div>
           ${weak.length ? `<ul class="fx-weak">${weak.map((t) => `
@@ -1144,6 +1167,8 @@
             <span class="fx-topic-num">${t.done}/${t.total}${t.quizCount ? ` · quiz ${Math.round(t.score * 100)}%` : ""}</span>
           </button>`).join("")}</div>
       </section>`;
+    const heatScroll = $(".fx-heat-scroll", host);
+    if (heatScroll) heatScroll.scrollLeft = heatScroll.scrollWidth; // show the most recent weeks first
     $$("[data-open]", host).forEach((b) => b.addEventListener("click", () => { A.switchTab("learn"); A.openLesson(b.dataset.open, 0, true); }));
     $$("[data-drill]", host).forEach((b) => b.addEventListener("click", () => {
       deck.filter = b.dataset.drill;
