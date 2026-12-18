@@ -10,7 +10,7 @@ Every topic page has two parts:
 
 Progress ("mark as done"), search across all notes and a light/dark theme are built in.
 
-**403 subtopic pages (437 lessons total across 34 topics).** Every topic is split into focused subtopics, and **each subtopic has its own notes, animated workflow, runnable code/commands, interview Q&As and revision cheatsheet**. Open a topic in the interactive 3-column course UI (`index.html#lesson=java/overriding`) or via legacy links (`topic.html?t=java&s=overriding`).
+**574 subtopic pages (629 lessons total across 55 topics), including a full DSA section with 169 problems.** Every topic is split into focused subtopics, and **each subtopic has its own notes, animated workflow, runnable code/commands, interview Q&As and revision cheatsheet**. Open a topic in the interactive 3-column course UI (`index.html#lesson=java/overriding`) or via legacy links (`topic.html?t=java&s=overriding`).
 
 **Hands-on everywhere:** runnable Java and Spring Boot code, Docker/Git/GitHub/Maven commands, SQL practice queries (plus 30 interview queries), AWS console + CLI creation steps for every service, and a `commands` cheat-sheet page for every tool topic (kubectl/helm, terraform, ansible, redis-cli, kafka CLI, promtool, Grafana API, AWS CLI, Linux, networking, CI/CD).
 
@@ -20,6 +20,7 @@ Progress ("mark as done"), search across all notes and a light/dark theme are bu
 |---|---|
 | ☕ Core Programming | [Java](notes/programming/java.md) · [Spring Boot](notes/programming/spring-boot.md) · [Hibernate & JPA](notes/programming/jpa-hibernate.md) · [Spring Cloud](notes/programming/spring-cloud.md) · [Maven](notes/programming/maven.md) ⭐ · [Testing](notes/programming/testing.md) |
 | 🧠 CS Fundamentals | [DBMS & SQL](notes/fundamentals/dbms.md) ⭐ · [NoSQL](notes/fundamentals/nosql.md) · [Operating Systems](notes/fundamentals/os.md) · [Computer Networks](notes/fundamentals/cn.md) |
+| 🧩 DSA & Problem Solving | [Start Here: roadmap and pattern cheatsheet](notes/dsa/dsa-roadmap.md) · 20 patterns, from [Arrays & Hashing](notes/dsa/dsa-arrays-hashing.md) and [Two Pointers](notes/dsa/dsa-two-pointers.md) through [Trees](notes/dsa/dsa-trees.md), [Graphs](notes/dsa/dsa-graphs.md) and [Dynamic Programming](notes/dsa/dsa-dp-1d.md) to [Bit Manipulation](notes/dsa/dsa-bit-manipulation.md) and [Sorting](notes/dsa/dsa-sorting.md). Every problem has brute force vs optimal, Java that compiles and runs, complexity and an animated dry run. All Blind 75 problems are included and tracked. |
 | 🏗️ System Design | [Low-Level Design](notes/design/lld.md) · [LLD Problems (Machine Coding)](notes/design/lld-problems.md) · [High-Level Design](notes/design/hld.md) · [API Design](notes/design/api-design.md) · [Microservices](notes/design/microservices.md) ⭐ |
 | 🔁 Engineering Process | [SDLC](notes/process/sdlc.md) · [Git](notes/process/git.md) ⭐ · [CI/CD](notes/process/cicd.md) |
 | ☁️ Cloud & DevOps | [Linux & Shell](notes/cloud/linux.md) · [AWS](notes/cloud/aws.md) · [Docker](notes/cloud/docker.md) ⭐ · [Kubernetes](notes/cloud/kubernetes.md) · [Terraform](notes/cloud/terraform.md) · [Ansible](notes/cloud/ansible.md) |
@@ -80,11 +81,14 @@ The full list with one-line summaries lives in [`assets/js/subtopics.js`](assets
 - **Predict the next step** prompts mid-lesson and a **quiz** after each lesson.
 - **Review tab**: flashcards with spaced repetition (built from each lesson's quick revision) and a timed **interview mode**.
 - **Progress tab**: streak, 365-day activity heatmap, topics done and weak areas from your quiz, card and interview results.
+- **DSA tracker** (Progress tab): Blind 75 checklist, all 169 DSA problems by pattern, and an Easy / Medium / Hard split. A problem counts as solved when you finish its dry run.
 
 Progress is stored in the browser (localStorage). Rebuild lesson data and flashcards after editing notes with `node scripts/build-lessons.js`.
 
 ## 🗺️ Suggested study order
 Java → Spring Boot → Maven → Testing → DBMS & SQL → NoSQL → OS → CN → Git → Linux & Shell → LLD → API Design → HLD → Microservices → Security → SDLC → Docker → CI/CD → AWS → Redis → Kafka → Rate Limiting → Kubernetes → Terraform → Ansible → Logging & Observability → Prometheus → Grafana → Interview Prep
+
+DSA runs alongside the rest: start with **DSA: Start Here**, then follow the 20 patterns in order (Arrays & Hashing → Two Pointers → Sliding Window → ... → Sorting & Basics).
 
 ## 🗂️ Repository layout
 ```text
