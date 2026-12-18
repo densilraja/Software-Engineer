@@ -67,6 +67,7 @@ const MODULE_ORDER = [
   { id: "dsa-tries",      color: "#8a3f6f", accent: "pink",     level: "Intermediate" },
   { id: "dsa-heap",       color: "#a0602f", accent: "orange",   level: "Intermediate" },
   { id: "dsa-backtracking", color: "#6f4fa0", accent: "purple",   level: "Advanced" },
+  { id: "dsa-graphs",     color: "#2f6f9a", accent: "blue",     level: "Advanced" },
 ];
 
 // Blueprint lessons (real-world architecture & end-to-end designs)

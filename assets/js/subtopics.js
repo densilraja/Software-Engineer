@@ -3202,5 +3202,104 @@ window.SUBTOPICS = {
       "level": "Advanced",
       "lc": 51
     }
+  ],
+  "dsa-graphs": [
+    {
+      "id": "number-of-islands",
+      "title": "Number of Islands",
+      "summary": "For each unvisited land cell, flood fill it and count one island",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 200
+    },
+    {
+      "id": "clone-graph",
+      "title": "Clone Graph",
+      "summary": "DFS with a map from original to copy",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 133
+    },
+    {
+      "id": "max-area-of-island",
+      "title": "Max Area of Island",
+      "summary": "Flood fill returning the size of each island",
+      "level": "Intermediate",
+      "lc": 695
+    },
+    {
+      "id": "pacific-atlantic",
+      "title": "Pacific Atlantic Water Flow",
+      "summary": "Flood uphill from each ocean's border; answer is the overlap",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 417
+    },
+    {
+      "id": "surrounded-regions",
+      "title": "Surrounded Regions",
+      "summary": "Mark border-connected O's as safe, flip the rest",
+      "level": "Intermediate",
+      "lc": 130
+    },
+    {
+      "id": "rotting-oranges",
+      "title": "Rotting Oranges",
+      "summary": "Multi-source BFS from all rotten oranges, count minutes by level",
+      "level": "Intermediate",
+      "lc": 994
+    },
+    {
+      "id": "walls-and-gates",
+      "title": "Walls and Gates",
+      "summary": "Multi-source BFS from every gate fills distances",
+      "level": "Intermediate",
+      "lc": 286
+    },
+    {
+      "id": "course-schedule",
+      "title": "Course Schedule",
+      "summary": "Kahn's topological sort: can every course be taken? (no cycle)",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 207
+    },
+    {
+      "id": "course-schedule-ii",
+      "title": "Course Schedule II",
+      "summary": "Kahn's algorithm, recording the pop order",
+      "level": "Intermediate",
+      "lc": 210
+    },
+    {
+      "id": "graph-valid-tree",
+      "title": "Graph Valid Tree",
+      "summary": "Exactly n - 1 edges and Union-Find finds no cycle",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 261
+    },
+    {
+      "id": "connected-components",
+      "title": "Number of Connected Components",
+      "summary": "Start with n components, each successful union removes one",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 323
+    },
+    {
+      "id": "redundant-connection",
+      "title": "Redundant Connection",
+      "summary": "The first edge whose endpoints already share a root",
+      "level": "Intermediate",
+      "lc": 684
+    },
+    {
+      "id": "word-ladder",
+      "title": "Word Ladder",
+      "summary": "BFS over words; neighbours differ by one letter",
+      "level": "Advanced",
+      "lc": 127
+    }
   ]
 };
