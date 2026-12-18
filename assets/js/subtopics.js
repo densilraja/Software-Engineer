@@ -3135,5 +3135,72 @@ window.SUBTOPICS = {
       "blind75": true,
       "lc": 295
     }
+  ],
+  "dsa-backtracking": [
+    {
+      "id": "subsets",
+      "title": "Subsets",
+      "summary": "Record every node of the include/exclude tree",
+      "level": "Intermediate",
+      "lc": 78
+    },
+    {
+      "id": "combination-sum",
+      "title": "Combination Sum",
+      "summary": "Reuse allowed: recurse with i (not i + 1), prune when sum > target",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 39
+    },
+    {
+      "id": "permutations",
+      "title": "Permutations",
+      "summary": "Track used[]; every position tries every unused number",
+      "level": "Intermediate",
+      "lc": 46
+    },
+    {
+      "id": "subsets-ii",
+      "title": "Subsets II",
+      "summary": "Sort, then skip equal neighbours at the same depth",
+      "level": "Intermediate",
+      "lc": 90
+    },
+    {
+      "id": "combination-sum-ii",
+      "title": "Combination Sum II",
+      "summary": "Each number once (i + 1), skip duplicates at the same depth",
+      "level": "Intermediate",
+      "lc": 40
+    },
+    {
+      "id": "word-search",
+      "title": "Word Search",
+      "summary": "DFS from each cell, mark visited, undo on return",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 79
+    },
+    {
+      "id": "palindrome-partitioning",
+      "title": "Palindrome Partitioning",
+      "summary": "Cut a palindromic prefix, recurse on the rest",
+      "level": "Intermediate",
+      "lc": 131
+    },
+    {
+      "id": "letter-combinations-phone",
+      "title": "Letter Combinations of a Phone Number",
+      "summary": "One recursion level per digit, try each of its letters",
+      "level": "Intermediate",
+      "lc": 17
+    },
+    {
+      "id": "n-queens",
+      "title": "N-Queens",
+      "summary": "Row by row; sets for columns and both diagonals",
+      "level": "Advanced",
+      "lc": 51
+    }
   ]
 };
