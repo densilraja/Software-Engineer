@@ -3521,5 +3521,64 @@ window.SUBTOPICS = {
       "summary": "dp[w] = max(dp[w], dp[w - weight] + value), capacity going down",
       "level": "Intermediate"
     }
+  ],
+  "dsa-greedy": [
+    {
+      "id": "jump-game",
+      "title": "Jump Game",
+      "summary": "Track the farthest reachable index",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 55
+    },
+    {
+      "id": "jump-game-ii",
+      "title": "Jump Game II",
+      "summary": "BFS by ranges: each jump covers [start, end], next end = farthest",
+      "level": "Intermediate",
+      "lc": 45
+    },
+    {
+      "id": "gas-station",
+      "title": "Gas Station",
+      "summary": "If total gas >= total cost, start after the last point where the tank went negative",
+      "level": "Intermediate",
+      "lc": 134
+    },
+    {
+      "id": "hand-of-straights",
+      "title": "Hand of Straights",
+      "summary": "Always start a group at the smallest remaining card",
+      "level": "Intermediate",
+      "lc": 846
+    },
+    {
+      "id": "merge-triplets",
+      "title": "Merge Triplets to Form Target Triplet",
+      "summary": "Keep only triplets that don't exceed target anywhere; check they cover each value",
+      "level": "Intermediate",
+      "lc": 1899
+    },
+    {
+      "id": "partition-labels",
+      "title": "Partition Labels",
+      "summary": "Extend the current part to the last occurrence of each char",
+      "level": "Intermediate",
+      "lc": 763
+    },
+    {
+      "id": "valid-parenthesis-string",
+      "title": "Valid Parenthesis String",
+      "summary": "Track the range [lo, hi] of possible open counts",
+      "level": "Intermediate",
+      "lc": 678
+    },
+    {
+      "id": "max-subarray-greedy",
+      "title": "Maximum Subarray (greedy view)",
+      "summary": "Drop the running sum whenever it goes negative",
+      "level": "Intermediate",
+      "lc": 53
+    }
   ]
 };
