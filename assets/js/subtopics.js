@@ -2932,5 +2932,130 @@ window.SUBTOPICS = {
       "level": "Advanced",
       "lc": 25
     }
+  ],
+  "dsa-trees": [
+    {
+      "id": "invert-binary-tree",
+      "title": "Invert Binary Tree",
+      "summary": "Swap left and right at every node",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 226
+    },
+    {
+      "id": "max-depth-binary-tree",
+      "title": "Maximum Depth of Binary Tree",
+      "summary": "1 + max(depth(left), depth(right))",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 104
+    },
+    {
+      "id": "diameter-binary-tree",
+      "title": "Diameter of Binary Tree",
+      "summary": "At each node, left height + right height; return height to parent",
+      "level": "Beginner",
+      "lc": 543
+    },
+    {
+      "id": "balanced-binary-tree",
+      "title": "Balanced Binary Tree",
+      "summary": "Return -1 as soon as any subtree is unbalanced",
+      "level": "Beginner",
+      "lc": 110
+    },
+    {
+      "id": "same-tree",
+      "title": "Same Tree",
+      "summary": "Both null, or same value and same subtrees",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 100
+    },
+    {
+      "id": "subtree-of-another-tree",
+      "title": "Subtree of Another Tree",
+      "summary": "At every node of root, check sameTree with subRoot",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 572
+    },
+    {
+      "id": "lca-bst",
+      "title": "Lowest Common Ancestor of a BST",
+      "summary": "Walk down: both smaller go left, both bigger go right, else here",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 235
+    },
+    {
+      "id": "level-order-traversal",
+      "title": "Binary Tree Level Order Traversal",
+      "summary": "BFS with a queue, process one level size at a time",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 102
+    },
+    {
+      "id": "right-side-view",
+      "title": "Binary Tree Right Side View",
+      "summary": "Last node of each BFS level",
+      "level": "Intermediate",
+      "lc": 199
+    },
+    {
+      "id": "count-good-nodes",
+      "title": "Count Good Nodes in Binary Tree",
+      "summary": "DFS carrying the max value on the path so far",
+      "level": "Intermediate",
+      "lc": 1448
+    },
+    {
+      "id": "validate-bst",
+      "title": "Validate Binary Search Tree",
+      "summary": "Pass (low, high) bounds down the recursion",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 98
+    },
+    {
+      "id": "kth-smallest-bst",
+      "title": "Kth Smallest Element in a BST",
+      "summary": "In-order traversal, stop at the k-th node",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 230
+    },
+    {
+      "id": "build-tree-preorder-inorder",
+      "title": "Construct Binary Tree from Preorder and Inorder",
+      "summary": "Preorder gives the root, inorder splits left and right",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 105
+    },
+    {
+      "id": "binary-tree-max-path-sum",
+      "title": "Binary Tree Maximum Path Sum",
+      "summary": "Return best one-sided gain; record best two-sided path",
+      "level": "Advanced",
+      "blind75": true,
+      "lc": 124
+    },
+    {
+      "id": "serialize-deserialize-tree",
+      "title": "Serialize and Deserialize Binary Tree",
+      "summary": "Preorder with null markers, rebuild by reading tokens in the same order",
+      "level": "Advanced",
+      "blind75": true,
+      "lc": 297
+    },
+    {
+      "id": "zigzag-level-order",
+      "title": "Binary Tree Zigzag Level Order Traversal",
+      "summary": "BFS, reverse every other level",
+      "level": "Intermediate",
+      "lc": 103
+    }
   ]
 };
