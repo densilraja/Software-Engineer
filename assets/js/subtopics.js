@@ -2847,5 +2847,90 @@ window.SUBTOPICS = {
       "level": "Intermediate",
       "lc": 34
     }
+  ],
+  "dsa-linked-list": [
+    {
+      "id": "reverse-linked-list",
+      "title": "Reverse Linked List",
+      "summary": "prev / cur / next pointer swap in one pass",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 206
+    },
+    {
+      "id": "merge-two-sorted-lists",
+      "title": "Merge Two Sorted Lists",
+      "summary": "Dummy head, attach the smaller node each step",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 21
+    },
+    {
+      "id": "linked-list-cycle",
+      "title": "Linked List Cycle",
+      "summary": "Floyd's tortoise and hare: they meet only if there is a cycle",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 141
+    },
+    {
+      "id": "reorder-list",
+      "title": "Reorder List",
+      "summary": "Find middle, reverse second half, weave the halves",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 143
+    },
+    {
+      "id": "remove-nth-from-end",
+      "title": "Remove Nth Node From End of List",
+      "summary": "Move fast n+1 ahead from a dummy, then move both",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 19
+    },
+    {
+      "id": "copy-list-random-pointer",
+      "title": "Copy List with Random Pointer",
+      "summary": "HashMap old → new, then wire next and random",
+      "level": "Intermediate",
+      "lc": 138
+    },
+    {
+      "id": "add-two-numbers",
+      "title": "Add Two Numbers",
+      "summary": "Digit-by-digit addition with a carry",
+      "level": "Intermediate",
+      "lc": 2
+    },
+    {
+      "id": "find-duplicate-number",
+      "title": "Find the Duplicate Number",
+      "summary": "Treat values as next pointers and run Floyd's cycle detection",
+      "level": "Intermediate",
+      "lc": 287
+    },
+    {
+      "id": "lru-cache",
+      "title": "LRU Cache",
+      "summary": "HashMap + doubly linked list: O(1) get, put and evict",
+      "level": "Intermediate",
+      "lc": 146
+    },
+    {
+      "id": "merge-k-sorted-lists",
+      "title": "Merge K Sorted Lists",
+      "summary": "Min-heap of list heads, pop smallest and push its next",
+      "level": "Advanced",
+      "blind75": true,
+      "lc": 23
+    },
+    {
+      "id": "reverse-nodes-k-group",
+      "title": "Reverse Nodes in k-Group",
+      "summary": "Check k nodes exist, reverse them, reconnect, repeat",
+      "level": "Advanced",
+      "lc": 25
+    }
   ]
 };
