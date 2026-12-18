@@ -47,6 +47,8 @@ const MODULE_ORDER = [
   { id: "ansible",        color: "#c94a5a", accent: "rose",     level: "Intermediate" },
   { id: "redis",          color: "#d1495b", accent: "rose",     level: "Intermediate" },
   { id: "kafka",          color: "#3d7ea6", accent: "sky",      level: "Advanced" },
+  { id: "rabbitmq",       color: "#c2603d", accent: "peach",    level: "Intermediate" },
+  { id: "elasticsearch",  color: "#2f8f8a", accent: "mint",     level: "Intermediate" },
   { id: "rate-limiting",  color: "#5b9a3c", accent: "sage",     level: "Intermediate" },
   { id: "security",       color: "#c0392b", accent: "rose",     level: "Intermediate" },
   { id: "logging",        color: "#e67e22", accent: "peach",    level: "Intermediate" },
@@ -215,7 +217,7 @@ function domainMetrics(topicId, categoryId, stepIdx, totalSteps, step, nodesCoun
   const status = isErr ? "bad" : isWarn ? "warn" : isOk ? "ok" : "neutral";
   const statusText = isErr ? "Error / Alert" : isWarn ? "Degraded" : isOk ? "Healthy" : "Active";
 
-  if (["hld", "aws", "microservices", "rate-limiting", "redis", "kafka", "cn", "api-design", "security"].includes(topicId)) {
+  if (["hld", "aws", "microservices", "rate-limiting", "redis", "kafka", "rabbitmq", "elasticsearch", "spring-cloud", "cn", "api-design", "security"].includes(topicId)) {
     const rps = isErr ? "32,000" : isWarn ? "18,400" : isOk ? "12,000" : `${(stepIdx + 1) * 2},400`;
     const lat = isErr ? "2,400 ms" : isWarn ? "380 ms" : isOk ? "18 ms" : `${24 + stepIdx * 7} ms`;
     const err = isErr ? "34%" : isWarn ? "4.2%" : "0.0%";

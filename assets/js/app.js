@@ -1109,7 +1109,7 @@
     { label: "2. CS & Databases", ids: ["dbms", "nosql", "os", "cn"] },
     { label: "3. Daily Tools & Process", ids: ["git", "linux", "sdlc", "cicd"] },
     { label: "4. Design & APIs", ids: ["lld", "api-design", "hld", "microservices", "spring-cloud"] },
-    { label: "5. Cloud, Scale & Security", ids: ["docker", "aws", "redis", "kafka", "rate-limiting", "security", "kubernetes", "terraform", "ansible"] },
+    { label: "5. Cloud, Scale & Security", ids: ["docker", "aws", "redis", "kafka", "rabbitmq", "elasticsearch", "rate-limiting", "security", "kubernetes", "terraform", "ansible"] },
     { label: "6. Observe & Interview", ids: ["logging", "prometheus", "grafana", "interview-prep"] }
   ];
 

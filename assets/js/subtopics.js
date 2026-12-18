@@ -2126,5 +2126,81 @@ window.SUBTOPICS = {
       "summary": "Handle blips, slow calls, partner limits and thread isolation",
       "level": "Advanced"
     }
+  ],
+  "rabbitmq": [
+    {
+      "id": "architecture-exchanges",
+      "title": "Architecture and Exchanges",
+      "summary": "Producer, exchange, binding, queue, consumer; direct, fanout, topic and headers exchanges",
+      "level": "Beginner"
+    },
+    {
+      "id": "queues-acks-prefetch",
+      "title": "Queues, Acks and Prefetch",
+      "summary": "Durable queues, persistent messages, manual acks, nack, requeue and prefetch",
+      "level": "Intermediate"
+    },
+    {
+      "id": "dead-letter-retry",
+      "title": "Dead Letters and Retries",
+      "summary": "DLX, TTL retry queues, poison messages and parking lots",
+      "level": "Intermediate"
+    },
+    {
+      "id": "spring-amqp",
+      "title": "Spring AMQP",
+      "summary": "RabbitTemplate, @RabbitListener, JSON converters, retry and publisher confirms",
+      "level": "Intermediate"
+    },
+    {
+      "id": "rabbitmq-vs-kafka",
+      "title": "RabbitMQ vs Kafka",
+      "summary": "Smart broker vs log, ordering, replay, throughput and when to pick each",
+      "level": "Intermediate"
+    },
+    {
+      "id": "commands",
+      "title": "RabbitMQ Commands",
+      "summary": "Docker setup, rabbitmqctl, rabbitmqadmin and management API",
+      "level": "Beginner"
+    }
+  ],
+  "elasticsearch": [
+    {
+      "id": "inverted-index",
+      "title": "Inverted Index and Relevance",
+      "summary": "Terms to documents, BM25 scoring and why search beats LIKE",
+      "level": "Beginner"
+    },
+    {
+      "id": "mappings-analyzers",
+      "title": "Mappings and Analyzers",
+      "summary": "text vs keyword, tokenizers, filters, english analyzer and explicit mappings",
+      "level": "Intermediate"
+    },
+    {
+      "id": "query-dsl",
+      "title": "Query DSL",
+      "summary": "match, term, bool, range, filters vs queries, aggregations and pagination",
+      "level": "Intermediate"
+    },
+    {
+      "id": "spring-data-elasticsearch",
+      "title": "Spring Data Elasticsearch",
+      "summary": "@Document entities, repositories, native queries and syncing from the database",
+      "level": "Intermediate"
+    },
+    {
+      "id": "shards-replicas",
+      "title": "Shards and Replicas",
+      "summary": "Primary and replica shards, routing, cluster health and sizing",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "Elasticsearch Commands",
+      "summary": "Docker setup, index, search, _cat APIs, reindex and aliases",
+      "level": "Beginner"
+    }
   ]
 };

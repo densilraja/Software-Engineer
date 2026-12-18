@@ -41,6 +41,8 @@ window.TOPICS = [
 
   { id: "redis", title: "Redis", category: "backend", note: "notes/backend/redis.md", tags: ["Cache", "Data types", "Persistence"], summary: "Data structures, caching patterns, eviction, persistence, replication and cluster." },
   { id: "kafka", title: "Apache Kafka", category: "backend", note: "notes/backend/kafka.md", tags: ["Topics", "Partitions", "Consumer groups"], summary: "Brokers, topics, partitions, consumer groups, delivery guarantees and replication." },
+  { id: "rabbitmq", title: "RabbitMQ", category: "backend", note: "notes/backend/rabbitmq.md", tags: ["Exchanges", "Queues", "Acks", "DLQ"], summary: "Exchanges, bindings, queues, acks and prefetch, dead letters and retries, Spring AMQP, and when to pick RabbitMQ over Kafka." },
+  { id: "elasticsearch", title: "Elasticsearch", category: "backend", note: "notes/backend/elasticsearch.md", tags: ["Inverted index", "Query DSL", "Shards"], summary: "Inverted index, mappings and analyzers, Query DSL, Spring Data Elasticsearch, and shards and replicas." },
   { id: "rate-limiting", title: "Rate Limiting", category: "backend", note: "notes/backend/rate-limiting.md", tags: ["Token bucket", "Sliding window"], summary: "Algorithms, distributed rate limiting with Redis and where to enforce limits." },
   { id: "security", title: "Security", category: "backend", note: "notes/backend/security.md", tags: ["JWT", "OAuth2", "OWASP", "Spring Security"], summary: "AuthN vs AuthZ, sessions vs tokens, JWT, OAuth2/OIDC, Spring Security, OWASP Top 10, TLS, CORS and secrets." },
 
