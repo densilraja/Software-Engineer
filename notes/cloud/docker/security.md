@@ -38,6 +38,31 @@ Inject at runtime: Docker/Swarm secrets, Kubernetes Secrets (encrypted at rest, 
 ## Runtime defence
 seccomp/AppArmor profiles, rootless Docker/Podman, user namespaces, Falco for suspicious behaviour detection, sandboxed runtimes (gVisor, Kata) for untrusted workloads.
 
+## Security commands
+```bash
+# scan images for known CVEs
+docker scout cves orders:1.4.2
+trivy image --severity HIGH,CRITICAL ghcr.io/acme/orders:1.4.2
+
+# run hardened
+docker run -d --name orders \
+  --user 10001:10001 --read-only --tmpfs /tmp \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  --memory 512m --cpus 1 --pids-limit 200 \
+  -p 8080:8080 orders:1.4.2
+
+docker inspect orders --format '{{.Config.User}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}}'
+docker exec orders id                       # verify not root
+
+# secrets at build time without leaving them in layers
+docker build --secret id=npmrc,src=$HOME/.npmrc -t web:1.0 .
+#   Dockerfile: RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
+
+# sign & verify images (Sigstore cosign)
+cosign sign ghcr.io/acme/orders@sha256:4f9a…
+cosign verify ghcr.io/acme/orders@sha256:4f9a… --certificate-identity-regexp '.*' --certificate-oidc-issuer-regexp '.*'
+```
+
 ## Interview questions
 <details><summary>Why shouldn't containers run as root?</summary>If an attacker escapes the container or exploits a kernel bug, root inside often maps to root on the host; non-root limits the damage.</details>
 <details><summary>Why is mounting the Docker socket dangerous?</summary>Anyone with access can start privileged containers and mount the host filesystem, i.e. full host control.</details>

@@ -58,6 +58,26 @@ Keeps the build context small and secrets out of images.
 - Non-root user, no secrets in `ENV`/`ARG` (use BuildKit `--secret` for build-time secrets).
 - Lint with **hadolint**.
 
+## Build commands
+```bash
+docker build -t orders:1.4.2 .                          # context = current folder
+docker build -f docker/Dockerfile.prod -t orders:prod .  # different Dockerfile
+docker build --build-arg APP_VERSION=1.4.2 -t orders:1.4.2 .
+docker build --no-cache -t orders:1.4.2 .               # ignore layer cache
+docker build --target build -t orders:build .            # stop at a named stage
+docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/acme/orders:1.4.2 --push .
+docker run --rm orders:1.4.2 java -version              # override CMD
+docker run --rm --entrypoint sh -it orders:1.4.2        # override ENTRYPOINT to debug
+```
+**.dockerignore** keeps the build context small and secrets out:
+```
+target/
+.git/
+.idea/
+*.log
+.env
+```
+
 ## Interview questions
 <details><summary>ENTRYPOINT vs CMD?</summary>ENTRYPOINT defines the executable that always runs; CMD supplies default arguments (or the command if no ENTRYPOINT) that users can override at docker run.</details>
 <details><summary>COPY vs ADD?</summary>COPY just copies local files; ADD can also fetch URLs and extract archives. Prefer COPY for clarity.</details>

@@ -45,6 +45,21 @@ Docker CLI → dockerd → **containerd** → **runc** (OCI runtime) creates the
 - Containers: microservices, CI jobs, consistent dev environments, high density.
 - VMs: strong multi-tenant isolation, different OS kernels, legacy apps. Often both: containers on VMs (EKS nodes). MicroVMs (Firecracker) blend the two for Lambda/Fargate.
 
+## Try it yourself
+```bash
+docker version                          # client + server (daemon) versions
+docker info                             # storage driver, cgroup version, number of containers
+docker run --rm hello-world             # pull, create, run, remove
+docker run -it --rm alpine:3.20 sh      # interactive shell in a tiny Linux userland
+  cat /etc/os-release; ps aux; exit
+docker run -d --name web -p 8081:80 nginx:1.27
+docker stats --no-stream                # live CPU / memory per container
+ps aux | grep nginx                     # on Linux hosts the container is a normal host process
+docker inspect web --format '{{.State.Pid}}'
+sudo ls /proc/$(docker inspect web --format '{{.State.Pid}}')/ns   # its namespaces
+docker rm -f web
+```
+
 ## Interview questions
 <details><summary>Why do containers start faster than VMs?</summary>No OS boot: the runtime just creates namespaces and cgroups and starts a process on the already-running kernel.</details>
 <details><summary>What are namespaces and cgroups?</summary>Namespaces control what a process can see (PIDs, network, mounts); cgroups control how much it can use (CPU, memory, I/O).</details>

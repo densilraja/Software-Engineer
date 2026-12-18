@@ -46,6 +46,36 @@ ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
 - **Buildpacks**: `./mvnw spring-boot:build-image` (Paketo) creates optimised, layered images without a Dockerfile.
 - **Jib**: builds Java images without Docker daemon, layering dependencies/classes automatically.
 
+## Full Spring Boot multi-stage example and commands
+```dockerfile
+# syntax=docker/dockerfile:1
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /src
+COPY pom.xml .
+RUN --mount=type=cache,target=/root/.m2 mvn -q dependency:go-offline
+COPY src ./src
+RUN --mount=type=cache,target=/root/.m2 mvn -q package -DskipTests \
+ && java -Djarmode=tools -jar target/*.jar extract --layers --launcher --destination /extracted
+
+FROM eclipse-temurin:21-jre-alpine
+RUN addgroup -S app && adduser -S app -G app
+WORKDIR /app
+COPY --from=build /extracted/dependencies/ ./
+COPY --from=build /extracted/spring-boot-loader/ ./
+COPY --from=build /extracted/snapshot-dependencies/ ./
+COPY --from=build /extracted/application/ ./
+USER app
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "org.springframework.boot.loader.launch.JarLauncher"]
+```
+```bash
+DOCKER_BUILDKIT=1 docker build -t orders:1.4.2 .
+docker images orders                       # compare: ~200 MB vs ~700 MB single-stage
+docker build --target build -t orders:build .   # just the build stage (e.g. run tests)
+docker run --rm orders:build mvn -q test
+./mvnw spring-boot:build-image -Dspring-boot.build-image.imageName=orders:1.4.2   # Buildpacks alternative, no Dockerfile
+```
+
 ## Interview questions
 <details><summary>Why use multi-stage builds?</summary>To keep build tools and intermediate files out of the final image, making it smaller, faster to ship and more secure.</details>
 <details><summary>How do layered jars help?</summary>Dependencies, loader and application classes go into separate layers, so a code change only produces a small new layer.</details>

@@ -179,7 +179,9 @@ window.SUBTOPICS = {
     { id: "stash-cherry-pick", title: "Stash, Cherry-pick & Bisect", summary: "Handy tools for everyday problems" },
     { id: "remotes", title: "Remotes: fetch, pull, push", summary: "origin, tracking branches and force-push safety" },
     { id: "workflows", title: "Branching Strategies", summary: "GitHub Flow, Git Flow, trunk-based development" },
-    { id: "pull-requests", title: "Pull Requests & Hooks", summary: "PR flow, branch protection, hooks, tags and releases" }
+    { id: "pull-requests", title: "Pull Requests & Hooks", summary: "PR flow, branch protection, hooks, tags and releases" },
+    { id: "commands", title: "Git Commands Cheat Sheet", summary: "Setup, daily workflow, branching, history, undo, stash, tags and remotes in one page." },
+    { id: "github", title: "GitHub & GitHub CLI", summary: "Fork, clone, PRs, reviews, issues, releases, Actions and secrets with the gh CLI." }
   ],
   cicd: [
     { id: "pipeline-stages", title: "Pipeline Stages", summary: "CI vs continuous delivery vs deployment, stage by stage" },
@@ -201,7 +203,8 @@ window.SUBTOPICS = {
     { id: "networking", title: "Docker Networking", summary: "bridge, host, overlay, port publishing, DNS" },
     { id: "volumes", title: "Volumes & Storage", summary: "Bind mounts, named volumes, tmpfs" },
     { id: "compose", title: "Docker Compose", summary: "Multi-container apps for local development" },
-    { id: "security", title: "Container Security", summary: "Non-root users, scanning, secrets, minimal images" }
+    { id: "security", title: "Container Security", summary: "Non-root users, scanning, secrets, minimal images" },
+    { id: "commands", title: "Docker Commands Cheat Sheet", summary: "Every everyday Docker and Compose command in one place: images, containers, logs, exec, networks, volumes, cleanup." }
   ],
   kubernetes: [
     { id: "architecture", title: "Cluster Architecture", summary: "Control plane (API server, etcd, scheduler, controllers) and worker nodes (kubelet, kube-proxy, runtime)." },

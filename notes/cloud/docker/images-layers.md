@@ -39,6 +39,22 @@ ghcr.io/acme/orders:1.4.2@sha256:9f86d0…
 ## Keeping images small
 Slim/distroless base images, multi-stage builds, `.dockerignore`, combine package install and cleanup in one `RUN`, don't bake in build tools.
 
+## Image commands
+```bash
+docker pull eclipse-temurin:21-jre                  # download from Docker Hub
+docker images                                       # list local images (docker image ls)
+docker image inspect eclipse-temurin:21-jre --format '{{.Os}}/{{.Architecture}} {{.Size}}'
+docker history --no-trunc orders:1.4.2              # layer by layer
+docker tag orders:1.4.2 ghcr.io/acme/orders:1.4.2   # add another name (no copy)
+docker login ghcr.io -u <user>                       # use a token, not a password
+docker push ghcr.io/acme/orders:1.4.2
+docker pull ghcr.io/acme/orders@sha256:4f9a…         # pin by digest (immutable)
+docker save orders:1.4.2 -o orders.tar && docker load -i orders.tar   # move without a registry
+docker image prune -a                                # delete unused images
+docker system df                                     # disk used by images/containers/volumes/cache
+docker buildx imagetools inspect ghcr.io/acme/orders:1.4.2   # multi-arch manifest
+```
+
 ## Interview questions
 <details><summary>Why does instruction order in a Dockerfile matter?</summary>Each instruction creates a cached layer; a change invalidates all later layers, so stable steps (dependencies) should come before frequently changing ones (source code).</details>
 <details><summary>Image vs container?</summary>An image is a read-only template of layers; a container is a running instance with an extra writable layer and its own process.</details>
