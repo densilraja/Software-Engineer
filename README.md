@@ -10,7 +10,9 @@ Every topic page has two parts:
 
 Progress ("mark as done"), search across all notes and a light/dark theme are built in.
 
-**246 subtopic pages.** Every topic is split into focused subtopics (Java → overloading, overriding, each OOP pillar, shallow vs deep copy…; AWS → EC2, S3, RDS, VPC, ALB, Auto Scaling…), and **each subtopic has its own notes and its own animation**. Open a topic, then pick a subtopic from its list (`topic.html?t=java&s=overriding`).
+**272 subtopic pages.** Every topic is split into focused subtopics (Java → overloading, overriding, each OOP pillar, shallow vs deep copy…; AWS → EC2, S3, RDS, VPC, ALB, Auto Scaling…), and **each subtopic has its own notes and its own animation**. Open a topic, then pick a subtopic from its list (`topic.html?t=java&s=overriding`).
+
+**Hands-on everywhere:** runnable Java and Spring Boot code, Docker/Git/GitHub/Maven commands, SQL practice queries (plus 30 interview queries), AWS console + CLI creation steps for every service, and a `commands` cheat-sheet page for every tool topic (kubectl/helm, terraform, ansible, redis-cli, kafka CLI, promtool, Grafana API, AWS CLI, Linux, networking, CI/CD).
 
 ## 📚 Topics
 
@@ -29,13 +31,14 @@ Progress ("mark as done"), search across all notes and a light/dark theme are bu
 ### Subtopics per topic
 | Topic | Pages | Topic | Pages | Topic | Pages |
 |---|---|---|---|---|---|
-| Java | 29 | AWS | 18 | LLD | 17 |
-| Kubernetes | 13 | Spring Boot | 14 | OS | 11 |
-| CN | 11 | DBMS & SQL | 19 | HLD | 11 |
-| Microservices | 11 | Kafka | 10 | Git | 9 |
-| CI/CD | 9 | Docker | 9 | Redis | 9 |
-| SDLC | 8 | Terraform | 8 | Ansible | 8 |
-| Prometheus | 8 | Rate Limiting | 7 | Grafana | 7 |
+| Java | 30 | AWS | 19 | LLD | 17 |
+| Kubernetes | 14 | Spring Boot | 15 | OS | 12 |
+| CN | 12 | DBMS & SQL | 20 | HLD | 11 |
+| Microservices | 11 | Kafka | 11 | Git | 11 |
+| CI/CD | 10 | Docker | 10 | Redis | 10 |
+| SDLC | 8 | Terraform | 9 | Ansible | 9 |
+| Prometheus | 9 | Rate Limiting | 8 | Grafana | 8 |
+| Maven | 8 | | | | |
 
 The full list with one-line summaries lives in [`assets/js/subtopics.js`](assets/js/subtopics.js); every subtopic's notes are readable on GitHub under `notes/<category>/<topic>/`.
 
