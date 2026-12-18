@@ -17,7 +17,7 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Super POM** → **Effective POM** (`default dirs, Central repo`): Every POM inherits Maven's super POM.
 2. **spring-boot-starter-parent** → **Effective POM** (`dependency & plugin versions`): The parent adds managed versions and plugin setup.
@@ -37,6 +37,44 @@ mvn wrapper:wrapper -Dmaven=3.9.9      # add/upgrade the wrapper
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Standard layout
+
+```
+orders/
+├── pom.xml
+├── mvnw, mvnw.cmd, .mvn/wrapper/       # Maven wrapper: pins the Maven version
+├── src/
+│   ├── main/
+│   │   ├── java/com/acme/orders/...    # production code
+│   │   └── resources/application.yml   # copied to classpath
+│   └── test/
+│       ├── java/com/acme/orders/...    # tests
+│       └── resources/
+└── target/                              # build output (never commit)
+    ├── classes/  test-classes/
+    └── orders-1.5.0.jar
+```
+
+### Coordinates (GAV)
+
+```xml
+<groupId>com.acme</groupId>          <!-- organisation / reverse domain -->
+<artifactId>orders</artifactId>      <!-- project name -->
+<version>1.5.0-SNAPSHOT</version>    <!-- SNAPSHOT = in development -->
+<packaging>jar</packaging>           <!-- jar (default), war, pom -->
+```
+Stored in a repository as `com/acme/orders/1.5.0/orders-1.5.0.jar`.
+
+### Super POM & effective POM
+
+Every POM implicitly inherits from Maven's **super POM** (default directories, Maven Central, default plugin versions). See the final merged result:
+```bash
+./mvnw help:effective-pom > effective.xml
+./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout
+```
 
 ## Real project use
 

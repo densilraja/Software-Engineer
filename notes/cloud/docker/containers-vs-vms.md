@@ -17,7 +17,7 @@ A VM is like renting a whole independent bungalow with its own water tank and ge
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **docker CLI** → **dockerd** (`POST /containers/create`): The CLI talks to the Docker daemon's API.
 2. **dockerd** → **containerd** (`pull image, create task`): Containerd manages images and container lifecycles.
@@ -35,6 +35,44 @@ cat /sys/fs/cgroup/…/memory.max
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Side by side
+
+```text
+VMs                                   Containers
+┌──────┐┌──────┐┌──────┐               ┌──────┐┌──────┐┌──────┐
+│ App  ││ App  ││ App  │               │ App  ││ App  ││ App  │
+│ Libs ││ Libs ││ Libs │               │ Libs ││ Libs ││ Libs │
+│GuestOS│GuestOS│GuestOS│              └──────┘└──────┘└──────┘
+└──────┘└──────┘└──────┘               container runtime (containerd/runc)
+      hypervisor                        host OS kernel (shared)
+      hardware                          hardware
+```
+| | VM | Container |
+|---|---|---|
+| Isolation | Strong (separate kernel) | Process-level (shared kernel) |
+| Size | GBs | MBs |
+| Boot | Seconds–minutes | Milliseconds |
+| Density | Tens per host | Hundreds per host |
+| OS | Any guest OS | Same kernel family as host (Linux containers need Linux kernel) |
+
+### Try it yourself
+
+```bash
+docker version                          # client + server (daemon) versions
+docker info                             # storage driver, cgroup version, number of containers
+docker run --rm hello-world             # pull, create, run, remove
+docker run -it --rm alpine:3.20 sh      # interactive shell in a tiny Linux userland
+  cat /etc/os-release; ps aux; exit
+docker run -d --name web -p 8081:80 nginx:1.27
+docker stats --no-stream                # live CPU / memory per container
+ps aux | grep nginx                     # on Linux hosts the container is a normal host process
+docker inspect web --format '{{.State.Pid}}'
+sudo ls /proc/$(docker inspect web --format '{{.State.Pid}}')/ns   # its namespaces
+docker rm -f web
+```
 
 ## Real project use
 

@@ -71,7 +71,7 @@ FLOWS["nosql/cassandra"] = {
           ],
           "label": "append + RAM",
           "kind": "ok",
-          "note": "Sequential CommitLog write + Memtable update — acked immediately!"
+          "note": "Sequential CommitLog write + Memtable update, acked immediately!"
         },
         {
           "from": "mt",

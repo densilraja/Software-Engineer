@@ -17,7 +17,7 @@ HTTP is the polite rulebook between a customer (browser) and a waiter (server). 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Browser** → **TCP conn 1** (`GET /a.css`): One request in flight per connection.
 2. **TCP conn 1** → **Server** (`GET /a.css`): The server is slow on a.css.
@@ -39,6 +39,19 @@ Content-Length: 41
 ```
 
 **Expected output:** HTTP/1.1 200 OK (with JSON body or expected status header)
+
+## Hands-on: more code and commands
+
+### A request and response
+
+```http
+HTTP/1.1 201 Created
+Location: /api/orders/9002
+Content-Type: application/json
+Cache-Control: no-store
+
+{"id":9002,"status":"PLACED"}
+```
 
 ## Real project use
 

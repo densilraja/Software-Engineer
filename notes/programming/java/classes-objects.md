@@ -17,7 +17,7 @@ A class is a house blueprint drawn by an architect. An object is the actual hous
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **main()** → **BankAccount.class** (`new BankAccount(…)`): The JVM loads the class once.
 2. **BankAccount.class** → **BankAccount #1** (`allocate + defaults`): Memory for one object is allocated on the heap.
@@ -38,6 +38,38 @@ System.out.println(a.getBalance());             // 600, because a and c share th
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Defining a class
+
+```java
+public class BankAccount {
+    // state (fields / instance variables)
+    private final String accountNo;
+    private double balance;
+
+    // constructor: runs once when the object is created
+    public BankAccount(String accountNo, double opening) {
+        this.accountNo = accountNo;
+        this.balance = opening;
+    }
+
+    // behaviour (methods)
+    public void deposit(double amount) { balance += amount; }
+    public double getBalance() { return balance; }
+}
+```
+
+### Java passes references by value
+
+```java
+void reset(BankAccount acc) {
+    acc.deposit(-acc.getBalance()); // changes the shared object: visible to the caller
+    acc = new BankAccount("X", 0);  // only changes the local copy of the reference
+}
+```
+Java is **always pass-by-value**; for objects the value passed is the reference.
 
 ## Real project use
 

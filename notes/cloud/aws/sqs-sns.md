@@ -17,7 +17,7 @@ Think of it like the order clip rail at a busy restaurant kitchen. Waiters clip 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Order service** → **SNS topic** (`Publish OrderPlaced #9002`): The order service doesn't know who listens.
 2. **SNS topic** → **payment-queue, email-queue, inventory-queue** (`copy to each subscription`): Each queue gets its own copy of the message.
@@ -39,6 +39,65 @@ class BillingListener {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### SQS: queue
+
+| | Standard | FIFO |
+|---|---|---|
+| Throughput | Nearly unlimited | 300 msg/s (3,000 batched, more with high-throughput mode) |
+| Ordering | Best effort | Strict per **message group id** |
+| Delivery | **At least once** (duplicates possible) | Exactly-once processing within dedup window |
+
+Lifecycle of a message:
+```text
+SendMessage → visible → ReceiveMessage (now invisible for VisibilityTimeout)
+           → consumer processes → DeleteMessage ✅
+           → crash / timeout → visible again → retried
+           → after maxReceiveCount → Dead-Letter Queue (DLQ)
+```
+- **Long polling** (`WaitTimeSeconds=20`) reduces empty receives and cost.
+- Retention 1 min – 14 days, message up to 256 KB (use S3 for bigger payloads).
+
+```java
+@SqsListener("orders-queue")          // Spring Cloud AWS
+public void onOrder(OrderPlaced e) {
+  if (processed.contains(e.id())) return;   // idempotent consumer
+  shipping.create(e);
+}
+```
+
+### SNS topic fanning out to SQS queues
+
+**Console steps**
+1. SQS → **Create queue** → Standard → `orders-billing` → visibility timeout 60 s → **Dead-letter queue**: create `orders-billing-dlq`, max receives 5.
+2. Repeat for `orders-shipping`.
+3. SNS → **Create topic** → Standard → `order-events`.
+4. Topic → **Create subscription** → protocol *Amazon SQS* → select each queue. Enable *raw message delivery*.
+5. The console offers to add the queue access policy that allows SNS to send. Accept it.
+6. Topic → **Publish message** → check that both queues receive it (Send and receive messages → *Poll*).
+
+**AWS CLI**
+```bash
+DLQ=$(aws sqs create-queue --queue-name orders-billing-dlq --query QueueUrl --output text)
+DLQ_ARN=$(aws sqs get-queue-attributes --queue-url $DLQ --attribute-names QueueArn --query Attributes.QueueArn --output text)
+Q=$(aws sqs create-queue --queue-name orders-billing --attributes '{
+  "VisibilityTimeout":"60",
+  "RedrivePolicy":"{\"deadLetterTargetArn\":\"'$DLQ_ARN'\",\"maxReceiveCount\":\"5\"}"}' --query QueueUrl --output text)
+
+TOPIC=$(aws sns create-topic --name order-events --query TopicArn --output text)
+aws sns subscribe --topic-arn $TOPIC --protocol sqs \
+  --notification-endpoint arn:aws:sqs:ap-south-1:123456789012:orders-billing \
+  --attributes RawMessageDelivery=true
+# (also set the queue policy allowing sns.amazonaws.com with aws:SourceArn = $TOPIC)
+
+aws sns publish --topic-arn $TOPIC --message '{"orderId":1001,"amount":499}'
+aws sqs receive-message --queue-url $Q --wait-time-seconds 10 --max-number-of-messages 10
+aws sqs delete-message --queue-url $Q --receipt-handle "<handle>"
+```
+
+**Spring Boot consumer (Spring Cloud AWS 3)**
 
 ## Real project use
 

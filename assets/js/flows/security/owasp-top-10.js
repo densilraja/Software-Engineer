@@ -67,7 +67,7 @@ FLOWS["security/owasp-top-10"] = {
           "to": "db",
           "label": "bind ? = literal",
           "kind": "ok",
-          "note": "DB searches for that literal string — 0 rows leaked."
+          "note": "DB searches for that literal string, 0 rows leaked."
         }
       ]
     }

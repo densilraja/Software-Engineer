@@ -8,7 +8,7 @@ Install, pin, update and remove OS packages cleanly across Debian/Ubuntu (apt), 
 
 ## Real-life analogy
 
-Think of the Linux shell like a chef's sharp knife—a few short moves get work done faster than clicking through ten menus.
+Think of the Linux shell like a chef's sharp knife: a few short moves get work done faster than clicking through ten menus.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of the Linux shell like a chef's sharp knife—a few short moves get work 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **apt / apk** → **Repo Index** (`update + fetch`): Downloads signed package metadata and resolves dependencies.
 2. **Repo Index** → **/usr/bin** (`verify & unpack`): Verifies checksum and installs binaries.
@@ -53,7 +53,7 @@ update refreshes the local index of available package versions; without it, inst
 </details>
 
 <details><summary>Explain Package Management in simple words.</summary>
-Install, pin, update and remove OS packages cleanly across Debian/Ubuntu (apt), RHEL/Amazon Linux (dnf/yum) and Alpine (apk). Think of it like this: Think of the Linux shell like a chef's sharp knife—a few short moves get work done faster than clicking through ten menus.
+Install, pin, update and remove OS packages cleanly across Debian/Ubuntu (apt), RHEL/Amazon Linux (dnf/yum) and Alpine (apk). Think of it like this: Think of the Linux shell like a chef's sharp knife, a few short moves get work done faster than clicking through ten menus.
 </details>
 
 <details><summary>When would you use Package Management in a real backend project?</summary>

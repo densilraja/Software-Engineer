@@ -17,7 +17,7 @@ Abstraction is driving a car. You only see the steering wheel, brake, and accele
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **OrderService** → **NotificationSender** (`sender.send(to, msg)`): OrderService only knows the interface.
 2. **NotificationSender** → **EmailSender** (`prod config`): In production an EmailSender is injected.
@@ -37,6 +37,59 @@ class C implements A, B {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Interface
+
+A contract of capabilities. A class can implement **many** interfaces.
+```java
+public interface NotificationSender {
+    void send(String to, String message);              // abstract (implicitly public abstract)
+
+    default void sendAll(List<String> to, String msg) { // default method (Java 8): shared behaviour
+        to.forEach(t -> send(t, msg));
+    }
+
+    static NotificationSender noop() {                   // static helper (Java 8)
+        return (to, msg) -> { };
+    }
+    // private helper methods allowed since Java 9
+}
+
+public class EmailSender implements NotificationSender {
+    @Override public void send(String to, String message) { /* SMTP */ }
+}
+```
+- Fields are implicitly `public static final` (constants).
+- No constructors, no instance state.
+- An interface with exactly one abstract method is a **functional interface** → usable as a lambda.
+
+### Abstract class
+
+A partially built base class: can hold **state**, constructors and both abstract and concrete methods. A class can extend only **one**.
+```java
+public abstract class ReportGenerator {
+    private final Clock clock;                            // state
+    protected ReportGenerator(Clock clock) { this.clock = clock; }
+
+    // Template method: fixed algorithm, variable steps
+    public final byte[] generate(ReportRequest req) {
+        var data = fetchData(req);
+        var body = render(data);
+        return addFooter(body, clock.instant());
+    }
+    protected abstract List<Row> fetchData(ReportRequest req);   // subclasses decide
+    protected abstract byte[] render(List<Row> rows);
+    private byte[] addFooter(byte[] body, Instant at) { … }      // shared
+}
+
+class PdfReport extends ReportGenerator { … }
+class CsvReport extends ReportGenerator { … }
+```
+- Cannot be instantiated (`new ReportGenerator()` ❌), but its constructor runs when a subclass is created.
+- A class with any abstract method must be declared `abstract`.
+- A concrete subclass must implement **all** abstract methods.
 
 ## Real project use
 

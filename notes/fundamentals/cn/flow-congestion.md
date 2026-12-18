@@ -8,7 +8,7 @@ Flow control stops a fast sender from overwhelming a slow receiver (receive wind
 
 ## Real-life analogy
 
-Think of networking like India Post—clear addresses, sealed envelopes, and checkpoints that make sure your message reaches the right house.
+Think of networking like India Post: clear addresses, sealed envelopes, and checkpoints that make sure your message reaches the right house.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of networking like India Post—clear addresses, sealed envelopes, and che
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Sender** → **Receiver** (`cwnd 10 segments`): Slow start begins with ~10 segments in flight.
 2. **Receiver** → **Sender** (`ACKs`): Every ACK grows cwnd, so it doubles each RTT.
@@ -35,6 +35,21 @@ ACKs slide the window forward; rwnd = 0 → sender pauses (zero window probes)
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Flow & Congestion Control.
+
+## Hands-on: more code and commands
+
+### Congestion control (Reno-style)
+
+| Phase | Rule |
+|---|---|
+| **Slow start** | Start cwnd ≈ 10 segments; **double** every RTT (exponential) until `ssthresh` |
+| **Congestion avoidance** | +1 segment per RTT (linear: **additive increase**) |
+| **Loss by 3 dup ACKs** | `ssthresh = cwnd/2`, cwnd = ssthresh (**multiplicative decrease**), fast recovery |
+| **Loss by timeout** | ssthresh = cwnd/2, cwnd = 1 → slow start again |
+
+```text
+cwnd: 10 → 20 → 40 → 80 (ssthresh) → 81 → 82 → … loss → 41 → 42 …   (sawtooth)
+```
 
 ## Real project use
 

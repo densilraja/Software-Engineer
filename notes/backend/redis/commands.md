@@ -8,7 +8,7 @@ Connect with redis-cli and practise every data type, TTLs, monitoring and admin 
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **redis-cli** → **Redis** (`SET product:42 '{…}' EX 300`): Write with a TTL.
 2. **Redis** → **product:42** (`stored`): Stored
@@ -40,6 +40,18 @@ PUBLISH price-updates '{"sku":9}'
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
 
+## Hands-on: more code and commands
+
+### Start & connect
+
+```bash
+docker run -d --name redis -p 6379:6379 redis:7.4
+redis-cli                                   # localhost:6379
+redis-cli -h my-cache.abc.cache.amazonaws.com -p 6379 --tls -a "$REDIS_PASSWORD"
+redis-cli -n 2                              # database 2
+redis-cli PING                              # PONG
+```
+
 ## Real project use
 
 In a **Swiggy or Flipkart app**, Redis sits in front of Postgres to serve trending menus, carts, and sessions in under a millisecond.
@@ -61,7 +73,7 @@ INFO memory for totals, redis-cli --bigkeys and MEMORY USAGE for specific keys, 
 </details>
 
 <details><summary>Explain redis-cli Commands Cheat Sheet in simple words.</summary>
-Connect with redis-cli and practise every data type, TTLs, monitoring and admin commands. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+Connect with redis-cli and practise every data type, TTLs, monitoring and admin commands. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 ## Quick revision
@@ -69,7 +81,7 @@ Connect with redis-cli and practise every data type, TTLs, monitoring and admin 
 - **What it is:** Connect with redis-cli and practise every data type, TTLs, monitoring and admin commands.
 - **Watch out:** Skipping the basics of redis-cli Commands Cheat Sheet and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `SET product:42 '{…}' EX 300` and finishes at `INFO memory; SLOWLOG GET 10`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **redis-cli Commands Cheat Sheet** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

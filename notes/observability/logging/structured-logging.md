@@ -17,7 +17,7 @@ Plain-text logs are messy handwritten diary notes. Structured JSON logs are neat
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Filter** → **Service** (`bind MDC`): Filter attaches traceId to the current thread's MDC.
 2. **Service** → **Logback** (`log event`): Service logs once without manually passing traceId everywhere.
@@ -45,7 +45,7 @@ When a customer says **'my UPI payment went through but my order failed'**, this
 
 ## Common mistakes
 
-- Always call MDC.clear() in a finally block — Tomcat reuses worker threads, so forgetting clear() leaks one user's traceId onto another user's logs!
+- Always call MDC.clear() in a finally block: Tomcat reuses worker threads, so forgetting clear() leaks one user's traceId onto another user's logs!
 - Use parameterized `{}` placeholders, never string concatenation, and NEVER log passwords, JWTs or credit card numbers.
 - Skipping the basics of **Structured Logging (SLF4J & MDC)** and jumping straight into advanced tuning before measuring.
 
@@ -68,11 +68,11 @@ When a customer says 'my UPI payment went through but my order failed', this let
 - **What it is:** Write JSON logs instead of messy free-text strings so Elasticsearch, Kibana and Loki can filter and aggregate fields instantly.
 - Log to stdout as JSON (12-factor app) using logstash-logback-encoder.
 - Put request-scoped metadata (traceId, requestId) in MDC and clear() in finally.
-- Always call MDC.clear() in a finally block — Tomcat reuses worker threads, so forgetting clear() leaks one user's traceId onto another user's logs!
+- Always call MDC.clear() in a finally block: Tomcat reuses worker threads, so forgetting clear() leaks one user's traceId onto another user's logs!
 - Use parameterized `{}` placeholders, never string concatenation, and NEVER log passwords, JWTs or credit card numbers.
 
 ## Related topics
 
-- [Prometheus](#lesson=prometheus) — pull-based metrics scraping, PromQL and Alertmanager
-- [Grafana](#lesson=grafana) — dashboards, variables, Loki logs, Tempo traces and alerting
-- [Spring Boot Actuator](#lesson=spring-boot%2Factuator) — built-in health and metrics endpoints
+- [Prometheus](#lesson=prometheus), pull-based metrics scraping, PromQL and Alertmanager
+- [Grafana](#lesson=grafana), dashboards, variables, Loki logs, Tempo traces and alerting
+- [Spring Boot Actuator](#lesson=spring-boot%2Factuator), built-in health and metrics endpoints

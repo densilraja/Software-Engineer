@@ -75,14 +75,14 @@ FLOWS["rate-limiting/fixed-window"] = {
           "from": "client",
           "to": "w1",
           "label": "100 requests at 12:00:59",
-          "note": "All within the 12:00 window — allowed."
+          "note": "All within the 12:00 window, allowed."
         },
         {
           "from": "client",
           "to": "w2",
           "label": "100 requests at 12:01:00",
           "kind": "warn",
-          "note": "New window, counter starts at 0 — allowed again."
+          "note": "New window, counter starts at 0, allowed again."
         },
         {
           "from": "w2",

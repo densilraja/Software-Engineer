@@ -8,7 +8,7 @@ SQL statements fall into families.
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **DBA / migration** → **SQL engine** (`DDL: CREATE TABLE customer`): DDL defines structure.
 2. **SQL engine** → **Catalog** (`store definition`): The table definition lives in the system catalog.
@@ -33,6 +33,40 @@ FROM / JOIN → WHERE → GROUP BY → HAVING → SELECT (expressions, window fu
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for SQL Commands: DDL, DML, DCL, TCL.
+
+## Hands-on: more code and commands
+
+### Examples
+
+```sql
+-- DDL
+CREATE TABLE customer (
+  id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email      VARCHAR(255) NOT NULL UNIQUE,
+  name       VARCHAR(100) NOT NULL,
+  created_at TIMESTAMP    NOT NULL DEFAULT now()
+);
+ALTER TABLE customer ADD COLUMN phone VARCHAR(20);
+CREATE INDEX idx_customer_name ON customer(name);
+
+-- DML
+INSERT INTO customer (email, name) VALUES ('asha@example.com', 'Asha');
+UPDATE customer SET phone = '+91-90000-00000' WHERE id = 1;
+DELETE FROM customer WHERE created_at < now() - INTERVAL '5 years';
+INSERT INTO stock (sku, qty) VALUES ('sku-9', 5)
+  ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty;    -- upsert (PostgreSQL)
+
+-- DCL
+GRANT SELECT, INSERT, UPDATE ON customer TO orders_app;
+REVOKE DELETE ON customer FROM orders_app;
+
+-- TCL
+BEGIN;
+UPDATE account SET balance = balance - 500 WHERE id = 1;
+SAVEPOINT after_debit;
+UPDATE account SET balance = balance + 500 WHERE id = 2;
+COMMIT;            -- or ROLLBACK / ROLLBACK TO after_debit
+```
 
 ## Real project use
 
@@ -55,7 +89,7 @@ WHERE is evaluated before SELECT in the logical processing order, so the alias d
 </details>
 
 <details><summary>Explain SQL Commands: DDL, DML, DCL, TCL in simple words.</summary>
-SQL statements fall into families. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+SQL statements fall into families. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 ## Quick revision
@@ -63,7 +97,7 @@ SQL statements fall into families. Think of it like this: Think of a cheat sheet
 - **What it is:** SQL statements fall into families.
 - **Watch out:** Skipping the basics of SQL Commands: DDL, DML, DCL, TCL and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `DDL: CREATE TABLE customer` and finishes at `SELECT → DISTINCT → ORDER BY → LIMIT`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **SQL Commands: DDL, DML, DCL, TCL** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

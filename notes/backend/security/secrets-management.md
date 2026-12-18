@@ -17,7 +17,7 @@ Hardcoding a password in Git is like taping your ATM PIN onto the front of your 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **App Pod** → **Secrets Manager** (`auth via IAM`): Pod proves its identity without any static password.
 2. **Secrets Manager** → **App Pod** (`DB password`): Secret is injected into memory/tmpfs and access is audited.
@@ -62,4 +62,4 @@ On every production login, checkout, and admin endpoint, this protects customer 
 - Zero secrets in Git, Docker images, or application logs.
 - Use Vault / AWS Secrets Manager + automatic rotation.
 - Scan repos with gitleaks and rotate immediately on any leak.
-- If a secret is ever pushed to Git, consider it permanently compromised — rotate it immediately (simply deleting it in a later commit leaves it in Git history).
+- If a secret is ever pushed to Git, consider it permanently compromised: rotate it immediately (simply deleting it in a later commit leaves it in Git history).

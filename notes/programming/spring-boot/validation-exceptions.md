@@ -17,7 +17,7 @@ Think of Spring Boot as a smart restaurant manager who wires up the waiters, kit
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **DispatcherServlet** (`{ lines: [{ sku: "A1", qty: 0 }] }`): Qty violates @Min(1).
 2. **DispatcherServlet** → **Validator** (`validate CreateOrder`): @Valid triggers Bean Validation, including nested @Valid lines.
@@ -42,6 +42,52 @@ OrderDto create(@Valid @RequestBody CreateOrder req) { ... }
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Bean Validation
+
+| Annotation | Checks |
+|---|---|
+| `@NotNull` / `@NotBlank` / `@NotEmpty` | Presence |
+| `@Size(min,max)` | Length / collection size |
+| `@Min` `@Max` `@Positive` | Numbers |
+| `@Email` `@Pattern` | Format |
+| `@Past` `@Future` | Dates |
+
+Invalid body → `MethodArgumentNotValidException` (400). For `@PathVariable`/`@RequestParam` put `@Validated` on the class.
+
+Custom rule:
+```java
+@Constraint(validatedBy = PinCodeValidator.class) @Target(FIELD) @Retention(RUNTIME)
+@interface PinCode { String message() default "invalid PIN code"; Class<?>[] groups() default {}; Class<? extends Payload>[] payload() default {}; }
+```
+
+### Central error handling
+
+```java
+@RestControllerAdvice
+class ApiErrors {
+  @ExceptionHandler(OrderNotFound.class)
+  ProblemDetail notFound(OrderNotFound e) {
+    ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    pd.setTitle("Order not found");
+    return pd;
+  }
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  ProblemDetail invalid(MethodArgumentNotValidException e) {
+    ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+    pd.setProperty("errors", e.getFieldErrors().stream()
+        .map(f -> Map.of("field", f.getField(), "message", f.getDefaultMessage())).toList());
+    return pd;
+  }
+}
+```
+Response:
+```json
+{ "type": "about:blank", "title": "Bad Request", "status": 400,
+  "errors": [{ "field": "lines[0].qty", "message": "must be greater than or equal to 1" }] }
+```
 
 ## Real project use
 

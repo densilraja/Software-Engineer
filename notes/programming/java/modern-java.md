@@ -8,7 +8,7 @@ Interviewers expect you to know what changed in the LTS releases (8, 11, 17, 21)
 
 ## Real-life analogy
 
-Think of it like organising a busy Indian kitchen—every jar, label, and tool has one clear job so nobody wastes time or ruins the dish.
+Think of it like organising a busy Indian kitchen: every jar, label, and tool has one clear job so nobody wastes time or ruins the dish.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like organising a busy Indian kitchen—every jar, label, and tool h
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **sealed Payment** (`closed hierarchy`): A sealed interface lists ALL its implementations.
 2. **sealed Payment** → **switch (p)** (`describe(p)`): A switch expression matches on the type and deconstructs the record in one step.
@@ -41,6 +41,56 @@ String describe(Payment p) {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Java 12–17
+
+- **Switch expressions** (14):
+```java
+int days = switch (month) {
+    case FEB -> leap ? 29 : 28;
+    case APR, JUN, SEP, NOV -> 30;
+    default -> 31;
+};
+```
+- **Text blocks** (15):
+```java
+String sql = """
+    SELECT id, total
+    FROM orders
+    WHERE status = 'PAID'
+    """;
+```
+- **Records** (16): immutable data carriers with constructor, accessors, `equals`, `hashCode`, `toString` generated.
+```java
+public record OrderDto(long id, String customer, BigDecimal total) {
+    public OrderDto {                       // compact constructor for validation
+        Objects.requireNonNull(customer);
+    }
+}
+```
+- **Pattern matching for `instanceof`** (16): `if (obj instanceof String s && !s.isBlank()) …`
+- **Sealed classes** (17): restrict who can extend a type.
+```java
+public sealed interface Payment permits Upi, Card, Wallet {}
+public record Upi(String vpa) implements Payment {}
+public record Card(String last4) implements Payment {}
+public record Wallet(String id) implements Payment {}
+```
+- Helpful NullPointerException messages (14), `Stream.toList()` (16), ZGC production-ready (15).
+
+### Java 18–21
+
+- **Virtual threads** (21, Project Loom): cheap JVM-managed threads for blocking I/O.
+```java
+try (var exec = Executors.newVirtualThreadPerTaskExecutor()) {
+    IntStream.range(0, 10_000).forEach(i -> exec.submit(() -> callRemoteApi(i)));
+}
+```
+- **Pattern matching for switch** + **record patterns** (21): exhaustive over sealed types, no `default` needed.
+- **Sequenced collections** (21): `getFirst()`, `getLast()`, `reversed()` on `List`, `Deque`, `LinkedHashSet`, `LinkedHashMap`.
+- Generational ZGC (21), UTF-8 by default (18), simple web server `jwebserver` (18).
 
 ## Real project use
 

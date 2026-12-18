@@ -8,7 +8,7 @@ The hardest microservices decision is where to draw the boundaries.
 
 ## Real-life analogy
 
-Think of microservices like a food court instead of one giant kitchen—each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
+Think of microservices like a food court instead of one giant kitchen: each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of microservices like a food court instead of one giant kitchen—each sta
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Clients** → **Gateway / proxy** (`all requests`): A gateway is placed in front of the monolith first.
 2. **Gateway / proxy** → **Monolith** (`everything`): All features live in one deployable.
@@ -36,6 +36,17 @@ Follow along with the animation above—each numbered step matches one move in t
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Decomposition & Bounded Contexts.
+
+## Hands-on: more code and commands
+
+### Database per service
+
+```text
+order-service    → orders DB      (only it writes/reads directly)
+payment-service  → payments DB
+catalog-service  → catalog DB (+ search index)
+```
+No shared tables: other services use the API or subscribe to events. Joins across services become API composition or replicated read models.
 
 ## Real project use
 

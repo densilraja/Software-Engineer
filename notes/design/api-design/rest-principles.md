@@ -17,7 +17,7 @@ Think of an API like a clear restaurant menu: customers know exactly what to ask
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **/v1/orders** (`POST (create)`): Creates order 42 and returns 201 Created.
 2. **Client** → **/v1/orders/42** (`GET (read)`): Fetches order 42 safely without side effects.
@@ -43,7 +43,7 @@ When your **Android app, iOS app, and web frontend** all call the same backend, 
 
 ## Common mistakes
 
-- Never perform state-changing mutations (like delete or cancel) inside a GET endpoint — proxies, crawlers and prefetchers can trigger it.
+- Never perform state-changing mutations (like delete or cancel) inside a GET endpoint: proxies, crawlers and prefetchers can trigger it.
 - Skipping the basics of **REST Principles & Naming** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **REST Principles & Naming** locally.
 
@@ -66,8 +66,8 @@ When your Android app, iOS app, and web frontend all call the same backend, this
 - **What it is:** REST models your domain as stateless resources identified by URIs and manipulated via standard HTTP verbs.
 - Plural lowercase kebab-case nouns; HTTP method = action.
 - Limit URI nesting to 2 levels; use query params for filtering/sorting.
-- Never perform state-changing mutations (like delete or cancel) inside a GET endpoint — proxies, crawlers and prefetchers can trigger it.
-- **Watch out:** Never perform state-changing mutations (like delete or cancel) inside a GET endpoint — proxies, crawlers and…
+- Never perform state-changing mutations (like delete or cancel) inside a GET endpoint: proxies, crawlers and prefetchers can trigger it.
+- **Watch out:** Never perform state-changing mutations (like delete or cancel) inside a GET endpoint: proxies, crawlers and…
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

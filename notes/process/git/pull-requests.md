@@ -17,7 +17,7 @@ Think of Git like an unlimited Undo button plus parallel notebooks for your whol
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **git commit** → **pre-commit hook** (`commit with an AWS key`): The hook runs before the commit is created.
 2. **pre-commit hook** → **git commit** (`gitleaks: secret found`): Commit blocked locally; the secret never enters history.
@@ -36,7 +36,27 @@ repos:
     hooks: [ { id: gitleaks } ]
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Pull request lifecycle
+
+```text
+push branch → open PR (title, description, linked issue) → CI checks run
+→ reviewers comment / request changes → author pushes fixes
+→ approvals + green checks → merge (merge commit / squash / rebase) → delete branch
+```
+Draft PRs signal work in progress; `Closes #123` in the description auto-closes the issue.
+
+### Tags and releases
+
+```bash
+git tag -a v2.9.0 -m "UPI checkout"   # annotated tag (author, date, message)
+git push origin v2.9.0               # tags aren't pushed by default
+git describe --tags                  # v2.9.0-3-g4c1e2a9
+```
+GitHub Releases attach notes and binaries to a tag; CI can trigger on tag pushes to build and publish.
 
 ## Real project use
 

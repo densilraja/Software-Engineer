@@ -8,7 +8,7 @@ MongoDB stores JSON-like BSON documents in collections.
 
 ## Real-life analogy
 
-MongoDB is like a hospital patient folder. One folder holds the patient's details, prescriptions, and lab reports together as one JSON document—no flipping across six tables.
+MongoDB is like a hospital patient folder. One folder holds the patient's details, prescriptions, and lab reports together as one JSON document: no flipping across six tables.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ MongoDB is like a hospital patient folder. One folder holds the patient's detail
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **orders** → **$match** (`IXSCAN`): Put $match FIRST so MongoDB uses an index and shrinks the stream early.
 2. **$match** → **$group** (`200k paid docs`): Groups matching documents by userId and sums totals.
@@ -46,7 +46,7 @@ In a **modern e-commerce or chat app**, this helps store product catalogs, user 
 
 ## Common mistakes
 
-- Every MongoDB document has a hard 16 MB limit — never push unbounded arrays (like logs or millions of comments) into a single document.
+- Every MongoDB document has a hard 16 MB limit: never push unbounded arrays (like logs or millions of comments) into a single document.
 - Always check .explain("executionStats") to confirm queries use IXSCAN instead of slow COLLSCAN.
 - Skipping the basics of **MongoDB & Spring Data** and jumping straight into advanced tuning before measuring.
 

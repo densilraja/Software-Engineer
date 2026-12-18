@@ -1,10 +1,10 @@
 # Testcontainers
 
-> **Level:** Intermediate · Testcontainers spins up real, throwaway Docker containers (PostgreSQL, Redis, Kafka) directly from your JUnit tests — removing 'works on H2, breaks on Postgres' bugs.
+> **Level:** Intermediate · Testcontainers spins up real, throwaway Docker containers (PostgreSQL, Redis, Kafka) directly from your JUnit tests: removing 'works on H2, breaks on Postgres' bugs.
 
 ## In one line
 
-Testcontainers spins up real, throwaway Docker containers (PostgreSQL, Redis, Kafka) directly from your JUnit tests — removing 'works on H2, breaks on Postgres' bugs.
+Testcontainers spins up real, throwaway Docker containers (PostgreSQL, Redis, Kafka) directly from your JUnit tests: removing 'works on H2, breaks on Postgres' bugs.
 
 ## Real-life analogy
 
@@ -13,11 +13,11 @@ Testcontainers is like a pop-up food stall for a rehearsal. It spins up a real P
 ## Why it exists
 
 - **Without it:** Without **Testcontainers**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
-- **With it:** Testcontainers spins up real, throwaway Docker containers (PostgreSQL, Redis, Kafka) directly from your JUnit tests — removing 'works on H2, breaks on Postgres' bugs.
+- **With it:** Testcontainers spins up real, throwaway Docker containers (PostgreSQL, Redis, Kafka) directly from your JUnit tests: removing 'works on H2, breaks on Postgres' bugs.
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **JUnit 5** → **Docker** (`start container`): JUnit asks Docker to pull/start postgres:16-alpine on a random port.
 2. **Docker** → **Postgres:16** (`ready (54321)`): Container passes its health wait strategy.
@@ -58,11 +58,11 @@ Before merging a PR that touches **checkout discounts or UPI refunds**, these au
 ## Interview corner
 
 <details><summary>What does @ServiceConnection do in Spring Boot 3.1+?</summary>
-It automatically extracts JDBC URL, username and password from the container and registers them as Spring connection details — replacing boilerplate @DynamicPropertySource.
+It automatically extracts JDBC URL, username and password from the container and registers them as Spring connection details: replacing boilerplate @DynamicPropertySource.
 </details>
 
 <details><summary>Explain Testcontainers in simple words.</summary>
-Testcontainers spins up real, throwaway Docker containers (PostgreSQL, Redis, Kafka) directly from your JUnit tests — removing 'works on H2, breaks on Postgres' bugs. Think of it like this: Testcontainers is like a pop-up food stall for a rehearsal.
+Testcontainers spins up real, throwaway Docker containers (PostgreSQL, Redis, Kafka) directly from your JUnit tests: removing 'works on H2, breaks on Postgres' bugs. Think of it like this: Testcontainers is like a pop-up food stall for a rehearsal.
 </details>
 
 <details><summary>When would you use Testcontainers in a real backend project?</summary>
@@ -71,7 +71,7 @@ Before merging a PR that touches checkout discounts or UPI refunds, these automa
 
 ## Quick revision
 
-- **What it is:** Testcontainers spins up real, throwaway Docker containers (PostgreSQL, Redis, Kafka) directly from your JUnit tests — removing 'works on H2, breaks on Postgres' bugs.
+- **What it is:** Testcontainers spins up real, throwaway Docker containers (PostgreSQL, Redis, Kafka) directly from your JUnit tests: removing 'works on H2, breaks on Postgres' bugs.
 - Requires Docker (or compatible runtime) on dev machine and CI runner.
 - Use static containers + @ServiceConnection for fast, zero-boilerplate Spring Boot tests.
 - Pin image tags (e.g. postgres:16-alpine) to match production.

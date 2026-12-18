@@ -8,7 +8,7 @@ Ensure a class has only one instance and provide a global access point to it.
 
 ## Real-life analogy
 
-Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+Think of a design pattern like a standard travel plug adapter: a proven, reusable shape so you don't reinvent a solution from scratch every time.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a design pattern like a standard travel plug adapter—a proven, reusab
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Thread 1** → **if (instance == null)** (`null → create`): Thread 1 sees no instance.
 2. **Thread 2** → **if (instance == null)** (`null → create`): Thread 2 checks before Thread 1 assigns.

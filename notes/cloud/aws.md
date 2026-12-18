@@ -17,7 +17,7 @@ Buying your own servers is like buying a power plant just to run your fridge. AW
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **User** → **Route 53** (`app.example.com?`): Route 53 resolves the domain (alias record to CloudFront).
 2. **User** → **CloudFront** (`HTTPS`): CloudFront edge locations terminate TLS close to the user.
@@ -39,7 +39,31 @@ Follow along with the animation above—each numbered step matches one move in t
 }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### 4. VPC networking
+
+- **VPC:** your private network (`10.0.0.0/16`) in a region.
+- **Subnets** live in one AZ. **Public subnet** = route table has a route to an **Internet Gateway**. **Private subnet** = no direct internet route; outbound via a **NAT Gateway** in a public subnet.
+- **Security groups:** stateful, attached to instances/ENIs, allow rules only. **NACLs:** stateless, subnet level, allow + deny, ordered rules.
+- **VPC endpoints** reach S3/DynamoDB and other services privately without NAT.
+- Connect VPCs with **peering** or **Transit Gateway**; on-premises via VPN or Direct Connect.
+
+```text
+Internet → IGW → [Public subnets: ALB, NAT GW, bastion] → [Private app subnets: EC2/ECS/EKS] → [Private DB subnets: RDS, ElastiCache]
+```
+
+### 10. Useful CLI
+
+```bash
+aws sts get-caller-identity                # who am I?
+aws s3 cp build/ s3://my-site --recursive
+aws ec2 describe-instances --filters Name=tag:env,Values=prod
+aws logs tail /aws/lambda/orders --follow
+aws ecr get-login-password | docker login --username AWS --password-stdin <acct>.dkr.ecr.<region>.amazonaws.com
+```
 
 ## Real project use
 

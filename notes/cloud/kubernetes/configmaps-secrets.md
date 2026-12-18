@@ -17,7 +17,7 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **kubectl / GitOps** → **ConfigMap** (`apply ConfigMap`): Non-sensitive settings live in a ConfigMap.
 2. **Secrets Manager** → **Secret** (`sync secret`): External Secrets Operator copies DB_PASSWORD from the cloud vault into a Secret.
@@ -44,7 +44,29 @@ volumes:
     configMap: { name: orders-config, items: [{ key: application.yaml, path: application.yaml }] }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Create
+
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: orders-config }
+data:
+  SPRING_PROFILES_ACTIVE: prod
+  application.yaml: |
+    orders:
+      max-items: 50
+---
+apiVersion: v1
+kind: Secret
+metadata: { name: orders-db }
+type: Opaque
+stringData:          # written as plain text, stored base64-encoded
+  DB_PASSWORD: s3cr3t
+```
 
 ## Real project use
 
@@ -82,7 +104,7 @@ Keep configuration out of the image. Think of it like this: Think of it like an 
 
 | Injected as | When the ConfigMap changes |
 |---|---|
-| Env var | **Not** updated — pod must restart (`kubectl rollout restart`) |
-| Mounted volume | File updated by kubelet after ~1 min (not with `subPath`) — app must re-read it |
+| Env var | **Not** updated: pod must restart (`kubectl rollout restart`) |
+| Mounted volume | File updated by kubelet after ~1 min (not with `subPath`): app must re-read it |
 
 </details>

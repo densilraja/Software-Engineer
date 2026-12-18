@@ -8,7 +8,7 @@ Hashing is one-way (passwords, integrity checks).
 
 ## Real-life analogy
 
-Encryption is locking a letter in a box—with the right key, you can read it back. Hashing is grinding a spice into powder—you can check if another batch matches the same powder, but you can never turn it back into whole seeds.
+Encryption is locking a letter in a box: with the right key, you can read it back. Hashing is grinding a spice into powder: you can check if another batch matches the same powder, but you can never turn it back into whole seeds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Encryption is locking a letter in a box—with the right key, you can read it ba
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Password** → **BCrypt + Salt** (`signup`): Random salt is generated and combined with the password.
 2. **BCrypt + Salt** → **$2a$12$...** (`store hash`): Even if the DB leaks, attackers cannot reverse the hash.
@@ -39,7 +39,7 @@ On **every production login, checkout, and admin endpoint**, this protects custo
 
 ## Common mistakes
 
-- Never use fast hashes (MD5, SHA-1, SHA-256) for passwords — GPUs can brute-force billions per second. Always use slow, salted Argon2 or BCrypt.
+- Never use fast hashes (MD5, SHA-1, SHA-256) for passwords: GPUs can brute-force billions per second. Always use slow, salted Argon2 or BCrypt.
 - Passwords → slow salted hash (Argon2/BCrypt).
 - Skipping the basics of **Hashing vs Encryption** and jumping straight into advanced tuning before measuring.
 
@@ -50,7 +50,7 @@ A unique random salt per user guarantees identical passwords produce completely 
 </details>
 
 <details><summary>Explain Hashing vs Encryption in simple words.</summary>
-Hashing is one-way (passwords, integrity checks). Think of it like this: Encryption is locking a letter in a box—with the right key, you can read it back.
+Hashing is one-way (passwords, integrity checks). Think of it like this: Encryption is locking a letter in a box, with the right key, you can read it back.
 </details>
 
 <details><summary>When would you use Hashing vs Encryption in a real backend project?</summary>
@@ -63,7 +63,7 @@ On every production login, checkout, and admin endpoint, this protects customer 
 - Passwords → slow salted hash (Argon2/BCrypt).
 - Secrets/PII you must read back → AES-256-GCM (symmetric).
 - Signatures & TLS key exchange → asymmetric (RSA/ECDSA).
-- Never use fast hashes (MD5, SHA-1, SHA-256) for passwords — GPUs can brute-force billions per second. Always use slow, salted Argon2 or BCrypt.
+- Never use fast hashes (MD5, SHA-1, SHA-256) for passwords: GPUs can brute-force billions per second. Always use slow, salted Argon2 or BCrypt.
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

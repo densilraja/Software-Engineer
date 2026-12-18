@@ -17,7 +17,7 @@ HTTP is sending a postcard anyone on the train can read. HTTPS puts the postcard
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Browser** → **api.acme.com** (`ClientHello + key share, SNI`): Supported ciphers, an ephemeral X25519 public key and the hostname.
 2. **api.acme.com** → **Browser** (`ServerHello + key share`): Both sides can now compute the same shared secret (ECDHE).
@@ -34,6 +34,33 @@ curl -v https://api.acme.com
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### TLS 1.3 handshake (1 RTT)
+
+```text
+ClientHello: supported ciphers, key share (ECDHE public key), SNI=api.acme.com, ALPN=h2
+ServerHello: chosen cipher, server key share
+  {EncryptedExtensions, Certificate, CertificateVerify (signature), Finished}
+Client: verifies certificate chain + signature, sends Finished
+→ both derive the same session keys from ECDHE; application data flows encrypted
+```
+- **ECDHE** gives **forward secrecy**: stealing the server's private key later can't decrypt past sessions.
+- Resumption with PSK allows **0-RTT** (replay-risky, only for idempotent requests).
+- TLS 1.2 needed 2 RTTs; TLS 1.0/1.1 are deprecated.
+
+### Certificates and chain of trust
+
+```text
+Root CA (in OS/browser trust store)
+ └─ Intermediate CA  (signed by root)
+     └─ api.acme.com leaf certificate (signed by intermediate)
+        subject/SAN: api.acme.com, public key, validity dates
+```
+The client checks: signatures up to a trusted root, hostname matches SAN, not expired, not revoked (OCSP stapling). Servers must send the intermediate(s).
+
+Let's Encrypt / ACM issue free certs after proving domain control (HTTP-01 / DNS-01 challenges). Certificates now last 90 days or less: automate renewal.
 
 ## Real project use
 

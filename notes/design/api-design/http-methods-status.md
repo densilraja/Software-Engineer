@@ -17,7 +17,7 @@ Think of an API like a clear restaurant menu: customers know exactly what to ask
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **API** (`POST /orders`): Valid payload.
 2. **API** → **Client** (`201 Created`): Includes Location header.
@@ -42,7 +42,7 @@ When your **Android app, iOS app, and web frontend** all call the same backend, 
 
 ## Common mistakes
 
-- Avoid returning 200 OK with { "error": "not found" } — it breaks HTTP monitoring, CDN caching and automatic retry logic.
+- Avoid returning 200 OK with { "error": "not found" }, it breaks HTTP monitoring, CDN caching and automatic retry logic.
 - Skipping the basics of **HTTP Methods & Status Codes** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **HTTP Methods & Status Codes** locally.
 
@@ -65,8 +65,8 @@ When your Android app, iOS app, and web frontend all call the same backend, this
 - **What it is:** Use exact HTTP methods and status codes so clients, browsers, caches and retries behave reliably without custom hacks.
 - Safe = no side effects (GET). Idempotent = same result if repeated (GET, PUT, DELETE).
 - 4xx = caller's fault; 5xx = server's fault (safe to retry with backoff).
-- Avoid returning 200 OK with { "error": "not found" } — it breaks HTTP monitoring, CDN caching and automatic retry logic.
-- **Watch out:** Avoid returning 200 OK with { "error": "not found" } — it breaks HTTP monitoring, CDN caching and automatic retry…
+- Avoid returning 200 OK with { "error": "not found" }, it breaks HTTP monitoring, CDN caching and automatic retry logic.
+- **Watch out:** Avoid returning 200 OK with { "error": "not found" }, it breaks HTTP monitoring, CDN caching and automatic retry…
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

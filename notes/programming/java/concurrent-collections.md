@@ -8,7 +8,7 @@ HashMap and ArrayList are not thread-safe.
 
 ## Real-life analogy
 
-Think of it like organising a busy Indian kitchen—every jar, label, and tool has one clear job so nobody wastes time or ruins the dish.
+Think of it like organising a busy Indian kitchen: every jar, label, and tool has one clear job so nobody wastes time or ruins the dish.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like organising a busy Indian kitchen—every jar, label, and tool h
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Producer 1** → **ArrayBlockingQueue** (`put(order1)`): Producers add work without knowing who will process it.
 2. **Producer 2** → **ArrayBlockingQueue** (`put(order2)`): The queue's internal lock makes concurrent puts safe.
@@ -38,6 +38,24 @@ stock.putIfAbsent("sku-10", 50);
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### BlockingQueue: producer-consumer
+
+```java
+BlockingQueue<Order> queue = new ArrayBlockingQueue<>(1000);   // bounded = backpressure
+
+// producer
+queue.put(order);                 // blocks when full
+
+// consumer threads
+while (!Thread.currentThread().isInterrupted()) {
+    Order o = queue.take();       // blocks when empty
+    process(o);
+}
+```
+`offer(e, timeout)` and `poll(timeout)` are the versions with timeouts. A ThreadPoolExecutor uses a BlockingQueue internally for its tasks.
 
 ## Real project use
 

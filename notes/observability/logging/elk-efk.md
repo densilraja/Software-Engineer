@@ -17,7 +17,7 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **K8s Pods** → **Fluent Bit** (`tail /var/log`): Fluent Bit reads container stdout without touching app code.
 2. **Fluent Bit** → **Elasticsearch** (`bulk JSON`): Batches parsed JSON documents into daily Elasticsearch indexes.
@@ -45,7 +45,7 @@ When a customer says **'my UPI payment went through but my order failed'**, this
 ## Interview corner
 
 <details><summary>Why choose Grafana Loki instead of Elasticsearch?</summary>
-Loki only indexes metadata labels (like service, level) rather than the full text of every log line, making it much cheaper to run — though full-text searches over huge time ranges are slower.
+Loki only indexes metadata labels (like service, level) rather than the full text of every log line, making it much cheaper to run: though full-text searches over huge time ranges are slower.
 </details>
 
 <details><summary>Explain ELK / EFK Stack in simple words.</summary>
@@ -61,11 +61,11 @@ When a customer says 'my UPI payment went through but my order failed', this let
 - **What it is:** Centralize logs from dozens of ephemeral containers into one searchable index: collect with Fluent Bit/Logstash, store in Elasticsearch, search in Kibana.
 - ELK = Elasticsearch + Logstash + Kibana. EFK swaps Logstash for Fluentd/Fluent Bit.
 - Always enforce ILM retention policies.
-- **E — Elasticsearch:** distributed full-text search & analytics engine (inverted indexes, shards, ILM retention).
-- **L / F — Logstash / Fluentd / Fluent Bit:** collects, parses, enriches and ships logs. (Fluent Bit is tiny C-based, popular as a Kubernetes DaemonSet.)
+- **E: Elasticsearch:** distributed full-text search & analytics engine (inverted indexes, shards, ILM retention).
+- **L / F: Logstash / Fluentd / Fluent Bit:** collects, parses, enriches and ships logs. (Fluent Bit is tiny C-based, popular as a Kubernetes DaemonSet.)
 
 ## Related topics
 
-- [Prometheus](#lesson=prometheus) — pull-based metrics scraping, PromQL and Alertmanager
-- [Grafana](#lesson=grafana) — dashboards, variables, Loki logs, Tempo traces and alerting
-- [Spring Boot Actuator](#lesson=spring-boot%2Factuator) — built-in health and metrics endpoints
+- [Prometheus](#lesson=prometheus), pull-based metrics scraping, PromQL and Alertmanager
+- [Grafana](#lesson=grafana), dashboards, variables, Loki logs, Tempo traces and alerting
+- [Spring Boot Actuator](#lesson=spring-boot%2Factuator), built-in health and metrics endpoints

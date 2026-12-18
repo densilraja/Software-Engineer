@@ -17,7 +17,7 @@ Think of LLD like drawing a neat room plan before buying furniture, so you can s
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Request** → **RateLimitHandler** (`handle(req)`): The request enters the first handler.
 2. **RateLimitHandler** → **AuthHandler** (`within limit → next`): Each handler does one check, then passes along.

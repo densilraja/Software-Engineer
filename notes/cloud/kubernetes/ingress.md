@@ -17,7 +17,7 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Ingress rules** → **Ingress controller** (`watch Ingress objects`): The controller turns Ingress objects into proxy config.
 2. **Browser** → **Cloud LB** (`GET /api/orders/42`): DNS points shop.example.com at the cloud LB.
@@ -39,7 +39,35 @@ spec:
         - { name: orders-v2, port: 80, weight: 10 }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Example
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [shop.example.com]
+      secretName: shop-tls
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - path: /api/orders
+            pathType: Prefix
+            backend: { service: { name: orders, port: { number: 80 } } }
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: web, port: { number: 80 } } }
+```
 
 ## Real project use
 

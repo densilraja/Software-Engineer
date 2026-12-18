@@ -8,7 +8,7 @@ Code review is a second pair of eyes on every change before it merges, through p
 
 ## Real-life analogy
 
-Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and answer in seconds.
+Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and answer in seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Developer** → **Pull request** (`open PR + description`): Context, linked ticket, how to test.
 2. **Pull request** → **CI checks** (`run checks`): Machines check style, tests, bugs and vulnerabilities first.

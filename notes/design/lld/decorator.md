@@ -8,7 +8,7 @@ Decorator adds responsibilities to an object dynamically by wrapping it in anoth
 
 ## Real-life analogy
 
-Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+Think of a design pattern like a standard travel plug adapter: a proven, reusable shape so you don't reinvent a solution from scratch every time.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a design pattern like a standard travel plug adapter—a proven, reusab
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **CompressionDecorator** (`write("salary=…")`): The client only knows the DataSource interface.
 2. **CompressionDecorator** (`compress (2 KB → 600 B)`): The outer decorator adds its behaviour…
@@ -69,7 +69,7 @@ Java I/O streams: BufferedInputStream wrapping FileInputStream, both InputStream
 </details>
 
 <details><summary>Explain Decorator in simple words.</summary>
-Decorator adds responsibilities to an object dynamically by wrapping it in another object with the same interface. Think of it like this: Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+Decorator adds responsibilities to an object dynamically by wrapping it in another object with the same interface. Think of it like this: Think of a design pattern like a standard travel plug adapter: a proven, reusable shape so you don't reinvent a solution from scratch every time.
 </details>
 
 ## Quick revision

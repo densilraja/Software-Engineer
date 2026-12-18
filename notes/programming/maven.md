@@ -17,7 +17,7 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **./mvnw verify** → **pom.xml** (`read POM`): Maven reads coordinates, dependencies and plugins (plus the parent POM).
 2. **pom.xml** → **~/.m2 cache** (`resolve dependencies`): Look in the local cache first…
@@ -36,6 +36,44 @@ Follow along with the animation above—each numbered step matches one move in t
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Minimal Spring Boot POM
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.4.1</version>
+  </parent>
+  <groupId>com.acme</groupId>
+  <artifactId>orders</artifactId>
+  <version>1.5.0-SNAPSHOT</version>
+  <properties><java.version>21</java.version></properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+```
 
 ## Real project use
 

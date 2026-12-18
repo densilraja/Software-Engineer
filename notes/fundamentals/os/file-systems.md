@@ -17,7 +17,7 @@ Think of the OS like a station master at a busy railway junction, keeping every 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Process** → **VFS** (`open("/home/densil/notes.md")`): The VFS resolves the path component by component.
 2. **VFS** → **/ (inode 2)** (`lookup "home"`): Start at the root inode and read its directory entries.
@@ -35,6 +35,26 @@ open("/home/densil/notes.md")
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for File Systems.
+
+## Hands-on: more code and commands
+
+### Inodes (Unix)
+
+An **inode** stores a file's metadata and pointers to its data blocks; the **name** lives in the directory.
+| Inode field | Example |
+|---|---|
+| Type, permissions | `-rw-r--r--` |
+| Owner, group | uid 1000 |
+| Size, timestamps | 4.2 KB, mtime |
+| Link count | 1 |
+| Block pointers | 12 direct, 1 indirect, 1 double, 1 triple (ext2/3) or **extents** (ext4) |
+
+```text
+directory "notes/" = { "a.md" → inode 812, "b.md" → inode 977 }
+ls -i  shows inode numbers;  df -i  shows inode usage
+```
+- **Hard link**: another directory entry pointing to the same inode.
+- **Symbolic link**: a small file containing a path.
 
 ## Real project use
 

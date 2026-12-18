@@ -17,7 +17,7 @@ A `@RestController` is the receptionist at a hotel desk. Guests ask for a room o
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **Filter chain** (`POST /api/orders`): A Tomcat worker thread picks up the request; servlet filters run first.
 2. **Filter chain** → **DispatcherServlet** (`authenticated`): Spring Security's filters have set the user.
@@ -39,6 +39,112 @@ curl -s -X DELETE localhost:8080/api/products/1 -i
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### A typical controller
+
+```java
+@RestController
+@RequestMapping("/api/orders")
+class OrderController {
+  private final OrderService service;
+  OrderController(OrderService service) { this.service = service; }
+
+  @GetMapping("/{id}")
+  OrderDto get(@PathVariable long id) { return service.find(id); }
+
+  @GetMapping
+  Page<OrderDto> list(@RequestParam(defaultValue = "0") int page,
+                      @RequestParam(defaultValue = "20") int size) { return service.list(page, size); }
+
+  @PostMapping
+  ResponseEntity<OrderDto> create(@Valid @RequestBody CreateOrder req, UriComponentsBuilder uri) {
+    OrderDto saved = service.create(req);
+    return ResponseEntity.created(uri.path("/api/orders/{id}").build(saved.id())).body(saved);
+  }
+
+  @DeleteMapping("/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
+  void delete(@PathVariable long id) { service.delete(id); }
+}
+```
+
+### Request pipeline
+
+```text
+Tomcat thread → Filters (security, CORS, logging)
+ → DispatcherServlet → HandlerMapping (find method by path + verb)
+ → HandlerInterceptors (preHandle)
+ → HandlerAdapter: argument resolvers (@PathVariable, @RequestBody via Jackson, @Valid)
+ → your method → return value → HttpMessageConverter (Jackson → JSON)
+ → interceptors (postHandle/afterCompletion) → response
+ (exceptions → @ExceptionHandler / @ControllerAdvice)
+```
+
+### Complete working example: CRUD API
+
+```java
+// Product.java (JPA entity)
+@Entity
+public class Product {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
+    @Column(nullable = false, unique = true) private String sku;
+    @Column(nullable = false) private String name;
+    private long pricePaise;
+    // getters/setters
+}
+
+// DTOs (records)
+public record CreateProductRequest(@NotBlank String sku, @NotBlank String name, @PositiveOrZero long pricePaise) {}
+public record ProductResponse(Long id, String sku, String name, long pricePaise) {
+    static ProductResponse from(Product p) { return new ProductResponse(p.getId(), p.getSku(), p.getName(), p.getPricePaise()); }
+}
+
+// ProductRepository.java
+public interface ProductRepository extends JpaRepository<Product, Long> {
+    Optional<Product> findBySku(String sku);
+}
+
+// ProductController.java
+@RestController
+@RequestMapping("/api/products")
+@RequiredArgsConstructor
+public class ProductController {
+    private final ProductRepository repo;
+
+    @GetMapping
+    public Page<ProductResponse> list(@RequestParam(defaultValue = "0") int page,
+                                      @RequestParam(defaultValue = "20") int size) {
+        return repo.findAll(PageRequest.of(page, size, Sort.by("id"))).map(ProductResponse::from);
+    }
+
+    @GetMapping("/{id}")
+    public ProductResponse get(@PathVariable Long id) {
+        return repo.findById(id).map(ProductResponse::from)
+                   .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "product " + id));
+    }
+
+    @PostMapping
+    public ResponseEntity<ProductResponse> create(@Valid @RequestBody CreateProductRequest req) {
+        Product p = new Product();
+        p.setSku(req.sku()); p.setName(req.name()); p.setPricePaise(req.pricePaise());
+        Product saved = repo.save(p);
+        return ResponseEntity.created(URI.create("/api/products/" + saved.getId())).body(ProductResponse.from(saved));
+    }
+
+    @PutMapping("/{id}")
+    public ProductResponse update(@PathVariable Long id, @Valid @RequestBody CreateProductRequest req) {
+        Product p = repo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        p.setName(req.name()); p.setPricePaise(req.pricePaise());
+        return ProductResponse.from(repo.save(p));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) { repo.deleteById(id); }
+}
+```
+Try it:
 
 ## Real project use
 

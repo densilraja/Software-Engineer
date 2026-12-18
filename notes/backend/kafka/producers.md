@@ -17,7 +17,7 @@ Think of it like a newspaper subscription. The publisher prints edition #42 once
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **send()** → **Accumulator** (`record (key, value)`): Serialized and assigned to a partition.
 2. **Accumulator** (`linger 10 ms, fill batch`): Batching = fewer, bigger requests.
@@ -35,7 +35,28 @@ spring.kafka.producer:
   properties: { enable.idempotence: true, linger.ms: 10, compression.type: lz4 }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Spring Kafka example
+
+```java
+@Service
+class OrderEvents {
+    private final KafkaTemplate<String, OrderCreated> kafka;
+    OrderEvents(KafkaTemplate<String, OrderCreated> kafka) { this.kafka = kafka; }
+
+    void publish(OrderCreated e) {
+        kafka.send("orders", e.orderId(), e)               // key = orderId → ordering per order
+             .whenComplete((res, ex) -> {
+                 if (ex != null) log.error("send failed {}", e.orderId(), ex);
+                 else log.info("sent to {}-{}@{}", res.getRecordMetadata().topic(),
+                         res.getRecordMetadata().partition(), res.getRecordMetadata().offset());
+             });
+    }
+}
+```
 
 ## Real project use
 
@@ -50,7 +71,7 @@ When a user places an order on **Swiggy**, the Order service drops an event into
 ## Interview corner
 
 <details><summary>acks=1 vs acks=all?</summary>
-acks=1 returns once the leader wrote it — lost if the leader dies before followers copy it. acks=all waits for all in-sync replicas (with min.insync.replicas ≥ 2 this survives a broker loss).
+acks=1 returns once the leader wrote it: lost if the leader dies before followers copy it. acks=all waits for all in-sync replicas (with min.insync.replicas ≥ 2 this survives a broker loss).
 </details>
 
 <details><summary>How does linger.ms improve throughput?</summary>

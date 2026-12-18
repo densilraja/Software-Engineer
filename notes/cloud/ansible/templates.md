@@ -8,7 +8,7 @@ The template module renders a Jinja2 file on the control node using variables an
 
 ## Real-life analogy
 
-Think of it like a printed birthday card template with blank lines for Name and Age—you reuse the same card and only swap the values per person.
+Think of it like a printed birthday card template with blank lines for Name and Age: you reuse the same card and only swap the values per person.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like a printed birthday card template with blank lines for Name and 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **app.properties.j2** → **Control node** (`template`): Rendering happens on the control node.
 2. **vars + facts** → **Control node** (`variables & facts`): Each host's variables and facts are plugged in.
@@ -39,7 +39,27 @@ Follow along with the animation above—each numbered step matches one move in t
   notify: Restart app
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Template
+
+```jinja
+{# templates/app.properties.j2 #}
+# Managed by Ansible — do not edit
+server.port={{ app_port }}
+spring.datasource.url=jdbc:postgresql://{{ hostvars[groups['db'][0]]['ansible_host'] }}:5432/{{ db_name }}
+app.workers={{ ansible_facts['processor_vcpus'] * 2 }}
+{% if env == "prod" %}
+logging.level.root=WARN
+{% else %}
+logging.level.root=DEBUG
+{% endif %}
+{% for host in groups['web'] %}
+allowed.peer={{ hostvars[host]['ansible_host'] }}
+{% endfor %}
+```
 
 ## Real project use
 
@@ -62,7 +82,7 @@ On the control node; only the rendered file is sent to the managed host.
 </details>
 
 <details><summary>Explain Jinja2 Templates in simple words.</summary>
-The template module renders a Jinja2 file on the control node using variables and facts, then copies the result to each host. Think of it like this: Think of it like a printed birthday card template with blank lines for Name and Age—you reuse the same card and only swap the values per person.
+The template module renders a Jinja2 file on the control node using variables and facts, then copies the result to each host. Think of it like this: Think of it like a printed birthday card template with blank lines for Name and Age: you reuse the same card and only swap the values per person.
 </details>
 
 ## Quick revision
@@ -71,7 +91,7 @@ The template module renders a Jinja2 file on the control node using variables an
 - name: Render app config
 - **Watch out:** Skipping the basics of Jinja2 Templates and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `template` and finishes at `file changed → notify`.
-- **Remember the analogy:** Think of it like a printed birthday card template with blank lines for Name and Age—you reuse the same card and…
+- **Remember the analogy:** Think of it like a printed birthday card template with blank lines for Name and Age: you reuse the same card and…
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

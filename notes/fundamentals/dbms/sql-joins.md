@@ -8,7 +8,7 @@ SQL is declarative: you describe what you want and the optimizer decides how.
 
 ## Real-life analogy
 
-A `JOIN` is like placing two register books side by side—one listing student names and roll numbers, the other listing roll numbers and exam marks—and matching them on roll number.
+A `JOIN` is like placing two register books side by side, one listing student names and roll numbers, the other listing roll numbers and exam marks, and matching them on roll number.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ A `JOIN` is like placing two register books side by side—one listing student n
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **FROM + JOIN** → **WHERE** (`joined rows`): Tables are combined first.
 2. **WHERE** → **GROUP BY** (`placed_at ≥ 2026`): WHERE removes individual rows.
@@ -38,6 +38,60 @@ HAVING SUM(total) > 10000;     -- HAVING filters groups, WHERE filters rows
 ```
 
 **Expected output:** Returns matching rows (or prints `CREATE TABLE` / `INSERT 0 1`).
+
+## Hands-on: more code and commands
+
+### Logical order of a SELECT
+
+```text
+FROM / JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT/OFFSET
+```
+That's why you can't use a SELECT alias in WHERE, but can in ORDER BY.
+
+### Joins
+
+| Join | Returns |
+|---|---|
+| **INNER JOIN** | Rows with a match in both tables |
+| **LEFT JOIN** | All left rows; right columns NULL when no match |
+| RIGHT JOIN | Mirror of left |
+| FULL OUTER JOIN | All rows from both, NULLs where no match |
+| CROSS JOIN | Cartesian product |
+| Self join | Table joined with itself (employee → manager) |
+| Semi / anti join | `EXISTS` / `NOT EXISTS` |
+
+```sql
+-- customers and their order count, including customers with no orders
+SELECT c.name, COUNT(o.id) AS orders
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.name
+ORDER BY orders DESC;
+
+-- customers who never ordered (anti join)
+SELECT c.* FROM customers c
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
+```
+Gotcha: a condition on the right table in WHERE (`WHERE o.status='PAID'`) turns a LEFT JOIN into an inner join; put it in the ON clause instead.
+
+### Window functions
+
+```sql
+-- top 3 orders per customer
+SELECT * FROM (
+  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY total DESC) AS rn
+  FROM orders o) t
+WHERE rn <= 3;
+
+-- running total and second-highest salary
+SELECT day, revenue, SUM(revenue) OVER (ORDER BY day) AS running FROM daily_sales;
+SELECT DISTINCT salary FROM emp ORDER BY salary DESC OFFSET 1 LIMIT 1;
+```
+| Function | Use |
+|---|---|
+| ROW_NUMBER / RANK / DENSE_RANK | Ranking with/without gaps |
+| LAG / LEAD | Previous/next row value |
+| SUM/AVG OVER | Running totals, moving averages |
 
 ## Real project use
 

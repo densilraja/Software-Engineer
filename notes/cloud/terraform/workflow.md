@@ -17,7 +17,7 @@ Think of Terraform like an architect's blueprint that can automatically build, u
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **You** → **terraform** (`terraform init`): Reads required_providers and backend config.
 2. **Registry** → **terraform** (`download aws ~> 5.0`): Providers are downloaded and versions pinned in .terraform.lock.hcl.
@@ -38,6 +38,37 @@ terraform destroy     # delete everything in this state
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### What `plan` does
+
+1. **Refresh**: read current attributes of every resource in state from the cloud APIs.
+2. **Diff**: compare desired (code) vs current (refreshed state).
+3. Output actions:
+```
+  + create
+  ~ update in-place
+-/+ destroy and then create replacement   (e.g. changed AMI or subnet)
+  - destroy
+Plan: 2 to add, 1 to change, 0 to destroy.
+```
+Always read `-/+` lines carefully: replacing a database means data loss.
+
+### Example
+
+```hcl
+terraform {
+  required_providers {
+    aws = { source = "hashicorp/aws", version = "~> 5.0" }
+  }
+}
+provider "aws" { region = "ap-south-1" }
+
+resource "aws_s3_bucket" "notes" {
+  bucket = "densil-study-notes-2026"
+}
+```
 
 ## Real project use
 
@@ -77,7 +108,7 @@ Terraform turns declarative HCL into real infrastructure. Think of it like this:
 |---|---|
 | `.terraform/` (providers, modules) | No |
 | `.terraform.lock.hcl` (provider versions) | **Yes** |
-| `terraform.tfstate` | No — use a remote backend |
+| `terraform.tfstate` | No: use a remote backend |
 | `*.tfvars` with secrets | No |
 
 </details>

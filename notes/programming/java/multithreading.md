@@ -17,7 +17,7 @@ A single thread is one cook making dosa, chutney, and sambar one after another. 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **NEW** (`Thread t = new Thread(task)`): The Thread object exists but no OS thread has been created yet.
 2. **NEW** → **RUNNABLE** (`t.start()`): Start() creates the real thread; it becomes RUNNABLE.
@@ -38,6 +38,54 @@ t.setPriority(Thread.MAX_PRIORITY);   // hint only
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Creating threads
+
+```java
+// 1. Runnable (preferred: separates the task from the thread)
+Runnable task = () -> System.out.println("Running in " + Thread.currentThread().getName());
+Thread t1 = new Thread(task, "worker-1");
+t1.start();                     // start() creates a new thread; run() would just call the method
+
+// 2. Extending Thread (less flexible: uses up your single inheritance)
+class Worker extends Thread { @Override public void run() { … } }
+
+// 3. Callable + ExecutorService (returns a result, can throw) → see Executors page
+Future<Integer> f = executor.submit(() -> 42);
+
+// 4. Virtual threads (Java 21)
+Thread.ofVirtual().start(task);
+Thread.startVirtualThread(task);
+```
+**`start()` vs `run()`:** `start()` asks the JVM to create a new thread which then calls `run()`. Calling `run()` directly runs it on the *current* thread. Calling `start()` twice throws `IllegalThreadStateException`.
+
+### Useful methods
+
+#### Stopping a thread correctly
+`Thread.stop()` is deprecated/removed. Use **interruption** (or a `volatile` flag):
+```java
+while (!Thread.currentThread().isInterrupted()) {
+    try {
+        process(queue.take());
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();   // restore the flag and exit
+        break;
+    }
+}
+```
+
+### wait / notify (low level)
+
+```java
+synchronized (lock) {
+    while (!condition) lock.wait();   // always in a loop (spurious wakeups)
+    // … proceed
+}
+synchronized (lock) { condition = true; lock.notifyAll(); }
+```
+Must be called while holding the monitor. In modern code prefer `BlockingQueue`, `CountDownLatch`, `CompletableFuture`.
 
 ## Real project use
 

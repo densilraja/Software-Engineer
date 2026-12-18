@@ -8,7 +8,7 @@ Spring Boot reads configuration from many property sources in a fixed order, so 
 
 ## Real-life analogy
 
-Think of it like a printed birthday card template with blank lines for Name and Age—you reuse the same card and only swap the values per person.
+Think of it like a printed birthday card template with blank lines for Name and Age: you reuse the same card and only swap the values per person.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like a printed birthday card template with blank lines for Name and 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **application.yml** → **Environment** (`base-url = sandbox`): Packaged defaults are loaded first.
 2. **prod profile doc** → **Environment** (`base-url = api.pay.example`): SPRING_PROFILES_ACTIVE=prod activates the prod document, which overrides the default.
@@ -40,6 +40,45 @@ class App {}
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Where properties come from (later wins)
+
+```text
+1. Defaults in code / @PropertySource
+2. application.yml (inside the jar)
+3. application-{profile}.yml (inside the jar)
+4. application.yml / application-{profile}.yml outside the jar (./config/)
+5. OS environment variables          SPRING_DATASOURCE_URL
+6. Java system properties            -Dserver.port=9090
+7. Command-line arguments            --server.port=9090
+```
+Plus `spring.config.import` for config trees (Kubernetes secrets), Vault, AWS Parameter Store, Spring Cloud Config.
+
+### application.yml with profiles
+
+```yaml
+spring:
+  application.name: orders
+  datasource.url: jdbc:postgresql://localhost:5432/orders
+app:
+  payment:
+    base-url: https://sandbox.pay.example
+    timeout: 3s
+---
+spring.config.activate.on-profile: prod
+spring.datasource.url: ${DB_URL}
+app.payment.base-url: https://api.pay.example
+```
+Activate: `SPRING_PROFILES_ACTIVE=prod` or `--spring.profiles.active=prod`.
+
+### Profile-specific beans
+
+```java
+@Bean @Profile("dev")   PaymentGateway fakeGateway()  { return new FakeGateway(); }
+@Bean @Profile("!dev")  PaymentGateway realGateway(PaymentProps p) { return new HttpGateway(p); }
+```
 
 ## Real project use
 

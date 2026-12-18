@@ -17,7 +17,7 @@ At an airport, showing your Aadhaar/passport at the gate is **Authentication** (
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **User** → **AuthN** (`valid JWT`): Identity verified as Alice (ROLE_USER).
 2. **AuthN** → **AuthZ** (`check ADMIN`): Endpoint requires ROLE_ADMIN.
@@ -64,7 +64,7 @@ On every production login, checkout, and admin endpoint, this protects customer 
 - **What it is:** Authentication (AuthN) verifies who you are; Authorization (AuthZ) decides what you are allowed to access.
 - AuthN = identity (401). AuthZ = permission (403).
 - RBAC checks roles (ADMIN); ABAC checks attributes (ownerId, department, region).
-- Always check object-level ownership (e.g. GET /orders/123 belongs to current user) to prevent BOLA/IDOR — the #1 API vulnerability.
+- Always check object-level ownership (e.g. GET /orders/123 belongs to current user) to prevent BOLA/IDOR: the #1 API vulnerability.
 - **Watch out:** Skipping the basics of Authentication vs Authorization and jumping straight into advanced tuning before measuring.
 
 <details><summary>Quick comparison table (extra reference)</summary>

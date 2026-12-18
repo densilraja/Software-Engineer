@@ -8,7 +8,7 @@ Beyond locks, java.util.concurrent has small tools for coordinating threads.
 
 ## Real-life analogy
 
-Think of it like organising a busy Indian kitchen—every jar, label, and tool has one clear job so nobody wastes time or ruins the dish.
+Think of it like organising a busy Indian kitchen: every jar, label, and tool has one clear job so nobody wastes time or ruins the dish.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like organising a busy Indian kitchen—every jar, label, and tool h
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **main thread** → **CountDownLatch** (`await()`): Main blocks until the count reaches zero.
 2. **db warm-up** → **CountDownLatch** (`countDown() → 2`): Each worker counts down when done.
@@ -39,6 +39,44 @@ Runnable worker = () -> {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### CountDownLatch: wait for N events (one-shot)
+
+```java
+CountDownLatch ready = new CountDownLatch(3);
+for (String svc : List.of("db", "cache", "kafka")) {
+    pool.submit(() -> { warmUp(svc); ready.countDown(); });
+}
+ready.await(10, TimeUnit.SECONDS);   // main thread continues when count hits 0
+startServer();
+```
+It cannot be reset. Typical uses are startup checks and waiting for parallel tasks in tests.
+
+### Semaphore: limit concurrency
+
+```java
+Semaphore permits = new Semaphore(5);      // at most 5 concurrent calls to the partner API
+void callPartner() throws InterruptedException {
+    if (!permits.tryAcquire(200, TimeUnit.MILLISECONDS)) throw new TooBusyException();
+    try { partnerClient.call(); }
+    finally { permits.release(); }       // always release
+}
+```
+This is the bulkhead pattern (Resilience4j's `Bulkhead` is a semaphore). It's also how you cap a resource pool.
+
+### ThreadLocal: per-thread state
+
+```java
+private static final ThreadLocal<SimpleDateFormat> FMT =
+        ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd"));   // not thread-safe class
+
+// request context
+static final ThreadLocal<String> REQUEST_ID = new ThreadLocal<>();
+try { REQUEST_ID.set(id); handle(); } finally { REQUEST_ID.remove(); }   // remove! pools reuse threads
+```
+Spring uses ThreadLocals for `@Transactional`, `SecurityContextHolder` and logging MDC. Forgetting `remove()` in thread pools leaks data to the next request. Java 21+ adds **ScopedValue** as a safer alternative that suits virtual threads.
 
 ## Real project use
 
@@ -69,7 +107,7 @@ Pool threads live forever, so a value that is never removed stays referenced and
 - **What it is:** Beyond locks, java.util.concurrent has small tools for coordinating threads.
 - **Watch out:** Skipping the basics of CountDownLatch, CyclicBarrier, Semaphore & ThreadLocal and jumping straight into advanced…
 - **In the animation:** starts with `await()` and finishes at `release() in finally`.
-- **Remember the analogy:** Think of it like organising a busy Indian kitchen—every jar, label, and tool has one clear job so nobody wastes…
+- **Remember the analogy:** Think of it like organising a busy Indian kitchen, every jar, label, and tool has one clear job so nobody wastes…
 - Practice **CountDownLatch, CyclicBarrier, Semaphore & ThreadLocal** once with a small snippet before moving to the next lesson.
 
 <details><summary>Quick comparison table (extra reference)</summary>

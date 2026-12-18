@@ -17,7 +17,7 @@ A constructor is the showroom checklist when you buy a new scooter. Before you r
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **new Child()** → **Parent static {}** (`load Parent class`): Classes load on first use.
 2. **Parent static {}** → **Child static {}** (`load Child class`): Then Child's static blocks.
@@ -37,6 +37,77 @@ public record Address(String city, String pin) {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Types of constructors
+
+```java
+public class Employee {
+    private final String name;
+    private final String dept;
+    private double salary;
+
+    // 1. No-arg constructor
+    public Employee() {
+        this("Unknown", "General");          // constructor chaining with this(...)
+    }
+
+    // 2. Parameterised constructor
+    public Employee(String name, String dept) {
+        this(name, dept, 30_000);
+    }
+
+    // 3. "Full" constructor: the one all others delegate to
+    public Employee(String name, String dept, double salary) {
+        if (salary < 0) throw new IllegalArgumentException("salary");
+        this.name = name;
+        this.dept = dept;
+        this.salary = salary;
+    }
+
+    // 4. Copy constructor (preferred over clone())
+    public Employee(Employee other) {
+        this(other.name, other.dept, other.salary);
+    }
+}
+```
+- **Default constructor:** if you write **no** constructor, the compiler adds a public no-arg one. As soon as you write any constructor, it no longer does.
+- Constructors can be **overloaded** (different parameter lists) but **not inherited or overridden**.
+- `this(...)` and `super(...)` must be the **first statement**, and you can't use both.
+- A `private` constructor prevents outside instantiation (singletons, utility classes, factories).
+
+### Initialisation order
+
+For `new Child()` where `Child extends Parent`:
+1. Static blocks/fields of Parent, then Child (once, when classes load).
+2. `Parent` instance fields/initialiser blocks → `Parent` constructor body.
+3. `Child` instance fields/initialiser blocks → `Child` constructor body.
+
+```java
+class Parent {
+    static { System.out.println("1. Parent static"); }
+    { System.out.println("3. Parent instance block"); }
+    Parent() { System.out.println("4. Parent constructor"); }
+}
+class Child extends Parent {
+    static { System.out.println("2. Child static"); }
+    { System.out.println("5. Child instance block"); }
+    Child() { super(); System.out.println("6. Child constructor"); }
+}
+```
+Every constructor implicitly calls `super()` first if you don't call `this(...)`/`super(...)` yourself. If the parent has no no-arg constructor, you must call `super(args)` explicitly or it won't compile.
+
+### Real-world view
+
+Spring prefers **constructor injection**: dependencies are passed into the constructor, fields can be `final`, and the object is never half-built.
+```java
+@Service
+class PaymentService {
+    private final PaymentGateway gateway;
+    PaymentService(PaymentGateway gateway) { this.gateway = gateway; }
+}
+```
 
 ## Real project use
 

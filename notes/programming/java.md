@@ -17,7 +17,7 @@ Think of Java like a universal charger adapter (the JVM). You write code once, p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Main.java** → **javac** (`javac Main.java`): The compiler checks syntax and types and turns source into platform-independent bytecode.
 2. **javac** → **Main.class** (`bytecode`): Output is a .class file.
@@ -40,6 +40,121 @@ public final class Registry {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### 2. OOP in Java
+
+| Pillar | Meaning | Java tool |
+|---|---|---|
+| Encapsulation | Hide state, expose behaviour | `private` fields + methods, immutability |
+| Abstraction | Expose *what*, hide *how* | interfaces, abstract classes |
+| Inheritance | Reuse and specialise | `extends` (single class), `implements` (many interfaces) |
+| Polymorphism | One interface, many forms | overloading (compile time), overriding (runtime, dynamic dispatch) |
+
+**Interface vs abstract class:** interfaces define capabilities (default/static/private methods allowed since 8/9, no instance state); abstract classes share state and code among closely related classes. Prefer **composition over inheritance**.
+
+#### `equals` and `hashCode` contract
+- Equal objects **must** have equal hash codes. Override both or neither, otherwise `HashMap`/`HashSet` break.
+- Use `record` for value objects: equals, hashCode, toString and immutability for free.
+
+```java
+public record Money(String currency, long amountMinor) {
+    public Money {                       // compact constructor = validation
+        if (amountMinor < 0) throw new IllegalArgumentException("negative");
+    }
+    public Money plus(Money o) {
+        if (!currency.equals(o.currency)) throw new IllegalArgumentException("currency");
+        return new Money(currency, amountMinor + o.amountMinor);
+    }
+}
+```
+
+#### Immutability checklist
+`final` class, `private final` fields, no setters, defensive copies of mutable inputs/outputs (`List.copyOf`). Immutable objects are thread-safe for free.
+
+#### String facts
+- `String` is immutable and interned in the **string pool**; `"a" == "a"` is true, `new String("a") == "a"` is false. Always compare with `.equals`.
+- Concatenation in loops: use `StringBuilder` (not synchronized) rather than `StringBuffer`.
+
+### 4. Java 8+ features you must know
+
+```java
+// Streams: declarative, lazy, single-use pipelines
+Map<String, Long> countByCity = users.stream()
+    .filter(u -> u.age() >= 18)
+    .collect(Collectors.groupingBy(User::city, Collectors.counting()));
+
+List<String> topNames = orders.stream()
+    .sorted(Comparator.comparing(Order::total).reversed())
+    .limit(3)
+    .map(Order::customerName)
+    .toList();                          // Java 16+
+
+Optional<User> u = repo.findById(id);
+String name = u.map(User::name).orElse("guest");   // never call get() blindly
+```
+
+- **Functional interfaces:** `Function<T,R>`, `Predicate<T>`, `Consumer<T>`, `Supplier<T>`, `BiFunction`, `UnaryOperator`.
+- **Intermediate** ops (`map`, `filter`, `sorted`) are lazy; **terminal** ops (`collect`, `forEach`, `reduce`) trigger execution.
+- `map` vs `flatMap`: `flatMap` flattens `Stream<List<T>>` into `Stream<T>`.
+- Newer: `var` (10), text blocks (15), records (16), pattern matching for `instanceof` (16), sealed classes (17), switch pattern matching and **virtual threads** (21), sequenced collections (21).
+
+```java
+sealed interface Shape permits Circle, Square {}
+record Circle(double r) implements Shape {}
+record Square(double s) implements Shape {}
+
+double area(Shape s) {
+    return switch (s) {                 // exhaustive, no default needed
+        case Circle c -> Math.PI * c.r() * c.r();
+        case Square q -> q.s() * q.s();
+    };
+}
+```
+
+### 6. Concurrency
+
+#### Threads and executors
+```java
+ExecutorService pool = Executors.newFixedThreadPool(8);
+Future<Integer> f = pool.submit(() -> compute());
+
+// Java 21: virtual threads, millions of cheap threads for blocking I/O
+try (var exec = Executors.newVirtualThreadPerTaskExecutor()) {
+    urls.forEach(url -> exec.submit(() -> fetch(url)));
+}
+
+// Async composition
+CompletableFuture<Order> order = CompletableFuture
+    .supplyAsync(() -> userService.get(id))
+    .thenCompose(user -> orderService.latest(user))
+    .exceptionally(ex -> Order.EMPTY);
+```
+
+#### Thread states
+`NEW → RUNNABLE → (BLOCKED | WAITING | TIMED_WAITING) → TERMINATED`.
+
+#### Memory model essentials
+- **Visibility:** without synchronization one thread may never see another's write. `volatile` guarantees visibility and ordering, **not atomicity** (`count++` is still a race).
+- **Atomicity:** `synchronized`, `ReentrantLock`, or `AtomicInteger` / `LongAdder` (CAS).
+- **Happens-before:** unlock → lock on the same monitor, volatile write → read, `Thread.start()`, `join()`.
+
+| Tool | Use for |
+|---|---|
+| `synchronized` | Simple mutual exclusion, intrinsic lock |
+| `ReentrantLock` | tryLock with timeout, fairness, multiple conditions |
+| `ReadWriteLock` / `StampedLock` | Many readers, few writers |
+| `CountDownLatch` | Wait until N tasks finish (one-shot) |
+| `CyclicBarrier` | N threads wait for each other, reusable |
+| `Semaphore` | Limit concurrent access to N permits |
+| `ConcurrentHashMap` | Thread-safe map, lock striping/CAS per bin |
+| `BlockingQueue` | Producer–consumer |
+
+#### Deadlock
+Needs all four Coffman conditions: mutual exclusion, hold-and-wait, no preemption, circular wait. Prevent by **acquiring locks in a global order**, using `tryLock` with timeout, or keeping critical sections small. Detect with `jstack` / thread dumps.
+
+#### Singleton done right
 
 ## Real project use
 

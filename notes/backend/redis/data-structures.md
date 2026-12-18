@@ -8,7 +8,7 @@ Redis is an in-memory data structure server: each key holds a typed value with i
 
 ## Real-life analogy
 
-Think of Redis like a quick notepad on your desk—way faster than walking to the filing cabinet every single time.
+Think of Redis like a quick notepad on your desk: way faster than walking to the filing cabinet every single time.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of Redis like a quick notepad on your desk—way faster than walking to th
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **App** → **Redis** (`LPUSH jobs:email {…}`): Producer pushes a job to the head of the list.
 2. **Redis** → **List jobs:email** (`O(1) push`): O(1) push
@@ -50,14 +50,14 @@ In a **Swiggy or Flipkart app**, Redis sits in front of Postgres to serve trendi
 
 ## Common mistakes
 
-- Keep values small (< 100 KB); avoid "big keys" (a list with millions of items) — they block the single thread on delete/read.
+- Keep values small (< 100 KB); avoid "big keys" (a list with millions of items): they block the single thread on delete/read.
 - Never use `KEYS *` in production; use `SCAN` cursor iteration.
 - Skipping the basics of **Data Structures** and jumping straight into advanced tuning before measuring.
 
 ## Interview corner
 
 <details><summary>How would you build a leaderboard?</summary>
-A sorted set: ZINCRBY to add points, ZRANGE … REV for top N, ZREVRANK for a user's rank — all O(log n).
+A sorted set: ZINCRBY to add points, ZRANGE … REV for top N, ZREVRANK for a user's rank: all O(log n).
 </details>
 
 <details><summary>Why is Redis single-threaded yet fast?</summary>
@@ -65,16 +65,16 @@ Operations are in-memory and short, so the CPU isn't the bottleneck; a single th
 </details>
 
 <details><summary>Explain Data Structures in simple words.</summary>
-Redis is an in-memory data structure server: each key holds a typed value with its own O(1)/O(log n) commands. Think of it like this: Think of Redis like a quick notepad on your desk—way faster than walking to the filing cabinet every single time.
+Redis is an in-memory data structure server: each key holds a typed value with its own O(1)/O(log n) commands. Think of it like this: Think of Redis like a quick notepad on your desk, way faster than walking to the filing cabinet every single time.
 </details>
 
 ## Quick revision
 
 - **What it is:** Redis is an in-memory data structure server: each key holds a typed value with its own O(1)/O(log n) commands.
 - Namespaced keys: `service:entity:id[:field]` → `orders:cart:42`.
-- Keep values small (< 100 KB); avoid "big keys" (a list with millions of items) — they block the single thread on delete/read.
+- Keep values small (< 100 KB); avoid "big keys" (a list with millions of items): they block the single thread on delete/read.
 - Never use `KEYS *` in production; use `SCAN` cursor iteration.
-- **Watch out:** Keep values small (< 100 KB); avoid "big keys" (a list with millions of items) — they block the single thread on…
+- **Watch out:** Keep values small (< 100 KB); avoid "big keys" (a list with millions of items): they block the single thread on…
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

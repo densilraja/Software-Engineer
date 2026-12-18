@@ -17,7 +17,7 @@ Think of an API like a clear restaurant menu: customers know exactly what to ask
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **openapi.yaml** → **Generator** (`review & merge`): Both teams approve the YAML spec first.
 2. **Generator** → **Java Server, TS Client** (`generate code`): Server stubs and typed frontend client stay 100% in sync.
@@ -39,7 +39,7 @@ paths:
           description: Order found
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 

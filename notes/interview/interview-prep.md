@@ -17,7 +17,7 @@ Preparing for an interview is like practicing for a driving test. Even if you kn
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **1. Recruiter** → **2. Coding** (`pitch lands`): Crisp 60-second intro sets the tone.
 2. **2. Coding** → **3. LLD** (`clean code`): Clarify edge cases, test your code, state Big-O.
@@ -44,7 +44,7 @@ Use this directly in your **actual technical, design, and hiring-manager rounds*
 
 ## Common mistakes
 
-- Don't passively re-read notes right before an interview — explain concepts out loud on a blank whiteboard and test yourself with the Practice tab (900+ questions).
+- Don't passively re-read notes right before an interview: explain concepts out loud on a blank whiteboard and test yourself with the Practice tab (900+ questions).
 - Skipping the basics of **Interview Prep** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Interview Prep** locally.
 
@@ -68,4 +68,4 @@ Use this directly in your actual technical, design, and hiring-manager rounds to
 - Prepare 5 crisp STAR stories with real numbers.
 - Always start design rounds with requirements & back-of-the-envelope numbers.
 - Use the interactive Revision Checklist to spot weak topics early.
-- Don't passively re-read notes right before an interview — explain concepts out loud on a blank whiteboard and test yourself with the Practice tab (900+ questions).
+- Don't passively re-read notes right before an interview: explain concepts out loud on a blank whiteboard and test yourself with the Practice tab (900+ questions).

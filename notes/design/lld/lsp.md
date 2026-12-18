@@ -17,7 +17,7 @@ Think of LLD like drawing a neat room plan before buying furniture, so you can s
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **resize(Rectangle r)** → **Rectangle** (`setWidth(5); setHeight(4)`): The client relies on width and height being independent.
 2. **Rectangle** → **assert area == 20** (`area = 20`): The contract holds.
@@ -36,6 +36,40 @@ class Ostrich extends Bird { @Override void fly() { throw new UnsupportedOperati
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Classic violation: Square extends Rectangle
+
+```java
+class Rectangle {
+  protected int w, h;
+  void setWidth(int w)  { this.w = w; }
+  void setHeight(int h) { this.h = h; }
+  int area() { return w * h; }
+}
+class Square extends Rectangle {
+  @Override void setWidth(int w)  { this.w = w; this.h = w; }
+  @Override void setHeight(int h) { this.w = h; this.h = h; }
+}
+
+void resize(Rectangle r) {
+  r.setWidth(5); r.setHeight(4);
+  assert r.area() == 20;      // fails for Square: 16
+}
+```
+
+### Fixes
+
+- Model capabilities with separate interfaces: `Bird`, `FlyingBird`.
+- Prefer **composition** or immutable value types (`Square` and `Rectangle` both implement `Shape` with `area()`).
+- Design by contract: document and test the base type's behaviour; run the same tests against every subtype.
+
+```java
+sealed interface Shape permits Rectangle, Square { int area(); }
+record Rectangle(int w, int h) implements Shape { public int area() { return w * h; } }
+record Square(int side) implements Shape { public int area() { return side * side; } }
+```
 
 ## Real project use
 

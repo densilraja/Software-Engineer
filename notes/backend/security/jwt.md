@@ -17,7 +17,7 @@ A JWT is a signed college ID card in a clear plastic sleeve. Anyone can *read* y
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **API** (`expired JWT`): Access token passed its 15-minute exp claim.
 2. **API** → **Client** (`401 expired`): API rejects the expired access token.
@@ -40,7 +40,7 @@ On **every production login, checkout, and admin endpoint**, this protects custo
 
 ## Common mistakes
 
-- Never put passwords, PII or secrets inside a JWT payload — Base64URL is encoding, not encryption.
+- Never put passwords, PII or secrets inside a JWT payload: Base64URL is encoding, not encryption.
 - Signed ≠ encrypted; never store secrets in claims.
 - Skipping the basics of **JWT (Structure, Signing & Refresh)** and jumping straight into advanced tuning before measuring.
 

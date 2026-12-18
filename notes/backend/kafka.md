@@ -8,7 +8,7 @@ understand Kafka's log-based design, partitions and consumer groups, delivery gu
 
 ## Real-life analogy
 
-Kafka is like a busy post office conveyor belt with numbered lanes (partitions) and a receipt book. Producers drop letters on, and multiple consumer groups can each read the same letters at their own pace—or replay yesterday's mail.
+Kafka is like a busy post office conveyor belt with numbered lanes (partitions) and a receipt book. Producers drop letters on, and multiple consumer groups can each read the same letters at their own pace: or replay yesterday's mail.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Kafka is like a busy post office conveyor belt with numbered lanes (partitions) 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Producer** (`key = orderId 42`): The partition is hash(key) % partitions, so all events for order 42 go to the same partition and stay in order.
 2. **Producer** → **P1 leader** (`OrderPlaced(42)`): Producers batch and compress records and send them straight to the partition's leader broker.
@@ -36,6 +36,60 @@ kafka-consumer-groups.sh --describe --group billing --bootstrap-server localhost
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### 5. Spring Boot example
+
+```yaml
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+    consumer:
+      group-id: billing
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.acme.events"
+    listener:
+      ack-mode: record
+```
+```java
+@Service
+@RequiredArgsConstructor
+class OrderEvents {
+    private final KafkaTemplate<String, OrderPlaced> kafka;
+
+    void publish(OrderPlaced e) {
+        kafka.send("orders", e.orderId(), e)         // key = orderId → ordering per order
+             .whenComplete((res, ex) -> {
+                 if (ex != null) log.error("publish failed", ex);
+             });
+    }
+}
+
+@Component
+class BillingListener {
+    @KafkaListener(topics = "orders", groupId = "billing", concurrency = "3")
+    void on(OrderPlaced e) {
+        if (processed.exists(e.eventId())) return;   // idempotency
+        billing.charge(e);
+        processed.save(e.eventId());
+    }
+}
+
+@Bean
+DefaultErrorHandler errorHandler(KafkaTemplate<Object, Object> t) {
+    // retry 3 times with backoff, then send to orders.DLT (dead-letter topic)
+    return new DefaultErrorHandler(new DeadLetterPublishingRecoverer(t), new FixedBackOff(1000L, 3));
+}
+```
 
 ## Real project use
 

@@ -17,7 +17,7 @@ Think of the OS like a station master at a busy railway junction, keeping every 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Timer** → **Kernel** (`IRQ: slice expired`): The hardware timer interrupts A; the CPU jumps into kernel mode.
 2. **Thread A** → **TCB A** (`save PC, SP, registers`): A's CPU state is stored so it can resume later exactly where it stopped.
@@ -34,6 +34,27 @@ pidstat -w 1      # voluntary (cswch/s) vs involuntary (nvcswch/s) per process
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### What gets saved and restored
+
+```text
+CPU registers, program counter, stack pointer, flags
+(for a different process also) page table base register (CR3) → TLB entries invalid
+FPU/SIMD state (lazily)
+```
+Saved into the thread's kernel structure (part of the PCB/TCB).
+
+### Steps
+
+```text
+1. Interrupt or syscall enters kernel mode
+2. Save registers of thread A into its TCB
+3. Scheduler chooses thread B
+4. If B is in another process: switch address space (load page table)
+5. Restore B's registers, return to user mode at B's PC
+```
 
 ## Real project use
 

@@ -8,7 +8,7 @@ Distributed systems need IDs that are unique across many machines, often sortabl
 
 ## Real-life analogy
 
-Think of HLD like planning a metro network for a growing city—start with one line, then add stations, express tracks, and extra trains as crowds grow.
+Think of HLD like planning a metro network for a growing city: start with one line, then add stations, express tracks, and extra trains as crowds grow.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of HLD like planning a metro network for a growing city—start with one l
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Worker 1** → **Clock** (`now = 1734000000123`): 41 bits of milliseconds.
 2. **Worker 1** → **ID A** (`(ts<<22) | (1<<12) | seq 0`): No network call, no central server.
@@ -42,6 +42,16 @@ synchronized long nextId() {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Snowflake layout
+
+```text
+| 1 bit sign | 41 bits ms timestamp (custom epoch, ~69 years) | 10 bits machine id | 12 bits sequence |
+→ 4,096 ids per ms per machine, 1,024 machines
+```
+Issues: clock skew/rollback (NTP), assigning unique machine ids (ZooKeeper, config, pod ordinal).
 
 ## Real project use
 

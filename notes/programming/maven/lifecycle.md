@@ -17,7 +17,7 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **mvn install** → **validate** (`start of default lifecycle`): Asking for a phase runs all earlier phases.
 2. **validate** → **compile**: Compile phase → compiler:compile goal.
@@ -37,6 +37,28 @@ mvn spring-boot:run         # goal (it triggers compile first via @Execute)
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Binding your own goal to a phase
+
+```xml
+<plugin>
+  <groupId>org.jacoco</groupId>
+  <artifactId>jacoco-maven-plugin</artifactId>
+  <version>0.8.12</version>
+  <executions>
+    <execution>
+      <goals><goal>prepare-agent</goal></goals>          <!-- default phase: initialize -->
+    </execution>
+    <execution>
+      <id>report</id>
+      <phase>verify</phase>
+      <goals><goal>report</goal></goals>
+    </execution>
+  </executions>
+</plugin>
+```
 
 ## Real project use
 

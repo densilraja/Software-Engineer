@@ -8,7 +8,7 @@ A multi-stage build uses several FROM stages in one Dockerfile: heavy tools (JDK
 
 ## Real-life analogy
 
-Think of Docker like a sealed tiffin box—your app and everything it needs travel together so it tastes the same on every machine.
+Think of Docker like a sealed tiffin box: your app and everything it needs travel together so it tastes the same on every machine.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of Docker like a sealed tiffin box—your app and everything it needs trav
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Source + pom.xml** → **Stage: build** (`COPY pom + src`): The build stage has every tool needed to compile and test.
 2. **Cache mount** → **Stage: build** (`reuse downloaded deps`): BuildKit cache mounts keep ~/.m2 between builds.
@@ -37,6 +37,58 @@ docker run --rm orders:build mvn -q test
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Spring Boot example
+
+```dockerfile
+# ---- build stage ----
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /src
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -B dependency:go-offline
+COPY src src
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -B package -DskipTests
+# split the fat jar into layers (dependencies change rarely)
+RUN java -Djarmode=tools -jar target/*.jar extract --layers --launcher --destination /extracted
+
+# ---- runtime stage ----
+FROM eclipse-temurin:21-jre-alpine
+RUN addgroup -S app && adduser -S app -G app
+WORKDIR /app
+COPY --from=build /extracted/dependencies/ ./
+COPY --from=build /extracted/spring-boot-loader/ ./
+COPY --from=build /extracted/snapshot-dependencies/ ./
+COPY --from=build /extracted/application/ ./
+USER app
+ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
+```
+
+### Full Spring Boot multi-stage example and commands
+
+```dockerfile
+# syntax=docker/dockerfile:1
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /src
+COPY pom.xml .
+RUN --mount=type=cache,target=/root/.m2 mvn -q dependency:go-offline
+COPY src ./src
+RUN --mount=type=cache,target=/root/.m2 mvn -q package -DskipTests \
+ && java -Djarmode=tools -jar target/*.jar extract --layers --launcher --destination /extracted
+
+FROM eclipse-temurin:21-jre-alpine
+RUN addgroup -S app && adduser -S app -G app
+WORKDIR /app
+COPY --from=build /extracted/dependencies/ ./
+COPY --from=build /extracted/spring-boot-loader/ ./
+COPY --from=build /extracted/snapshot-dependencies/ ./
+COPY --from=build /extracted/application/ ./
+USER app
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "org.springframework.boot.loader.launch.JarLauncher"]
+```
 
 ## Real project use
 

@@ -8,7 +8,7 @@ The dual-write problem: a service updates its database and publishes a message, 
 
 ## Real-life analogy
 
-Think of microservices like a food court instead of one giant kitchen—each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
+Think of microservices like a food court instead of one giant kitchen: each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of microservices like a food court instead of one giant kitchen—each sta
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Order service** → **orders table** (`INSERT order`): Same local transaction…
 2. **Order service** → **outbox table** (`INSERT OrderPlaced; COMMIT`): …both rows commit atomically, or neither does.
@@ -37,6 +37,25 @@ void placeOrder(Order o) {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Outbox
+
+```sql
+CREATE TABLE outbox (
+  id UUID PRIMARY KEY, aggregate_type TEXT, aggregate_id TEXT,
+  type TEXT, payload JSONB, created_at TIMESTAMPTZ DEFAULT now(), published_at TIMESTAMPTZ
+);
+```
+```java
+@Transactional
+void placeOrder(Order o) {
+  repo.save(o);
+  outbox.save(new OutboxEvent("Order", o.id(), "OrderPlaced", toJson(o)));   // same transaction ✅
+}
+```
+Both rows commit together or not at all.
 
 ## Real project use
 

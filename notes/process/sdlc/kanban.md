@@ -8,7 +8,7 @@ Kanban manages work as a continuous flow instead of fixed sprints.
 
 ## Real-life analogy
 
-Think of SDLC like a railway timetable for building software—everyone knows what stage we are in and what comes next.
+Think of SDLC like a railway timetable for building software: everyone knows what stage we are in and what comes next.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of SDLC like a railway timetable for building software—everyone knows wh
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Ready** → **In progress** (`pull #41`): Work is pulled when there's capacity, not pushed.
 2. **In progress** → **Code review** (`#38 ready for review`): Review is already at its limit of 2.

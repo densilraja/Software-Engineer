@@ -8,7 +8,7 @@ When "the service can't connect", you walk the layers: name resolution → reach
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **App host** → **DNS** (`resolves to 10.0.11.20`): Name resolution works.
 2. **App host** → **Route / ICMP** (`ping blocked (normal in AWS)`): ICMP is often filtered; don't stop here.
@@ -38,6 +38,18 @@ wget -qO- http://localhost:8080/actuator/health
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Interfaces & routes
+
+```bash
+ip addr                 # IP addresses (ifconfig on older systems)
+ip route                # routing table, default gateway
+ip neigh                # ARP table
+cat /etc/resolv.conf    # DNS servers
+hostname -I
+```
 
 ## Real project use
 
@@ -60,7 +72,7 @@ curl -w with time_namelookup, time_connect, time_appconnect, time_starttransfer 
 </details>
 
 <details><summary>Explain Networking Commands in simple words.</summary>
-When "the service can't connect", you walk the layers: name resolution → reachability → port → TLS → HTTP. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+When "the service can't connect", you walk the layers: name resolution → reachability → port → TLS → HTTP. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 ## Quick revision
@@ -68,7 +80,7 @@ When "the service can't connect", you walk the layers: name resolution → reach
 - **What it is:** When "the service can't connect", you walk the layers: name resolution → reachability → port → TLS → HTTP.
 - **Watch out:** Skipping the basics of Networking Commands and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `resolves to 10.0.11.20` and finishes at `psql sslmode=require / curl -v`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **Networking Commands** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

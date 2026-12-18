@@ -17,7 +17,7 @@ Exceptions are like a safety net under a trapeze artist, or a fuse in your home 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **HTTP request** → **OrderController** (`request`): A request arrives and calls down the stack: controller → service → repository.
 2. **OrderController** → **OrderService** (`load(42)`): The service tries to read the order.
@@ -40,6 +40,81 @@ class ApiErrors {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Hierarchy
+
+```text
+Throwable
+├── Error                       (JVM problems: OutOfMemoryError, StackOverflowError) → don't catch
+└── Exception
+    ├── IOException, SQLException, …       ← CHECKED: compiler forces handle-or-declare
+    └── RuntimeException                   ← UNCHECKED: programming bugs / business rule violations
+        ├── NullPointerException
+        ├── IllegalArgumentException / IllegalStateException
+        ├── ArithmeticException, ArrayIndexOutOfBoundsException
+        └── ClassCastException, ConcurrentModificationException, …
+```
+| Checked | Unchecked |
+|---|---|
+| Checked at compile time | Not checked |
+| Recoverable, external conditions (file missing, network) | Bugs or invalid input |
+| Must `catch` or declare `throws` | Optional |
+| `IOException`, `SQLException` | `NullPointerException`, `IllegalArgumentException` |
+
+### try / catch / finally
+
+```java
+public Order load(long id) {
+    try {
+        String json = Files.readString(Path.of("orders/" + id + ".json"));
+        return mapper.readValue(json, Order.class);
+    } catch (NoSuchFileException e) {                 // most specific first
+        throw new OrderNotFoundException(id, e);       // translate, keep the cause
+    } catch (IOException e) {
+        throw new UncheckedIOException("Failed to read order " + id, e);
+    } finally {
+        metrics.increment("order.load");               // always runs
+    }
+}
+```
+- Catch blocks are checked top-down; a superclass before a subclass won't compile.
+- **Multi-catch:** `catch (IOException | SQLException e)`.
+- `finally` runs whether or not an exception happens (even after `return`), except on `System.exit` or JVM crash. Never `return` from `finally` (it swallows exceptions).
+
+### try-with-resources (Java 7)
+
+```java
+try (Connection con = dataSource.getConnection();
+     PreparedStatement ps = con.prepareStatement(SQL)) {
+    ps.setLong(1, id);
+    try (ResultSet rs = ps.executeQuery()) { … }
+}   // closed automatically in reverse order, even on exceptions
+```
+Works with anything `AutoCloseable`. If both the body and `close()` throw, the close exception is attached as **suppressed** (`e.getSuppressed()`).
+
+### throw vs throws
+
+```java
+void withdraw(double amt) throws InsufficientFundsException {   // declares
+    if (amt > balance) throw new InsufficientFundsException(amt); // throws an instance
+}
+```
+
+### Custom exceptions
+
+```java
+public class OrderNotFoundException extends RuntimeException {
+    private final long orderId;
+    public OrderNotFoundException(long orderId, Throwable cause) {
+        super("Order " + orderId + " not found", cause);
+        this.orderId = orderId;
+    }
+    public long getOrderId() { return orderId; }
+}
+```
+Modern practice (Spring) favours **unchecked** business exceptions, mapped centrally to HTTP responses with `@RestControllerAdvice`.
 
 ## Real project use
 

@@ -101,7 +101,7 @@ FLOWS["kafka/topics-partitions"] = {
           "to": "p1",
           "label": "order-1001: DELIVERED → new partition",
           "kind": "err",
-          "note": "New events for the same key may land elsewhere — per-key ordering breaks across the change."
+          "note": "New events for the same key may land elsewhere, per-key ordering breaks across the change."
         }
       ]
     }

@@ -17,7 +17,7 @@ Think of Kubernetes like a smart building manager who keeps the right number of 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **kubelet** → **init: migrate** (`start init container`): Init containers run first, one at a time, and must exit 0.
 2. **init: migrate** → **Database** (`run migrations`): Example: schema migration before the app starts.
@@ -37,6 +37,27 @@ kubectl debug -it orders-7d9… --image=busybox --target=app
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### A minimal pod
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: orders
+  labels: { app: orders }
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/acme/orders:1.4.2
+      ports: [{ containerPort: 8080 }]
+      resources:
+        requests: { cpu: 250m, memory: 256Mi }
+        limits:   { memory: 512Mi }
+```
+You rarely create bare pods. A Deployment/StatefulSet/Job creates them so they're recreated on failure.
 
 ## Real project use
 

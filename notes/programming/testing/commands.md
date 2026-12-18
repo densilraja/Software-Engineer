@@ -8,7 +8,7 @@ Every everyday Maven (Surefire, Failsafe, JaCoCo) and Gradle command to run, fil
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **test-compile** → **Surefire** (`unit phase`): Surefire runs fast unit tests and stops immediately on failure.
 2. **Surefire** → **Failsafe** (`integration phase`): Failsafe runs *IT tests against packaged artifacts/containers.
@@ -46,7 +46,7 @@ Before merging a PR that touches **checkout discounts or UPI refunds**, these au
 
 ## Common mistakes
 
-- Avoid -Dmaven.test.skip=true in CI — it skips even compiling tests, letting broken test code merge silently.
+- Avoid -Dmaven.test.skip=true in CI: it skips even compiling tests, letting broken test code merge silently.
 - Skipping the basics of **Testing Commands Cheat Sheet** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Testing Commands Cheat Sheet** locally.
 
@@ -57,7 +57,7 @@ Before merging a PR that touches **checkout discounts or UPI refunds**, these au
 </details>
 
 <details><summary>Explain Testing Commands Cheat Sheet in simple words.</summary>
-Every everyday Maven (Surefire, Failsafe, JaCoCo) and Gradle command to run, filter and debug Java tests. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+Every everyday Maven (Surefire, Failsafe, JaCoCo) and Gradle command to run, filter and debug Java tests. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 <details><summary>When would you use Testing Commands Cheat Sheet in a real backend project?</summary>
@@ -69,8 +69,8 @@ Before merging a PR that touches checkout discounts or UPI refunds, these automa
 - **What it is:** Every everyday Maven (Surefire, Failsafe, JaCoCo) and Gradle command to run, filter and debug Java tests.
 - mvn test runs Surefire (*Test); mvn verify also runs Failsafe (*IT).
 - Use -Dtest=Class#method to iterate fast on one failing test.
-- Avoid -Dmaven.test.skip=true in CI — it skips even compiling tests, letting broken test code merge silently.
-- **Watch out:** Avoid -Dmaven.test.skip=true in CI — it skips even compiling tests, letting broken test code merge silently.
+- Avoid -Dmaven.test.skip=true in CI: it skips even compiling tests, letting broken test code merge silently.
+- **Watch out:** Avoid -Dmaven.test.skip=true in CI, it skips even compiling tests, letting broken test code merge silently.
 
 ## Full command reference
 

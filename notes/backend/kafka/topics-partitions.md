@@ -17,7 +17,7 @@ Think of a bank keeping identical copies of the ledger in two branches so if one
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Producer** → **orders-2** (`key order-1001: CREATED`): Hash(order-1001) % 3 = 2.
 2. **Producer** → **orders-0** (`key order-2002: CREATED`): Another order lands elsewhere.
@@ -37,6 +37,16 @@ kafka-topics.sh --describe --topic orders --bootstrap-server localhost:9092
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Partitioning
+
+```
+partition = murmur2(keyBytes) % numPartitions      # default for keyed records
+```
+- Key `order-1001` → always partition 2 → all events for that order are ordered.
+- No key → **sticky partitioner** fills a batch for one partition, then switches (good batching, spreads load).
 
 ## Real project use
 

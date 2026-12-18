@@ -8,7 +8,7 @@ A repeatable, time-boxed 45-minute checklist for both Low-Level Design (OOP) and
 
 ## Real-life analogy
 
-Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and answer in seconds.
+Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and answer in seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **0–10m** → **10–15m** (`agree scope`): Confirm 3 core features and target QPS/latency.
 2. **10–15m** → **15–25m** (`contract ready`): Define endpoints and table schema.
@@ -50,7 +50,7 @@ Briefly summarize the remaining components verbally (e.g. 'For observability I'd
 </details>
 
 <details><summary>Explain Approaching LLD & HLD Rounds in simple words.</summary>
-A repeatable, time-boxed 45-minute checklist for both Low-Level Design (OOP) and High-Level Design (distributed systems). Think of it like this: Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and…
+A repeatable, time-boxed 45-minute checklist for both Low-Level Design (OOP) and High-Level Design (distributed systems). Think of it like this: Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and…
 </details>
 
 <details><summary>When would you use Approaching LLD & HLD Rounds in a real backend project?</summary>
@@ -62,7 +62,7 @@ Use this directly in your actual technical, design, and hiring-manager rounds to
 - **What it is:** A repeatable, time-boxed 45-minute checklist for both Low-Level Design (OOP) and High-Level Design (distributed systems).
 - Always drive the clock and check in with the interviewer.
 - Start simple (working v1), then evolve only when scale forces a component.
-- Treat the interviewer as a collaborator, not a judge — narrate your assumptions aloud and check in every 5–10 minutes ('Does this look good before I dive into caching?').
+- Treat the interviewer as a collaborator, not a judge: narrate your assumptions aloud and check in every 5–10 minutes ('Does this look good before I dive into caching?').
 - **Watch out:** Skipping the basics of Approaching LLD & HLD Rounds and jumping straight into advanced tuning before measuring.
 
 <details><summary>Quick comparison table (extra reference)</summary>

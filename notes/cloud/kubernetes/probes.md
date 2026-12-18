@@ -8,7 +8,7 @@ kubelet checks each container with up to three probes.
 
 ## Real-life analogy
 
-Think of a pilot's pre-flight check—or a quick 'Are you awake?' tap on a friend's shoulder before handing them an urgent call.
+Think of a pilot's pre-flight check: or a quick 'Are you awake?' tap on a friend's shoulder before handing them an urgent call.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a pilot's pre-flight check—or a quick 'Are you awake?' tap on a frien
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **kubelet** → **startupProbe** (`every 5s, up to 30×`): Until startup succeeds, liveness/readiness are paused, so a slow JVM isn't killed.
 2. **startupProbe** → **orders container** (`200 OK at 40s`): Startup succeeded.
@@ -45,7 +45,7 @@ containers:
       failureThreshold: 2
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 
@@ -68,14 +68,14 @@ If it checks a shared dependency or times out under load, all pods fail at once 
 </details>
 
 <details><summary>Explain Health Probes in simple words.</summary>
-kubelet checks each container with up to three probes. Think of it like this: Think of a pilot's pre-flight check—or a quick 'Are you awake?' tap on a friend's shoulder before handing them an urgent call.
+kubelet checks each container with up to three probes. Think of it like this: Think of a pilot's pre-flight check, or a quick 'Are you awake?' tap on a friend's shoulder before handing them an urgent call.
 </details>
 
 ## Quick revision
 
 - **What it is:** kubelet checks each container with up to three probes.
 - **Readiness** may check critical dependencies (DB pool), so a pod that can't serve drops out.
-- **Liveness** should check only the process itself. If liveness checks the DB and the DB goes down, *every* pod restarts in a loop — a self-inflicted outage.
+- **Liveness** should check only the process itself. If liveness checks the DB and the DB goes down, *every* pod restarts in a loop: a self-inflicted outage.
 - Use a startup probe instead of a huge `initialDelaySeconds` on liveness.
 - Readiness also gates rolling updates: a new version that never becomes ready doesn't replace the old one.
 

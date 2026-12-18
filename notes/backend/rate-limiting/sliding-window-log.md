@@ -17,7 +17,7 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **Lua script** (`request at 11s`): Request at 11s
 2. **Lua script** → **ZSET rl:log:K** (`ZREMRANGEBYSCORE < 1s`): Remove timestamps older than the 10 s window (none here).
@@ -41,6 +41,16 @@ return 0
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Sliding Window Log.
+
+## Hands-on: more code and commands
+
+### Algorithm
+
+```
+remove timestamps < now - window
+if count < limit: append now; allow
+else: reject
+```
 
 ## Real project use
 

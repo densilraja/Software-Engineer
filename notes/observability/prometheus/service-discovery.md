@@ -17,7 +17,7 @@ Think of Prometheus like a security guard recording the temperature of every roo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **kubernetes_sd** → **K8s API** (`watch pods`): Prometheus watches the API server.
 2. **kubernetes_sd** → **relabel_configs** (`target + __meta_kubernetes_*`): Each pod arrives with namespace, labels and annotations as meta labels.
@@ -37,7 +37,31 @@ spec:
   endpoints: [{ port: http, path: /actuator/prometheus, interval: 15s }]
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Kubernetes discovery
+
+```yaml
+- job_name: kubernetes-pods
+  kubernetes_sd_configs: [{ role: pod }]
+  relabel_configs:
+    # keep only pods annotated prometheus.io/scrape: "true"
+    - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+      action: keep
+      regex: "true"
+    # use annotated path, default /metrics
+    - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+      target_label: __metrics_path__
+      regex: (.+)
+    # copy useful metadata into real labels
+    - source_labels: [__meta_kubernetes_namespace]
+      target_label: namespace
+    - source_labels: [__meta_kubernetes_pod_label_app]
+      target_label: app
+```
+Roles: `node`, `pod`, `service`, `endpoints`/`endpointslice`, `ingress`.
 
 ## Real project use
 

@@ -105,7 +105,7 @@ FLOWS["kafka/replication-isr"] = {
           "to": "f1",
           "label": "elect broker 2 (in ISR)",
           "kind": "ok",
-          "note": "Only an in-sync replica can lead — it has offset 500, nothing acknowledged is lost."
+          "note": "Only an in-sync replica can lead, it has offset 500, nothing acknowledged is lost."
         },
         {
           "from": "prod",

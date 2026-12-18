@@ -17,7 +17,7 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **App** → **app.log** (`append lines`): Application writes structured logs.
 2. **app.log** → **logrotate** (`midnight`): Logrotate renames and compresses yesterday's log.
@@ -40,7 +40,7 @@ When you **SSH into an EC2 server or inspect a Docker container** to debug a fai
 
 ## Common mistakes
 
-- Never open a 10 GB log file in vim/nano — it can exhaust RAM. Use `less`, `tail`, `grep`, or `journalctl` instead.
+- Never open a 10 GB log file in vim/nano: it can exhaust RAM. Use `less`, `tail`, `grep`, or `journalctl` instead.
 - Skipping the basics of **Reading & Inspecting Logs** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Reading & Inspecting Logs** locally.
 
@@ -62,6 +62,6 @@ When you SSH into an EC2 server or inspect a Docker container to debug a failing
 
 - **What it is:** Tail live logs, filter systemd journals by time and severity, and inspect rotated gzipped archives without filling disk.
 - tail -f (live) · less +G (scroll huge files) · zgrep (gzipped) · journalctl -u <svc>.
-- Never open a 10 GB log file in vim/nano — it can exhaust RAM. Use `less`, `tail`, `grep`, or `journalctl` instead.
-- **Watch out:** Never open a 10 GB log file in vim/nano — it can exhaust RAM.
+- Never open a 10 GB log file in vim/nano: it can exhaust RAM. Use `less`, `tail`, `grep`, or `journalctl` instead.
+- **Watch out:** Never open a 10 GB log file in vim/nano, it can exhaust RAM.
 - **In the animation:** starts with `append lines` and finishes at `prune > 14d`.

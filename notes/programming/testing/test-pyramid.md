@@ -17,7 +17,7 @@ Think of checking a new car. You check many small nuts and bolts in seconds (uni
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Unit (70%)** (`catch logic bug`): A null-check or rounding error fails instantly in the IDE before you even commit.
 2. **Unit (70%)** → **Integration (20%)** (`verify wiring`): Integration tests confirm JSON mapping, SQL queries and Spring security rules.
@@ -45,7 +45,7 @@ Before merging a PR that touches **checkout discounts or UPI refunds**, these au
 ## Common mistakes
 
 - Avoid the ice-cream cone anti-pattern where most coverage lives in brittle browser E2E tests.
-- Don't mock everything in integration tests — otherwise you're only testing your own mocks.
+- Don't mock everything in integration tests: otherwise you're only testing your own mocks.
 - Push each bug's regression test to the lowest pyramid layer that can catch it.
 - Watch out for the ice-cream cone anti-pattern.
 

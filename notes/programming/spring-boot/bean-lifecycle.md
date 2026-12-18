@@ -17,7 +17,7 @@ Think of Spring Boot as a smart restaurant manager who wires up the waiters, kit
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Container** → **1. Constructor** (`new PriceCache()`): The container calls the constructor (with constructor-injected deps).
 2. **1. Constructor** → **2. Inject** (`set remaining deps`): Setter/field injection happens next.
@@ -39,6 +39,39 @@ class PriceCache {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Scopes
+
+| Scope | Instances | Use |
+|---|---|---|
+| **singleton** (default) | One per container | Stateless services, repositories |
+| prototype | New one every time it is requested | Stateful helpers, builders |
+| request | One per HTTP request | Request context |
+| session | One per HTTP session | User session data |
+| application | One per ServletContext | Rarely needed |
+
+Singletons must be **thread-safe**: many request threads use the same instance, so keep them stateless.
+
+```java
+@Component @Scope("prototype")
+class ReportBuilder { private final List<String> lines = new ArrayList<>(); }
+```
+Injecting a prototype into a singleton gives you **one** instance forever; use `ObjectProvider<ReportBuilder>` to get a fresh one each time.
+
+### Lifecycle steps
+
+```text
+1. Instantiate (constructor)
+2. Populate properties (setter/field injection)
+3. Aware callbacks (BeanNameAware, ApplicationContextAware)
+4. BeanPostProcessor.postProcessBeforeInitialization
+5. @PostConstruct → InitializingBean.afterPropertiesSet → @Bean(initMethod)
+6. BeanPostProcessor.postProcessAfterInitialization   ← proxies (@Transactional, @Async) created here
+7. Ready for use
+8. On shutdown: @PreDestroy → DisposableBean.destroy → @Bean(destroyMethod)
+```
 
 ## Real project use
 

@@ -17,7 +17,7 @@ Think of rate limiting like a ticket counter giving out 100 tokens an hour so th
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Load balancer** → **Server 1** (`request A`): Request A
 2. **Load balancer** → **Server 2** (`request B`): Request B
@@ -44,7 +44,7 @@ spring:
                 key-resolver: "#{@apiKeyResolver}"
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 

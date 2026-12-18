@@ -8,7 +8,7 @@ Every primitive has an object wrapper (int → Integer).
 
 ## Real-life analogy
 
-Primitives (`int`) are loose 10-rupee coins in your pocket—fast and light. Wrappers (`Integer`) are coins sealed inside a plastic envelope so you can put them into a bank folder (`List`).
+Primitives (`int`) are loose 10-rupee coins in your pocket: fast and light. Wrappers (`Integer`) are coins sealed inside a plastic envelope so you can put them into a bank folder (`List`).
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Primitives (`int`) are loose 10-rupee coins in your pocket—fast and light. Wra
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Your code** → **Integer.valueOf()** (`Integer a = 127`): Assigning an int to an Integer compiles to Integer.valueOf(127).
 2. **Integer.valueOf()** → **Integer(127)** (`in cache range`): 127 is in -128..127, so the pre-created cached object is returned.
@@ -38,6 +38,53 @@ c.equals(d);       // true  ✅
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Autoboxing and unboxing
+
+```java
+List<Integer> nums = new ArrayList<>();
+nums.add(5);                 // autoboxing: Integer.valueOf(5)
+int first = nums.get(0);     // unboxing:   nums.get(0).intValue()
+```
+
+### Pitfall 2: NullPointerException on unboxing
+
+```java
+Map<String, Integer> stock = new HashMap<>();
+int qty = stock.get("pen");      // 💥 NPE: null can't be unboxed to int
+
+int safe = stock.getOrDefault("pen", 0);   // ✅
+```
+Common in JPA entities (`Integer` column = null) and in ternaries mixing `Integer` and `int`.
+
+### Pitfall 3: performance
+
+```java
+Long sum = 0L;
+for (long i = 0; i < 1_000_000; i++) sum += i;   // creates ~1M Long objects
+long sum2 = 0L;                                   // ✅ primitive: no allocation
+```
+Use primitives in hot loops and primitive streams (`IntStream`, `mapToInt`).
+
+### Pitfall 4: overloading surprises
+
+```java
+List<Integer> list = new ArrayList<>(List.of(10, 20, 30));
+list.remove(1);                  // remove(int index) → removes 20
+list.remove(Integer.valueOf(10)); // remove(Object) → removes 10
+```
+
+### Conversions
+
+```java
+int n = Integer.parseInt("42");          // String → primitive
+Integer boxed = Integer.valueOf("42");   // String → wrapper (cached when small)
+String s = String.valueOf(42);           // primitive → String
+int fromLong = (int) 12L;                // narrowing cast: may lose data
+```
+`new Integer(5)` is deprecated; use `Integer.valueOf(5)` or autoboxing.
 
 ## Real project use
 

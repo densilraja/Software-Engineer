@@ -17,7 +17,7 @@ Computer networking is like India Post. You write a pin code and address (IP), p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Browser** (`check caches`): Browser cache, then OS cache and /etc/hosts.
 2. **Browser** → **DNS Resolver** (`A example.com?`): A recursive query over UDP port 53 to the configured resolver.
@@ -38,6 +38,34 @@ nslookup / ping / netstat
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### 3. TCP vs UDP
+
+| TCP | UDP |
+|---|---|
+| Connection-oriented (handshake) | Connectionless |
+| Reliable, ordered, retransmits | Best-effort, may lose or reorder |
+| Flow control + congestion control | None built-in |
+| 20+ byte header | 8 byte header |
+| HTTP/1.1, HTTP/2, SSH, DB connections | DNS, video/voice, gaming, QUIC (HTTP/3) |
+
+#### Three-way handshake and teardown
+```text
+Client                     Server
+  SYN (seq=x)        →
+                     ←  SYN-ACK (seq=y, ack=x+1)
+  ACK (ack=y+1)      →     connection ESTABLISHED
+
+  FIN                →
+                     ←  ACK
+                     ←  FIN
+  ACK                →     client waits in TIME_WAIT (2×MSL)
+```
+- **Flow control:** receiver advertises a window so the sender doesn't overflow it.
+- **Congestion control:** slow start (exponential), congestion avoidance (linear), fast retransmit on 3 duplicate ACKs, fast recovery. Modern: CUBIC, BBR.
+- **Head-of-line blocking:** one lost TCP segment stalls everything behind it, which is why HTTP/3 moved to QUIC over UDP.
 
 ## Real project use
 

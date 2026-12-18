@@ -74,7 +74,7 @@ FLOWS["grafana/loki-logs"] = {
           "to": "s3",
           "label": "store compressed chunks",
           "kind": "ok",
-          "note": "Log content isn't indexed — that's why it's cheap."
+          "note": "Log content isn't indexed, that's why it's cheap."
         }
       ]
     },

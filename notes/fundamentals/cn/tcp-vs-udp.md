@@ -8,7 +8,7 @@ TCP gives a reliable, ordered, congestion-controlled byte stream over a connecti
 
 ## Real-life analogy
 
-TCP is like Registered Post—signed, numbered, and resent if lost. UDP is like shouting across a room or streaming live cricket—if one frame drops, you don't pause the match to replay it.
+TCP is like Registered Post: signed, numbered, and resent if lost. UDP is like shouting across a room or streaming live cricket: if one frame drops, you don't pause the match to replay it.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ TCP is like Registered Post—signed, numbered, and resent if lost. UDP is like 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Sender** → **Network** (`1 2 3 4`): Four segments are sent.
 2. **Network** (`#2 lost`): A router drops segment 2.
@@ -38,6 +38,15 @@ try (DatagramSocket ds = new DatagramSocket()) {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### UDP header
+
+```text
+| source port (16) | destination port (16) |
+| length (16)      | checksum (16)         |
+```
 
 ## Real project use
 

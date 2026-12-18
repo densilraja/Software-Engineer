@@ -17,7 +17,7 @@ Think of Terraform like an architect's blueprint that can automatically build, u
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **data.aws_ami** → **AWS** (`read AMI id (data)`): Data sources are read first; they never create anything.
 2. **var.vpc_id** → **aws_security_group.web** (`vpc_id = var.vpc_id`): Inputs flow into resources.
@@ -35,6 +35,37 @@ resource "aws_acm_certificate" "cf" { provider = aws.us, domain_name = "shop.exa
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Providers & Resources.
+
+## Hands-on: more code and commands
+
+### Blocks
+
+```hcl
+provider "aws" {
+  region = "ap-south-1"
+  default_tags { tags = { Project = "shop", ManagedBy = "terraform" } }
+}
+
+data "aws_ami" "al2023" {                    # read-only lookup
+  most_recent = true
+  owners      = ["amazon"]
+  filter { name = "name", values = ["al2023-ami-*-x86_64"] }
+}
+
+resource "aws_security_group" "web" {
+  name   = "web-sg"
+  vpc_id = var.vpc_id
+  ingress { from_port = 443, to_port = 443, protocol = "tcp", cidr_blocks = ["0.0.0.0/0"] }
+}
+
+resource "aws_instance" "web" {
+  ami                    = data.aws_ami.al2023.id          # implicit dependency
+  instance_type          = "t3.micro"
+  vpc_security_group_ids = [aws_security_group.web.id]     # implicit dependency
+  lifecycle { create_before_destroy = true }
+}
+```
+Address format: `<type>.<name>` → `aws_instance.web`.
 
 ## Real project use
 

@@ -147,7 +147,7 @@ FLOWS["ansible/playbooks"] = {
           "from": "pb",
           "to": "w2",
           "label": "next: web2",
-          "note": "Repeat host by host — no downtime."
+          "note": "Repeat host by host, no downtime."
         },
         {
           "from": "pb",

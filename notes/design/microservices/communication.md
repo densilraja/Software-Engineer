@@ -8,7 +8,7 @@ Services talk synchronously (request/response: REST, gRPC) or asynchronously (me
 
 ## Real-life analogy
 
-Think of microservices like a food court instead of one giant kitchen—each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
+Think of microservices like a food court instead of one giant kitchen: each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of microservices like a food court instead of one giant kitchen—each sta
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **Order service** (`POST /orders`): The order service calls every dependency in sequence.
 2. **Order service** → **Inventory** (`Reserve (20 ms)`): GRPC call succeeds.
@@ -34,7 +34,7 @@ service Inventory { rpc Reserve(ReserveRequest) returns (ReserveReply); }
 message ReserveRequest { string sku = 1; int32 qty = 2; string order_id = 3; }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 

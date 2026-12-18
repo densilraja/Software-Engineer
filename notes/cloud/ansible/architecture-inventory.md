@@ -17,7 +17,7 @@ Think of Ansible like sending one clear checklist to 50 laptops at once so every
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Inventory** → **EC2 API** (`list instances`): Dynamic inventory asks the cloud which hosts exist right now.
 2. **EC2 API** → **Control node** (`groups: role_web, role_db`): Hosts are grouped by tags.
@@ -38,7 +38,32 @@ keyed_groups:
     prefix: role
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Static inventory
+
+```ini
+[web]
+web1.example.com
+web2.example.com ansible_host=10.0.1.12
+
+[db]
+db1.example.com ansible_user=ubuntu
+
+[prod:children]
+web
+db
+```
+YAML form works too. Special groups: `all`, `ungrouped`.
+
+### Dynamic inventory
+
+Cloud hosts change constantly, so query the cloud instead:
+```bash
+ansible-inventory -i inventory/aws_ec2.yml --graph
+```
 
 ## Real project use
 

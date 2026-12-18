@@ -17,7 +17,7 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **HTTP Request** → **JwtFilter** (`parse header`): JwtFilter extracts and verifies the Bearer token.
 2. **JwtFilter** → **SecurityContext** (`setAuthentication`): Populates user identity and roles for the current thread.
@@ -72,4 +72,4 @@ On every production login, checkout, and admin endpoint, this protects customer 
 - Use @EnableMethodSecurity for @PreAuthorize / @PostAuthorize.
 - Store authenticated principal in SecurityContextHolder per request.
 - Keep password encoder as BCryptPasswordEncoder bean.
-- Only disable CSRF when your API uses pure stateless Bearer tokens — if you authenticate with cookies, keep CSRF protection enabled!
+- Only disable CSRF when your API uses pure stateless Bearer tokens: if you authenticate with cookies, keep CSRF protection enabled!

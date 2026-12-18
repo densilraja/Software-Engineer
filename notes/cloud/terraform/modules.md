@@ -17,11 +17,11 @@ Think of Terraform like an architect's blueprint that can automatically build, u
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **main.tf** → **module.vpc** (`cidr, azs`): The root passes variables into the VPC module.
 2. **module.vpc** → **outputs** (`return IDs`): The module exposes outputs.
-3. **outputs** → **module.rds** (`subnet_ids`): Module.vpc.private_subnets is passed to the RDS module — also creating the dependency.
+3. **outputs** → **module.rds** (`subnet_ids`): Module.vpc.private_subnets is passed to the RDS module, also creating the dependency.
 4. **outputs** → **module.orders** (`vpc_id, subnets`): And to the service module.
 5. **module.rds** → **module.orders** (`db endpoint`): Modules never call each other directly; the root wires outputs to inputs.
 6. **main.tf** → **module.rds** (`ref v2.3.0 → v2.4.0`): Pinned versions make upgrades explicit.
@@ -37,6 +37,41 @@ moved {
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Modules.
+
+## Hands-on: more code and commands
+
+### Structure
+
+```
+modules/
+  vpc/
+    main.tf  variables.tf  outputs.tf  versions.tf
+envs/
+  prod/main.tf
+```
+
+### Calling modules
+
+```hcl
+module "vpc" {
+  source  = "terraform-aws-modules/vpc/aws"     # public registry
+  version = "~> 5.8"
+  name            = "shop-prod"
+  cidr            = "10.0.0.0/16"
+  azs             = ["ap-south-1a", "ap-south-1b"]
+  private_subnets = ["10.0.1.0/24", "10.0.2.0/24"]
+  public_subnets  = ["10.0.101.0/24", "10.0.102.0/24"]
+  enable_nat_gateway = true
+}
+
+module "orders_service" {
+  source      = "git::https://github.com/acme/tf-modules.git//ecs-service?ref=v2.3.0"
+  name        = "orders"
+  vpc_id      = module.vpc.vpc_id                # output of another module
+  subnet_ids  = module.vpc.private_subnets
+}
+```
+Sources: local path, Terraform Registry, Git (pin a `ref` tag), S3.
 
 ## Real project use
 

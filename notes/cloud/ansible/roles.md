@@ -17,7 +17,7 @@ Think of Ansible like sending one clear checklist to 50 laptops at once so every
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Galaxy** → **site.yml** (`ansible-galaxy install -r`): Third-party roles and collections are installed first.
 2. **site.yml** → **role: common** (`1. common`): Roles run in the order listed.
@@ -38,7 +38,57 @@ roles:
     version: 7.4.1
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Layout
+
+```
+roles/
+  nginx/
+    defaults/main.yml    # lowest-precedence variables (overridable)
+    vars/main.yml        # higher-precedence role variables
+    tasks/main.yml
+    handlers/main.yml
+    templates/site.conf.j2
+    files/
+    meta/main.yml        # dependencies, platforms
+```
+`ansible-galaxy role init nginx` scaffolds it.
+
+### Using roles
+
+```yaml
+- hosts: web
+  become: true
+  roles:
+    - common
+    - role: nginx
+      vars: { nginx_port: 8080 }
+    - app
+
+# or inside tasks:
+  tasks:
+    - ansible.builtin.include_role: { name: app }   # dynamic, can use when/loop
+    - ansible.builtin.import_role:  { name: app }   # static, parsed up front
+```
+
+### Dependencies
+
+```yaml
+# roles/app/meta/main.yml
+dependencies:
+  - role: java
+    vars: { java_version: 21 }
+```
+
+### Galaxy & collections
+
+```bash
+ansible-galaxy install -r requirements.yml
+```
+Use fully-qualified names: `ansible.builtin.copy`, `amazon.aws.ec2_instance`.
 
 ## Real project use
 

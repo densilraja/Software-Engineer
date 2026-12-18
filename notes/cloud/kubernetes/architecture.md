@@ -17,7 +17,7 @@ Think of Kubernetes like a smart building manager who keeps the right number of 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **kubectl** → **API server** (`POST Deployment`): Kubectl sends the object; the API server authenticates, authorizes and validates it.
 2. **API server** → **etcd** (`persist`): The desired state is stored in etcd.
@@ -35,7 +35,7 @@ status:    # what exists (observed state) — controllers write this
   readyReplicas: 2
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 
@@ -65,7 +65,7 @@ Controllers continuously compare desired state with actual state and act to clos
 
 - **What it is:** A Kubernetes cluster is a control plane that stores the desired state and keeps reconciling it, plus worker nodes that actually run your containers.
 - A 3-node control plane across zones gives HA; etcd needs a quorum (2 of 3).
-- If the control plane goes down, running pods keep running — you just can't change anything or self-heal.
+- If the control plane goes down, running pods keep running: you just can't change anything or self-heal.
 - **Watch out:** Skipping the basics of Cluster Architecture and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `POST Deployment` and finishes at `bind to healthy node`.
 
@@ -76,7 +76,7 @@ Controllers continuously compare desired state with actual state and act to clos
 | **kube-apiserver** | The front door. Validates and stores every object; all components and `kubectl` talk only to it (REST + watch). |
 | **etcd** | Consistent key-value store (Raft). The single source of truth for cluster state. Back it up! |
 | **kube-scheduler** | Watches for pods with no node and picks one (filter → score). |
-| **kube-controller-manager** | Runs controllers (Deployment, ReplicaSet, Node, Job…) — each one a loop: *observe → diff → act*. |
+| **kube-controller-manager** | Runs controllers (Deployment, ReplicaSet, Node, Job…): each one a loop: *observe → diff → act*. |
 | **cloud-controller-manager** | Talks to the cloud: creates load balancers, attaches disks, labels nodes with zones. |
 
 </details>

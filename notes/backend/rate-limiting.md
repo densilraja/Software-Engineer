@@ -17,7 +17,7 @@ Rate limiting is the bouncer outside a popular café counting how many people ca
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **API Gateway** (`GET /search`): Every request passes the limiter first.
 2. **Rules** → **API Gateway** (`capacity 20, rate 10/s`): Limits are config, often per plan (free vs paid).
@@ -40,6 +40,76 @@ server {
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Rate Limiting.
+
+## Hands-on: more code and commands
+
+### 3. Token bucket in Java (single instance)
+
+```java
+final class TokenBucket {
+    private final long capacity;
+    private final double refillPerNano;
+    private double tokens;
+    private long last = System.nanoTime();
+
+    TokenBucket(long capacity, double perSecond) {
+        this.capacity = capacity;
+        this.refillPerNano = perSecond / 1_000_000_000.0;
+        this.tokens = capacity;
+    }
+
+    synchronized boolean tryAcquire() {
+        long now = System.nanoTime();
+        tokens = Math.min(capacity, tokens + (now - last) * refillPerNano);   // lazy refill
+        last = now;
+        if (tokens >= 1) { tokens -= 1; return true; }
+        return false;
+    }
+}
+```
+Libraries: **Bucket4j** (with Redis/Hazelcast backends), Resilience4j `RateLimiter`, Guava `RateLimiter` (smooth leaky style).
+
+### 4. Distributed rate limiting with Redis
+
+With many gateway/app instances, a per-instance limit multiplies by instance count. Use a shared store and make check-and-update **atomic** with Lua.
+
+```lua
+-- token_bucket.lua  KEYS[1]=bucket key  ARGV: capacity, refill_per_sec, now_ms, cost
+local cap    = tonumber(ARGV[1])
+local rate   = tonumber(ARGV[2])
+local now    = tonumber(ARGV[3])
+local cost   = tonumber(ARGV[4])
+local b      = redis.call('HMGET', KEYS[1], 'tokens', 'ts')
+local tokens = tonumber(b[1]) or cap
+local ts     = tonumber(b[2]) or now
+tokens = math.min(cap, tokens + (now - ts) / 1000 * rate)
+local allowed = 0
+if tokens >= cost then tokens = tokens - cost; allowed = 1 end
+redis.call('HSET', KEYS[1], 'tokens', tokens, 'ts', now)
+redis.call('PEXPIRE', KEYS[1], math.ceil(cap / rate * 1000) * 2)
+return { allowed, math.floor(tokens) }
+```
+Sliding window log with a sorted set:
+```text
+MULTI
+ZREMRANGEBYSCORE rl:user:1 0 (now - 60000)   -- drop old entries
+ZADD rl:user:1 now now-uuid
+ZCARD rl:user:1                              -- requests in the last 60 s
+PEXPIRE rl:user:1 60000
+EXEC
+```
+Considerations: Redis latency added to every request (keep it in the same AZ, use pipelining), **fail open vs fail closed** if Redis is down, hot keys for very popular tenants, clock source (use Redis `TIME` or the app clock consistently).
+
+### 6. Response contract
+
+```http
+HTTP/1.1 429 Too Many Requests
+Retry-After: 2
+RateLimit-Limit: 100
+RateLimit-Remaining: 0
+RateLimit-Reset: 2
+```
+Clients should honour `Retry-After` and use **exponential backoff with jitter**.
 
 ## Real project use
 

@@ -17,7 +17,7 @@ Think of it like a newspaper subscription. The publisher prints edition #42 once
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **customers** → **join** (`latest customer per key`): A KTable holds the current value per key.
 2. **orders** → **join** (`PAID order (cust 42)`): Each order event is enriched with the customer's tier.
@@ -84,7 +84,7 @@ Kafka Streams is a Java library (not a cluster) for processing topics: filter, m
 | Abstraction | Meaning |
 |---|---|
 | **KStream** | Every record is an event (insert) |
-| **KTable** | Latest value per key (upsert) — a changelog view |
+| **KTable** | Latest value per key (upsert): a changelog view |
 | **GlobalKTable** | Full copy of a table on every instance (small lookups) |
 | **State store** | RocksDB on local disk + changelog topic for recovery |
 

@@ -17,7 +17,7 @@ Merge ties two roads together with a visible junction commit. Rebase picks up yo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **F** → **C** (`main moved on (F)`): Both branches have new commits since C.
 2. **E** → **D** (`feature: D ← E`): Your feature work.
@@ -34,6 +34,36 @@ git commit --fixup <sha> && git rebase -i --autosquash main
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Fast-forward merge
+
+```text
+main:     A─B─C
+feature:        └─D─E
+git switch main && git merge feature   →   main moves to E (no new commit)
+```
+
+### Three-way merge
+
+```text
+main:     A─B─C─F
+               \
+feature:        D─E
+git merge feature → new merge commit M with parents F and E
+A─B─C─F───M
+     \   /
+      D─E
+```
+
+### Rebase
+
+```text
+git switch feature && git rebase main
+A─B─C─F─D'─E'      (D', E' are new commits: same changes, new parents, new hashes)
+then: git switch main && git merge feature   → fast-forward
+```
 
 ## Real project use
 

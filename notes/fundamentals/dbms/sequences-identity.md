@@ -17,7 +17,7 @@ Think of a database like a well-indexed bank register: fast to search, safe when
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Tx A** → **order_seq** (`nextval → 1001`): Each call gets a unique number with no locking of the table.
 2. **Tx B** → **order_seq** (`nextval → 1002`): Concurrent transactions never collide.
@@ -38,6 +38,46 @@ id BIGINT IDENTITY(1,1) PRIMARY KEY
 ```
 
 **Expected output:** Returns matching rows (or prints `CREATE TABLE` / `INSERT 0 1`).
+
+## Hands-on: more code and commands
+
+### Sequence
+
+```sql
+CREATE SEQUENCE order_seq START WITH 1000 INCREMENT BY 1 CACHE 50;
+
+SELECT nextval('order_seq');          -- PostgreSQL       (Oracle: order_seq.NEXTVAL)
+SELECT currval('order_seq');          -- last value in this session
+INSERT INTO orders (id, ...) VALUES (nextval('order_seq'), ...);
+```
+- `nextval` is **never rolled back**. A failed or rolled-back insert leaves a **gap**.
+- `CACHE n` pre-allocates numbers in memory for speed. On a crash, the cached values are lost, which leaves bigger gaps.
+- One sequence can serve several tables, for example a shared invoice number series.
+
+### Gap-free numbers (invoices)
+
+Some laws require consecutive invoice numbers. Sequences can't guarantee that. Use a counter row updated in the same transaction:
+```sql
+UPDATE invoice_counter SET last_no = last_no + 1 WHERE fy = '2026-27' RETURNING last_no;
+```
+This serializes invoice creation (a row lock), so use it only where it's truly required.
+
+### JPA / Hibernate ID strategies
+
+| Strategy | How | Notes |
+|---|---|---|
+| `IDENTITY` | DB auto-increment | Simple. Hibernate must INSERT immediately to learn the ID, which disables JDBC batch inserts |
+| `SEQUENCE` | `nextval` before insert | Best for PostgreSQL/Oracle. With `allocationSize = 50`, one DB call gives 50 IDs, and batching works |
+| `TABLE` | Counter table | Slow, avoid |
+| `UUID` | Generated in the app | No DB round trip, globally unique. Random UUIDv4 fragments B-tree indexes, so prefer time-ordered UUIDv7 |
+
+```java
+@Id
+@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "order_seq")
+@SequenceGenerator(name = "order_seq", sequenceName = "order_seq", allocationSize = 50)
+private Long id;
+```
+Make the DB sequence's `INCREMENT BY` match `allocationSize`.
 
 ## Real project use
 

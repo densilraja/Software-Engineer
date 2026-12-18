@@ -17,7 +17,7 @@ CORS is a bank rule: a random website (`evil.com`) sitting open in another brows
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Browser** → **API** (`OPTIONS /items/1`): Browser asks permission before sending DELETE with Authorization.
 2. **API** → **Browser** (`Allow-Origin: app.com`): Server approves origin, method and headers.
@@ -46,7 +46,7 @@ On **every production login, checkout, and admin endpoint**, this protects custo
 
 ## Common mistakes
 
-- Browsers forbid combining Access-Control-Allow-Origin: * with Access-Control-Allow-Credentials: true — list explicit origins instead.
+- Browsers forbid combining Access-Control-Allow-Origin: * with Access-Control-Allow-Credentials: true, list explicit origins instead.
 - Skipping the basics of **CORS** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **CORS** locally.
 

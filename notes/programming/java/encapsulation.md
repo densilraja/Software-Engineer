@@ -17,7 +17,7 @@ Encapsulation is like an ATM machine. You press buttons to withdraw cash or chec
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Caller** → **withdraw()** (`withdraw(200)`): Outside code can only use the public methods the class chooses to expose.
 2. **withdraw()** → **Validation** (`check rules`): The method enforces the invariants: amount must be positive and not exceed the balance.
@@ -37,6 +37,39 @@ public final class Order {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Without vs with encapsulation
+
+```java
+// ❌ Anyone can break the rules
+class Account { public double balance; }
+account.balance = -5000;          // nothing stops this
+
+// ✅ The object guards its state
+public class Account {
+    private double balance;                       // hidden
+
+    public void withdraw(double amount) {
+        if (amount <= 0) throw new IllegalArgumentException("amount must be positive");
+        if (amount > balance) throw new InsufficientFundsException();
+        balance -= amount;                        // only changes through validated paths
+    }
+    public double getBalance() { return balance; } // read-only view
+}
+```
+
+### Getters and setters are not automatically encapsulation
+
+Blindly generating a setter for every field just recreates public fields. Expose **behaviour** (`withdraw`, `deposit`, `changeEmail`) instead of raw setters, and only add setters that validate.
+
+```java
+public void setEmail(String email) {
+    if (!email.contains("@")) throw new IllegalArgumentException("invalid email");
+    this.email = email.toLowerCase();
+}
+```
 
 ## Real project use
 

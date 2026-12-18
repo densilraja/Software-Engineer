@@ -17,7 +17,7 @@ If Docker is a single shipping container, Kubernetes is the port captain and cra
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **kubectl** → **kube-apiserver** (`Deployment replicas: 2`): You declare the desired state.
 2. **kube-apiserver** → **etcd** (`persist`): Everything is stored in etcd, the only stateful control-plane component.
@@ -43,6 +43,84 @@ kubectl get events --sort-by=.lastTimestamp
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### 4. A real deployment
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  labels: { app: orders }
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: orders }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata:
+      labels: { app: orders }
+    spec:
+      containers:
+        - name: orders
+          image: ghcr.io/me/orders:4f2c1e
+          ports: [{ containerPort: 8080 }]
+          envFrom:
+            - configMapRef: { name: orders-config }
+            - secretRef: { name: orders-secrets }
+          resources:
+            requests: { cpu: "250m", memory: "512Mi" }   # used for scheduling
+            limits:   { memory: "768Mi" }                # exceed → OOMKilled
+          readinessProbe:                                 # gate traffic
+            httpGet: { path: /actuator/health/readiness, port: 8080 }
+            periodSeconds: 5
+          livenessProbe:                                  # restart if hung
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+            initialDelaySeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata: { name: orders }
+spec:
+  selector: { app: orders }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: orders }
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: api.example.com
+      http:
+        paths:
+          - path: /orders
+            pathType: Prefix
+            backend: { service: { name: orders, port: { number: 80 } } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: orders }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: orders }
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
+```
+
+#### Probes
+- **readiness:** is it ready for traffic? Failing removes the pod from Service endpoints.
+- **liveness:** is it alive? Failing restarts the container.
+- **startup:** gives slow-starting apps time before liveness kicks in.
+
+#### QoS classes
+`Guaranteed` (requests = limits), `Burstable`, `BestEffort` (no requests). Under memory pressure, BestEffort pods are evicted first.
 
 ## Real project use
 

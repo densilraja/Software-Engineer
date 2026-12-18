@@ -17,7 +17,7 @@ Think of it like a newspaper subscription. The publisher prints edition #42 once
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **billing-1** → **Group coordinator** (`join group billing`): Consumers with the same group.id join one group.
 2. **billing-2** → **Group coordinator** (`join group billing`): Join group billing
@@ -51,7 +51,7 @@ When a user places an order on **Swiggy**, the Order service drops an event into
 ## Interview corner
 
 <details><summary>Can two consumers in the same group read the same partition?</summary>
-No. Within a group each partition is owned by one consumer at a time — that's how ordering per partition is preserved.
+No. Within a group each partition is owned by one consumer at a time: that's how ordering per partition is preserved.
 </details>
 
 <details><summary>What causes frequent rebalances?</summary>

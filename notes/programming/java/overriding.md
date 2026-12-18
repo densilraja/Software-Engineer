@@ -17,7 +17,7 @@ Overriding is like your family's chai recipe. Your grandma has a default recipe 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Caller** → **JVM** (`n.send("OTP")`): The reference type is Notification, but the object is an EmailNotification.
 2. **JVM** → **EmailNotification** (`object's class first`): At runtime the JVM checks the actual object's class.
@@ -40,6 +40,49 @@ class Derived extends Base {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Example
+
+```java
+class Notification {
+    void send(String msg) { System.out.println("Generic: " + msg); }
+}
+class EmailNotification extends Notification {
+    @Override
+    void send(String msg) { System.out.println("Email: " + msg); }
+}
+class SmsNotification extends Notification {
+    @Override
+    void send(String msg) {
+        super.send(msg);                       // optionally reuse the parent version
+        System.out.println("SMS: " + msg);
+    }
+}
+
+Notification n = new SmsNotification();       // reference type: Notification
+n.send("OTP 4821");                           // runs SmsNotification.send → runtime decision
+```
+
+### Always use `@Override`
+
+```java
+class Money {
+    @Override
+    public boolean equals(Money other) { … }   // ❌ compile error thanks to @Override
+}
+```
+Without the annotation this silently becomes an **overload** of `equals(Object)` and `HashSet` would ignore it. `@Override` makes the compiler verify you really override something.
+
+### Covariant return type
+
+```java
+class AnimalShelter { Animal adopt() { … } }
+class DogShelter extends AnimalShelter {
+    @Override Dog adopt() { … }       // Dog is a subtype of Animal: allowed
+}
+```
 
 ## Real project use
 

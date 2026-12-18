@@ -17,7 +17,7 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **shop-parent** → **shop-common** (`1. build first`): The reactor sorts modules: common has no internal deps.
 2. **shop-common** → **orders-service** (`2. orders (needs common)`): 2.
@@ -38,6 +38,66 @@ Follow along with the animation above—each numbered step matches one move in t
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Layout
+
+```
+shop/
+├── pom.xml                 # packaging pom: parent + aggregator
+├── shop-common/pom.xml     # shared DTOs, utils
+├── orders-service/pom.xml  # depends on shop-common
+└── payments-service/pom.xml
+```
+
+### Parent POM
+
+```xml
+<groupId>com.acme</groupId>
+<artifactId>shop-parent</artifactId>
+<version>2.0.0-SNAPSHOT</version>
+<packaging>pom</packaging>
+
+<modules>
+  <module>shop-common</module>
+  <module>orders-service</module>
+  <module>payments-service</module>
+</modules>
+
+<properties>
+  <java.version>21</java.version>
+  <testcontainers.version>1.20.4</testcontainers.version>
+</properties>
+
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-dependencies</artifactId>
+      <version>3.4.1</version><type>pom</type><scope>import</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.acme</groupId><artifactId>shop-common</artifactId><version>${project.version}</version>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+```
+
+### Child POM
+
+```xml
+<parent>
+  <groupId>com.acme</groupId>
+  <artifactId>shop-parent</artifactId>
+  <version>2.0.0-SNAPSHOT</version>
+</parent>
+<artifactId>orders-service</artifactId>
+<dependencies>
+  <dependency><groupId>com.acme</groupId><artifactId>shop-common</artifactId></dependency>   <!-- version from parent -->
+  <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
+</dependencies>
+```
 
 ## Real project use
 

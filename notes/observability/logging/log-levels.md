@@ -1,10 +1,10 @@
 # Log Levels & Best Practices
 
-> **Level:** Beginner · Use consistent log levels so production stays calm, affordable, and signal-rich — and reserve ERROR for actionable failures.
+> **Level:** Beginner · Use consistent log levels so production stays calm, affordable, and signal-rich: and reserve ERROR for actionable failures.
 
 ## In one line
 
-Use consistent log levels so production stays calm, affordable, and signal-rich — and reserve ERROR for actionable failures.
+Use consistent log levels so production stays calm, affordable, and signal-rich: and reserve ERROR for actionable failures.
 
 ## Real-life analogy
 
@@ -13,11 +13,11 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 ## Why it exists
 
 - **Without it:** Without **Log Levels & Best Practices**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
-- **With it:** Use consistent log levels so production stays calm, affordable, and signal-rich — and reserve ERROR for actionable failures.
+- **With it:** Use consistent log levels so production stays calm, affordable, and signal-rich: and reserve ERROR for actionable failures.
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **DEBUG** (`discarded`): DEBUG/TRACE are skipped with near-zero cost.
 2. **INFO / WARN** → **Log Store** (`store`): INFO and WARN are written to stdout.
@@ -39,7 +39,7 @@ When a customer says **'my UPI payment went through but my order failed'**, this
 
 ## Common mistakes
 
-- Don't log 4xx client validation errors as ERROR — they flood your error alerts and hide real 5xx bugs. Log them at INFO or DEBUG.
+- Don't log 4xx client validation errors as ERROR: they flood your error alerts and hide real 5xx bugs. Log them at INFO or DEBUG.
 - Avoid logging AND rethrowing the exact same exception at every layer (creates 5 duplicate stack traces per failure).
 - Skipping the basics of **Log Levels & Best Practices** and jumping straight into advanced tuning before measuring.
 
@@ -50,7 +50,7 @@ It multiplies log volume, inflates error counters, and confuses responders. Log 
 </details>
 
 <details><summary>Explain Log Levels & Best Practices in simple words.</summary>
-Use consistent log levels so production stays calm, affordable, and signal-rich — and reserve ERROR for actionable failures. Think of it like this: Think of it like a CCTV camera and bell in a jewellery shop.
+Use consistent log levels so production stays calm, affordable, and signal-rich: and reserve ERROR for actionable failures. Think of it like this: Think of it like a CCTV camera and bell in a jewellery shop.
 </details>
 
 <details><summary>When would you use Log Levels & Best Practices in a real backend project?</summary>
@@ -59,17 +59,17 @@ When a customer says 'my UPI payment went through but my order failed', this let
 
 ## Quick revision
 
-- **What it is:** Use consistent log levels so production stays calm, affordable, and signal-rich — and reserve ERROR for actionable failures.
+- **What it is:** Use consistent log levels so production stays calm, affordable, and signal-rich: and reserve ERROR for actionable failures.
 - TRACE < DEBUG < INFO < WARN < ERROR.
 - Prod runs at INFO; toggle DEBUG dynamically via Actuator when needed.
-- Don't log 4xx client validation errors as ERROR — they flood your error alerts and hide real 5xx bugs. Log them at INFO or DEBUG.
+- Don't log 4xx client validation errors as ERROR: they flood your error alerts and hide real 5xx bugs. Log them at INFO or DEBUG.
 - Avoid logging AND rethrowing the exact same exception at every layer (creates 5 duplicate stack traces per failure).
 
 ## Related topics
 
-- [Prometheus](#lesson=prometheus) — pull-based metrics scraping, PromQL and Alertmanager
-- [Grafana](#lesson=grafana) — dashboards, variables, Loki logs, Tempo traces and alerting
-- [Spring Boot Actuator](#lesson=spring-boot%2Factuator) — built-in health and metrics endpoints
+- [Prometheus](#lesson=prometheus), pull-based metrics scraping, PromQL and Alertmanager
+- [Grafana](#lesson=grafana), dashboards, variables, Loki logs, Tempo traces and alerting
+- [Spring Boot Actuator](#lesson=spring-boot%2Factuator), built-in health and metrics endpoints
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

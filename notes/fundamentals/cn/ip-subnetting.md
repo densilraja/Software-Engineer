@@ -17,7 +17,7 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Host A** (`10.0.1.45 AND 255.255.255.0 = 10.0.1.0`): A masks the destination with its own mask.
 2. **Host A** (`= my network → direct`): Both are in 10.0.1.0/24.
@@ -37,6 +37,18 @@ usable hosts: 2^(32-24) - 2 = 254   (192.168.10.1 – .254)
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for IP Addressing & Subnetting.
+
+## Hands-on: more code and commands
+
+### Splitting a network
+
+Split `10.0.0.0/16` into four equal subnets: borrow 2 bits → `/18`
+```text
+10.0.0.0/18    10.0.0.0   – 10.0.63.255
+10.0.64.0/18   10.0.64.0  – 10.0.127.255
+10.0.128.0/18  10.0.128.0 – 10.0.191.255
+10.0.192.0/18  10.0.192.0 – 10.0.255.255
+```
 
 ## Real project use
 

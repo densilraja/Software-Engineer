@@ -17,7 +17,7 @@ Polymorphism is the 'Pay' button on a Swiggy screen. You tap the same button, wh
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Checkout** → **Compiler** (`print(42)`): With overloading, the choice is made by the compiler from argument types.
 2. **Compiler** (`→ print(int)`): The compiler binds the call to print(int).
@@ -38,6 +38,55 @@ methods.get(type).pay(total);
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Runtime polymorphism in action
+
+```java
+interface PaymentMethod { void pay(double amount); }
+
+class UpiPayment implements PaymentMethod {
+    public void pay(double amount) { System.out.println("Paid ₹" + amount + " via UPI"); }
+}
+class CardPayment implements PaymentMethod {
+    public void pay(double amount) { System.out.println("Paid ₹" + amount + " by card"); }
+}
+class WalletPayment implements PaymentMethod {
+    public void pay(double amount) { System.out.println("Paid ₹" + amount + " from wallet"); }
+}
+
+class Checkout {
+    void complete(PaymentMethod method, double total) {
+        method.pay(total);        // which pay()? decided at runtime by the real object
+    }
+}
+
+checkout.complete(new UpiPayment(), 499);    // via UPI
+checkout.complete(new CardPayment(), 499);   // by card
+```
+`Checkout` never changes when a new payment type is added. That's the **Open/Closed principle**, and it's the main practical value of polymorphism.
+
+### What is NOT polymorphic
+
+- **Fields:** resolved by reference type.
+- **static methods:** hidden, not overridden; resolved by reference type.
+- **private** and **final** methods: can't be overridden, bound statically.
+```java
+class A { String name = "A"; static String s() { return "A"; } }
+class B extends A { String name = "B"; static String s() { return "B"; } }
+A ref = new B();
+ref.name;   // "A"  (field: reference type)
+ref.s();    // "A"  (static: reference type)
+```
+
+### Polymorphism with collections and generics
+
+```java
+List<Shape> shapes = List.of(new Circle(2), new Square(3), new Triangle(3, 4));
+double total = shapes.stream().mapToDouble(Shape::area).sum();
+```
+One loop, any mix of shapes.
 
 ## Real project use
 

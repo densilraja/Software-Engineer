@@ -17,7 +17,7 @@ Think of CI/CD like an automated toll plaza and quality gate: every change gets 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **CI build** → **Registry** (`push image`): Built exactly once; identified by content digest.
 2. **Registry** → **cosign + SBOM** (`sign + attach SBOM`): Provenance: which commit, which pipeline.
@@ -36,6 +36,17 @@ orders:latest            ❌ mutable, unclear what's running
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Artifacts & Versioning.
+
+## Hands-on: more code and commands
+
+### Build once, promote
+
+```text
+CI builds orders@sha256:9f86… once
+→ deploy to dev → test → staging → prod    (same digest everywhere)
+config (URLs, secrets, flags) injected per environment
+```
+Rebuilding per environment risks "works in staging, breaks in prod" because dependencies or base images changed.
 
 ## Real project use
 

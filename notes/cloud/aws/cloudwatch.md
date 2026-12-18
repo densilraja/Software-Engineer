@@ -17,7 +17,7 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Engineer** → **CloudTrail** (`AuthorizeSecurityGroupIngress 0.0.0.0/0:22`): Someone opens SSH to the world.
 2. **CloudTrail** → **S3 audit bucket** (`event record`): Who, when, from which IP, with what parameters: kept for audit.
@@ -38,6 +38,62 @@ fields @timestamp, @message
 ```
 
 **Expected output:** Returns matching rows (or prints `CREATE TABLE` / `INSERT 0 1`).
+
+## Hands-on: more code and commands
+
+### Logs Insights example
+
+```sql
+fields @timestamp, @message
+| filter @message like /ERROR/
+| stats count(*) as errors by bin(5m)
+| sort errors desc
+```
+
+### Alarm states
+
+`OK → ALARM → OK`, plus `INSUFFICIENT_DATA`. Example: `HTTPCode_Target_5XX_Count > 10 for 3 of 3 minutes → SNS → PagerDuty/Slack`.
+
+```hcl
+resource "aws_cloudwatch_metric_alarm" "api_5xx" {
+  alarm_name          = "api-5xx"
+  namespace           = "AWS/ApplicationELB"
+  metric_name         = "HTTPCode_Target_5XX_Count"
+  statistic           = "Sum"
+  period              = 60
+  evaluation_periods  = 3
+  threshold           = 10
+  comparison_operator = "GreaterThanThreshold"
+  dimensions          = { LoadBalancer = aws_lb.api.arn_suffix }
+  alarm_actions       = [aws_sns_topic.oncall.arn]
+}
+```
+
+### logs, a metric alarm and a dashboard
+
+**Console steps**
+1. CloudWatch → **Log groups** → `/aws/ecs/orders` (created by the awslogs driver) → set retention 30 days.
+2. **Logs Insights** → select the log group → run the query below.
+3. Log group → **Metric filters** → pattern `"ERROR"` → metric `OrdersErrors` in namespace `Shop`.
+4. **Alarms** → Create alarm → metric `ApplicationELB > TargetGroup > HTTPCode_Target_5XX_Count` → Sum over 5 min > 10 → notify SNS topic `oncall`.
+5. **Dashboards** → Create `shop` → add widgets: ALB RequestCount, TargetResponseTime p95, ECS CPU, RDS connections.
+6. CloudTrail → Event history → filter by user or event name (e.g. `DeleteBucket`) to see who did what.
+
+**AWS CLI**
+```bash
+aws logs put-retention-policy --log-group-name /aws/ecs/orders --retention-in-days 30
+aws logs tail /aws/ecs/orders --since 15m --follow --filter-pattern ERROR
+
+aws cloudwatch put-metric-alarm --alarm-name orders-5xx \
+  --namespace AWS/ApplicationELB --metric-name HTTPCode_Target_5XX_Count \
+  --dimensions Name=TargetGroup,Value=targetgroup/orders-tg/abc123 Name=LoadBalancer,Value=app/shop-alb/def456 \
+  --statistic Sum --period 300 --evaluation-periods 1 --threshold 10 \
+  --comparison-operator GreaterThanThreshold \
+  --alarm-actions arn:aws:sns:ap-south-1:123456789012:oncall
+
+aws cloudwatch put-metric-data --namespace Shop --metric-name OrdersCreated --value 1 --unit Count
+aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=DeleteBucket --max-results 5
+```
 
 ## Real project use
 

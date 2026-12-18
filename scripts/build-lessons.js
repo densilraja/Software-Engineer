@@ -190,7 +190,7 @@ function parseMarkdown(mdText) {
   }
 
   // Extract Quick recap bullets if present
-  const recapIdx = mdText.search(/^##\s+(Quick recap|Summary|Key takeaways)/im);
+  const recapIdx = mdText.search(/^##\s+(Quick revision|Quick recap|Summary|Key takeaways)/im);
   const recapBullets = [];
   if (recapIdx !== -1) {
     const slice = mdText.slice(recapIdx).split(/\r?\n/).slice(1);
@@ -362,7 +362,7 @@ function buildLessonFromLegacy(key, topic, sub, moduleMeta, notePath) {
       if (scIdx > 0 && stIdx === 0) {
         whatChanged.unshift(`Scenario switched to: ${sc.name}`);
       }
-      if (isErr) whatChanged.push("Failure or overload triggered — watch latency & errors.");
+      if (isErr) whatChanged.push("Failure or overload triggered: watch latency & errors.");
       else if (isOk) whatChanged.push("Operation completed successfully.");
 
       // Watch out callout (pick from parsed warnings on problem/warn steps or key intervals)
@@ -414,9 +414,17 @@ function buildLessonFromLegacy(key, topic, sub, moduleMeta, notePath) {
   });
 
   // Build "You'll learn" objectives (4-5 items distributed across steps)
-  const rawObj = parsed.recapBullets.length >= 3
-    ? parsed.recapBullets.slice(0, 5)
-    : (parsed.headings.length >= 3 ? parsed.headings.slice(0, 5).map((h) => `Understand ${h.toLowerCase()}`) : parsed.bullets.slice(0, 4));
+  // Real learning goals: Quick revision bullets minus boilerplate, then interview questions.
+  const boiler = /^(watch out: skipping the basics|in the animation:|remember the analogy:|practice .* once with a small snippet)/i;
+  const rawObj = parsed.recapBullets
+    .filter((b) => b && !boiler.test(b))
+    .map((b) => b.replace(/^(what it is|in short|key idea):\s*/i, ""))
+    .filter((b) => b.length > 8)
+    .slice(0, 5);
+  for (const qa of parsed.questions) {
+    if (rawObj.length >= 4) break;
+    rawObj.push(`Answer: ${qa.q}`);
+  }
   if (rawObj.length === 0) {
     rawObj.push(`Trace ${title} end to end`, `Identify common failure modes and trade-offs`, `Apply ${title} in production and interviews`);
   }
@@ -490,9 +498,14 @@ MODULE_ORDER.forEach((modMeta, modIdx) => {
 
     const { lesson, questions, keywords } = buildLessonFromLegacy(key, topic, sub, modMeta, notePath);
     const finalLesson = existing || lesson;
+    if (existing && !existing.level) existing.level = sub.level || lesson.level;
+    if (existing && (!existing.objectives || existing.objectives.some((o) => /^Understand /.test(o.text)))) existing.objectives = lesson.objectives;
 
     if (existing) {
       preservedCount++;
+      const src = fs.readFileSync(outFile, "utf8");
+      const head = src.slice(0, src.indexOf("window.LESSONS[" + JSON.stringify(key) + "]"));
+      fs.writeFileSync(outFile, head + "window.LESSONS[" + JSON.stringify(key) + "] = " + JSON.stringify(existing) + ";\n", "utf8");
     } else {
       fs.mkdirSync(path.dirname(outFile), { recursive: true });
       const banner = `// Auto-generated from ${notePath} and assets/js/flows/${key}.js\nwindow.LESSONS = window.LESSONS || {};\nwindow.LESSONS[${JSON.stringify(key)}] = `;

@@ -17,7 +17,7 @@ Think of a bank keeping identical copies of the ledger in two branches so if one
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Cluster client** (`CRC16(user:42) % 16384 = 12182`): Client computes the slot.
 2. **Cluster client** → **Node C** (`GET user:42`): Its cached map says slot 12182 lives on C.
@@ -33,6 +33,16 @@ slot = CRC16(key) mod 16384
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Redis Cluster.
+
+## Hands-on: more code and commands
+
+### Multi-key operations
+
+Multi-key commands (MGET, transactions, Lua) only work when all keys are in the **same slot**. Use **hash tags**: only the part in `{}` is hashed.
+```
+cart:{42}:items     cart:{42}:total     → same slot
+```
+Don't put everything under one tag: that creates a hot shard.
 
 ## Real project use
 

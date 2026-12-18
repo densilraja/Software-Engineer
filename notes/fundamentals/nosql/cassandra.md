@@ -17,10 +17,10 @@ Cassandra is like a giant row of diary notebooks arranged by date. You always wr
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **Coordinator** (`INSERT (QUORUM)`): Any node can act as coordinator; it hashes the partition key.
-2. **Coordinator** → **CommitLog, Memtable** (`append + RAM`): Sequential CommitLog write + Memtable update — acked immediately!
+2. **Coordinator** → **CommitLog, Memtable** (`append + RAM`): Sequential CommitLog write + Memtable update, acked immediately!
 3. **Memtable** → **SSTable** (`async flush`): Later, Memtable flushes to sorted, immutable SSTables.
 
 ## Small example
@@ -44,7 +44,7 @@ In a **modern e-commerce or chat app**, this helps store product catalogs, user 
 
 ## Common mistakes
 
-- Never use ALLOW FILTERING in production — it scans every node in the cluster and falls over at scale.
+- Never use ALLOW FILTERING in production: it scans every node in the cluster and falls over at scale.
 - Avoid unbounded partitions (keep < 100 MB) and heavy DELETEs/UPDATEs (which create tombstones that slow down reads).
 - Skipping the basics of **Cassandra & Data Modeling** and jumping straight into advanced tuning before measuring.
 
@@ -66,6 +66,6 @@ In a modern e-commerce or chat app, this helps store product catalogs, user sess
 
 - **What it is:** Apache Cassandra is a masterless, peer-to-peer wide-column store built for massive write throughput and linear horizontal scaling.
 - Query-first modeling: 1 table per query.
-- PRIMARY KEY ((partition_key), clustering_col) — partition picks node, clustering sorts.
+- PRIMARY KEY ((partition_key), clustering_col): partition picks node, clustering sorts.
 - Masterless ring, LSM tree (fast writes), tunable consistency (ONE / QUORUM / ALL).
 - **Partition key** (hashed via consistent hashing): picks **which node** owns the row.

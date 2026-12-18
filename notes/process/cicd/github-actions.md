@@ -17,7 +17,7 @@ Think of CI/CD like an automated toll plaza and quality gate: every change gets 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **push to main** → **Workflow ci.yml** (`trigger`): The push event matches on: push branches: [main].
 2. **Workflow ci.yml** → **test (java 17), test (java 21)** (`matrix → 2 parallel jobs`): Each job gets a fresh runner VM.
@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@v4
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 

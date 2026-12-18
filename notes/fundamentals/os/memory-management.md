@@ -17,7 +17,7 @@ Think of a restaurant kitchen: the chefs are CPU cores, the orders are threads, 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **CPU** → **MMU** (`load [300]`): The program uses logical address 300.
 2. **MMU** (`300 < limit ✓ → 10000+300`): Check the limit, then add the base register.

@@ -8,7 +8,7 @@ Nail the first 60 seconds with Present → Past → Future, and explain any arch
 
 ## Real-life analogy
 
-Think of it like a printed birthday card template with blank lines for Name and Age—you reuse the same card and only swap the values per person.
+Think of it like a printed birthday card template with blank lines for Name and Age: you reuse the same card and only swap the values per person.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like a printed birthday card template with blank lines for Name and 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **1. Problem** → **2. Architecture** (`30s`): Frame the user problem and traffic numbers.
 2. **2. Architecture** → **3. Trade-off** (`60s`): Sketch the main request flow and storage.
@@ -42,7 +42,7 @@ Use this directly in your **actual technical, design, and hiring-manager rounds*
 
 ## Common mistakes
 
-- Never recite your entire resume chronologically from college — keep it to 60 seconds focused on the last 1–2 relevant roles.
+- Never recite your entire resume chronologically from college: keep it to 60 seconds focused on the last 1–2 relevant roles.
 - Skipping the basics of **Intro & Project Templates** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Intro & Project Templates** locally.
 
@@ -53,7 +53,7 @@ Be honest and clear: state the team size, the overall architecture briefly, then
 </details>
 
 <details><summary>Explain Intro & Project Templates in simple words.</summary>
-Nail the first 60 seconds with Present → Past → Future, and explain any architecture project clearly in 3 minutes. Think of it like this: Think of it like a printed birthday card template with blank lines for Name and Age—you reuse the same card and only swap the values per person.
+Nail the first 60 seconds with Present → Past → Future, and explain any architecture project clearly in 3 minutes. Think of it like this: Think of it like a printed birthday card template with blank lines for Name and Age: you reuse the same card and only swap the values per person.
 </details>
 
 <details><summary>When would you use Intro & Project Templates in a real backend project?</summary>
@@ -65,5 +65,5 @@ Use this directly in your actual technical, design, and hiring-manager rounds to
 - **What it is:** Nail the first 60 seconds with Present → Past → Future, and explain any architecture project clearly in 3 minutes.
 - Intro = Present → Past (with 1 metric) → Future (why this team).
 - Project = Problem → Architecture → Your part → Trade-off → Impact.
-- Never recite your entire resume chronologically from college — keep it to 60 seconds focused on the last 1–2 relevant roles.
-- **Watch out:** Never recite your entire resume chronologically from college — keep it to 60 seconds focused on the last 1–2…
+- Never recite your entire resume chronologically from college: keep it to 60 seconds focused on the last 1–2 relevant roles.
+- **Watch out:** Never recite your entire resume chronologically from college: keep it to 60 seconds focused on the last 1–2…

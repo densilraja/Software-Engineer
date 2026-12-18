@@ -8,7 +8,7 @@ Every Docker command you'll use day to day, grouped by task.
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **docker CLI** → **dockerd** (`docker build -t orders:1.4.2 .`): The CLI sends the build context to the daemon.
 2. **dockerd** → **Image** (`layers created`): The image is stored locally.
@@ -39,6 +39,23 @@ docker system prune -a --volumes # everything unused (very careful)
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Images
+
+```bash
+docker pull postgres:16                       # download
+docker images                                 # list (docker image ls)
+docker build -t orders:1.4.2 .                # build from Dockerfile in .
+docker build -t orders:1.4.2 -f Dockerfile.prod --build-arg VERSION=1.4.2 .
+docker tag orders:1.4.2 ghcr.io/acme/orders:1.4.2
+docker push ghcr.io/acme/orders:1.4.2
+docker history orders:1.4.2                   # layers
+docker image inspect orders:1.4.2
+docker rmi orders:1.4.2                       # remove image
+docker login ghcr.io / docker logout
+```
 
 ## Real project use
 
@@ -69,7 +86,7 @@ docker ps -a for the exit code, docker logs for output, docker inspect for State
 - **What it is:** Every Docker command you'll use day to day, grouped by task.
 - **Watch out:** Skipping the basics of Docker Commands Cheat Sheet and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `docker build -t orders:1.4.2 .` and finishes at `docker stop → docker rm`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **Docker Commands Cheat Sheet** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

@@ -17,7 +17,7 @@ Think of Kubernetes like a smart building manager who keeps the right number of 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Traffic ×3** → **orders pods** (`load ↓`): Traffic drops.
 2. **HPA** → **Deployment** (`6 → 3 after 5 min window`): Scale-down waits for the stabilization window to avoid flapping.
@@ -44,7 +44,7 @@ spec:
     scaleDown: { stabilizationWindowSeconds: 300 }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 
@@ -58,7 +58,7 @@ When running **dozens of microservices** across many cloud servers, Kubernetes u
 
 ## Interview corner
 
-<details><summary>HPA isn't scaling — why?</summary>
+<details><summary>HPA isn't scaling: why?</summary>
 No resource requests set, metrics-server missing, already at maxReplicas, metric not above target, or pods Pending because the cluster has no capacity.
 </details>
 
@@ -74,6 +74,6 @@ Kubernetes scales at two levels: pods (HPA adds replicas, VPA resizes requests) 
 
 - **What it is:** Kubernetes scales at two levels: pods (HPA adds replicas, VPA resizes requests) and nodes (Cluster Autoscaler / Karpenter add machines when pods can't be scheduled).
 - Every ~15s: `desired = ceil(current × currentMetric / target)`. 4 pods at 105% CPU with target 70% → ceil(4 × 1.5) = 6.
-- CPU % is relative to **requests** — no requests, no HPA.
+- CPU % is relative to **requests**: no requests, no HPA.
 - Metrics come from **metrics-server** (CPU/memory) or **Prometheus Adapter / KEDA** for custom metrics (RPS, queue length, Kafka lag).
 - Scale-down is slowed by a stabilization window to avoid flapping.

@@ -8,7 +8,7 @@ Redis keeps data in memory, but can persist it to disk so a restart doesn't lose
 
 ## Real-life analogy
 
-Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM)—so a nap or power cut never wipes it out.
+Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM): so a nap or power cut never wipes it out.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like writing your shop's daily sales in a physical ledger (disk) ins
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Clients** → **Redis (parent)** (`10,000 writes in 60s`): A save rule triggers BGSAVE.
 2. **Redis (parent)** → **Forked child** (`fork()`): The child sees a frozen view of memory via copy-on-write.
@@ -34,6 +34,17 @@ appendfsync everysec    # always | everysec | no
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Persistence (RDB & AOF).
+
+## Hands-on: more code and commands
+
+### RDB snapshots
+
+```
+save 3600 1 300 100 60 10000   # snapshot if ≥1 change in 1h, ≥100 in 5m, ≥10000 in 1m
+```
+`BGSAVE` → Redis **forks**; the child writes `dump.rdb` using copy-on-write memory while the parent keeps serving.
+- ✅ Compact, fast restarts, great for backups.
+- ❌ Lose writes since the last snapshot; fork can pause big instances briefly and use extra memory.
 
 ## Real project use
 
@@ -56,7 +67,7 @@ It forks; pages modified by the parent during the snapshot are copied (copy-on-w
 </details>
 
 <details><summary>Explain Persistence (RDB & AOF) in simple words.</summary>
-Redis keeps data in memory, but can persist it to disk so a restart doesn't lose everything. Think of it like this: Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM)—so a nap or power…
+Redis keeps data in memory, but can persist it to disk so a restart doesn't lose everything. Think of it like this: Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM): so a nap or power…
 </details>
 
 ## Quick revision

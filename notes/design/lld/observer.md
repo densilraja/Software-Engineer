@@ -8,7 +8,7 @@ Observer defines a one-to-many dependency: when a subject changes state, all reg
 
 ## Real-life analogy
 
-Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+Think of a design pattern like a standard travel plug adapter: a proven, reusable shape so you don't reinvent a solution from scratch every time.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a design pattern like a standard travel plug adapter—a proven, reusab
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Checkout** → **OrderService** (`place(order #9002)`): The subject changes state.
 2. **OrderService** (`save, then notify all`): It loops over registered listeners via the OrderListener interface.
@@ -46,6 +46,28 @@ record OrderPlaced(long orderId) {}
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
 
+## Hands-on: more code and commands
+
+### Example: order placed
+
+```java
+interface OrderListener { void onOrderPlaced(Order order); }
+
+class OrderService {
+  private final List<OrderListener> listeners = new CopyOnWriteArrayList<>();
+  void subscribe(OrderListener l) { listeners.add(l); }
+  void place(Order o) {
+    repo.save(o);
+    listeners.forEach(l -> l.onOrderPlaced(o));   // notify
+  }
+}
+
+class EmailReceipt implements OrderListener { public void onOrderPlaced(Order o) { mail(o); } }
+class LoyaltyPoints implements OrderListener { public void onOrderPlaced(Order o) { addPoints(o); } }
+class Analytics     implements OrderListener { public void onOrderPlaced(Order o) { track(o); } }
+```
+Adding SMS = new listener; `OrderService` unchanged.
+
 ## Real project use
 
 In a **real feature PR** (like adding a new payment partner or coupon rule), this lets you add code cleanly without rewriting old classes.
@@ -67,7 +89,7 @@ So side effects like emails run only after the transaction commits, never for ro
 </details>
 
 <details><summary>Explain Observer in simple words.</summary>
-Observer defines a one-to-many dependency: when a subject changes state, all registered observers are notified automatically. Think of it like this: Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+Observer defines a one-to-many dependency: when a subject changes state, all registered observers are notified automatically. Think of it like this: Think of a design pattern like a standard travel plug adapter: a proven, reusable shape so you don't reinvent a solution from scratch every time.
 </details>
 
 ## Quick revision

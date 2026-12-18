@@ -1,10 +1,10 @@
 # Permissions & Ownership
 
-> **Level:** Beginner · Every file has an owner, a group, and three permission triplets: user (u), group (g), others (o) — each with read (4), write (2), and execute (1).
+> **Level:** Beginner · Every file has an owner, a group, and three permission triplets: user (u), group (g), others (o), each with read (4), write (2), and execute (1).
 
 ## In one line
 
-Every file has an owner, a group, and three permission triplets: user (u), group (g), others (o) — each with read (4), write (2), and execute (1).
+Every file has an owner, a group, and three permission triplets: user (u), group (g), others (o), each with read (4), write (2), and execute (1).
 
 ## Real-life analogy
 
@@ -13,11 +13,11 @@ Linux permissions are like hostel room keys: Owner (`u`) is you, Group (`g`) is 
 ## Why it exists
 
 - **Without it:** Without **Permissions & Ownership**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
-- **With it:** Every file has an owner, a group, and three permission triplets: user (u), group (g), others (o) — each with read (4), write (2), and execute (1).
+- **With it:** Every file has an owner, a group, and three permission triplets: user (u), group (g), others (o), each with read (4), write (2), and execute (1).
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **User: rwx** (`owner matches → 7`): Owner can read, write and execute.
 2. **Group: r-x** (`group matches → 5`): Group members can read and execute.
@@ -40,7 +40,7 @@ When you **SSH into an EC2 server or inspect a Docker container** to debug a fai
 
 ## Common mistakes
 
-- Never fix a permission error with `chmod 777` — give the exact service user ownership with `chown` and use 640/644/755.
+- Never fix a permission error with `chmod 777` - give the exact service user ownership with `chown` and use 640/644/755.
 - Skipping the basics of **Permissions & Ownership** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Permissions & Ownership** locally.
 
@@ -51,7 +51,7 @@ It lets you cd into the directory and access files inside it by name (whereas r 
 </details>
 
 <details><summary>Explain Permissions & Ownership in simple words.</summary>
-Every file has an owner, a group, and three permission triplets: user (u), group (g), others (o) — each with read (4), write (2), and execute (1).
+Every file has an owner, a group, and three permission triplets: user (u), group (g), others (o), each with read (4), write (2), and execute (1).
 </details>
 
 <details><summary>When would you use Permissions & Ownership in a real backend project?</summary>
@@ -60,11 +60,11 @@ When you SSH into an EC2 server or inspect a Docker container to debug a failing
 
 ## Quick revision
 
-- **What it is:** Every file has an owner, a group, and three permission triplets: user (u), group (g), others (o) — each with read (4), write (2), and execute (1).
+- **What it is:** Every file has an owner, a group, and three permission triplets: user (u), group (g), others (o), each with read (4), write (2), and execute (1).
 - r=4, w=2, x=1. Sum per triplet (user, group, other).
 - 600 for private keys, 644 for files, 755 for scripts/dirs.
-- Never fix a permission error with `chmod 777` — give the exact service user ownership with `chown` and use 640/644/755.
-- **Watch out:** Never fix a permission error with chmod 777 — give the exact service user ownership with chown and use 640/644/755.
+- Never fix a permission error with `chmod 777` - give the exact service user ownership with `chown` and use 640/644/755.
+- **Watch out:** Never fix a permission error with chmod 777, give the exact service user ownership with chown and use 640/644/755.
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

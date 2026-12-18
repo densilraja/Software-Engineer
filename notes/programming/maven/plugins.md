@@ -17,7 +17,7 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Lifecycle phases** → **compiler** (`compile`): Maven-compiler-plugin compiles with annotation processors.
 2. **Lifecycle phases** → **surefire** (`test`): Unit tests run; a failure stops the build.
@@ -37,6 +37,63 @@ Follow along with the animation above—each numbered step matches one move in t
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Configuration example
+
+```xml
+<build>
+  <plugins>
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-compiler-plugin</artifactId>
+      <version>3.13.0</version>
+      <configuration>
+        <release>21</release>
+        <annotationProcessorPaths>
+          <path><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId><version>1.18.36</version></path>
+          <path><groupId>org.mapstruct</groupId><artifactId>mapstruct-processor</artifactId><version>1.6.3</version></path>
+        </annotationProcessorPaths>
+      </configuration>
+    </plugin>
+
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-failsafe-plugin</artifactId>
+      <executions>
+        <execution><goals><goal>integration-test</goal><goal>verify</goal></goals></execution>
+      </executions>
+    </plugin>
+
+    <plugin>
+      <groupId>org.jacoco</groupId>
+      <artifactId>jacoco-maven-plugin</artifactId>
+      <version>0.8.12</version>
+      <executions>
+        <execution><goals><goal>prepare-agent</goal></goals></execution>
+        <execution>
+          <id>check</id><phase>verify</phase><goals><goal>check</goal></goals>
+          <configuration>
+            <rules><rule><element>BUNDLE</element>
+              <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>0.80</minimum></limit></limits>
+            </rule></rules>
+          </configuration>
+        </execution>
+      </executions>
+    </plugin>
+
+    <plugin>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-maven-plugin</artifactId>
+      <configuration>
+        <image><name>ghcr.io/acme/${project.artifactId}:${project.version}</name></image>
+      </configuration>
+    </plugin>
+  </plugins>
+</build>
+```
+`<pluginManagement>` in a parent pins versions/config without activating the plugin; children opt in by listing it.
 
 ## Real project use
 

@@ -1,27 +1,27 @@
 # GraphQL Basics
 
-> **Level:** Intermediate · GraphQL lets clients ask for the exact fields they need through a single typed endpoint — removing over-fetching and under-fetching across nested data.
+> **Level:** Intermediate · GraphQL lets clients ask for the exact fields they need through a single typed endpoint: removing over-fetching and under-fetching across nested data.
 
 ## In one line
 
-GraphQL lets clients ask for the exact fields they need through a single typed endpoint — removing over-fetching and under-fetching across nested data.
+GraphQL lets clients ask for the exact fields they need through a single typed endpoint: removing over-fetching and under-fetching across nested data.
 
 ## Real-life analogy
 
-REST is a fixed thali—you get dal, rice, roti, and sweet even if you only wanted roti. GraphQL is à la carte—you order the exact items you want in one go.
+REST is a fixed thali: you get dal, rice, roti, and sweet even if you only wanted roti. GraphQL is à la carte: you order the exact items you want in one go.
 
 ## Why it exists
 
 - **Without it:** Without **GraphQL Basics**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
-- **With it:** GraphQL lets clients ask for the exact fields they need through a single typed endpoint — removing over-fetching and under-fetching across nested data.
+- **With it:** GraphQL lets clients ask for the exact fields they need through a single typed endpoint: removing over-fetching and under-fetching across nested data.
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **Resolvers** (`order { customer }`): Client asks for 20 orders and their customers in one request.
 2. **Resolvers** → **DataLoader** (`20 load(id)`): DataLoader coalesces 20 calls into one batch.
-3. **DataLoader** → **Database** (`WHERE id IN (...)`): 1 SQL query instead of 20 — N+1 eliminated.
+3. **DataLoader** → **Database** (`WHERE id IN (...)`): 1 SQL query instead of 20, N+1 eliminated.
 
 ## Small example
 
@@ -36,7 +36,7 @@ query GetOrder($id: ID!) {
 }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 
@@ -55,7 +55,7 @@ It collects all individual IDs requested during a single execution tick and batc
 </details>
 
 <details><summary>Explain GraphQL Basics in simple words.</summary>
-GraphQL lets clients ask for the exact fields they need through a single typed endpoint — removing over-fetching and under-fetching across nested data. Think of it like this: REST is a fixed thali—you get dal, rice, roti, and sweet even if you only wanted roti.
+GraphQL lets clients ask for the exact fields they need through a single typed endpoint: removing over-fetching and under-fetching across nested data. Think of it like this: REST is a fixed thali, you get dal, rice, roti, and sweet even if you only wanted roti.
 </details>
 
 <details><summary>When would you use GraphQL Basics in a real backend project?</summary>
@@ -64,7 +64,7 @@ When your Android app, iOS app, and web frontend all call the same backend, this
 
 ## Quick revision
 
-- **What it is:** GraphQL lets clients ask for the exact fields they need through a single typed endpoint — removing over-fetching and under-fetching across nested data.
+- **What it is:** GraphQL lets clients ask for the exact fields they need through a single typed endpoint: removing over-fetching and under-fetching across nested data.
 - Single endpoint, strongly typed schema, client picks exact fields.
 - Use DataLoader for N+1 and depth/complexity limits for security.
 - **Schema (SDL):** defines `type`, `Query` (reads), `Mutation` (writes), `Subscription` (realtime).

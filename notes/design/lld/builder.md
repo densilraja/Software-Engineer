@@ -8,7 +8,7 @@ Builder constructs a complex object step by step with readable, named calls, and
 
 ## Real-life analogy
 
-Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+Think of a design pattern like a standard travel plug adapter: a proven, reusable shape so you don't reinvent a solution from scratch every time.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a design pattern like a standard travel plug adapter—a proven, reusab
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client code** → **Builder** (`builder(url)`): Required parameters go to the builder's constructor.
 2. **Defaults** → **Builder** (`pre-filled`): Optional fields start with sensible defaults.
@@ -33,6 +33,44 @@ new Pizza("large", true, false, true, false, "thin", 2);   // what do these bool
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Builder
+
+```java
+public final class HttpRequestSpec {
+  private final String url; private final String method;
+  private final Map<String, String> headers; private final Duration timeout; private final String body;
+
+  private HttpRequestSpec(Builder b) {
+    this.url = b.url; this.method = b.method; this.headers = Map.copyOf(b.headers);
+    this.timeout = b.timeout; this.body = b.body;
+  }
+  public static Builder builder(String url) { return new Builder(url); }
+
+  public static final class Builder {
+    private final String url;                         // required
+    private String method = "GET";                    // defaults
+    private final Map<String, String> headers = new HashMap<>();
+    private Duration timeout = Duration.ofSeconds(5);
+    private String body;
+    private Builder(String url) { this.url = Objects.requireNonNull(url); }
+    public Builder method(String m)              { this.method = m; return this; }
+    public Builder header(String k, String v)    { headers.put(k, v); return this; }
+    public Builder timeout(Duration t)           { this.timeout = t; return this; }
+    public Builder body(String b)                { this.body = b; return this; }
+    public HttpRequestSpec build() {
+      if (body != null && method.equals("GET")) throw new IllegalStateException("GET can't have a body");
+      return new HttpRequestSpec(this);
+    }
+  }
+}
+
+var req = HttpRequestSpec.builder("https://api.acme.com/orders")
+    .method("POST").header("Content-Type", "application/json")
+    .timeout(Duration.ofSeconds(2)).body("{...}").build();
+```
 
 ## Real project use
 
@@ -55,7 +93,7 @@ A factory decides which object to create in one call; a builder assembles one co
 </details>
 
 <details><summary>Explain Builder in simple words.</summary>
-Builder constructs a complex object step by step with readable, named calls, and produces an immutable result. Think of it like this: Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+Builder constructs a complex object step by step with readable, named calls, and produces an immutable result. Think of it like this: Think of a design pattern like a standard travel plug adapter: a proven, reusable shape so you don't reinvent a solution from scratch every time.
 </details>
 
 ## Quick revision

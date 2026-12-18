@@ -112,7 +112,7 @@ FLOWS["terraform/import-drift"] = {
           "to": "state",
           "label": "add to state",
           "kind": "ok",
-          "note": "No changes in AWS — it's now managed by Terraform."
+          "note": "No changes in AWS, it's now managed by Terraform."
         }
       ]
     }

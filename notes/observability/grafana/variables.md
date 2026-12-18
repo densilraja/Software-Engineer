@@ -8,7 +8,7 @@ Variables add dropdowns at the top of a dashboard.
 
 ## Real-life analogy
 
-Think of it like a printed birthday card template with blank lines for Name and Age—you reuse the same card and only swap the values per person.
+Think of it like a printed birthday card template with blank lines for Name and Age: you reuse the same card and only swap the values per person.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like a printed birthday card template with blank lines for Name and 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **$namespace** → **Prometheus** (`label_values(kube_pod_info, namespace)`): Options are loaded from metric labels.
 2. **$service** → **Prometheus** (`…{namespace="$namespace"}`): Service options depend on the chosen namespace (chained).
@@ -33,6 +33,18 @@ sum by (pod) (rate(http_server_requests_seconds_count{namespace="$namespace", ap
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Variables & Templating.
+
+## Hands-on: more code and commands
+
+### Chained variables
+
+```
+cluster   = label_values(kube_pod_info, cluster)
+namespace = label_values(kube_pod_info{cluster="$cluster"}, namespace)
+service   = label_values(http_server_requests_seconds_count{namespace="$namespace"}, application)
+pod       = label_values(kube_pod_info{namespace="$namespace", pod=~"$service.*"}, pod)
+```
+Changing cluster refreshes namespace options, and so on.
 
 ## Real project use
 
@@ -55,7 +67,7 @@ Selecting several values produces a regex alternation like (a|b), which requires
 </details>
 
 <details><summary>Explain Variables & Templating in simple words.</summary>
-Variables add dropdowns at the top of a dashboard. Think of it like this: Think of it like a printed birthday card template with blank lines for Name and Age—you reuse the same card and only swap the values per person.
+Variables add dropdowns at the top of a dashboard. Think of it like this: Think of it like a printed birthday card template with blank lines for Name and Age: you reuse the same card and only swap the values per person.
 </details>
 
 ## Quick revision

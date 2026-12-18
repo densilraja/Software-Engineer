@@ -8,7 +8,7 @@ The OS concepts (processes, threads, scheduling, memory, files, I/O) become real
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **ssh / SSM** → **CPU** (`uptime → load 9 on 4 cores`): High load: CPU or I/O?
 2. **ssh / SSM** → **Memory** (`free -h → available ok`): Not memory.
@@ -38,6 +38,26 @@ journalctl -u orders -f --since "10 min ago"
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Processes & threads
+
+```bash
+ps aux --sort=-%cpu | head                # top CPU processes
+ps -ef | grep java
+ps -o pid,ppid,stat,ni,pri,cmd -p 4242    # state (R,S,D,Z,T), nice, priority
+ps -T -p 4242                             # threads of a process
+pstree -p 1 | head
+top            # P sort by CPU, M by memory, H show threads, 1 per-CPU
+htop
+pgrep -fl orders
+kill 4242          # SIGTERM (graceful)
+kill -9 4242       # SIGKILL (cannot be caught)
+kill -l            # list signals
+nice -n 10 ./batch.sh      renice +5 -p 4242      # scheduling priority
+nohup ./job.sh > job.log 2>&1 &     jobs     fg %1     bg %1
+```
 
 ## Real project use
 
@@ -68,7 +88,7 @@ A process that exited but whose parent hasn't read its exit status (state Z). It
 - **What it is:** The OS concepts (processes, threads, scheduling, memory, files, I/O) become real through Linux commands.
 - **Watch out:** Skipping the basics of Linux Commands for Engineers and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `uptime → load 9 on 4 cores` and finishes at `huge debug log`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **Linux Commands for Engineers** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

@@ -8,7 +8,7 @@ A container's writable layer disappears when the container is removed, and it's 
 
 ## Real-life analogy
 
-Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM)—so a nap or power cut never wipes it out.
+Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM): so a nap or power cut never wipes it out.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like writing your shop's daily sales in a physical ledger (disk) ins
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **postgres v1** → **Writable layer** (`INSERT … (data files)`): Without a volume, data lands in the container's writable layer.
 2. **postgres v1** (`docker rm db`): Removing the container deletes its writable layer…
@@ -37,6 +37,15 @@ docker volume ls && docker volume inspect pgdata
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Backups
+
+```bash
+docker run --rm -v pgdata:/data -v "$PWD":/backup alpine tar czf /backup/pgdata.tgz -C /data .
+```
+For databases prefer logical dumps (`pg_dump`) or managed services.
 
 ## Real project use
 

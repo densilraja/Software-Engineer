@@ -17,7 +17,7 @@ A deadlock is two cars facing each other on a narrow single-lane lane where neit
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Thread A** (`rule: lock lower id first`): Both threads lock account 101 (X) before 202 (Y), whatever the transfer direction.
 2. **Thread A** → **Lock X** (`lock X ✓`): A gets X.
@@ -36,6 +36,19 @@ synchronized (accountX) {       synchronized (accountY) {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Banker's algorithm (idea)
+
+Each process declares its **maximum** need. On a request, pretend to grant it and check whether there is some order in which every process can finish (`Need ≤ Available`, then release). If yes → safe → grant; else make it wait.
+
+```text
+Available = 3
+P1: alloc 2, max 7, need 5
+P2: alloc 3, max 5, need 2   ← can finish (2 ≤ 3) → releases 3 → Available 6
+P1: need 5 ≤ 6 → can finish  → safe sequence <P2, P1>
+```
 
 ## Real project use
 

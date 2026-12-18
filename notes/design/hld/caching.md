@@ -17,7 +17,7 @@ A cache is keeping your most-used masala box right next to the stove instead of 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Product service** → **Database** (`UPDATE price`): Write the database first.
 2. **Product service** → **Redis** (`DEL product:42`): Invalidate; the next read reloads fresh data.

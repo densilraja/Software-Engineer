@@ -8,7 +8,7 @@ HTTP is request/response: the server can't speak first.
 
 ## Real-life analogy
 
-Think of networking like India Post—clear addresses, sealed envelopes, and checkpoints that make sure your message reaches the right house.
+Think of networking like India Post: clear addresses, sealed envelopes, and checkpoints that make sure your message reaches the right house.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of networking like India Post—clear addresses, sealed envelopes, and che
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Bob** → **Chat server 2** (`GET /messages?since=41`): The request is held open until there's news (or 30 s timeout).
 2. **Chat server 2** (`waiting…`): No data yet: the connection idles.
@@ -43,6 +43,26 @@ Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
 ```
 
 **Expected output:** HTTP/1.1 200 OK (with JSON body or expected status header)
+
+## Hands-on: more code and commands
+
+### WebSocket upgrade
+
+After this, both sides exchange frames (text, binary, ping/pong, close) over the same TCP connection.
+
+```js
+const ws = new WebSocket("wss://chat.acme.com/chat");
+ws.onmessage = (e) => render(JSON.parse(e.data));
+ws.send(JSON.stringify({ room: "java", text: "hi" }));
+```
+
+### SSE
+
+```js
+const es = new EventSource("/notifications");
+es.onmessage = (e) => toast(e.data);       // auto-reconnects, resumes with Last-Event-ID
+```
+Spring: return `SseEmitter` or `Flux<ServerSentEvent<?>>`.
 
 ## Real project use
 

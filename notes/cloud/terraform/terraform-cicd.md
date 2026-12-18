@@ -17,7 +17,7 @@ Think of Terraform like an architect's blueprint that can automatically build, u
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Engineer** → **GitHub Actions** (`push branch`): Changes under infra/ trigger the workflow.
 2. **GitHub Actions** → **AWS STS** (`OIDC token → read-only role`): No stored keys: GitHub's signed token is exchanged for temporary credentials.
@@ -46,7 +46,7 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 

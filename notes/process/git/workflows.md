@@ -17,7 +17,7 @@ Think of Git like an unlimited Undo button plus parallel notebooks for your whol
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **feature/*** → **develop** (`merge feature`): Features integrate into develop.
 2. **develop** → **release/2.9** (`cut release branch`): Only bug fixes go into the release branch now.
@@ -37,6 +37,25 @@ hotfix/*  ── from main, merge to main + develop
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Branching Strategies.
+
+## Hands-on: more code and commands
+
+### GitHub Flow
+
+```text
+main (always deployable)
+ └─ feature branch → PR → review + CI → merge → deploy
+```
+Simple; ideal for web services with continuous deployment.
+
+### Trunk-based development
+
+```text
+main (trunk) ← tiny branches/PRs merged at least daily
+unfinished features hidden behind feature flags
+release branches cut from trunk only if needed
+```
+Favoured by high-performing teams (DORA research): small batches, fewer conflicts, continuous integration in the true sense.
 
 ## Real project use
 

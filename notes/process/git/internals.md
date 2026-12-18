@@ -17,7 +17,7 @@ Think of Git like an unlimited Undo button plus parallel notebooks for your whol
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Working directory** → **blob 3b18e5** (`git add README.md`): Git hashes the content and stores a blob object.
 2. **Working directory** → **Staging area** (`index records path → 3b18e5`): The staging area now describes the next snapshot.
@@ -36,6 +36,40 @@ git log --oneline --graph --all
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### The three areas
+
+```text
+Working directory  ──git add──>  Staging area (index)  ──git commit──>  Repository (.git)
+       ↑                                                                   │
+       └──────────────── git restore / checkout ◄──────────────────────────┘
+```
+
+### Object types
+
+| Object | Contains |
+|---|---|
+| **blob** | File content (no name) |
+| **tree** | Directory: names → blob/tree hashes + modes |
+| **commit** | Root tree hash, parent commit(s), author, committer, message |
+| tag (annotated) | Points to a commit with message/signature |
+
+```bash
+echo "hello" | git hash-object --stdin        # ce013625030ba8dba906f756967f9e9ca394464a
+git cat-file -p HEAD                           # tree 4b825d… parent 9fceb0… author …
+git cat-file -p HEAD^{tree}                    # 100644 blob 3b18e5…  README.md
+```
+Same content → same hash → stored once. Changing any byte changes the hash all the way up to the commit: history is tamper-evident.
+
+### Commits form a DAG
+
+```text
+A ← B ← C ← D   (each commit points to its parent)
+         ↖
+           E ← F
+```
 
 ## Real project use
 

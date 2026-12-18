@@ -8,7 +8,7 @@ A great API is predictable, backward-compatible, hard to misuse, and easy to evo
 
 ## Real-life analogy
 
-An API is a restaurant menu. It tells you clearly what you can order, what extra options you can pass, and what plate you will get back—without walking into the kitchen.
+An API is a restaurant menu. It tells you clearly what you can order, what extra options you can pass, and what plate you will get back: without walking into the kitchen.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ An API is a restaurant menu. It tells you clearly what you can order, what extra
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **API Gateway** (`POST /v1/orders`): Client sends request with Bearer token and Idempotency-Key.
 2. **API Gateway** → **Order API** (`route & check`): Gateway validates JWT, checks rate limit, attaches X-Request-Id.

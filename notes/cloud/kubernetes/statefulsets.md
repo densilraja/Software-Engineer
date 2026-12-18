@@ -8,7 +8,7 @@ Deployments suit stateless, interchangeable pods.
 
 ## Real-life analogy
 
-Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM)—so a nap or power cut never wipes it out.
+Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM): so a nap or power cut never wipes it out.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like writing your shop's daily sales in a physical ledger (disk) ins
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **StatefulSet kafka** → **kafka-0** (`create kafka-0`): Pods are created one at a time, in order.
 2. **kafka-0** → **data-kafka-0** (`own PVC`): VolumeClaimTemplates gives each pod its own claim.
@@ -43,7 +43,28 @@ spec:
       spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 100Gi } } }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Job & CronJob
+
+```yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: nightly-report }
+spec:
+  schedule: "30 1 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers: [{ name: report, image: ghcr.io/acme/report:2.0 }]
+```
+Job: run pods until `completions` succeed (with `parallelism`), retry up to `backoffLimit`. CronJob: create a Job on a schedule.
 
 ## Real project use
 
@@ -66,7 +87,7 @@ By default it is kept, so scaling back up re-attaches the same data (configurabl
 </details>
 
 <details><summary>Explain StatefulSets, DaemonSets & Jobs in simple words.</summary>
-Deployments suit stateless, interchangeable pods. Think of it like this: Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM)—so a nap or power…
+Deployments suit stateless, interchangeable pods. Think of it like this: Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM): so a nap or power…
 </details>
 
 ## Quick revision

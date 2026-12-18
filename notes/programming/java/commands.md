@@ -8,7 +8,7 @@ The JDK ships with tools to compile, run, package, explore and troubleshoot Java
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **App.java** → **javac** (`javac -d out App.java`): Compile to bytecode.
 2. **javac** → **App.class** (`.class files`): Inspect with javap -c.
@@ -40,6 +40,19 @@ jdeps --summary app.jar                            # module/package dependencies
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
 
+## Hands-on: more code and commands
+
+### Compile & run
+
+```bash
+java -version && javac -version
+javac -d out src/com/acme/App.java                 # compile into out/
+javac -d out $(find src -name "*.java")            # compile a whole tree
+java -cp out com.acme.App arg1 arg2                # run (classpath + main class)
+java App.java                                      # Java 11+: run a single source file directly
+java --enable-preview --source 21 App.java         # preview features
+```
+
 ## Real project use
 
 In a **Swiggy-like food delivery app**, you use this inside the Order and Payment backend services to keep code fast, clean, and bug-free during dinner rush.
@@ -61,7 +74,7 @@ Watch GC logs or metrics for old-gen growth after full GCs, take a heap dump (jc
 </details>
 
 <details><summary>Explain Java Commands & JDK Tools in simple words.</summary>
-The JDK ships with tools to compile, run, package, explore and troubleshoot Java programs. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+The JDK ships with tools to compile, run, package, explore and troubleshoot Java programs. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 ## Quick revision
@@ -69,7 +82,7 @@ The JDK ships with tools to compile, run, package, explore and troubleshoot Java
 - **What it is:** The JDK ships with tools to compile, run, package, explore and troubleshoot Java programs.
 - **Watch out:** Skipping the basics of Java Commands & JDK Tools and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `javac -d out App.java` and finishes at `jcmd 4242 JFR.start duration=2m`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **Java Commands & JDK Tools** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

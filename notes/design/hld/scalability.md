@@ -17,7 +17,7 @@ If your chai stall gets too crowded, you can either buy one giant stove with a s
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Users** → **One big server** (`all traffic`): Simple: one machine does everything.
 2. **One big server** (`CPU 95%, max instance size`): There's a hardware ceiling, and if this box dies, everything is down.

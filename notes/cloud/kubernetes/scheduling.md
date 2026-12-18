@@ -17,7 +17,7 @@ Think of Kubernetes like a smart building manager who keeps the right number of 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Pending pod** → **Scheduler** (`unscheduled pod`): The scheduler watches pods with no nodeName.
 2. **Scheduler** → **node-1** (`✗ insufficient cpu`): Requests (2 CPU) don't fit in the unrequested capacity.
@@ -34,7 +34,39 @@ resources:
   limits:   { cpu: "1", memory: 1Gi }      # enforced at runtime
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Placement controls
+
+```yaml
+nodeSelector: { node.kubernetes.io/instance-type: m6i.large }
+
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions: [{ key: topology.kubernetes.io/zone, operator: In, values: [ap-south-1a, ap-south-1b] }]
+  podAntiAffinity:            # don't put two replicas on the same node
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm: { labelSelector: { matchLabels: { app: orders } }, topologyKey: kubernetes.io/hostname }
+
+topologySpreadConstraints:
+  - { maxSkew: 1, topologyKey: topology.kubernetes.io/zone, whenUnsatisfiable: DoNotSchedule, labelSelector: { matchLabels: { app: orders } } }
+```
+
+### Taints & tolerations
+
+A taint *repels* pods; a toleration lets a pod ignore it.
+```bash
+kubectl taint nodes gpu-1 gpu=true:NoSchedule
+```
+```yaml
+tolerations: [{ key: gpu, operator: Equal, value: "true", effect: NoSchedule }]
+```
+Effects: `NoSchedule`, `PreferNoSchedule`, `NoExecute` (also evicts running pods). Tolerations allow but don't attract: combine with node affinity to *dedicate* nodes.
 
 ## Real project use
 
@@ -48,7 +80,7 @@ When running **dozens of microservices** across many cloud servers, Kubernetes u
 
 ## Interview corner
 
-<details><summary>Pod stuck Pending — how do you debug?</summary>
+<details><summary>Pod stuck Pending: how do you debug?</summary>
 kubectl describe pod → events say why each node was filtered: insufficient CPU/memory, taints, affinity, PVC zone. Fix requests, add nodes (cluster autoscaler) or adjust constraints.
 </details>
 

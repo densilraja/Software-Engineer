@@ -17,7 +17,7 @@ Composition is like a car and its engine, or a college and its departments. A ca
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **House** → **Room-1, Room-2** (`new Room()`): Composition: the House creates its rooms inside its constructor.
 2. **House** (`house = null → GC`): When the house is gone, its rooms become unreachable too: the parts share the whole's lifetime.
@@ -38,6 +38,72 @@ class CountingSet<E> extends HashSet<E> {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### The three relationships
+
+| | Association | Aggregation | Composition |
+|---|---|---|---|
+| Meaning | "uses / knows" | "has-a", **weak** ownership | "owns / part-of", **strong** ownership |
+| Lifetime | Independent | Part can exist without the whole | Part **dies with** the whole |
+| Example | Doctor ↔ Patient | Team ◇, Player, Department ◇, Professor | House ◆, Room, Order ◆, OrderLine, Car ◆, Engine |
+| UML | plain line | hollow diamond ◇ | filled diamond ◆ |
+| Typical code | method parameter / reference | reference passed in from outside | created inside, never shared |
+
+```java
+// Association: Doctor uses a Patient during a method, no ownership
+class Doctor {
+    void treat(Patient p) { … }
+}
+
+// Aggregation: players are created elsewhere and can move teams
+class Team {
+    private final List<Player> players = new ArrayList<>();
+    void add(Player p) { players.add(p); }           // received, not created
+}
+
+// Composition: rooms are created by and belong to exactly one house
+class House {
+    private final List<Room> rooms;
+    House(int n) {
+        rooms = new ArrayList<>();
+        for (int i = 0; i < n; i++) rooms.add(new Room("Room-" + i));   // created inside
+    }
+    List<Room> getRooms() { return List.copyOf(rooms); }  // don't leak ownership
+}
+```
+
+### Composition over inheritance
+
+Inheritance is fixed at compile time and couples the child to the parent's internals. Composition lets you **assemble behaviour** from parts and swap them at runtime.
+
+```java
+// ❌ Inheritance explosion: FlyingDuck, SwimmingDuck, FlyingSwimmingQuackingDuck…
+// ✅ Composition: a Duck HAS behaviours
+interface FlyBehaviour  { void fly(); }
+interface QuackBehaviour { void quack(); }
+
+class Duck {
+    private FlyBehaviour fly;
+    private final QuackBehaviour quack;
+    Duck(FlyBehaviour fly, QuackBehaviour quack) { this.fly = fly; this.quack = quack; }
+    void performFly() { fly.fly(); }                       // delegation
+    void setFly(FlyBehaviour f) { this.fly = f; }          // change at runtime
+}
+
+Duck rubber = new Duck(() -> System.out.println("can't fly"), () -> System.out.println("squeak"));
+```
+
+#### The classic inheritance bug
+With composition (wrap a `Set` and forward calls) you don't depend on how `HashSet` is implemented internally (*Effective Java*, Item 18).
+
+| Inheritance | Composition |
+|---|---|
+| IS-A, decided at compile time | HAS-A, can change at runtime |
+| Exposes parent's API (wanted or not) | You choose what to expose |
+| Fragile base class problem | Depends only on the part's public interface |
+| Single parent only | Combine many parts |
 
 ## Real project use
 
@@ -81,7 +147,7 @@ Composition: Car has a private final Engine field, created or injected at constr
 |---|---|---|---|
 | Meaning | "uses / knows" | "has-a", **weak** ownership | "owns / part-of", **strong** ownership |
 | Lifetime | Independent | Part can exist without the whole | Part **dies with** the whole |
-| Example | Doctor ↔ Patient | Team ◇— Player, Department ◇— Professor | House ◆— Room, Order ◆— OrderLine, Car ◆— Engine |
+| Example | Doctor ↔ Patient | Team ◇, Player, Department ◇, Professor | House ◆, Room, Order ◆, OrderLine, Car ◆, Engine |
 | UML | plain line | hollow diamond ◇ | filled diamond ◆ |
 | Typical code | method parameter / reference | reference passed in from outside | created inside, never shared |
 

@@ -117,7 +117,7 @@ FLOWS["grafana/tempo-traces"] = {
           "to": "logs",
           "label": "logs for traceId abc",
           "kind": "ok",
-          "note": "'Connection pool exhausted' — root cause in three clicks."
+          "note": "'Connection pool exhausted', root cause in three clicks."
         }
       ]
     }

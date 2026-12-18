@@ -76,7 +76,7 @@ FLOWS["kafka/kafka-connect"] = {
           "from": "db",
           "to": "src",
           "label": "read WAL (logical replication)",
-          "note": "Debezium tails the write-ahead log — no polling, no app changes."
+          "note": "Debezium tails the write-ahead log, no polling, no app changes."
         },
         {
           "from": "src",

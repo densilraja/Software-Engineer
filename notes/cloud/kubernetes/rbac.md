@@ -17,7 +17,7 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **orders pod** → **Authentication** (`GET configmaps (token)`): The pod calls the API with its ServiceAccount token.
 2. **Authentication** → **RBAC** (`user = system:serviceaccount:shop:orders`): Identity established.
@@ -41,7 +41,37 @@ spec:
       ports: [{ port: 5432 }]
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### RBAC objects
+
+| Object | Scope | Purpose |
+|---|---|---|
+| Role | Namespace | List of allowed verbs on resources |
+| ClusterRole | Cluster | Same, cluster-wide or reusable |
+| RoleBinding | Namespace | Grants a Role/ClusterRole to users, groups, ServiceAccounts |
+| ClusterRoleBinding | Cluster | Grants cluster-wide |
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { namespace: shop, name: config-reader }
+rules:
+  - apiGroups: [""]
+    resources: [configmaps]
+    verbs: [get, list, watch]
+---
+kind: RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata: { namespace: shop, name: orders-reads-config }
+subjects: [{ kind: ServiceAccount, name: orders, namespace: shop }]
+roleRef: { kind: Role, name: config-reader, apiGroup: rbac.authorization.k8s.io }
+```
+Check: `kubectl auth can-i list secrets --as=system:serviceaccount:shop:orders -n shop`.
+
+RBAC is **additive, deny by default**: no "deny" rules.
 
 ## Real project use
 

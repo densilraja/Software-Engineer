@@ -17,7 +17,7 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **order-service pod** → **Config Server** (`GET /order-service/prod`): On boot the service imports its config.
 2. **Config Server** → **Config repo (git)** (`read files`): Config is versioned and reviewed like code.
@@ -36,7 +36,36 @@ spring:
   profiles.active: prod
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Spring Cloud Config
+
+```text
+config-repo (git)
+  application.yml            # shared defaults
+  order-service.yml
+  order-service-prod.yml
+```
+Change in git → `/actuator/refresh` or Spring Cloud Bus broadcast → beans with `@RefreshScope` / `@ConfigurationProperties` pick up new values.
+
+### Secrets
+
+| Option | Notes |
+|---|---|
+| **HashiCorp Vault** | Dynamic secrets (short-lived DB creds), leases, audit, transit encryption |
+| **AWS Secrets Manager** | Managed rotation for RDS, IAM-based access |
+| Kubernetes Secrets | Base64, not encrypted by default: enable encryption at rest, RBAC; or use External Secrets Operator / CSI driver |
+| Sealed Secrets / SOPS | Encrypted secrets safe to commit in git (GitOps) |
+
+```yaml
+spring:
+  config.import: "vault://"
+  cloud.vault:
+    uri: https://vault.internal:8200
+    authentication: KUBERNETES          # pod service account → Vault role
+```
 
 ## Real project use
 

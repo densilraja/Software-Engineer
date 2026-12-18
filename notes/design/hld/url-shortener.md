@@ -8,7 +8,7 @@ Design a service like a link shortener: POST a long URL, get https://sho.rt/aZ3k
 
 ## Real-life analogy
 
-Think of HLD like planning a metro network for a growing city—start with one line, then add stations, express tracks, and extra trains as crowds grow.
+Think of HLD like planning a metro network for a growing city: start with one line, then add stations, express tracks, and extra trains as crowds grow.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of HLD like planning a metro network for a growing city—start with one l
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **LB / edge** (`POST {url}`): A user submits a long URL.
 2. **LB / edge** → **Create service** (`route`): Writes are only ~1% of traffic.
@@ -40,6 +40,36 @@ String base62(long n) {
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
 
+## Hands-on: more code and commands
+
+### 2. Estimates
+
+```text
+100M new links/month ≈ 40 writes/s (peak ~200/s)
+read:write = 100:1 → ~4,000 redirects/s (peak ~20k/s)
+5 years: 6B links × ~500 B ≈ 3 TB
+base62, 7 chars → 62^7 ≈ 3.5 trillion codes: plenty
+```
+
+### 3. API
+
+```http
+POST /api/links   {"url": "https://…", "alias": "java-notes", "expiresAt": "…"}  → 201 {"short": "https://sho.rt/java-notes"}
+GET  /{code}      → 301/302 Location: https://…
+```
+301 (permanent) is cached by browsers (fewer hits, weaker analytics); **302** keeps every click visible.
+
+### 6. Architecture
+
+```text
+client → CDN/edge → LB → redirect service → Redis (code → url) → DB on miss
+                        → create service → ID generator → DB
+click events → Kafka → analytics consumers → OLAP store
+```
+- Cache hot codes (80/20 rule); TTL + LRU.
+- Analytics async so redirects stay fast.
+- Rate-limit creation; scan for malware/phishing URLs.
+
 ## Real project use
 
 During a **Big Billion Day or IPL flash sale**, this is how your backend stays fast instead of crashing under 10× traffic.
@@ -61,7 +91,7 @@ Use a unique id generator and base62-encode it, or enforce a unique constraint a
 </details>
 
 <details><summary>Explain Design: URL Shortener in simple words.</summary>
-Design a service like a link shortener: POST a long URL, get https://sho.rt/aZ3kP9; visiting it redirects to the original. Think of it like this: Think of HLD like planning a metro network for a growing city—start with one line, then add stations, express tracks, and extra trains as crowds grow.
+Design a service like a link shortener: POST a long URL, get https://sho.rt/aZ3kP9; visiting it redirects to the original. Think of it like this: Think of HLD like planning a metro network for a growing city: start with one line, then add stations, express tracks, and extra trains as crowds grow.
 </details>
 
 ## Quick revision

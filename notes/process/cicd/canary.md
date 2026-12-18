@@ -17,7 +17,7 @@ Think of it like opening a brand-new flyover next to the old road. First you sen
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Rollout controller** → **Traffic router** (`setWeight 10`): Only 10% of requests reach v2.
 2. **Traffic router** → **Stable v1** (`90%`): Most users stay on v1.
@@ -40,7 +40,33 @@ strategy:
       - pause: { duration: 10m }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Canary steps
+
+```text
+v2 gets  1% → analyse 10 min → 10% → 25% → 50% → 100%
+analysis: error rate, p99 latency, saturation, business KPIs (checkout success) vs baseline v1
+fail → route 100% back to v1 automatically
+```
+
+### Feature flags
+
+```java
+if (flags.isEnabled("new-checkout", user)) {
+  return newCheckout.process(cart);
+}
+return legacyCheckout.process(cart);
+```
+| Flag type | Use |
+|---|---|
+| Release toggle | Hide unfinished work (trunk-based dev) |
+| Experiment | A/B test variants |
+| Ops / kill switch | Turn off an expensive feature under load |
+| Permission | Beta users, premium tiers |
+Tools: LaunchDarkly, Unleash, Flagsmith, OpenFeature SDKs, AWS AppConfig. Remove stale flags to avoid debt.
 
 ## Real project use
 

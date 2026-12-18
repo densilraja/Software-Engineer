@@ -8,7 +8,7 @@ Split time into fixed windows (e.g.
 
 ## Real-life analogy
 
-Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and answer in seconds.
+Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and answer in seconds.
 
 ## Why it exists
 
@@ -17,13 +17,13 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **API server** (`GET /api`): GET /api
 2. **API server** → **rl:K:12:00** (`INCR rl:K:12:00 → 37`): One counter per client per minute, with a TTL.
 3. **rl:K:12:00** → **API server** (`37 ≤ 100 → allow`): 37 ≤ 100 → allow
-4. **Client** → **rl:K:12:00** (`100 requests at 12:00:59`): All within the 12:00 window — allowed.
-5. **Client** → **rl:K:12:01** (`100 requests at 12:01:00`): New window, counter starts at 0 — allowed again.
+4. **Client** → **rl:K:12:00** (`100 requests at 12:00:59`): All within the 12:00 window, allowed.
+5. **Client** → **rl:K:12:01** (`100 requests at 12:01:00`): New window, counter starts at 0, allowed again.
 6. **rl:K:12:01** → **Allowed** (`200 requests in 2 seconds`): Twice the intended rate.
 
 ## Small example
@@ -40,6 +40,26 @@ public boolean allow(String clientId) {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Algorithm
+
+```
+window = floor(now / 60s)
+key = "rl:" + clientId + ":" + window
+count = INCR key; if count == 1: EXPIRE key 60
+allow if count <= limit
+```
+
+### The boundary problem
+
+Limit 100/min:
+```
+12:00:59  → 100 requests (window 12:00, allowed)
+12:01:00  → 100 requests (window 12:01, counter reset, allowed)
+= 200 requests in ~1 second
+```
 
 ## Real project use
 
@@ -58,7 +78,7 @@ Requests clustered at the end of one window and the start of the next can reach 
 </details>
 
 <details><summary>Explain Fixed Window Counter in simple words.</summary>
-Split time into fixed windows (e.g. Think of it like this: Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and…
+Split time into fixed windows (e.g. Think of it like this: Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and…
 </details>
 
 <details><summary>When would you use Fixed Window Counter in a real backend project?</summary>
@@ -70,7 +90,7 @@ On a login OTP or search endpoint, this stops bots from spamming 10,000 requests
 - **What it is:** Split time into fixed windows (e.g.
 - **Watch out:** Skipping the basics of Fixed Window Counter and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `GET /api` and finishes at `200 requests in 2 seconds`.
-- **Remember the analogy:** Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every…
+- **Remember the analogy:** Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every…
 - Practice **Fixed Window Counter** once with a small snippet before moving to the next lesson.
 
 <details><summary>Quick comparison table (extra reference)</summary>

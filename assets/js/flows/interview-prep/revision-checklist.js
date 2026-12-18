@@ -47,7 +47,7 @@ FLOWS["interview-prep/revision-checklist"] = {
           "to": "ls",
           "label": "auto-saved",
           "kind": "ok",
-          "note": "Your browser remembers your revision status across reloads — no login required."
+          "note": "Your browser remembers your revision status across reloads: no login required."
         }
       ]
     }

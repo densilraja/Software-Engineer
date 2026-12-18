@@ -17,7 +17,7 @@ Think of the OS like a station master at a busy railway junction, keeping every 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Reference string** → **Frame 1** (`7 → fault`): Empty frames fill first: 7.
 2. **Reference string** → **Frame 2** (`0 → fault`): Frames: [7, 0, -].

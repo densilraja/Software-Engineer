@@ -17,7 +17,7 @@ Think of it like opening a brand-new flyover next to the old road. First you sen
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Tag v2.8.0** → **Staging** (`deploy artifact`): The same build is promoted through environments.
 2. **Staging** → **Production** (`deploy, flag at 10%`): Code is live, feature exposed to 10% of users.
@@ -37,6 +37,22 @@ pre-release: 3.0.0-rc.1   build metadata: 2.7.3+sha.4f2a1c
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Release & Incident Management.
+
+## Hands-on: more code and commands
+
+### Incident management
+
+```text
+Detect (alert/user report) → Triage severity (SEV1–SEV4) → Assemble (incident commander, comms lead)
+→ Mitigate first (rollback, flag off, scale up, failover) → Resolve root cause → Postmortem
+```
+| Role | Job |
+|---|---|
+| Incident commander | Coordinates, decides, keeps focus |
+| Ops/tech lead | Investigates and applies fixes |
+| Communications | Status page, stakeholder updates |
+
+Key metrics: **MTTD** (detect), **MTTR** (restore), change failure rate, deployment frequency, lead time (**DORA metrics**).
 
 ## Real project use
 

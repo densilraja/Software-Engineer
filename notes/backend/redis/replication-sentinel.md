@@ -17,7 +17,7 @@ Think of a bank keeping identical copies of the ledger in two branches so if one
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **App** → **Primary** (`SET cart:42 …`): Writes go to the primary.
 2. **Primary** → **Replica 1** (`stream command (async)`): Replicas receive the write stream.
@@ -35,6 +35,22 @@ sentinel failover-timeout mymaster 60000
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Replication & Sentinel.
+
+## Hands-on: more code and commands
+
+### Replication
+
+```
+# on replica
+replicaof 10.0.1.10 6379
+```
+1. Replica connects; primary runs a full sync (RDB snapshot + buffered writes).
+2. Afterwards the primary streams every write command.
+3. Reconnects after short outages use **partial resync** from the replication backlog.
+
+Async ⇒ a write acknowledged by the primary can be lost if the primary dies before replicating. `WAIT 1 100` blocks until ≥1 replica acked (reduces, doesn't eliminate, loss). `min-replicas-to-write` refuses writes when replicas are missing.
+
+Reads from replicas may be slightly stale (replication lag).
 
 ## Real project use
 

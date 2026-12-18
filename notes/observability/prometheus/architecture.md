@@ -17,7 +17,7 @@ Think of Prometheus like a security guard recording the temperature of every roo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Service discovery** → **Prometheus** (`current targets`): Prometheus watches the platform for targets.
 2. **Prometheus** → **orders pod** (`GET /actuator/prometheus`): It pulls metrics over HTTP.
@@ -43,7 +43,19 @@ alerting:
   alertmanagers: [{ static_configs: [{ targets: ["alertmanager:9093"] }] }]
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Exposition format
+
+```
+# HELP http_server_requests_seconds_count Number of requests
+# TYPE http_server_requests_seconds_count counter
+http_server_requests_seconds_count{method="GET",uri="/api/orders",status="200"} 10432
+jvm_memory_used_bytes{area="heap"} 2.31e+08
+```
+A **time series** = metric name + unique label set. Each scrape adds a (timestamp, value) sample.
 
 ## Real project use
 
@@ -73,7 +85,7 @@ Prometheus scrapes (pulls) metrics over HTTP from targets' /metrics endpoints at
 
 - **What it is:** Prometheus scrapes (pulls) metrics over HTTP from targets' /metrics endpoints at a fixed interval, stores them as time series in its local TSDB, evaluates rules, and sends…
 - Prometheus controls the load and knows when a target is **down** (`up == 0`).
-- Easy to run a second Prometheus for HA or debugging — just scrape the same targets.
+- Easy to run a second Prometheus for HA or debugging: just scrape the same targets.
 - Targets need no knowledge of the monitoring system.
 - **Watch out:** Skipping the basics of Architecture & Pull Model and jumping straight into advanced tuning before measuring.
 

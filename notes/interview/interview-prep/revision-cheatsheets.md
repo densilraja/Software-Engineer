@@ -1,23 +1,23 @@
 # One-Page Revision Cheatsheets
 
-> **Level:** Beginner · Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet — click any topic name to open its full interactive lesson.
+> **Level:** Beginner · Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet: click any topic name to open its full interactive lesson.
 
 ## In one line
 
-Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet — click any topic name to open its full interactive lesson.
+Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet: click any topic name to open its full interactive lesson.
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
 - **Without it:** Without **One-Page Revision Cheatsheets**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
-- **With it:** Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet — click any topic name to open its full interactive lesson.
+- **With it:** Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet: click any topic name to open its full interactive lesson.
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Cheatsheet** → **Recall** (`pick topic`): Cover the screen and explain the concept out loud.
 2. **Recall** → **Full Lesson** (`gap found`): Click the topic link to replay its interactive lesson.
@@ -45,7 +45,7 @@ Use this directly in your **actual technical, design, and hiring-manager rounds*
 ## Interview corner
 
 <details><summary>Explain One-Page Revision Cheatsheets in simple words.</summary>
-Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet — click any topic name to open its full interactive lesson.
+Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet: click any topic name to open its full interactive lesson.
 </details>
 
 <details><summary>When would you use One-Page Revision Cheatsheets in a real backend project?</summary>
@@ -58,7 +58,7 @@ Terraform: init → fmt/validate → plan → apply → destroy. Remote state (S
 
 ## Quick revision
 
-- **What it is:** Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet — click any topic name to open its full interactive lesson.
+- **What it is:** Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet: click any topic name to open its full interactive lesson.
 - Skim each bullet and try to recall 1 concrete example or code snippet from memory.
 - Track your progress in the interactive Revision Checklist.
 - **[SDLC](#lesson=sdlc):** Requirements → Design → Build → Test → Deploy → Maintain. Waterfall vs Agile/Scrum (sprints, standup, retro) vs Kanban (WIP limits). Testing pyramid, code review, blameless postmortems.

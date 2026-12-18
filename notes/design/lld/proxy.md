@@ -8,7 +8,7 @@ A proxy is a stand-in object with the same interface as the real one that contro
 
 ## Real-life analogy
 
-Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+Think of a design pattern like a standard travel plug adapter: a proven, reusable shape so you don't reinvent a solution from scratch every time.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a design pattern like a standard travel plug adapter—a proven, reusab
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **PricingService** → **Permission check** (`setRate() by non-admin`): A protection proxy wraps the write method.
 2. **Permission check** → **PricingService** (`AccessDenied`): The real object is never reached: the same idea as @PreAuthorize.
@@ -41,6 +41,31 @@ ExchangeRates proxy = (ExchangeRates) Proxy.newProxyInstance(
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
 
+## Hands-on: more code and commands
+
+### Example: caching proxy
+
+```java
+interface ExchangeRates { BigDecimal rate(String from, String to); }
+
+class HttpExchangeRates implements ExchangeRates { ... }        // real, slow (200 ms)
+
+class CachingExchangeRates implements ExchangeRates {
+  private final ExchangeRates real;
+  private final Map<String, CachedRate> cache = new ConcurrentHashMap<>();
+  CachingExchangeRates(ExchangeRates real) { this.real = real; }
+
+  public BigDecimal rate(String from, String to) {
+    String key = from + to;
+    CachedRate c = cache.get(key);
+    if (c != null && !c.expired()) return c.value();
+    BigDecimal v = real.rate(from, to);
+    cache.put(key, new CachedRate(v, Instant.now().plusSeconds(60)));
+    return v;
+  }
+}
+```
+
 ## Real project use
 
 In a **real feature PR** (like adding a new payment partner or coupon rule), this lets you add code cleanly without rewriting old classes.
@@ -62,7 +87,7 @@ Same structure, different intent: proxy controls access to the subject; decorato
 </details>
 
 <details><summary>Explain Proxy in simple words.</summary>
-A proxy is a stand-in object with the same interface as the real one that controls access to it: creating it lazily, caching results, checking permissions, or forwarding… Think of it like this: Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+A proxy is a stand-in object with the same interface as the real one that controls access to it: creating it lazily, caching results, checking permissions, or forwarding… Think of it like this: Think of a design pattern like a standard travel plug adapter: a proven, reusable shape so you don't reinvent a solution from scratch every time.
 </details>
 
 ## Quick revision

@@ -17,7 +17,7 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **SLI** → **SLO / Budget** (`1.8% > 0.1%`): Error rate burns through the 30-day budget rapidly.
 2. **SLO / Budget** → **Alertmanager** (`FIRING (for 5m)`): Prometheus fires after 5m to filter transient blips.
@@ -33,7 +33,7 @@ Follow along with the animation above—each numbered step matches one move in t
   labels: { severity: page }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 
@@ -69,9 +69,9 @@ When a customer says 'my UPI payment went through but my order failed', this let
 
 ## Related topics
 
-- [Prometheus](#lesson=prometheus) — pull-based metrics scraping, PromQL and Alertmanager
-- [Grafana](#lesson=grafana) — dashboards, variables, Loki logs, Tempo traces and alerting
-- [Spring Boot Actuator](#lesson=spring-boot%2Factuator) — built-in health and metrics endpoints
+- [Prometheus](#lesson=prometheus), pull-based metrics scraping, PromQL and Alertmanager
+- [Grafana](#lesson=grafana), dashboards, variables, Loki logs, Tempo traces and alerting
+- [Spring Boot Actuator](#lesson=spring-boot%2Factuator), built-in health and metrics endpoints
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

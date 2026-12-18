@@ -17,7 +17,7 @@ Terraform is a recipe written in code for your entire cloud setup. Instead of cl
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **main.tf** → **terraform CLI** (`terraform init`): Init reads required_providers and the backend block.
 2. **Registry** → **terraform CLI** (`download hashicorp/aws`): Provider plugins and modules are downloaded into .terraform and pinned in .terraform.lock.hcl.
@@ -40,6 +40,96 @@ terraform import aws_s3_bucket.logs my-existing-bucket   # or an import {} block
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### 2. Language (HCL) building blocks
+
+```hcl
+terraform {
+  required_version = ">= 1.6"
+  required_providers {
+    aws = { source = "hashicorp/aws", version = "~> 5.0" }
+  }
+  backend "s3" {                          # remote state
+    bucket         = "acme-tf-state"
+    key            = "prod/network.tfstate"
+    region         = "ap-south-1"
+    dynamodb_table = "tf-locks"           # state locking
+    encrypt        = true
+  }
+}
+
+provider "aws" { region = var.region }
+
+variable "region" {
+  type    = string
+  default = "ap-south-1"
+}
+variable "env" {
+  type = string
+}
+
+locals {
+  tags = { env = var.env, owner = "platform", managed_by = "terraform" }
+}
+
+data "aws_availability_zones" "available" {}          # read existing info
+
+resource "aws_vpc" "main" {
+  cidr_block = "10.0.0.0/16"
+  tags       = merge(local.tags, { Name = "${var.env}-vpc" })
+}
+
+resource "aws_subnet" "private" {
+  count             = 2
+  vpc_id            = aws_vpc.main.id                    # implicit dependency
+  cidr_block        = cidrsubnet(aws_vpc.main.cidr_block, 8, count.index)
+  availability_zone = data.aws_availability_zones.available.names[count.index]
+  tags              = local.tags
+}
+
+output "vpc_id" { value = aws_vpc.main.id }
+```
+| Block | Meaning |
+|---|---|
+| `provider` | Plugin + its config (region, credentials) |
+| `resource` | Something Terraform creates and manages |
+| `data` | Read-only lookup of something existing |
+| `variable` / `output` / `locals` | Inputs, exported values, computed helpers |
+| `module` | Reusable group of resources |
+| `count` / `for_each` | Create many; prefer `for_each` with maps (stable keys, no index shifting) |
+| `lifecycle` | `create_before_destroy`, `prevent_destroy`, `ignore_changes` |
+| `depends_on` | Explicit dependency when references don't express it |
+
+### 5. Modules
+
+```hcl
+module "vpc" {
+  source  = "terraform-aws-modules/vpc/aws"   # registry module, pin version
+  version = "~> 5.0"
+  name    = "${var.env}-vpc"
+  cidr    = "10.0.0.0/16"
+  azs             = ["ap-south-1a", "ap-south-1b"]
+  private_subnets = ["10.0.1.0/24", "10.0.2.0/24"]
+  public_subnets  = ["10.0.101.0/24", "10.0.102.0/24"]
+  enable_nat_gateway = true
+}
+
+module "app" {
+  source     = "./modules/ecs-service"        # your own module
+  vpc_id     = module.vpc.vpc_id
+  subnet_ids = module.vpc.private_subnets
+}
+```
+Typical repo layout:
+```text
+modules/            # reusable building blocks (vpc, rds, ecs-service)
+envs/
+  dev/   main.tf  terraform.tfvars  backend.tf
+  prod/  main.tf  terraform.tfvars  backend.tf
+```
+Environments via separate directories (clear isolation) or workspaces (same code, separate state; simpler but easier to mix up).
 
 ## Real project use
 

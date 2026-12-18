@@ -8,7 +8,7 @@ Test at the right level: fast unit tests with plain JUnit + Mockito, slice tests
 
 ## Real-life analogy
 
-Think of a pilot's pre-flight check—or a quick 'Are you awake?' tap on a friend's shoulder before handing them an urgent call.
+Think of a pilot's pre-flight check: or a quick 'Are you awake?' tap on a friend's shoulder before handing them an urgent call.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a pilot's pre-flight check—or a quick 'Are you awake?' tap on a frien
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Unit test** → **Mocks** (`mock(repo), mock(gw)`): No Spring at all.
 2. **Unit test** → **Service** (`new OrderService(repo, gw).place()`): Runs in milliseconds; verifies business logic only.
@@ -44,6 +44,43 @@ class OrderServiceTest {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Web slice
+
+```java
+@WebMvcTest(OrderController.class)
+class OrderControllerTest {
+  @Autowired MockMvc mvc;
+  @MockitoBean OrderService service;
+
+  @Test void validationError() throws Exception {
+    mvc.perform(post("/api/orders").contentType(APPLICATION_JSON).content("{\"lines\":[]}"))
+       .andExpect(status().isBadRequest())
+       .andExpect(jsonPath("$.errors[0].field").value("lines"));
+  }
+}
+```
+
+### Integration test with Testcontainers
+
+```java
+@SpringBootTest(webEnvironment = RANDOM_PORT)
+@Testcontainers
+class OrderFlowIT {
+  @Container @ServiceConnection
+  static PostgreSQLContainer<?> pg = new PostgreSQLContainer<>("postgres:16");
+
+  @Autowired TestRestTemplate http;
+
+  @Test void createAndFetch() {
+    var created = http.postForEntity("/api/orders", sampleOrder(), OrderDto.class);
+    assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+  }
+}
+```
+`@ServiceConnection` wires the container's URL into Spring automatically.
 
 ## Real project use
 

@@ -17,7 +17,7 @@ Think of LLD like drawing a neat room plan before buying furniture, so you can s
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Change request** → **Invoice (god class)** (`edit toPdf()`): The PDF code lives next to tax and DB code.
 2. **Invoice (god class)** (`shared fields changed`): A helper field used by both PDF and total() is modified.
@@ -38,6 +38,24 @@ class Invoice {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Refactored
+
+```java
+class Invoice            { BigDecimal total() { ... } }          // domain only
+class InvoiceRepository  { void save(Invoice i) { ... } }
+class InvoicePdfRenderer { byte[] render(Invoice i) { ... } }
+class InvoiceMailer      { void send(Invoice i, byte[] pdf) { ... } }
+
+class InvoiceService {   // orchestrates the use case
+  void issue(Invoice i) {
+    repo.save(i);
+    mailer.send(i, renderer.render(i));
+  }
+}
+```
 
 ## Real project use
 

@@ -17,7 +17,7 @@ Think of Git like an unlimited Undo button plus parallel notebooks for your whol
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Working dir** → **Stash** (`git stash push`): Unfinished changes are saved; the working directory is clean.
 2. **Working dir** → **hotfix commit** (`switch main, fix bug, commit`): Urgent work done on a clean tree.
@@ -38,6 +38,32 @@ git stash branch fix-from-stash     # new branch from a stash
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Cherry-pick
+
+```bash
+git switch release/2.8
+git cherry-pick 7d3e10              # copy one commit (new hash on this branch)
+git cherry-pick A..B                # range (exclusive of A)
+git cherry-pick -x 7d3e10           # record "(cherry picked from …)" in message
+```
+Use cases: backport a fix to a release branch, rescue a commit made on the wrong branch. Overuse creates duplicate commits and confusing history; prefer merging when possible.
+
+### Bisect
+
+```bash
+git bisect start
+git bisect bad                      # current commit has the bug
+git bisect good v2.6.0              # this tag was fine
+# Git checks out the midpoint; test it, then:
+git bisect good    # or: git bisect bad
+# … repeat ~log2(N) times …
+# "4c1e2a9 is the first bad commit"
+git bisect reset
+```
+Automate: `git bisect run ./mvnw -q test -Dtest=PriceServiceTest`. 1,000 commits need only ~10 steps.
 
 ## Real project use
 

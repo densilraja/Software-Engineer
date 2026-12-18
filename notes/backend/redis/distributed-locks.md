@@ -17,7 +17,7 @@ Think of a lock like the latch on a train washroom door. Only one person enters 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Instance A** → **Redis** (`SET lock t-A NX PX 30000 → OK`): A wins the lock.
 2. **Instance B** → **Redis** (`SET lock t-B NX → nil`): B fails and retries later.
@@ -39,6 +39,35 @@ end
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Distributed Locks.
 
+## Hands-on: more code and commands
+
+### Acquire
+
+```bash
+SET lock:order:1001 <random-token> NX PX 30000
+```
+- `NX` → only if not exists (one winner).
+- `PX 30000` → auto-expires so a crashed holder doesn't block forever.
+- Random token identifies the owner.
+
+### Java with Redisson
+
+```java
+RLock lock = redisson.getLock("lock:order:" + orderId);
+if (lock.tryLock(2, 30, TimeUnit.SECONDS)) {   // wait 2s, lease 30s
+    try { chargePayment(orderId); }
+    finally { lock.unlock(); }
+}
+```
+Redisson's watchdog extends the lease while the holder is alive (when no lease time is given).
+
+### The hard part: expiry while still working
+
+A GC pause longer than the TTL → lock expires → another client acquires → both work. Fix with **fencing tokens**: each acquire gets an increasing number; the protected resource (DB) rejects writes with an older token.
+```sql
+UPDATE orders SET status='PAID', fence=42 WHERE id=1001 AND fence < 42;
+```
+
 ## Real project use
 
 In a **Swiggy or Flipkart app**, Redis sits in front of Postgres to serve trending menus, carts, and sessions in under a millisecond.
@@ -52,7 +81,7 @@ In a **Swiggy or Flipkart app**, Redis sits in front of Postgres to serve trendi
 ## Interview corner
 
 <details><summary>Why must a Redis lock have an expiry?</summary>
-If the holder crashes, the lock would never be released. The TTL guarantees eventual release — but you must handle the case where work outlives the TTL.
+If the holder crashes, the lock would never be released. The TTL guarantees eventual release: but you must handle the case where work outlives the TTL.
 </details>
 
 <details><summary>Why compare the token before deleting?</summary>

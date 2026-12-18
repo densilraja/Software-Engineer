@@ -8,7 +8,7 @@ Terraform's state maps each resource in your code to a real object ID (e.g.
 
 ## Real-life analogy
 
-Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM)—so a nap or power cut never wipes it out.
+Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM): so a nap or power cut never wipes it out.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like writing your shop's daily sales in a physical ledger (disk) ins
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Alice** → **Lock** (`acquire lock`): Before touching state, Terraform takes a lock.
 2. **Alice** → **S3 state** (`read state`): Latest state: which real IDs are managed.
@@ -42,6 +42,34 @@ terraform {
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for State & Remote Backends.
 
+## Hands-on: more code and commands
+
+### What's in state
+
+```json
+{ "resources": [{ "type": "aws_instance", "name": "web",
+    "instances": [{ "attributes": { "id": "i-0abc123", "private_ip": "10.0.1.15", ... } }] }] }
+```
+It can contain **secrets in plain text** (DB passwords, keys) → encrypt and restrict access.
+
+### Locking
+
+Two people running `apply` at once could corrupt state. The backend takes a lock first:
+```
+Error acquiring the state lock … Lock Info: Who: alice@laptop, Operation: OperationTypeApply
+```
+`terraform force-unlock <id>` only if you're sure the other run is dead.
+
+### State commands (instead of editing JSON)
+
+```bash
+terraform state list
+terraform state show aws_instance.web
+terraform state mv aws_instance.web module.web.aws_instance.this   # prefer a moved block
+terraform state rm aws_s3_bucket.legacy                             # stop managing, keep real bucket
+terraform output -json
+```
+
 ## Real project use
 
 When spinning up identical **dev, staging, and prod** AWS environments, teams store this in Git instead of clicking in the console.
@@ -63,7 +91,7 @@ Terraform thinks nothing exists and would try to create everything again (confli
 </details>
 
 <details><summary>Explain State & Remote Backends in simple words.</summary>
-Terraform's state maps each resource in your code to a real object ID (e.g. Think of it like this: Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM)—so a nap or power…
+Terraform's state maps each resource in your code to a real object ID (e.g. Think of it like this: Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM): so a nap or power…
 </details>
 
 ## Quick revision

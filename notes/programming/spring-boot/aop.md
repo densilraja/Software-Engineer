@@ -17,7 +17,7 @@ Think of Spring Boot as a smart restaurant manager who wires up the waiters, kit
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Controller** → **CGLIB proxy** (`build()`): The injected reference is the proxy.
 2. **CGLIB proxy** → **TimingAspect** (`pointcut matches @Timed`): The proxy runs the advice chain for this method.
@@ -47,6 +47,64 @@ class TimingAspect {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Pointcut expressions
+
+```text
+execution(* com.acme.service.*.*(..))     any method in service package
+within(com.acme.web..*)                   any method in web package tree
+@annotation(com.acme.Timed)               methods with @Timed
+bean(*Service)                            beans named ...Service
+```
+
+### Complete working example: timing + audit aspect
+
+```java
+// 1. custom annotation
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Audited { String action(); }
+
+// 2. the aspect
+@Aspect
+@Component
+@Slf4j
+public class AuditAspect {
+
+    @Pointcut("within(com.acme.orders.service..*)")
+    void serviceLayer() {}
+
+    @Around("serviceLayer()")
+    public Object time(ProceedingJoinPoint pjp) throws Throwable {
+        long start = System.nanoTime();
+        try {
+            return pjp.proceed();                        // call the real method
+        } finally {
+            log.info("{} took {} ms", pjp.getSignature().toShortString(), (System.nanoTime() - start) / 1_000_000);
+        }
+    }
+
+    @AfterReturning(pointcut = "@annotation(audited)", returning = "result")
+    public void audit(JoinPoint jp, Audited audited, Object result) {
+        log.info("AUDIT action={} args={} result={}", audited.action(), Arrays.toString(jp.getArgs()), result);
+    }
+
+    @AfterThrowing(pointcut = "serviceLayer()", throwing = "ex")
+    public void onError(JoinPoint jp, Exception ex) {
+        log.warn("{} failed: {}", jp.getSignature().getName(), ex.getMessage());
+    }
+}
+
+// 3. use it
+@Service
+public class OrderService {
+    @Audited(action = "CANCEL_ORDER")
+    public boolean cancel(long orderId) { /* … */ return true; }
+}
+```
+Dependency: `spring-boot-starter-aop`.
 
 ## Real project use
 

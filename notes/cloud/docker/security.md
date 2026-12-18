@@ -17,7 +17,7 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **CI build** → **Trivy scan** (`scan image`): OS packages and Java libraries are checked against CVE feeds.
 2. **Trivy scan** → **CI build** (`CRITICAL: openssl CVE in base`): Old base image.
@@ -39,6 +39,34 @@ docker run -d \
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Security commands
+
+```bash
+# scan images for known CVEs
+docker scout cves orders:1.4.2
+trivy image --severity HIGH,CRITICAL ghcr.io/acme/orders:1.4.2
+
+# run hardened
+docker run -d --name orders \
+  --user 10001:10001 --read-only --tmpfs /tmp \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  --memory 512m --cpus 1 --pids-limit 200 \
+  -p 8080:8080 orders:1.4.2
+
+docker inspect orders --format '{{.Config.User}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}}'
+docker exec orders id                       # verify not root
+
+# secrets at build time without leaving them in layers
+docker build --secret id=npmrc,src=$HOME/.npmrc -t web:1.0 .
+#   Dockerfile: RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
+
+# sign & verify images (Sigstore cosign)
+cosign sign ghcr.io/acme/orders@sha256:4f9a…
+cosign verify ghcr.io/acme/orders@sha256:4f9a… --certificate-identity-regexp '.*' --certificate-oidc-issuer-regexp '.*'
+```
 
 ## Real project use
 

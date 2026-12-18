@@ -17,7 +17,7 @@ Think of Kubernetes like a smart building manager who keeps the right number of 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **checkout pod** → **CoreDNS** (`resolve orders`): Pods resolve the Service name through CoreDNS.
 2. **CoreDNS** → **checkout pod** (`10.96.0.15`): The answer is the Service's stable virtual IP.
@@ -39,7 +39,7 @@ spec:
   type: ClusterIP
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 
@@ -69,7 +69,7 @@ Pods come and go with new IPs. Think of it like this: Think of Kubernetes like a
 
 - **What it is:** Pods come and go with new IPs.
 - Selector typo → Service has no endpoints (`kubectl get endpointslices -l kubernetes.io/service-name=orders`).
-- kube-proxy balances per **connection**, not per request — long-lived HTTP/2 or gRPC connections can stick to one pod. Use client-side LB or a mesh.
+- kube-proxy balances per **connection**, not per request: long-lived HTTP/2 or gRPC connections can stick to one pod. Use client-side LB or a mesh.
 - `externalTrafficPolicy: Local` preserves client IP but only sends to nodes with pods.
 - **Watch out:** Skipping the basics of Services and jumping straight into advanced tuning before measuring.
 
@@ -81,6 +81,6 @@ Pods come and go with new IPs. Think of it like this: Think of Kubernetes like a
 | **NodePort** | `<anyNodeIP>:30000-32767` | ClusterIP + port open on every node |
 | **LoadBalancer** | Internet / VPC | NodePort + cloud LB (NLB/ALB) created by cloud controller |
 | **ExternalName** | Inside cluster | DNS CNAME to an external host |
-| **Headless** (`clusterIP: None`) | Inside cluster | DNS returns pod IPs directly — used by StatefulSets, client-side LB |
+| **Headless** (`clusterIP: None`) | Inside cluster | DNS returns pod IPs directly: used by StatefulSets, client-side LB |
 
 </details>

@@ -8,7 +8,7 @@ A transaction groups operations into one logical unit that either fully happens 
 
 ## Real-life analogy
 
-ACID is the promise of an ATM withdrawal. If the power dies halfway through counting cash, your bank balance rolls back—you never lose money without getting notes.
+ACID is the promise of an ATM withdrawal. If the power dies halfway through counting cash, your bank balance rolls back: you never lose money without getting notes.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ ACID is the promise of an ATM withdrawal. If the power dies halfway through coun
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Bank app** → **DB engine** (`BEGIN; debit #1 −500`): Changes are made in memory (buffer pool).
 2. **DB engine** → **WAL** (`log: #1 balance 1500→1000`): Each change is described in the write-ahead log first.
@@ -39,6 +39,71 @@ COMMIT;
 ```
 
 **Expected output:** Returns matching rows (or prints `CREATE TABLE` / `INSERT 0 1`).
+
+## Hands-on: more code and commands
+
+### Example: money transfer
+
+```sql
+BEGIN;
+UPDATE accounts SET balance = balance - 500 WHERE id = 1;
+UPDATE accounts SET balance = balance + 500 WHERE id = 2;
+COMMIT;      -- or ROLLBACK on any error
+```
+A crash between the two updates must not lose ₹500: atomicity.
+
+### Write-Ahead Logging (WAL)
+
+```text
+1. Write change records to the WAL (sequential append)
+2. COMMIT → fsync WAL → reply "committed"
+3. Data pages updated in memory, flushed to disk later (checkpoint)
+Crash → on restart: REDO committed changes from WAL, UNDO/ignore uncommitted ones
+```
+Sequential log writes are much faster than random page writes; WAL also feeds **replication** and **CDC** (Debezium).
+
+### Transaction states
+
+```text
+active → partially committed → committed
+   ↘ failed → aborted (rolled back)
+```
+
+### Practice: transactions in SQL and Java
+
+```sql
+BEGIN;
+UPDATE account SET balance = balance - 500 WHERE id = 1 AND balance >= 500;
+-- check 1 row updated, otherwise ROLLBACK
+UPDATE account SET balance = balance + 500 WHERE id = 2;
+INSERT INTO ledger(from_id, to_id, amount) VALUES (1, 2, 500);
+COMMIT;
+
+-- savepoint: undo part of a transaction
+BEGIN;
+INSERT INTO orders(customer_id) VALUES (7);
+SAVEPOINT before_items;
+INSERT INTO order_item(order_id, product_id, qty) VALUES (currval('orders_id_seq'), 99, 1);  -- fails: FK
+ROLLBACK TO before_items;
+COMMIT;
+```
+Plain JDBC:
+```java
+try (Connection c = dataSource.getConnection()) {
+    c.setAutoCommit(false);
+    try (PreparedStatement debit = c.prepareStatement("UPDATE account SET balance = balance - ? WHERE id = ? AND balance >= ?");
+         PreparedStatement credit = c.prepareStatement("UPDATE account SET balance = balance + ? WHERE id = ?")) {
+        debit.setLong(1, 500); debit.setLong(2, 1); debit.setLong(3, 500);
+        if (debit.executeUpdate() != 1) throw new IllegalStateException("insufficient funds");
+        credit.setLong(1, 500); credit.setLong(2, 2);
+        credit.executeUpdate();
+        c.commit();                       // atomic: both or neither
+    } catch (Exception e) {
+        c.rollback();
+        throw e;
+    }
+}
+```
 
 ## Real project use
 

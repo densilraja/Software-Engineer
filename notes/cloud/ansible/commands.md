@@ -8,7 +8,7 @@ Ad-hoc commands, playbook flags, inventory checks, Galaxy, Vault and debugging, 
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **ansible-playbook** → **--syntax-check / lint** (`site.yml --syntax-check; ansible-lint`): Catch mistakes without touching hosts.
 2. **vault password** → **ansible-playbook** (`decrypt secrets in memory`): Decrypt secrets in memory
@@ -38,6 +38,18 @@ ansible-lint site.yml
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
 
+## Hands-on: more code and commands
+
+### Install & check
+
+```bash
+pipx install ansible-core   # or: pip install ansible
+ansible --version
+ansible-config dump --only-changed
+ansible-doc -l | grep aws         # list modules
+ansible-doc ansible.builtin.apt   # module docs + examples
+```
+
 ## Real project use
 
 When patching or configuring **20 Linux servers** in one shot, DevOps teams run this automatically.
@@ -55,7 +67,7 @@ When patching or configuring **20 Linux servers** in one shot, DevOps teams run 
 </details>
 
 <details><summary>Explain Ansible Commands Cheat Sheet in simple words.</summary>
-Ad-hoc commands, playbook flags, inventory checks, Galaxy, Vault and debugging, all in one page. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+Ad-hoc commands, playbook flags, inventory checks, Galaxy, Vault and debugging, all in one page. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 <details><summary>When would you use Ansible Commands Cheat Sheet in a real backend project?</summary>

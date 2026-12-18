@@ -8,7 +8,7 @@ A window function calculates over a set of rows related to the current row, call
 
 ## Real-life analogy
 
-Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and answer in seconds.
+Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and answer in seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **employee** → **Partition: ENG** (`PARTITION BY dept`): Rows are split into windows per department.
 2. **employee** → **Partition: OPS**: Step 2
@@ -39,6 +39,66 @@ WHERE r <= 3;        -- top 3 salaries in each department
 ```
 
 **Expected output:** Returns matching rows (or prints `CREATE TABLE` / `INSERT 0 1`).
+
+## Hands-on: more code and commands
+
+### Syntax
+
+```sql
+function(...) OVER (
+  PARTITION BY dept          -- restart for each group (optional)
+  ORDER BY salary DESC       -- order inside the window
+  ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW   -- frame (optional)
+)
+```
+
+### Ranking
+
+```sql
+SELECT name, dept, salary,
+       ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS rn,
+       RANK()       OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk,
+       DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS drnk
+FROM employee;
+```
+| salary | ROW_NUMBER | RANK | DENSE_RANK |
+|---|---|---|---|
+| 900 | 1 | 1 | 1 |
+| 800 | 2 | 2 | 2 |
+| 800 | 3 | 2 | 2 |
+| 700 | 4 | **4** | **3** |
+
+### Running totals, moving averages
+
+```sql
+SELECT order_date, amount,
+       SUM(amount) OVER (ORDER BY order_date)                                   AS running_total,
+       AVG(amount) OVER (ORDER BY order_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS avg_7d,
+       amount * 100.0 / SUM(amount) OVER ()                                      AS pct_of_total
+FROM daily_sales;
+```
+
+### LAG / LEAD: compare with neighbours
+
+```sql
+SELECT month, revenue,
+       LAG(revenue)  OVER (ORDER BY month) AS prev_month,
+       revenue - LAG(revenue) OVER (ORDER BY month) AS growth,
+       LEAD(revenue) OVER (ORDER BY month) AS next_month
+FROM monthly_revenue;
+```
+Also: `FIRST_VALUE`, `LAST_VALUE`, `NTH_VALUE`, `NTILE(4)` (quartiles), `PERCENT_RANK`, `CUME_DIST`.
+
+### Remove duplicates, keep latest
+
+```sql
+DELETE FROM customer_event e
+USING (
+  SELECT id, ROW_NUMBER() OVER (PARTITION BY customer_id, type ORDER BY created_at DESC) AS rn
+  FROM customer_event
+) d
+WHERE e.id = d.id AND d.rn > 1;
+```
 
 ## Real project use
 
@@ -69,7 +129,7 @@ SELECT salary FROM (SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) r FR
 - **What it is:** A window function calculates over a set of rows related to the current row, called the window, without collapsing the rows the way GROUP BY does.
 - **Watch out:** Skipping the basics of Window Functions and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `PARTITION BY dept` and finishes at `SUM(amount) OVER (ORDER BY day)`.
-- **Remember the analogy:** Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every…
+- **Remember the analogy:** Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every…
 - Practice **Window Functions** once with a small snippet before moving to the next lesson.
 
 <details><summary>Quick comparison table (extra reference)</summary>

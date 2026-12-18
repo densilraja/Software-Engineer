@@ -17,7 +17,7 @@ Imagine two railway ticket counters whose phone line breaks (Partition). Either 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **Node 1** (`write x=2`): Link between Node 1 and Node 2 is severed.
 2. **Node 1** → **Node 2** (`sync failed!`): Node 1 cannot replicate x=2 to Node 2.

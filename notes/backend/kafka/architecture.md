@@ -8,7 +8,7 @@ Kafka is a distributed, replicated commit log.
 
 ## Real-life analogy
 
-Think of Kafka like a high-speed airport luggage belt with multiple lanes—bags drop on fast and every flight crew picks up its own at its own pace.
+Think of Kafka like a high-speed airport luggage belt with multiple lanes: bags drop on fast and every flight crew picks up its own at its own pace.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of Kafka like a high-speed airport luggage belt with multiple lanes—bags
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **KRaft controllers** → **Broker 1** (`partition leadership`): Controllers keep metadata: which broker leads which partition.
 2. **Producer** → **Broker 1** (`bootstrap: metadata?`): The client connects to any bootstrap broker.
@@ -56,7 +56,7 @@ KRaft: a Raft quorum of controller nodes inside Kafka stores metadata; ZooKeeper
 </details>
 
 <details><summary>Explain Architecture in simple words.</summary>
-Kafka is a distributed, replicated commit log. Think of it like this: Think of Kafka like a high-speed airport luggage belt with multiple lanes—bags drop on fast and every flight crew picks up its own at its own pace.
+Kafka is a distributed, replicated commit log. Think of it like this: Think of Kafka like a high-speed airport luggage belt with multiple lanes: bags drop on fast and every flight crew picks up its own at its own pace.
 </details>
 
 ## Quick revision

@@ -8,7 +8,7 @@ build dashboards that answer real questions quickly, connect metrics, logs and t
 
 ## Real-life analogy
 
-Grafana is the TV screen on the hospital wall. It doesn't store the readings itself—it pulls charts from Prometheus, logs from Loki, and traces from Tempo into one clear view.
+Grafana is the TV screen on the hospital wall. It doesn't store the readings itself: it pulls charts from Prometheus, logs from Loki, and traces from Tempo into one clear view.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Grafana is the TV screen on the hospital wall. It doesn't store the readings its
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Grafana Alerting** → **Prometheus** (`eval every 1m`): Grafana-managed alert rules query any data source on a schedule.
 2. **Prometheus** → **Grafana Alerting** (`error rate 7%`): Threshold crossed for the pending period.
@@ -39,6 +39,54 @@ histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{a
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Grafana.
+
+## Hands-on: more code and commands
+
+### 4. Logs with Loki
+
+- Indexes only **labels** (`app`, `namespace`, `level`), stores log lines compressed in chunks: cheap compared with full-text indexes.
+- Agents: Grafana Alloy / Promtail / Fluent Bit ship logs from pods or files.
+- **LogQL:**
+```logql
+{app="orders", env="prod"} |= "timeout"                      # filter lines
+{app="orders"} | json | level="error" | line_format "{{.msg}}" # parse JSON logs
+sum by (level) (count_over_time({app="orders"} | json [5m]))   # logs → metrics
+```
+- Keep label cardinality low (no user ids as labels; filter them in the query instead).
+
+### 7. Dashboards as code
+
+- Export dashboard JSON and keep it in git.
+- **Provisioning:** YAML files that load data sources and dashboards on startup.
+```yaml
+# provisioning/datasources/prometheus.yml
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    url: http://prometheus:9090
+    isDefault: true
+  - name: Loki
+    type: loki
+    url: http://loki:3100
+```
+- Or manage with **Terraform** (`grafana` provider), **Grafonnet** (Jsonnet), or the Grafana Operator in Kubernetes.
+- Import community dashboards from grafana.com/dashboards (e.g. Node Exporter Full, JVM Micrometer, Spring Boot).
+
+### 8. Running it
+
+```yaml
+# docker-compose excerpt
+grafana:
+  image: grafana/grafana:latest
+  ports: ["3000:3000"]
+  volumes:
+    - ./provisioning:/etc/grafana/provisioning
+    - grafana-data:/var/lib/grafana
+  environment:
+    GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin
+```
+In Kubernetes, **kube-prometheus-stack** (Helm) installs Prometheus Operator, Alertmanager, Grafana, node-exporter, kube-state-metrics and ready-made dashboards. Grafana Cloud is the hosted option.
 
 ## Real project use
 

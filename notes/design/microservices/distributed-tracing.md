@@ -8,7 +8,7 @@ One user request may cross a gateway, five services, a queue and two databases.
 
 ## Real-life analogy
 
-Think of microservices like a food court instead of one giant kitchen—each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
+Think of microservices like a food court instead of one giant kitchen: each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of microservices like a food court instead of one giant kitchen—each sta
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Browser** → **Gateway** (`request`): No trace context yet.
 2. **Gateway** (`new trace id 4bf9…, root span`): The first instrumented hop starts the trace.
@@ -35,7 +35,46 @@ management:
 logging.pattern.level: "%5p [${spring.application.name},%X{traceId},%X{spanId}]"
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Concepts
+
+| Term | Meaning |
+|---|---|
+| **Trace** | Whole journey of one request (tree of spans) |
+| **Span** | One unit of work: name, start, duration, attributes, status |
+| Parent / child | Nesting of spans (HTTP call → DB query) |
+| **Context propagation** | Passing trace id + span id in headers/messages |
+| Sampling | Keeping a fraction of traces (head or tail based) |
+
+W3C header:
+```text
+traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+             version-trace id (16 bytes)-parent span id-flags (sampled)
+```
+
+### Waterfall view
+
+```text
+GET /checkout                         ████████████████████ 820 ms
+ ├ gateway auth                       ██ 40 ms
+ ├ order-service POST /orders         ███████████████ 700 ms
+ │  ├ SELECT customer                 █ 12 ms
+ │  ├ payment-service /charge         ████████████ 610 ms   ← bottleneck
+ │  │   └ bank API                    ███████████ 590 ms
+ │  └ kafka publish OrderPlaced       ▏ 3 ms
+ └ render                             █ 30 ms
+```
+
+### Spring Boot setup (Micrometer Tracing + OpenTelemetry)
+
+```xml
+<dependency><groupId>io.micrometer</groupId><artifactId>micrometer-tracing-bridge-otel</artifactId></dependency>
+<dependency><groupId>io.opentelemetry</groupId><artifactId>opentelemetry-exporter-otlp</artifactId></dependency>
+```
+RestClient, WebClient, Kafka templates and JDBC (with instrumentation) propagate context automatically. Trace ids in logs link logs ↔ traces.
 
 ## Real project use
 
@@ -58,7 +97,7 @@ Head sampling decides at the start (cheap, may miss rare errors); tail sampling 
 </details>
 
 <details><summary>Explain Distributed Tracing in simple words.</summary>
-One user request may cross a gateway, five services, a queue and two databases. Think of it like this: Think of microservices like a food court instead of one giant kitchen—each stall cooks its own dish, and if the dosa stall closes, the biryani stall…
+One user request may cross a gateway, five services, a queue and two databases. Think of it like this: Think of microservices like a food court instead of one giant kitchen: each stall cooks its own dish, and if the dosa stall closes, the biryani stall…
 </details>
 
 ## Quick revision

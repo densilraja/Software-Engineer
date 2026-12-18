@@ -8,7 +8,7 @@ In distributed systems something is always failing.
 
 ## Real-life analogy
 
-Think of microservices like a food court instead of one giant kitchen—each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
+Think of microservices like a food court instead of one giant kitchen: each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of microservices like a food court instead of one giant kitchen—each sta
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Product page** → **order-service** (`GET stock`): Normal traffic.
 2. **order-service** → **Circuit breaker** (`call through breaker`): The breaker is CLOSED: calls pass.
@@ -40,6 +40,39 @@ CompletableFuture<Stock> stockFallback(String sku, Throwable t) {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Cascading failure
+
+```text
+inventory slow (10 s) → order-service threads all waiting → order-service stops responding
+→ gateway threads wait on orders → whole site down
+```
+
+### Circuit breaker states
+
+```text
+CLOSED  --failure rate ≥ 50% over last 20 calls-->  OPEN
+OPEN    --after 30 s wait-->                        HALF_OPEN
+HALF_OPEN --trial calls succeed--> CLOSED   | --fail--> OPEN
+```
+
+### Resilience4j with Spring Boot
+
+```yaml
+resilience4j:
+  circuitbreaker.instances.inventory:
+    sliding-window-size: 20
+    failure-rate-threshold: 50
+    wait-duration-in-open-state: 30s
+    permitted-number-of-calls-in-half-open-state: 3
+  retry.instances.inventory:
+    max-attempts: 3
+    wait-duration: 200ms
+    enable-exponential-backoff: true
+  timelimiter.instances.inventory.timeout-duration: 800ms
+```
 
 ## Real project use
 

@@ -17,7 +17,7 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Browser** → **Host iptables** (`GET localhost:8080`): The request hits the host's published port.
 2. **Host iptables** → **orders container** (`NAT to container port`): -p 8080:8080 created this rule.
@@ -36,6 +36,25 @@ docker run -d --name orders --network shop \
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Port publishing
+
+```bash
+docker run -d -p 8080:8080 orders          # host 0.0.0.0:8080 → container 8080
+docker run -d -p 127.0.0.1:5432:5432 postgres   # only reachable from the host itself
+docker port orders
+```
+`EXPOSE` only documents; `-p` actually publishes (iptables DNAT rules).
+
+### Debugging
+
+```bash
+docker network inspect shop
+docker exec -it orders sh -c "nslookup db && nc -zv db 5432"
+docker run --rm --network container:orders nicolaka/netshoot   # tools in the same netns
+```
 
 ## Real project use
 

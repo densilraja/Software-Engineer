@@ -8,7 +8,7 @@ Design a social news feed: users follow others and see a ranked list of recent p
 
 ## Real-life analogy
 
-Think of HLD like planning a metro network for a growing city—start with one line, then add stations, express tracks, and extra trains as crowds grow.
+Think of HLD like planning a metro network for a growing city: start with one line, then add stations, express tracks, and extra trains as crowds grow.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of HLD like planning a metro network for a growing city—start with one l
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Normal user posts** → **Post service** (`create post`): The post is stored once.
 2. **Post service** → **Fan-out workers** (`PostCreated event`): Async: the author's request returns immediately.
@@ -35,6 +35,15 @@ feed read = read precomputed list of ids → hydrate posts from cache
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Design: News Feed.
+
+## Hands-on: more code and commands
+
+### 3. Fan-out on read (pull)
+
+```text
+feed read → get followees → fetch their recent posts → merge + rank
+```
+Pros: cheap writes, always fresh. Cons: slow reads for users following many accounts.
 
 ## Real project use
 

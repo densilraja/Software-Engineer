@@ -17,7 +17,7 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Cognito** → **Mobile app** (`id/access token`): The user signs in and receives a JWT.
 2. **Mobile app** → **API Gateway** (`POST /orders`): The token goes in the Authorization header.
@@ -42,6 +42,37 @@ curl https://$API.execute-api.ap-south-1.amazonaws.com/orders/1001
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Request pipeline
+
+```text
+client → custom domain (ACM cert) → stage (prod)
+      → authorizer (JWT / Lambda)  → throttling (rate + burst)
+      → validation & mapping       → integration (Lambda / HTTP / AWS service)
+      ← response mapping           ← backend
+```
+
+### Example (SAM)
+
+```yaml
+Resources:
+  OrdersApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Auth:
+        DefaultAuthorizer: Cognito
+        Authorizers:
+          Cognito: { IdentitySource: $request.header.Authorization, JwtConfiguration: { issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}, audience: [!Ref AppClient] } }
+  CreateOrder:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: com.acme.CreateOrder::handleRequest
+      Runtime: java21
+      Events:
+        Api: { Type: HttpApi, Properties: { ApiId: !Ref OrdersApi, Path: /orders, Method: POST } }
+```
 
 ## Real project use
 

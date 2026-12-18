@@ -8,7 +8,7 @@ Everything in Linux lives under a single root / (Filesystem Hierarchy Standard).
 
 ## Real-life analogy
 
-Think of the Linux shell like a chef's sharp knife—a few short moves get work done faster than clicking through ten menus.
+Think of the Linux shell like a chef's sharp knife: a few short moves get work done faster than clicking through ten menus.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of the Linux shell like a chef's sharp knife—a few short moves get work 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **/ (root)** → **/etc** (`configs`): NGINX, SSH, systemd and hosts live under /etc.
 2. **/ (root)** → **/var/log** (`logs`): Variable runtime data and logs live in /var.
@@ -52,7 +52,7 @@ df reports filesystem-level free/used disk space (fast, reads superblock). du wa
 </details>
 
 <details><summary>Explain File System & Navigation in simple words.</summary>
-Everything in Linux lives under a single root / (Filesystem Hierarchy Standard). Think of it like this: Think of the Linux shell like a chef's sharp knife—a few short moves get work done faster than clicking through ten menus.
+Everything in Linux lives under a single root / (Filesystem Hierarchy Standard). Think of it like this: Think of the Linux shell like a chef's sharp knife, a few short moves get work done faster than clicking through ten menus.
 </details>
 
 <details><summary>When would you use File System & Navigation in a real backend project?</summary>

@@ -17,7 +17,7 @@ Think of it like opening a brand-new flyover next to the old road. First you sen
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Deployment** (`image: 1.4 → 1.5`): Changing the pod template starts a rollout.
 2. **Deployment** → **ReplicaSet v2** (`create RS v2 (0 → 1)`): A new ReplicaSet is created for the new template hash.
@@ -38,6 +38,29 @@ kubectl rollout restart deploy/orders   # re-create pods (e.g. after secret chan
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Example
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: orders }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: orders } }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata: { labels: { app: orders } }
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/acme/orders:1.4.2
+          readinessProbe: { httpGet: { path: /actuator/health/readiness, port: 8080 } }
+```
 
 ## Real project use
 

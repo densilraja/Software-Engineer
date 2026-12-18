@@ -17,7 +17,7 @@ A Stream is like a factory conveyor belt for mangoes. First you filter out bruis
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **orders.stream()** → **Nothing runs yet** (`build pipeline`): Filter/map/limit only describe the work.
 2. **toList()** (`toList() called`): The terminal operation starts pulling elements through the pipeline.
@@ -40,6 +40,65 @@ Comparator<String> byLen3 = Comparator.comparingInt(String::length);
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Streams
+
+```java
+record Order(String customer, String city, double total, Status status) {}
+
+double revenue = orders.stream()                       // 1. source
+    .filter(o -> o.status() == Status.PAID)            // 2. intermediate (lazy)
+    .mapToDouble(Order::total)
+    .sum();                                            // 3. terminal (triggers execution)
+
+List<String> topCustomers = orders.stream()
+    .sorted(Comparator.comparingDouble(Order::total).reversed())
+    .limit(3)
+    .map(Order::customer)
+    .distinct()
+    .toList();
+
+Map<String, Double> revenueByCity = orders.stream()
+    .collect(Collectors.groupingBy(Order::city, Collectors.summingDouble(Order::total)));
+
+Map<Boolean, List<Order>> bigOrSmall = orders.stream()
+    .collect(Collectors.partitioningBy(o -> o.total() > 1000));
+
+Optional<Order> biggest = orders.stream().max(Comparator.comparingDouble(Order::total));
+```
+
+#### Operations
+| Intermediate (lazy, return Stream) | Terminal (eager, produce a result) |
+|---|---|
+| `filter`, `map`, `flatMap`, `distinct`, `sorted`, `peek`, `limit`, `skip`, `takeWhile`, `dropWhile`, `mapToInt` | `collect`, `toList`, `forEach`, `reduce`, `count`, `sum`, `min`/`max`, `anyMatch`/`allMatch`/`noneMatch`, `findFirst`/`findAny` |
+
+#### How streams execute
+- **Lazy:** nothing runs until a terminal operation.
+- **Vertical, element by element:** each element flows through the whole pipeline before the next (`filter` → `map` → … for element 1, then element 2).
+- **Short-circuiting:** `limit`, `findFirst`, `anyMatch` stop early.
+- Streams are **single-use**; a second terminal op throws `IllegalStateException`.
+
+#### map vs flatMap
+```java
+List<List<String>> nested = List.of(List.of("a", "b"), List.of("c"));
+nested.stream().map(List::size);            // Stream<Integer>: 2, 1
+nested.stream().flatMap(List::stream);      // Stream<String>: a, b, c
+```
+
+#### Parallel streams
+`list.parallelStream()` splits work across the common ForkJoinPool. Helps only for large, CPU-bound, stateless work on splittable sources (ArrayList, arrays). Avoid for I/O, small lists, or code with shared mutable state.
+
+### Optional
+
+```java
+String city = userRepo.findById(id)
+    .map(User::address)
+    .map(Address::city)
+    .orElse("Unknown");
+```
+Use `Optional` as a **return type** for "maybe absent". Don't use it for fields or parameters; avoid `get()` without a check (`orElseThrow()` is explicit).
 
 ## Real project use
 

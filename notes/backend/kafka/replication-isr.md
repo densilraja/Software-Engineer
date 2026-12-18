@@ -17,7 +17,7 @@ Think of a bank keeping identical copies of the ledger in two branches so if one
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Producer** → **Broker 1** (`record @ offset 500`): Writes go to the leader.
 2. **Broker 2** → **Broker 1** (`fetch → has 500`): In-sync follower copies it.
@@ -52,7 +52,7 @@ When a user places an order on **Swiggy**, the Order service drops an event into
 The set of replicas (leader included) that are fully caught up with the leader within a time bound. acks=all waits for them, and only they can become leader cleanly.
 </details>
 
-<details><summary>RF=3, min.insync=2, acks=all — what if two brokers die?</summary>
+<details><summary>RF=3, min.insync=2, acks=all: what if two brokers die?</summary>
 Writes to affected partitions fail (not enough in-sync replicas) but no acknowledged data is lost; reads of committed data can continue from the remaining replica.
 </details>
 

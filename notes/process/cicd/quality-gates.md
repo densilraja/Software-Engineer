@@ -17,7 +17,7 @@ Think of CI/CD like an automated toll plaza and quality gate: every change gets 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Pull request** → **Tests gate** (`run`): All tests pass.
 2. **Pull request** → **Sonar gate** (`analyse`): No new bugs; coverage on new code 86%.
@@ -37,7 +37,7 @@ Follow along with the animation above—each numbered step matches one move in t
     ignore-unfixed: true
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 

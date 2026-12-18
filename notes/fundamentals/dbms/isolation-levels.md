@@ -17,7 +17,7 @@ Isolation levels are like curtains between hospital beds. More curtain means mor
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **T1 (report)** → **acc #1** (`SELECT → 1000`): T1 reads the committed value.
 2. **T2 (payment)** → **Uncommitted 500** (`UPDATE → 500 (not committed)`): T2 changes the row.
@@ -38,6 +38,41 @@ COMMIT;
 ```
 
 **Expected output:** Returns matching rows (or prints `CREATE TABLE` / `INSERT 0 1`).
+
+## Hands-on: more code and commands
+
+### Preventing lost updates
+
+```sql
+-- pessimistic
+SELECT stock FROM products WHERE id = 7 FOR UPDATE;
+-- atomic update
+UPDATE products SET stock = stock - 1 WHERE id = 7 AND stock > 0;
+-- optimistic
+UPDATE products SET stock = 9, version = 4 WHERE id = 7 AND version = 3;   -- 0 rows → retry
+```
+
+### Try it: two psql sessions
+
+```sql
+-- see / set the level
+SHOW transaction_isolation;                                   -- PostgreSQL (default: read committed)
+SELECT @@transaction_isolation;                               -- MySQL (default: REPEATABLE-READ)
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+
+-- Non-repeatable read demo at READ COMMITTED
+-- Session A                                   -- Session B
+BEGIN;
+SELECT balance FROM account WHERE id = 1;      -- 1000
+                                               BEGIN; UPDATE account SET balance = 500 WHERE id = 1; COMMIT;
+SELECT balance FROM account WHERE id = 1;      -- 500 (changed inside A's transaction!)
+COMMIT;
+
+-- Same at REPEATABLE READ: A's second SELECT still returns 1000 (snapshot).
+-- SERIALIZABLE: if A then writes based on the stale value, PostgreSQL aborts with
+-- ERROR: could not serialize access due to concurrent update  → retry the transaction
+```
+Spring: `@Transactional(isolation = Isolation.REPEATABLE_READ)`.
 
 ## Real project use
 

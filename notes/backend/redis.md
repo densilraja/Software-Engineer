@@ -17,7 +17,7 @@ Redis is a sticky-note pad stuck right on your monitor. Reading from your hard-d
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **App server** (`GET /product/7`): A read request.
 2. **App server** → **Redis primary** (`GET product:7`): Check the cache first.
@@ -46,6 +46,21 @@ public void update(Product p) {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### 6. Transactions, scripts and locks
+
+- `MULTI … EXEC` queues commands and runs them atomically (no rollback); `WATCH` adds optimistic locking.
+- **Lua scripts** (`EVAL`) run atomically: perfect for check-and-set logic like rate limiters.
+- **Pipelining** batches commands in one round trip.
+- **Distributed lock:**
+```text
+SET lock:order:42 <uuid> NX PX 30000      # acquire only if absent, auto-expire
+-- do work --
+EVAL "if redis.call('get',KEYS[1])==ARGV[1] then return redis.call('del',KEYS[1]) else return 0 end" 1 lock:order:42 <uuid>
+```
+The value check stops you deleting someone else's lock after yours expired. For strict correctness, add fencing tokens; Redisson provides robust locks in Java.
 
 ## Real project use
 

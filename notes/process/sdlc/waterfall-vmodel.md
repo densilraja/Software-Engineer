@@ -8,7 +8,7 @@ Waterfall runs SDLC phases once, in sequence: each phase finishes and is signed 
 
 ## Real-life analogy
 
-Think of SDLC like a railway timetable for building software—everyone knows what stage we are in and what comes next.
+Think of SDLC like a railway timetable for building software: everyone knows what stage we are in and what comes next.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of SDLC like a railway timetable for building software—everyone knows wh
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Requirements** → **System design** (`phase complete → next`): Each phase is finished and approved before the next begins.
 2. **System design** → **Module design** (`design docs`): Documentation is the hand-off.
@@ -37,6 +37,20 @@ Requirements analysis  ───────────────  Acceptance
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Waterfall & V-Model.
+
+## Hands-on: more code and commands
+
+### Waterfall
+
+```text
+Requirements → Design → Implementation → Verification → Deployment → Maintenance
+(each phase "flows down"; going back is expensive)
+```
+| Pros | Cons |
+|---|---|
+| Clear milestones, documentation, fixed scope/budget | Working software only at the end |
+| Easy to manage and contract | Late discovery of misunderstandings |
+| Suits regulated environments | Changing requirements are painful |
 
 ## Real project use
 

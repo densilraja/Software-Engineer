@@ -8,7 +8,7 @@ Command turns a request into an object containing everything needed to execute i
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **User** → **Editor** (`type "Hello"`): The UI creates a command object with all parameters.
 2. **Editor** → **InsertText cmd** (`run(cmd)`): The invoker doesn't know what the command does.
@@ -69,7 +69,7 @@ It encapsulates an action as an object that an executor (invoker) can run later 
 </details>
 
 <details><summary>Explain Command in simple words.</summary>
-Command turns a request into an object containing everything needed to execute it. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+Command turns a request into an object containing everything needed to execute it. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 ## Quick revision

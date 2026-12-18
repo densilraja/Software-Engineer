@@ -17,7 +17,7 @@ Think of rate limiting like a ticket counter giving out 100 tokens an hour so th
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **Limiter** (`5 requests at once`): Bucket starts full (5 tokens).
 2. **Limiter** → **Bucket** (`take 5 tokens → 0`): Each request spends one token.
@@ -38,6 +38,35 @@ on request:
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Token Bucket.
+
+## Hands-on: more code and commands
+
+### Java implementation
+
+```java
+public final class TokenBucket {
+    private final long capacity;
+    private final double refillPerNano;
+    private double tokens;
+    private long last = System.nanoTime();
+
+    public TokenBucket(long capacity, double perSecond) {
+        this.capacity = capacity;
+        this.refillPerNano = perSecond / 1_000_000_000.0;
+        this.tokens = capacity;
+    }
+
+    public synchronized boolean tryConsume() {
+        long now = System.nanoTime();
+        tokens = Math.min(capacity, tokens + (now - last) * refillPerNano);
+        last = now;
+        if (tokens >= 1) { tokens -= 1; return true; }
+        return false;
+    }
+}
+// capacity 10, 5/s → bursts of 10, then steady 5 requests per second
+```
+Libraries: **Bucket4j** (with Redis/Hazelcast backends), **Resilience4j RateLimiter**, Guava `RateLimiter` (smooth, blocking).
 
 ## Real project use
 

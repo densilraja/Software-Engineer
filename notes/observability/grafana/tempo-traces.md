@@ -17,7 +17,7 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Gateway** → **orders** (`traceparent: 00-abc…`): Context propagates through headers.
 2. **orders** → **payments** (`same traceId abc`): Each service adds child spans.
@@ -35,7 +35,32 @@ management:
 logging.pattern.level: "%5p [${spring.application.name},%X{traceId},%X{spanId}]"
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Flow
+
+```
+Request → gateway (root span, traceId abc) → orders (child span) → payments (child span) → DB span
+Context propagated in the W3C header:  traceparent: 00-abc…-span…-01
+Apps → OTLP → OpenTelemetry Collector / Grafana Alloy → Tempo (S3)
+```
+
+### Instrumenting Spring Boot
+
+```xml
+<dependency><groupId>io.micrometer</groupId><artifactId>micrometer-tracing-bridge-otel</artifactId></dependency>
+<dependency><groupId>io.opentelemetry</groupId><artifactId>opentelemetry-exporter-otlp</artifactId></dependency>
+```
+Or attach the OpenTelemetry Java agent with zero code changes.
+
+### Querying (TraceQL)
+
+```
+{ resource.service.name = "orders" && duration > 2s }
+{ span.http.status_code >= 500 } | count() > 1
+```
 
 ## Real project use
 

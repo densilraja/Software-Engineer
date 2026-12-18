@@ -17,7 +17,7 @@ Think of a college library. `hashCode()` tells you which rack number to walk to.
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Caller** → **bucket 5** (`add(p) with p=(1,2)`): A mutable point is stored in bucket 5.
 2. **Caller** (`p.setX(5)`): Then its field changes, so its hashCode changes.
@@ -36,6 +36,49 @@ set.add(new Point(1, 2));        // duplicate stored
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Default behaviour (from Object)
+
+- `equals()` → same as `==`: true only for the **same object**.
+- `hashCode()` → identity-based number (typically derived from the object's identity, not its fields).
+
+```java
+new Point(1, 2).equals(new Point(1, 2));   // false by default!
+```
+
+### Correct implementation
+
+```java
+public final class Point {
+    private final int x, y;
+    public Point(int x, int y) { this.x = x; this.y = y; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;                       // same reference
+        if (!(o instanceof Point p)) return false;        // type check (also handles null)
+        return x == p.x && y == p.y;                      // compare significant fields
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);                        // same fields as equals
+    }
+}
+```
+Or simply: `record Point(int x, int y) {}` generates both correctly. (IDE generation or Lombok `@EqualsAndHashCode` also work.)
+
+### Mutable keys: the other trap
+
+```java
+Point p = new MutablePoint(1, 2);
+map.put(p, "A");
+p.setX(5);                 // hashCode changes
+map.get(p);                // null: the entry is stranded in the old bucket
+```
+Use **immutable** objects (String, Integer, records) as map keys.
 
 ## Real project use
 

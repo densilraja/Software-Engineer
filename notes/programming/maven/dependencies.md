@@ -17,7 +17,7 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **orders** → **lib-A** (`compile dep`): You declare A and B.
 2. **lib-A** → **guava 31** (`needs guava 31`): Transitive dependency, depth 2.
@@ -37,7 +37,61 @@ Follow along with the animation above—each numbered step matches one move in t
 </dependency>
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Version conflicts
+
+`orders → A → guava 31` and `orders → B → C → guava 33`. Maven chooses **guava 31** (nearest in the tree; first declared wins on ties): possibly causing `NoSuchMethodError` at runtime.
+Fixes:
+```xml
+<!-- 1. pin the version centrally -->
+<dependencyManagement>
+  <dependencies>
+    <dependency><groupId>com.google.guava</groupId><artifactId>guava</artifactId><version>33.3.1-jre</version></dependency>
+  </dependencies>
+</dependencyManagement>
+
+<!-- 2. exclude a transitive dependency -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-web</artifactId>
+  <exclusions>
+    <exclusion><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-tomcat</artifactId></exclusion>
+  </exclusions>
+</dependency>
+```
+Enforce with `maven-enforcer-plugin` (`dependencyConvergence`, `banDuplicatePomDependencyVersions`).
+
+### BOMs (bill of materials)
+
+Import a curated set of compatible versions:
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>bom</artifactId>
+      <version>2.29.0</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+```
+Then declare `software.amazon.awssdk:s3` without a version. `spring-boot-starter-parent` does the same for hundreds of libraries.
+
+### Commands
+
+```bash
+./mvnw dependency:tree                              # full tree
+./mvnw dependency:tree -Dincludes=com.google.guava  # who pulls guava?
+./mvnw dependency:tree -Dverbose                    # show omitted/conflicting versions
+./mvnw dependency:analyze                           # used-but-undeclared / declared-but-unused
+./mvnw versions:display-dependency-updates          # newer versions available
+./mvnw dependency:resolve -U                        # force update snapshots/releases
+```
 
 ## Real project use
 

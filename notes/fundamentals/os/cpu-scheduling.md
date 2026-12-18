@@ -17,7 +17,7 @@ CPU scheduling is like a doctor's clinic receptionist. Round Robin gives every p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **P1** → **Ready queue** (`arrive t=0`): All three arrive at time 0 in order P1, P2, P3.
 2. **Ready queue** → **Scheduler** (`pick head: P1`): The scheduler takes the head of the queue.

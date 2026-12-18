@@ -17,7 +17,7 @@ Virtual memory is like studying at a tiny desk (RAM) with a big bookshelf (disk)
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **CPU** → **TLB** (`page 3?`): Split address: page 0x3, offset 0xA7C.
 2. **TLB** → **RAM** (`hit → frame 0x91 + 0xA7C`): Translation in ~1 ns, then a single memory access.
@@ -35,6 +35,30 @@ page table[3] = frame 0x91 → physical 0x91A7C
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Paging & Virtual Memory.
+
+## Hands-on: more code and commands
+
+### TLB
+
+Page tables live in memory, so each access would need extra memory reads. The **TLB** (Translation Lookaside Buffer) caches recent translations in the CPU.
+```text
+effective access time = hit × (TLB + mem) + miss × (TLB + walk + mem)
+98% hit, 1 ns TLB, 100 ns mem, 4-level walk ≈ 400 ns → ≈ 109 ns
+```
+Context switches between processes flush (or tag with ASID/PCID) the TLB.
+
+### Demand paging and page faults
+
+```text
+access page → present bit 0 → page fault (trap)
+ → OS finds page on disk (swap or file) → picks a free frame (evicts if needed)
+ → reads page → updates page table → restarts the instruction
+```
+| Fault | Cause | Cost |
+|---|---|---|
+| Minor | Page in memory but not mapped (shared lib, COW) | µs |
+| Major | Must read from disk | ms (SSD ~100 µs) |
+| Invalid | Bad address | Segfault |
 
 ## Real project use
 

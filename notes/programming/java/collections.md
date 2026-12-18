@@ -17,7 +17,7 @@ Collections are like kitchen containers. A `List` is a numbered tiffin stack, a 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **What do you need?** → **List** (`cart items in order`): Need order and index access, duplicates allowed → List.
 2. **List** → **ArrayList** (`default: ArrayList`): ArrayList: contiguous array, O(1) get, amortised O(1) add.
@@ -36,6 +36,45 @@ while (it.hasNext()) if (it.next().isEmpty()) it.remove();  // ✅
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Hierarchy
+
+```text
+Iterable
+└── Collection
+    ├── List      → ArrayList, LinkedList, (Vector, Stack: legacy), CopyOnWriteArrayList
+    ├── Set       → HashSet, LinkedHashSet, TreeSet (SortedSet/NavigableSet), EnumSet
+    └── Queue     → PriorityQueue, ArrayDeque, LinkedList, BlockingQueue impls
+        └── Deque → ArrayDeque, LinkedList
+Map (not a Collection) → HashMap, LinkedHashMap, TreeMap, EnumMap, ConcurrentHashMap, (Hashtable: legacy)
+```
+
+### Everyday code
+
+```java
+List<String> names = new ArrayList<>(List.of("Ravi", "Asha", "Kiran"));
+names.sort(Comparator.naturalOrder());
+names.removeIf(n -> n.startsWith("K"));
+
+Set<String> tags = new HashSet<>(List.of("java", "aws", "java"));  // {java, aws}
+
+Map<String, Integer> wordCount = new HashMap<>();
+for (String w : words) wordCount.merge(w, 1, Integer::sum);
+wordCount.getOrDefault("kafka", 0);
+wordCount.computeIfAbsent("redis", k -> 0);
+
+Deque<Integer> stack = new ArrayDeque<>();   // use instead of Stack
+stack.push(1); stack.pop();
+Deque<Integer> queue = new ArrayDeque<>();
+queue.offer(1); queue.poll();
+
+PriorityQueue<Task> pq = new PriorityQueue<>(Comparator.comparing(Task::priority));
+
+TreeMap<Integer, String> slabs = new TreeMap<>(Map.of(0, "free", 500, "silver", 2000, "gold"));
+slabs.floorEntry(1200).getValue();   // "silver"
+```
 
 ## Real project use
 

@@ -17,7 +17,7 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **You / ASG** → **Launch template** (`launch from template`): A launch template captures everything: AMI, instance type, subnet, security group, IAM role, user data.
 2. **Launch template** → **Physical host** (`place on host`): EC2 picks a physical host in the chosen AZ.
@@ -42,6 +42,54 @@ systemctl enable --now orders
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### launch an EC2 instance and run a Spring Boot app
+
+**Console steps**
+1. EC2 → **Launch instance** → Name `orders-app`.
+2. AMI: **Amazon Linux 2023**. Instance type: `t3.micro` (free tier eligible in many accounts).
+3. Key pair: create `orders-key` (download the .pem), or skip it and use **Session Manager**.
+4. Network settings → Edit → VPC `shop`, a **public subnet** for a lab, auto-assign public IP **Enable**, security group allowing 8080 (and 22 only from *My IP*).
+5. Advanced → IAM instance profile `orders-ec2-role`. **User data**: paste the script below.
+6. Launch → open `http://<public-ip>:8080/actuator/health`.
+
+**User data script**
+```bash
+#!/bin/bash
+dnf install -y java-21-amazon-corretto-headless
+aws s3 cp s3://acme-artifacts/orders-1.4.2.jar /opt/orders.jar
+cat > /etc/systemd/system/orders.service <<'UNIT'
+[Unit]
+Description=Orders service
+After=network.target
+[Service]
+ExecStart=/usr/bin/java -Xmx512m -jar /opt/orders.jar
+Restart=always
+User=ec2-user
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload && systemctl enable --now orders
+```
+
+**AWS CLI**
+```bash
+AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
+      --query Parameter.Value --output text)
+aws ec2 run-instances --image-id $AMI --instance-type t3.micro \
+  --subnet-id $PUB --security-group-ids $APP_SG \
+  --iam-instance-profile Name=orders-ec2-role \
+  --user-data file://userdata.sh \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=orders-app}]'
+
+aws ec2 describe-instances --filters Name=tag:Name,Values=orders-app \
+  --query "Reservations[].Instances[].[InstanceId,State.Name,PublicIpAddress]" --output table
+aws ssm start-session --target i-0abc123def4567890      # shell without SSH keys
+aws ec2 stop-instances --instance-ids i-0abc123def4567890
+aws ec2 terminate-instances --instance-ids i-0abc123def4567890
+```
 
 ## Real project use
 

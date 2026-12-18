@@ -17,7 +17,7 @@ The JVM is like a restaurant. The ClassLoader brings recipes into the kitchen, t
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **app.jar** → **Application** (`need OrderService`): The first time code uses OrderService, the Application class loader is asked to load it.
 2. **Application** → **Platform** (`delegate to parent`): Parent delegation: before looking itself, it asks its parent…
@@ -38,6 +38,55 @@ java -XX:+PrintCompilation               # watch JIT compile methods
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Big picture
+
+```text
+Main.java --javac--> Main.class (bytecode)
+                          │
+                ┌─────────▼──────────┐
+                │  Class Loader       │  load → link (verify, prepare, resolve) → initialise
+                └─────────┬──────────┘
+      ┌───────────────────▼────────────────────────┐
+      │ Runtime data areas                          │
+      │  Metaspace (class metadata)   Heap (objects) │  ← shared by all threads
+      │  Stack · PC register · Native stack          │  ← one per thread
+      └───────────────────┬────────────────────────┘
+                ┌─────────▼──────────┐
+                │ Execution engine    │  Interpreter · JIT (C1, C2) · Garbage Collector
+                └─────────┬──────────┘
+                     JNI → native libraries
+```
+
+### see the JVM at work
+
+```java
+// Hello.java
+public class Hello {
+    static int counter;                         // in the class's static storage (metaspace refers to it)
+    public static void main(String[] args) {
+        int local = 42;                         // on main thread's stack
+        Person p = new Person("Asha");          // object on the heap, reference on the stack
+        System.out.println(p.greet() + " " + local + " " + (++counter));
+    }
+}
+record Person(String name) { String greet() { return "Hi " + name; } }
+```
+```bash
+javac Hello.java                 # → Hello.class, Person.class (bytecode)
+javap -c Hello                   # disassemble bytecode (getstatic, invokevirtual…)
+java Hello                       # class loading → verification → interpretation/JIT
+java -verbose:class Hello | head # see classes being loaded
+java -Xint Hello                 # interpreter only (no JIT): compare speed
+java -XX:+PrintCompilation -cp . Hello | head    # methods compiled by JIT
+java -XshowSettings:vm -version  # default heap sizes
+jps -l                           # running JVMs
+jcmd <pid> VM.flags              # effective JVM flags
+jcmd <pid> Thread.print          # thread dump (also: jstack <pid>)
+jcmd <pid> VM.native_memory summary   # needs -XX:NativeMemoryTracking=summary
+```
 
 ## Real project use
 

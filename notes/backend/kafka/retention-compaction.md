@@ -8,7 +8,7 @@ Kafka doesn't delete records when they're read.
 
 ## Real-life analogy
 
-Think of Kafka like a high-speed airport luggage belt with multiple lanes—bags drop on fast and every flight crew picks up its own at its own pace.
+Think of Kafka like a high-speed airport luggage belt with multiple lanes: bags drop on fast and every flight crew picks up its own at its own pace.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of Kafka like a high-speed airport luggage belt with multiple lanes—bags
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Log cleaner** → **segment 1** (`older than retention.ms`): Whole closed segments past retention are deleted.
 2. **segment 1** (`deleted`): Consumers further behind than 7 days lose this data.
@@ -37,6 +37,35 @@ orders-3/
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Retention & Log Compaction.
+
+## Hands-on: more code and commands
+
+### Delete policy (default)
+
+```
+cleanup.policy=delete
+retention.ms=604800000     # 7 days
+retention.bytes=-1         # per partition, -1 = unlimited
+```
+Whole segments older than retention are dropped. Consumers more than 7 days behind lose data (offset reset kicks in).
+
+**Tiered storage** (Kafka 3.6+, MSK, Confluent) moves old segments to S3 for long, cheap retention.
+
+### Compaction
+
+```
+cleanup.policy=compact
+```
+Kafka keeps at least the **latest value for every key**:
+```
+before: k1=A  k2=B  k1=C  k3=D  k2=null(tombstone)
+after:  k1=C  k3=D          (k2 removed after delete.retention.ms)
+```
+- A record with `null` value is a **tombstone** → deletes the key.
+- Ordering of remaining records and their offsets are preserved.
+- Use for: current state per entity (customer profile, config), changelogs for Kafka Streams KTables, `__consumer_offsets`.
+
+`cleanup.policy=compact,delete` → compact and also drop very old data.
 
 ## Real project use
 
@@ -59,7 +88,7 @@ Produce a tombstone (same key, null value); after compaction and delete.retentio
 </details>
 
 <details><summary>Explain Retention & Log Compaction in simple words.</summary>
-Kafka doesn't delete records when they're read. Think of it like this: Think of Kafka like a high-speed airport luggage belt with multiple lanes—bags drop on fast and every flight crew picks up its own at its own pace.
+Kafka doesn't delete records when they're read. Think of it like this: Think of Kafka like a high-speed airport luggage belt with multiple lanes: bags drop on fast and every flight crew picks up its own at its own pace.
 </details>
 
 ## Quick revision

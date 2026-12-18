@@ -17,7 +17,7 @@ Think of a restaurant kitchen: the chefs are CPU cores, the orders are threads, 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Operator** → **Java App** (`SIGTERM (15)`): App stops accepting new traffic and drains in-flight requests.
 2. **Java App** (`exit 0`): Closes DB pool and exits cleanly.

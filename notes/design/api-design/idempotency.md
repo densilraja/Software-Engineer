@@ -17,13 +17,13 @@ An idempotency key is like a unique coupon number on a payment. If your network 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **Payments API** (`POST charge (uuid-1)`): First attempt.
 2. **Payments API** → **Card Gateway** (`charge $50`): Card is charged $50; response saved under uuid-1.
 3. **Payments API** → **Client** (`network drop!`): Client never sees the 200 OK.
 4. **Client** → **Payments API** (`retry (uuid-1)`): Client retries with the SAME key.
-5. **Payments API** → **Idem Store** (`key exists!`): Cached 200 OK returned immediately — no double charge!
+5. **Payments API** → **Idem Store** (`key exists!`): Cached 200 OK returned immediately, no double charge!
 
 ## Small example
 
@@ -67,7 +67,7 @@ When your Android app, iOS app, and web frontend all call the same backend, this
 ## Quick revision
 
 - **What it is:** Networks drop responses.
-- POST is NOT idempotent by default — add Idempotency-Key for payments/orders.
+- POST is NOT idempotent by default: add Idempotency-Key for payments/orders.
 - Store key + request hash + response atomically with a TTL (e.g. 24h).
 - If a client reuses the same Idempotency-Key with a DIFFERENT request body, reject it with 422/409 by comparing request_hash!
 - **Watch out:** Skipping the basics of Idempotency & Keys and jumping straight into advanced tuning before measuring.

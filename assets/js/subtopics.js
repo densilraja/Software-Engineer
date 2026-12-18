@@ -2033,16 +2033,16 @@ window.SUBTOPICS = {
       "level": "Beginner"
     },
     {
-      "id": "lld-hld-approach",
-      "title": "Approaching LLD & HLD Rounds",
-      "summary": "Time-boxed 45-minute checklists for object-oriented and distributed system rounds.",
-      "level": "Advanced"
-    },
-    {
       "id": "revision-checklist",
       "title": "Revision Checklist Tracker",
       "summary": "Interactive checklist tracking every revised topic and lesson, saved in localStorage.",
       "level": "Beginner"
+    },
+    {
+      "id": "lld-hld-approach",
+      "title": "Approaching LLD & HLD Rounds",
+      "summary": "Time-boxed 45-minute checklists for object-oriented and distributed system rounds.",
+      "level": "Advanced"
     }
   ]
 };

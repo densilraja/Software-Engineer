@@ -109,7 +109,7 @@ FLOWS["ansible/ad-hoc-modules"] = {
           "to": "out",
           "label": "always CHANGED",
           "kind": "err",
-          "note": "Shell/command can't know state — guard them with creates: or changed_when:."
+          "note": "Shell/command can't know state, guard them with creates: or changed_when:."
         }
       ]
     }

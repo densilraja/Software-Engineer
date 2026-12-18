@@ -17,7 +17,7 @@ Think of Git like an unlimited Undo button plus parallel notebooks for your whol
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Teammate** → **GitHub (origin)** (`push Y`): A teammate pushes first.
 2. **Your clone** → **GitHub (origin)** (`git push (X)`): Your main has X on top of B.
@@ -40,6 +40,31 @@ git push origin --delete feature/upi  # delete remote branch
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Remote-tracking branches
+
+```text
+local main        → your commits
+origin/main       → what origin had at your last fetch (read-only bookmark)
+main tracks origin/main → "Your branch is ahead by 2, behind by 1"
+```
+
+### Why a push is rejected
+
+```text
+! [rejected] main -> main (non-fast-forward)
+```
+Someone pushed commits you don't have. Fetch, integrate (merge or rebase), test, push again. Never "fix" this by force-pushing a shared branch.
+
+### Forks
+
+```text
+upstream (original repo) ← PR ← origin (your fork) ← push ← local clone
+git remote add upstream https://github.com/org/project.git
+git fetch upstream && git rebase upstream/main
+```
 
 ## Real project use
 

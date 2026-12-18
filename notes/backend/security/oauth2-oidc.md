@@ -8,7 +8,7 @@ OAuth2 is delegated authorization (granting an app an access token without shari
 
 ## Real-life analogy
 
-OAuth2 is giving a hotel valet a special valet key—it opens the car door and starts the engine, not your locked glovebox. OIDC also tells the valet your name.
+OAuth2 is giving a hotel valet a special valet key: it opens the car door and starts the engine, not your locked glovebox. OIDC also tells the valet your name.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ OAuth2 is giving a hotel valet a special valet key—it opens the car door and s
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client App** → **Browser** (`redirect + challenge`): App redirects browser with SHA-256(code_verifier).
 2. **Browser** → **Auth Server** (`login + consent`): User authenticates directly at the Identity Provider.
@@ -41,7 +41,7 @@ On **every production login, checkout, and admin endpoint**, this protects custo
 
 ## Common mistakes
 
-- Never use the deprecated Implicit flow or Resource Owner Password flow in new apps — always use Authorization Code + PKCE.
+- Never use the deprecated Implicit flow or Resource Owner Password flow in new apps: always use Authorization Code + PKCE.
 - Skipping the basics of **OAuth2 & OpenID Connect** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **OAuth2 & OpenID Connect** locally.
 
@@ -56,7 +56,7 @@ Even if an attacker intercepts the authorization code in transit, they cannot ex
 </details>
 
 <details><summary>Explain OAuth2 & OpenID Connect in simple words.</summary>
-OAuth2 is delegated authorization (granting an app an access token without sharing your password). Think of it like this: OAuth2 is giving a hotel valet a special valet key—it opens the car door and starts the engine, not your locked glovebox.
+OAuth2 is delegated authorization (granting an app an access token without sharing your password). Think of it like this: OAuth2 is giving a hotel valet a special valet key, it opens the car door and starts the engine, not your locked glovebox.
 </details>
 
 ## Quick revision

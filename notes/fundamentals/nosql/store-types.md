@@ -8,7 +8,7 @@ Match the data structure of your problem directly to the right NoSQL storage mod
 
 ## Real-life analogy
 
-Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and answer in seconds.
+Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and answer in seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Query Pattern** → **Key-Value** (`lookup by ID`): Session / cache → Redis or DynamoDB.
 2. **Query Pattern** → **Document** (`varying fields`): Catalog / CMS → MongoDB.
@@ -41,7 +41,7 @@ In a **modern e-commerce or chat app**, this helps store product catalogs, user 
 
 ## Common mistakes
 
-- Don't reach for a graph DB for a simple 1-hop foreign key — PostgreSQL handles 1–2 joins effortlessly.
+- Don't reach for a graph DB for a simple 1-hop foreign key: PostgreSQL handles 1–2 joins effortlessly.
 - Skipping the basics of **NoSQL Store Types** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **NoSQL Store Types** locally.
 
@@ -52,7 +52,7 @@ They store direct pointers between connected nodes (index-free adjacency), so tr
 </details>
 
 <details><summary>Explain NoSQL Store Types in simple words.</summary>
-Match the data structure of your problem directly to the right NoSQL storage model. Think of it like this: Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and…
+Match the data structure of your problem directly to the right NoSQL storage model. Think of it like this: Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and…
 </details>
 
 <details><summary>When would you use NoSQL Store Types in a real backend project?</summary>

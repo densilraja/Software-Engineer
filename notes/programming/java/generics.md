@@ -17,7 +17,7 @@ Generics are like labelling your kitchen jars 'Sugar' and 'Salt'. Without labels
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Source** → **javac** (`names.add("Asha")`): The compiler knows names holds Strings.
 2. **javac** (`String ✓`): Type matches.
@@ -39,6 +39,69 @@ public static <T extends Number> double sum(List<T> nums) {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Before vs after generics
+
+```java
+// Before Java 5
+List list = new ArrayList();
+list.add("hello");
+list.add(42);                         // allowed 😬
+String s = (String) list.get(1);      // ClassCastException at runtime
+
+// With generics
+List<String> names = new ArrayList<>();   // diamond operator
+names.add("hello");
+names.add(42);                        // ❌ compile error: caught early
+String first = names.get(0);          // no cast
+```
+
+### Generic class, interface and method
+
+```java
+public class Box<T> {
+    private T value;
+    public void put(T value) { this.value = value; }
+    public T get() { return value; }
+}
+
+public interface Repository<T, ID> {
+    Optional<T> findById(ID id);
+    T save(T entity);
+}
+
+public final class Pair<K, V> {
+    private final K key; private final V value;
+    public Pair(K key, V value) { this.key = key; this.value = value; }
+}
+
+// Generic method: type parameter before the return type
+public static <T> T firstOrDefault(List<T> list, T fallback) {
+    return list.isEmpty() ? fallback : list.get(0);
+}
+String s = firstOrDefault(List.of("a"), "none");   // T inferred as String
+```
+Naming convention: `T` type, `E` element, `K`/`V` key/value, `R` result, `ID`.
+
+### Wildcards and PECS
+
+`List<Integer>` is **not** a subtype of `List<Number>` (generics are *invariant*). Wildcards add flexibility:
+| Wildcard | Meaning | You can |
+|---|---|---|
+| `List<?>` | list of unknown type | read as `Object` |
+| `List<? extends Number>` | Number or any subtype | **read** Numbers (Producer) |
+| `List<? super Integer>` | Integer or any supertype | **add** Integers (Consumer) |
+
+**PECS: Producer `extends`, Consumer `super`.**
+```java
+static void copy(List<? extends Number> src, List<? super Number> dest) {
+    for (Number n : src) dest.add(n);
+}
+// JDK: Collections.copy(List<? super T> dest, List<? extends T> src)
+//      Comparator<? super T> in sort methods
+```
 
 ## Real project use
 

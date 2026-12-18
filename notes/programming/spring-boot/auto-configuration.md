@@ -8,7 +8,7 @@ Spring Boot looks at what's on the classpath and what you've already defined, th
 
 ## Real-life analogy
 
-Think of it like a printed birthday card template with blank lines for Name and Age—you reuse the same card and only swap the values per person.
+Think of it like a printed birthday card template with blank lines for Name and Age: you reuse the same card and only swap the values per person.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like a printed birthday card template with blank lines for Name and 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **@SpringBootApplication** → **AutoConfiguration.imports** (`load candidates`): Boot reads the list of auto-configuration classes from all jars.
 2. **AutoConfiguration.imports** → **Condition evaluator** (`evaluate each`): Every candidate is guarded by @Conditional annotations.
@@ -39,6 +39,61 @@ class DataSourceAutoConfiguration {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### @SpringBootApplication
+
+```java
+@SpringBootApplication   // = @Configuration + @EnableAutoConfiguration + @ComponentScan
+public class ShopApplication {
+  public static void main(String[] args) { SpringApplication.run(ShopApplication.class, args); }
+}
+```
+
+### Complete working example: your own starter
+
+```java
+// my-sms-spring-boot-starter
+@ConfigurationProperties(prefix = "acme.sms")
+public record SmsProperties(String apiKey, String sender, Duration timeout) {}
+
+public class SmsClient {
+    private final SmsProperties props;
+    public SmsClient(SmsProperties props) { this.props = props; }
+    public void send(String to, String text) { /* call provider with props.apiKey() */ }
+}
+
+@AutoConfiguration
+@ConditionalOnClass(SmsClient.class)
+@EnableConfigurationProperties(SmsProperties.class)
+public class SmsAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean                       // user's own SmsClient bean wins
+    @ConditionalOnProperty(prefix = "acme.sms", name = "api-key")
+    SmsClient smsClient(SmsProperties props) {
+        return new SmsClient(props);
+    }
+}
+```
+Register it in `src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`:
+```text
+com.acme.sms.SmsAutoConfiguration
+```
+Use it in an app:
+```yaml
+acme:
+  sms:
+    api-key: ${SMS_API_KEY}
+    sender: ACMESHOP
+    timeout: 3s
+```
+Debug which auto-configurations applied:
+```bash
+java -jar app.jar --debug                       # CONDITIONS EVALUATION REPORT
+curl localhost:8080/actuator/conditions         # same, via Actuator
+```
 
 ## Real project use
 

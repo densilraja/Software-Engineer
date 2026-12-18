@@ -8,7 +8,7 @@ String is an immutable sequence of characters.
 
 ## Real-life analogy
 
-A Java `String` is like a printed railway ticket—you cannot erase a station name; you print a new ticket. The String Pool reuses identical printed labels to save paper.
+A Java `String` is like a printed railway ticket: you cannot erase a station name; you print a new ticket. The String Pool reuses identical printed labels to save paper.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ A Java `String` is like a printed railway ticket—you cannot erase a station na
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **a = "java"** → **"java"** (`literal`): The literal "java" is placed in the String Pool once.
 2. **b = "java"** → **"java"** (`same literal → reused`): A second identical literal reuses the pooled object.
@@ -39,6 +39,70 @@ String json = """
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Creating strings
+
+```java
+String a = "java";                 // literal → String Pool
+String b = "java";                 // reuses the SAME pooled object
+String c = new String("java");     // forces a NEW object on the heap (rarely needed)
+String d = c.intern();             // returns the pooled instance
+
+a == b;        // true  (same pooled object)
+a == c;        // false (different objects)
+a.equals(c);   // true  (same content)
+a == d;        // true
+```
+**Always compare strings with `equals()`** (or `equalsIgnoreCase`), never `==`.
+
+### Why immutable?
+
+- **Security:** class names, file paths, URLs and DB credentials can't be changed after validation.
+- **String Pool:** sharing literals is only safe if nobody can modify them.
+- **Thread safety:** immutable objects can be shared freely.
+- **Cached hashCode:** computed once → fast `HashMap` keys.
+
+"Modifying" methods return a **new** string:
+```java
+String s = "hello";
+s.toUpperCase();          // result ignored, s is still "hello"
+s = s.toUpperCase();      // now s points to a new "HELLO"
+```
+
+### Concatenation cost
+
+```java
+// ❌ O(n²): creates a new String every iteration
+String result = "";
+for (String w : words) result += w;
+
+// ✅ one growable buffer
+StringBuilder sb = new StringBuilder();
+for (String w : words) sb.append(w).append(',');
+String result = sb.toString();
+
+// ✅ or
+String joined = String.join(",", words);
+String joined2 = words.stream().collect(Collectors.joining(","));
+```
+Single-expression `+` (`"Hi " + name + "!"`) is fine: the compiler optimises it (`invokedynamic` StringConcatFactory since Java 9).
+
+| | String | StringBuilder | StringBuffer |
+|---|---|---|---|
+| Mutable | ✗ | ✓ | ✓ |
+| Thread-safe | ✓ (immutable) | ✗ | ✓ (synchronized) |
+| Speed for many edits | Slow | **Fastest** | Slower |
+| Use | Values, keys | Building strings in a method | Legacy |
+
+### Compile-time constants
+
+```java
+String x = "ja" + "va";        // computed at compile time → pooled → x == "java" is true
+String part = "ja";
+String y = part + "va";        // computed at runtime → new object → y == "java" is false
+```
 
 ## Real project use
 

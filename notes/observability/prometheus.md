@@ -17,7 +17,7 @@ Prometheus is a vigilant nurse who walks past every patient (server) every 15 se
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Service discovery** → **Prometheus** (`targets list`): Prometheus discovers what to scrape (pods with annotations, EC2 tags, static configs).
 2. **Prometheus** → **Spring Boot app** (`GET /metrics`): Pull model: every scrape_interval (15 s) Prometheus HTTP-GETs each target.
@@ -35,7 +35,128 @@ Follow along with the animation above—each numbered step matches one move in t
 </dependency>
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### 3. Data model
+
+A **time series** = metric name + set of **labels**, with (timestamp, float value) samples.
+```text
+http_server_requests_seconds_count{method="GET", uri="/orders", status="200", instance="10.1.0.7:8080", job="orders"}  1027
+```
+- Every unique label combination is a separate series. **High cardinality** (user_id, request_id, raw URLs) explodes memory: keep label values bounded.
+- Scrape adds `job` and `instance` labels.
+
+### 5. Instrumenting Spring Boot
+
+```yaml
+management:
+  endpoints.web.exposure.include: health,info,prometheus
+  metrics.distribution.percentiles-histogram.http.server.requests: true
+  metrics.tags.application: orders
+```
+```java
+@Component
+class OrderMetrics {
+    private final Counter created;
+    private final Timer checkout;
+    OrderMetrics(MeterRegistry reg) {
+        created  = Counter.builder("orders_created_total").tag("channel", "app").register(reg);
+        checkout = Timer.builder("checkout_duration").publishPercentileHistogram().register(reg);
+    }
+    void onCreated() { created.increment(); }
+    <T> T timeCheckout(Supplier<T> s) { return checkout.record(s); }
+}
+```
+Metrics appear at `/actuator/prometheus`.
+
+### 6. Scrape configuration
+
+```yaml
+# prometheus.yml
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files: [ "alerts.yml" ]
+alerting:
+  alertmanagers: [ { static_configs: [ { targets: ["alertmanager:9093"] } ] } ]
+scrape_configs:
+  - job_name: orders
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["orders:8080"]
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+  - job_name: k8s-pods
+    kubernetes_sd_configs: [ { role: pod } ]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+        action: keep
+        regex: "true"
+```
+In Kubernetes the **Prometheus Operator** / kube-prometheus-stack uses `ServiceMonitor` and `PodMonitor` CRDs instead.
+
+### 7. PromQL cheat sheet
+
+```promql
+# request rate per second over 5 minutes, per service
+sum by (application) (rate(http_server_requests_seconds_count[5m]))
+
+# error ratio (5xx / all)
+sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+  /
+sum(rate(http_server_requests_seconds_count[5m]))
+
+# p99 latency from a histogram
+histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket[5m])))
+
+# CPU usage % per node
+100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])))
+
+# memory available %
+node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100
+
+# targets that are down
+up == 0
+
+# orders created in the last hour
+increase(orders_created_total[1h])
+
+# disk will fill within 4 hours
+predict_linear(node_filesystem_avail_bytes[1h], 4 * 3600) < 0
+
+# top 5 pods by memory
+topk(5, container_memory_working_set_bytes{namespace="prod"})
+```
+- Selectors: `=`, `!=`, `=~` (regex), `!~`. Range vectors `[5m]`; `offset 1d` compares with yesterday.
+- `rate()` for graphs/alerts (per-second average), `irate()` for very spiky short-term views, `increase()` for totals.
+- Always `rate` **before** `sum` (rate handles counter resets per series).
+- **Recording rules** precompute expensive queries.
+
+### 8. Alerting
+
+```yaml
+# alerts.yml
+groups:
+  - name: orders
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{application="orders",status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{application="orders"}[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical, team: payments }
+        annotations:
+          summary: "Orders 5xx > 5% for 5 minutes"
+          runbook: "https://wiki.example.com/runbooks/orders-errors"
+```
+Alert states: **inactive → pending** (condition true, waiting for `for`) **→ firing**.
+
+Alertmanager: **grouping** (one notification for many similar alerts), **inhibition** (suppress symptoms when a root-cause alert fires), **silences** (maintenance), **routing** by labels to Slack, PagerDuty, email, webhooks.
+
+Good alerts are **symptom-based** (users affected: error rate, latency SLO burn), actionable, and have runbooks. Avoid paging on CPU alone.
 
 ## Real project use
 

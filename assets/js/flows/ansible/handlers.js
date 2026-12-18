@@ -83,7 +83,7 @@ FLOWS["ansible/handlers"] = {
           "to": "h",
           "label": "run once at end of play",
           "kind": "ok",
-          "note": "The handler runs once after all tasks — not twice."
+          "note": "The handler runs once after all tasks, not twice."
         }
       ]
     },
@@ -107,7 +107,7 @@ FLOWS["ansible/handlers"] = {
           "at": "rescue",
           "label": "always: notify chat",
           "kind": "ok",
-          "note": "Always runs regardless — like finally."
+          "note": "Always runs regardless, like finally."
         }
       ]
     }

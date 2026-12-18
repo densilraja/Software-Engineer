@@ -17,7 +17,7 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Mobile app** → **API Gateway / BFF** (`GET /bff/orders/42/screen`): One request for the whole screen.
 2. **API Gateway / BFF** → **JWT check** (`validate JWT`): Authentication happens once at the edge.
@@ -44,7 +44,18 @@ spring:
               args: { name: orders, fallbackUri: forward:/fallback/orders }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### BFF
+
+```text
+mobile app → mobile-BFF  (small payloads, aggregated for screens)
+web app    → web-BFF     (richer data)
+partners   → public API gateway (keys, quotas, versioning)
+```
+Each frontend team owns its BFF; avoids one gateway full of client-specific logic.
 
 ## Real project use
 

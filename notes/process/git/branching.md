@@ -17,7 +17,7 @@ A Git branch is like taking a photocopy of an assignment to try a new answer. If
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **main** → **C** (`main → C`): HEAD → main → C.
 2. **feature/upi** → **C** (`git switch -c feature/upi`): A new pointer at the same commit; nothing copied.
@@ -38,6 +38,23 @@ git log --oneline --graph --all  # see where branches point
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### What happens on commit
+
+```text
+before:  main → C   HEAD → main
+commit:  D's parent = C;  main → D   (HEAD still → main)
+```
+Only the branch HEAD points to moves.
+
+### Switching safely
+
+Uncommitted changes travel with you if they don't conflict; otherwise commit, stash, or use **worktrees**:
+```bash
+git worktree add ../hotfix main   # second working directory for another branch
+```
 
 ## Real project use
 

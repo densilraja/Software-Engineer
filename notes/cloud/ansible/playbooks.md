@@ -17,7 +17,7 @@ Think of Ansible like sending one clear checklist to 50 laptops at once so every
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **site.yml** → **task 1** (`task 1`): Tasks run in order.
 2. **task 1** → **web1** (`all hosts in parallel`): Task 1 runs on web1, web2, web3 before task 2 starts anywhere.
@@ -36,6 +36,54 @@ ansible-playbook site.yml --start-at-task "Deploy site config"
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Example
+
+```yaml
+# site.yml
+- name: Configure web servers
+  hosts: web
+  become: true
+  vars:
+    app_port: 8080
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Deploy site config
+      ansible.builtin.template:
+        src: nginx.conf.j2
+        dest: /etc/nginx/sites-enabled/app.conf
+      notify: Reload nginx
+
+    - name: Ensure nginx running
+      ansible.builtin.service: { name: nginx, state: started, enabled: true }
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.service: { name: nginx, state: reloaded }
+```
+
+### Rolling deploy pattern
+
+```yaml
+- hosts: web
+  serial: 1
+  pre_tasks:
+    - name: Drain from LB
+      community.general.haproxy: { state: disabled, host: "{{ inventory_hostname }}" }
+      delegate_to: lb1
+  roles: [app]
+  post_tasks:
+    - name: Back into LB
+      community.general.haproxy: { state: enabled, host: "{{ inventory_hostname }}" }
+      delegate_to: lb1
+```
 
 ## Real project use
 

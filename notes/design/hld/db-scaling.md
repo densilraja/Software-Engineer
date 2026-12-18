@@ -8,7 +8,7 @@ Most systems hit database limits first.
 
 ## Real-life analogy
 
-Think of HLD like planning a metro network for a growing city—start with one line, then add stations, express tracks, and extra trains as crowds grow.
+Think of HLD like planning a metro network for a growing city: start with one line, then add stations, express tracks, and extra trains as crowds grow.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of HLD like planning a metro network for a growing city—start with one l
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **App tier** → **Redis** (`GET user:Densil`): Hot reads are served from cache first.
 2. **Redis** → **App tier** (`miss`): Fall through to the database tier.
@@ -56,7 +56,7 @@ When write throughput or data size exceeds what one primary can handle even afte
 </details>
 
 <details><summary>Explain Database Scaling in simple words.</summary>
-Most systems hit database limits first. Think of it like this: Think of HLD like planning a metro network for a growing city—start with one line, then add stations, express tracks, and extra trains as crowds grow.
+Most systems hit database limits first. Think of it like this: Think of HLD like planning a metro network for a growing city: start with one line, then add stations, express tracks, and extra trains as crowds grow.
 </details>
 
 ## Quick revision

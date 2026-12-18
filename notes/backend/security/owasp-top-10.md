@@ -1,10 +1,10 @@
 # OWASP Top 10 & Fixes
 
-> **Level:** Advanced · Know the most critical web vulnerabilities — how an attacker exploits them and the exact code fix.
+> **Level:** Advanced · Know the most critical web vulnerabilities, how an attacker exploits them and the exact code fix.
 
 ## In one line
 
-Know the most critical web vulnerabilities — how an attacker exploits them and the exact code fix.
+Know the most critical web vulnerabilities: how an attacker exploits them and the exact code fix.
 
 ## Real-life analogy
 
@@ -13,16 +13,16 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 ## Why it exists
 
 - **Without it:** Without **OWASP Top 10 & Fixes**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
-- **With it:** Know the most critical web vulnerabilities — how an attacker exploits them and the exact code fix.
+- **With it:** Know the most critical web vulnerabilities, how an attacker exploits them and the exact code fix.
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Attacker** → **API** (`malicious input`): Input is glued directly into the SQL string.
 2. **API** → **Database** (`WHERE 1=1`): DB treats input as SQL code and dumps every user!
 3. **Attacker** → **API** (`malicious input`): Input is bound strictly as a literal parameter.
-4. **API** → **Database** (`bind ? = literal`): DB searches for that literal string — 0 rows leaked.
+4. **API** → **Database** (`bind ? = literal`): DB searches for that literal string, 0 rows leaked.
 
 ## Small example
 
@@ -43,7 +43,7 @@ On **every production login, checkout, and admin endpoint**, this protects custo
 
 ## Common mistakes
 
-- Never rely on blacklisting characters (like stripping quotes) to stop SQLi or XSS — always use parameterized queries and context-aware output encoding.
+- Never rely on blacklisting characters (like stripping quotes) to stop SQLi or XSS: always use parameterized queries and context-aware output encoding.
 - Skipping the basics of **OWASP Top 10 & Fixes** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **OWASP Top 10 & Fixes** locally.
 
@@ -54,7 +54,7 @@ XSS exploits the user's trust in a site by injecting malicious JS into it. CSRF 
 </details>
 
 <details><summary>Explain OWASP Top 10 & Fixes in simple words.</summary>
-Know the most critical web vulnerabilities — how an attacker exploits them and the exact code fix. Think of it like this: Think of it like an office ID badge.
+Know the most critical web vulnerabilities: how an attacker exploits them and the exact code fix. Think of it like this: Think of it like an office ID badge.
 </details>
 
 <details><summary>When would you use OWASP Top 10 & Fixes in a real backend project?</summary>
@@ -63,11 +63,11 @@ On every production login, checkout, and admin endpoint, this protects customer 
 
 ## Quick revision
 
-- **What it is:** Know the most critical web vulnerabilities — how an attacker exploits them and the exact code fix.
+- **What it is:** Know the most critical web vulnerabilities, how an attacker exploits them and the exact code fix.
 - SQLi → PreparedStatement. XSS → escape + CSP. CSRF → SameSite + CSRF token.
 - Always authorize ownership on every resource ID (stop IDOR/BOLA).
-- Never rely on blacklisting characters (like stripping quotes) to stop SQLi or XSS — always use parameterized queries and context-aware output encoding.
-- **Watch out:** Never rely on blacklisting characters (like stripping quotes) to stop SQLi or XSS — always use parameterized…
+- Never rely on blacklisting characters (like stripping quotes) to stop SQLi or XSS: always use parameterized queries and context-aware output encoding.
+- **Watch out:** Never rely on blacklisting characters (like stripping quotes) to stop SQLi or XSS: always use parameterized…
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

@@ -8,7 +8,7 @@ Design a 1:1 and group chat like a messaging app: real-time delivery, online pre
 
 ## Real-life analogy
 
-Think of HLD like planning a metro network for a growing city—start with one line, then add stations, express tracks, and extra trains as crowds grow.
+Think of HLD like planning a metro network for a growing city: start with one line, then add stations, express tracks, and extra trains as crowds grow.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of HLD like planning a metro network for a growing city—start with one l
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Alice's phone** → **Gateway 1** (`send {clientMsgId, "Hi"}`): Over the existing WebSocket.
 2. **Gateway 1** → **Chat service** (`forward`): The chat service assigns a message id and conversation sequence.

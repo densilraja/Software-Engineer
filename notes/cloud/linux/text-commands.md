@@ -1,23 +1,23 @@
 # File & Text Commands
 
-> **Level:** Beginner · Master grep, find, awk, sed, sort, uniq and xargs — the daily power tools for searching codebases and slicing gigabyte log files.
+> **Level:** Beginner · Master grep, find, awk, sed, sort, uniq and xargs: the daily power tools for searching codebases and slicing gigabyte log files.
 
 ## In one line
 
-Master grep, find, awk, sed, sort, uniq and xargs — the daily power tools for searching codebases and slicing gigabyte log files.
+Master grep, find, awk, sed, sort, uniq and xargs: the daily power tools for searching codebases and slicing gigabyte log files.
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
 - **Without it:** Without **File & Text Commands**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
-- **With it:** Master grep, find, awk, sed, sort, uniq and xargs — the daily power tools for searching codebases and slicing gigabyte log files.
+- **With it:** Master grep, find, awk, sed, sort, uniq and xargs, the daily power tools for searching codebases and slicing gigabyte log files.
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **find** → **xargs -0** (`null-separated paths`): Find emits matching paths safely separated by NUL.
 2. **xargs -0** → **gzip** (`gzip f1 f2 f3`): Xargs invokes gzip once per batch instead of once per file.
@@ -52,7 +52,7 @@ sed is a stream editor best for line-by-line substitution/deletion (s/a/b/g). aw
 </details>
 
 <details><summary>Explain File & Text Commands in simple words.</summary>
-Master grep, find, awk, sed, sort, uniq and xargs — the daily power tools for searching codebases and slicing gigabyte log files. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+Master grep, find, awk, sed, sort, uniq and xargs: the daily power tools for searching codebases and slicing gigabyte log files. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 <details><summary>When would you use File & Text Commands in a real backend project?</summary>
@@ -61,7 +61,7 @@ When you SSH into an EC2 server or inspect a Docker container to debug a failing
 
 ## Quick revision
 
-- **What it is:** Master grep, find, awk, sed, sort, uniq and xargs — the daily power tools for searching codebases and slicing gigabyte log files.
+- **What it is:** Master grep, find, awk, sed, sort, uniq and xargs, the daily power tools for searching codebases and slicing gigabyte log files.
 - grep = match lines · find = locate files · awk = columns · sed = replace · xargs = pass stdin as args.
 - Always use `find -print0 | xargs -0` when filenames might contain spaces, quotes or newlines.
 - **Watch out:** Skipping the basics of File & Text Commands and jumping straight into advanced tuning before measuring.

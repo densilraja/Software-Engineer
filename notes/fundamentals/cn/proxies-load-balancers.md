@@ -17,7 +17,7 @@ A load balancer is the token usher standing outside a bank. Instead of everyone 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **Nginx (reverse proxy)** (`GET /api/orders`): The client only knows api.acme.com; the reverse proxy hides the servers.
 2. **Nginx (reverse proxy)** (`terminate TLS, add X-Forwarded-For`): The original client IP is passed in a header.

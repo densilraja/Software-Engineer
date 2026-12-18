@@ -8,7 +8,7 @@ Good software starts with clear requirements: what users need, written so the te
 
 ## Real-life analogy
 
-Think of SDLC like a railway timetable for building software—everyone knows what stage we are in and what comes next.
+Think of SDLC like a railway timetable for building software: everyone knows what stage we are in and what comes next.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of SDLC like a railway timetable for building software—everyone knows wh
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Stakeholder idea** → **Epic** (`shape the problem`): Ask who, why and how success is measured.
 2. **Epic** → **User story** (`split (INVEST)`): Slice into small, valuable, testable stories.
@@ -38,6 +38,19 @@ Scenario: Pay with saved UPI ID
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Requirements & Estimation.
+
+## Hands-on: more code and commands
+
+### User stories
+
+```text
+As a <role>, I want <capability>, so that <benefit>.
+As a returning customer, I want to save my UPI ID, so that checkout is faster.
+```
+**INVEST**: Independent, Negotiable, Valuable, Estimable, Small, Testable.
+
+#### Acceptance criteria (Given/When/Then)
+These become automated acceptance tests (BDD with Cucumber).
 
 ## Real project use
 

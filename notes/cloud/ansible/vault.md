@@ -17,7 +17,7 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Engineer** → **Git repo** (`commit encrypted vault.yml`): Only ciphertext ever reaches Git.
 2. **Git repo** → **CI runner** (`checkout`): Checkout
@@ -38,6 +38,44 @@ ansible-vault encrypt_string 's3cr3t' --name 'db_password'
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Encrypting
+
+Stored file looks like:
+```
+$ANSIBLE_VAULT;1.1;AES256
+6638643965393837…
+```
+
+### Recommended pattern
+
+```yaml
+# group_vars/prod/vars.yml   (plain, readable)
+db_password: "{{ vault_db_password }}"
+
+# group_vars/prod/vault.yml  (encrypted)
+vault_db_password: s3cr3t
+```
+You can grep where a secret is used without decrypting.
+
+### Running
+
+```bash
+ansible-playbook site.yml --ask-vault-pass
+ansible-playbook site.yml --vault-password-file ~/.vault_pass     # CI: from a secret
+ansible-playbook site.yml --vault-id prod@prompt --vault-id dev@~/.dev_pass
+```
+Add `no_log: true` to tasks that handle secrets so they don't appear in output/logs.
+
+### External secret stores
+
+Instead of storing secrets at all, fetch them at run time:
+```yaml
+db_password: "{{ lookup('amazon.aws.aws_secret', 'prod/orders/db') }}"
+api_key: "{{ lookup('community.hashi_vault.hashi_vault', 'secret=kv/data/orders:api_key') }}"
+```
 
 ## Real project use
 

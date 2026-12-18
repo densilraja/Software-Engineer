@@ -17,7 +17,7 @@ Instead of building your own stove every time you want to make chai, the landlor
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **SpringApplication.run** → **Component scan** (`scan main package`): @SpringBootApplication enables component scanning from its package downwards.
 2. **Component scan** → **ApplicationContext** (`4 bean definitions`): Annotated classes become bean definitions (not objects yet).
@@ -41,6 +41,83 @@ class Notifier {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Without vs with DI
+
+```java
+// Tight coupling: OrderService decides which implementation to use
+class OrderService {
+  private final PaymentGateway gateway = new RazorpayGateway();
+}
+
+// DI: the dependency is given from outside
+@Service
+class OrderService {
+  private final PaymentGateway gateway;
+  OrderService(PaymentGateway gateway) { this.gateway = gateway; }   // constructor injection
+}
+@Component class RazorpayGateway implements PaymentGateway { ... }
+```
+In a test you simply pass `new FakeGateway()`.
+
+### Complete working example
+
+```java
+// PaymentGateway.java: the abstraction
+public interface PaymentGateway {
+    String charge(String orderId, long amountPaise);
+}
+
+// RazorpayGateway.java: one implementation (a bean)
+@Component
+@Primary                                   // default when several implementations exist
+class RazorpayGateway implements PaymentGateway {
+    public String charge(String orderId, long amountPaise) { return "rzp_" + orderId; }
+}
+
+// StripeGateway.java: another implementation, chosen by name
+@Component("stripe")
+class StripeGateway implements PaymentGateway {
+    public String charge(String orderId, long amountPaise) { return "str_" + orderId; }
+}
+
+// CheckoutService.java: constructor injection (no @Autowired needed with one constructor)
+@Service
+public class CheckoutService {
+    private final PaymentGateway gateway;
+    private final PaymentGateway backup;
+    private final Clock clock;
+
+    public CheckoutService(PaymentGateway gateway,
+                           @Qualifier("stripe") PaymentGateway backup,
+                           Clock clock) {
+        this.gateway = gateway; this.backup = backup; this.clock = clock;
+    }
+
+    public String pay(String orderId, long amount) {
+        try { return gateway.charge(orderId, amount); }
+        catch (RuntimeException e) { return backup.charge(orderId, amount); }
+    }
+}
+
+// AppConfig.java: @Bean for classes you don't own
+@Configuration
+class AppConfig {
+    @Bean Clock clock() { return Clock.systemUTC(); }
+}
+
+// Test without Spring: DI makes it trivial
+class CheckoutServiceTest {
+    @Test void fallsBackToStripe() {
+        PaymentGateway failing = (id, amt) -> { throw new RuntimeException("down"); };
+        PaymentGateway ok = (id, amt) -> "str_" + id;
+        var svc = new CheckoutService(failing, ok, Clock.systemUTC());
+        assertEquals("str_1001", svc.pay("1001", 499));
+    }
+}
+```
 
 ## Real project use
 

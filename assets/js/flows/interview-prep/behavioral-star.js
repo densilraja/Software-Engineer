@@ -50,7 +50,7 @@ FLOWS["interview-prep/behavioral-star"] = {
           "from": "s",
           "to": "t",
           "label": "brief context",
-          "note": "Keep setup short — 2 sentences max."
+          "note": "Keep setup short, 2 sentences max."
         },
         {
           "from": "t",

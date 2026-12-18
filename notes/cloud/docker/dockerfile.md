@@ -8,7 +8,7 @@ A Dockerfile is a recipe of instructions that builds an image.
 
 ## Real-life analogy
 
-Think of Docker like a sealed tiffin box—your app and everything it needs travel together so it tastes the same on every machine.
+Think of Docker like a sealed tiffin box: your app and everything it needs travel together so it tastes the same on every machine.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of Docker like a sealed tiffin box—your app and everything it needs trav
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Build context** → **BuildKit** (`send context (jar only, no .git)`): .dockerignore keeps it small and free of secrets.
 2. **Dockerfile** → **BuildKit** (`FROM, RUN adduser, COPY, USER, ENTRYPOINT`): Each filesystem-changing instruction becomes a layer.
@@ -40,6 +40,50 @@ docker run --rm --entrypoint sh -it orders:1.4.2        # override ENTRYPOINT to
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Example (Spring Boot, single stage with a prebuilt jar)
+
+```dockerfile
+FROM eclipse-temurin:21-jre-alpine
+LABEL org.opencontainers.image.source="https://github.com/acme/orders"
+RUN addgroup -S app && adduser -S app -G app
+WORKDIR /app
+COPY --chown=app:app target/orders.jar app.jar
+USER app
+EXPOSE 8080
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
+HEALTHCHECK --interval=30s CMD wget -qO- http://localhost:8080/actuator/health || exit 1
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
+```bash
+docker build -t orders:1.4.2 .
+docker run -p 8080:8080 orders:1.4.2
+```
+
+### .dockerignore
+
+```text
+.git
+target/*
+!target/orders.jar
+node_modules
+*.log
+.env
+```
+Keeps the build context small and secrets out of images.
+
+### Build commands
+
+**.dockerignore** keeps the build context small and secrets out:
+```
+target/
+.git/
+.idea/
+*.log
+.env
+```
 
 ## Real project use
 

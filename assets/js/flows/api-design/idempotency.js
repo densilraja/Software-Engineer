@@ -77,7 +77,7 @@ FLOWS["api-design/idempotency"] = {
           "to": "st",
           "label": "key exists!",
           "kind": "ok",
-          "note": "Cached 200 OK returned immediately — no double charge!"
+          "note": "Cached 200 OK returned immediately, no double charge!"
         }
       ]
     }

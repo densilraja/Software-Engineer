@@ -8,7 +8,7 @@ Networking is split into layers; each layer serves the one above and uses the on
 
 ## Real-life analogy
 
-Think of networking like India Post—clear addresses, sealed envelopes, and checkpoints that make sure your message reaches the right house.
+Think of networking like India Post: clear addresses, sealed envelopes, and checkpoints that make sure your message reaches the right house.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of networking like India Post—clear addresses, sealed envelopes, and che
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **L7 Application** → **L4 Transport** (`HTTP message`): The browser builds the HTTP request (TLS would encrypt it here).
 2. **L4 Transport** → **L3 Network** (`segment`): TCP adds source/destination ports, sequence numbers and flags.
@@ -74,9 +74,9 @@ MACs only address the next device on the local link; IP addresses identify the e
 
 | # | OSI layer | TCP/IP | Unit | Examples | Device |
 |---|---|---|---|---|---|
-| 7 | Application | Application | Message | HTTP, DNS, SMTP, gRPC | — |
-| 6 | Presentation | Application | | TLS, encoding, compression | — |
-| 5 | Session | Application | | Sessions, RPC | — |
+| 7 | Application | Application | Message | HTTP, DNS, SMTP, gRPC | - |
+| 6 | Presentation | Application | | TLS, encoding, compression | - |
+| 5 | Session | Application | | Sessions, RPC | - |
 | 4 | **Transport** | Transport | **Segment** / datagram | TCP, UDP, QUIC | L4 load balancer |
 | 3 | **Network** | Internet | **Packet** | IP, ICMP | Router |
 | 2 | Data link | Link | **Frame** | Ethernet, Wi-Fi, ARP | Switch |

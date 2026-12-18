@@ -17,7 +17,7 @@ TCP's 3-way handshake is starting a phone call: 'Hello, can you hear me?' (SYN) 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **Server** (`SYN seq=1000`): The client picks a random initial sequence number and advertises MSS/window scaling.
 2. **Server** → **Client** (`SYN-ACK seq=5000 ack=1001`): The server acknowledges and sends its own ISN.
@@ -35,6 +35,41 @@ ss -tanp | grep CLOSE-WAIT
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### 3-way handshake
+
+```text
+client                              server (LISTEN)
+SYN  seq=x                    →
+                              ←     SYN-ACK  seq=y, ack=x+1
+ACK  ack=y+1                  →
+ESTABLISHED                         ESTABLISHED
+```
+- Random initial sequence numbers prevent confusion with old packets and spoofing.
+- Options negotiated: MSS, window scaling, SACK, timestamps.
+- Costs **one round trip** before data (TLS adds more; TCP Fast Open / QUIC reduce it).
+
+### Data transfer
+
+```text
+client: seq=1001, 500 bytes →
+server: ack=1501            ←   "I have everything up to byte 1500"
+```
+Lost segment → no ACK (or duplicate ACKs) → **retransmission**. Receiver reorders out-of-order segments.
+
+### 4-way teardown
+
+```text
+active closer                      passive closer
+FIN               →
+                  ←  ACK            (CLOSE_WAIT: app still may send)
+                  ←  FIN            (app called close)
+ACK               →
+TIME_WAIT (2×MSL, e.g. 60 s)        CLOSED
+```
+**TIME_WAIT** ensures the final ACK can be resent and that delayed packets from this connection die before the same 4-tuple is reused.
 
 ## Real project use
 

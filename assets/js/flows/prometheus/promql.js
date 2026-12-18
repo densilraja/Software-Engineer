@@ -68,7 +68,7 @@ FLOWS["prometheus/promql"] = {
           "from": "rate",
           "to": "sum",
           "label": "sum by (le)",
-          "note": "Keep the le label — the quantile needs it."
+          "note": "Keep the le label, the quantile needs it."
         },
         {
           "from": "sum",

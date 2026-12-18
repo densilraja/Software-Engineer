@@ -8,7 +8,7 @@ Adapter converts the interface of an existing class into the interface clients e
 
 ## Real-life analogy
 
-Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+Think of a design pattern like a standard travel plug adapter: a proven, reusable shape so you don't reinvent a solution from scratch every time.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a design pattern like a standard travel plug adapter—a proven, reusab
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **CheckoutService** → **PaymentGateway** (`charge(₹499, tok_123)`): The service speaks our domain language.
 2. **PaymentGateway** → **StripePaymentAdapter** (`implemented by`): The adapter implements our interface.

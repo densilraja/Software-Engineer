@@ -17,7 +17,7 @@ Think of a database like a well-indexed bank register: fast to search, safe when
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Any client** → **orders** (`INSERT order for customer 7`): The FK requires customer 7 to exist.
 2. **orders** → **customer** (`lookup PK 7 → found`): Lookup PK 7 → found

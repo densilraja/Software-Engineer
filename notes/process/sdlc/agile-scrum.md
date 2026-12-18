@@ -8,7 +8,7 @@ Agile is a mindset (Agile Manifesto, 2001): deliver working software in small in
 
 ## Real-life analogy
 
-Think of SDLC like a railway timetable for building software—everyone knows what stage we are in and what comes next.
+Think of SDLC like a railway timetable for building software: everyone knows what stage we are in and what comes next.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of SDLC like a railway timetable for building software—everyone knows wh
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Product Owner** → **Product backlog** (`order by value`): The Product Owner keeps the backlog prioritised and refined.
 2. **Product backlog** → **Sprint planning** (`top items`): The team pulls what it can finish, guided by past velocity.

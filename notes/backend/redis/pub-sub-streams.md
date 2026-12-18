@@ -17,7 +17,7 @@ Think of it like the order clip rail at a busy restaurant kitchen. Waiters clip 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Order service** → **Channel** (`PUBLISH order.created`): Delivered only to currently connected subscribers.
 2. **Channel** → **Subscriber A** (`delivered`): Delivered
@@ -39,6 +39,19 @@ XTRIM orders MAXLEN ~ 100000
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Pub/Sub
+
+```bash
+SUBSCRIBE price-updates           # client A
+PSUBSCRIBE order.*                # pattern subscribe
+PUBLISH price-updates '{"sku":9,"price":28}'   # returns number of receivers
+```
+- No storage: offline subscribers miss messages.
+- No acks, no replay. A slow subscriber's buffer grows until Redis disconnects it.
+- Good for: cache invalidation broadcasts, live notifications, WebSocket fan-out across app instances.
 
 ## Real project use
 

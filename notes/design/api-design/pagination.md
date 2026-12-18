@@ -17,7 +17,7 @@ Offset pagination is saying 'skip the first 200 people in line, then give me 10.
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **API** (`GET ?after=100&limit=20`): Client passes opaque cursor from previous page.
 2. **API** → **DB Index** (`index seek < 100`): B+ tree jumps directly to 100 and reads 21 rows (to compute hasNext).
@@ -32,7 +32,7 @@ Follow along with the animation above—each numbered step matches one move in t
 }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 

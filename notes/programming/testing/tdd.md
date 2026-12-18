@@ -17,7 +17,7 @@ TDD is like writing the exam question before writing the textbook chapter. First
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **1. Red** (`assert fails`): Write one failing test and watch it fail for the expected reason.
 2. **1. Red** → **2. Green** (`implement`): Write the smallest code needed to pass.
@@ -41,7 +41,7 @@ Before merging a PR that touches **checkout discounts or UPI refunds**, these au
 
 ## Common mistakes
 
-- Avoid writing all tests up front before implementing anything — TDD works best in tiny 2–5 minute increments.
+- Avoid writing all tests up front before implementing anything: TDD works best in tiny 2–5 minute increments.
 - Don't skip the Refactor step, or 'simplest code' turns into technical debt.
 - Skipping the basics of **Test-Driven Development (TDD)** and jumping straight into advanced tuning before measuring.
 
@@ -64,5 +64,5 @@ Before merging a PR that touches checkout discounts or UPI refunds, these automa
 - **What it is:** Write a failing test first, write the smallest amount of code to make it pass, then refactor cleanly.
 - Red (failing test) → Green (minimal pass) → Refactor (clean up).
 - Works best for domain logic, parsers, rules and algorithms; less rigid for exploratory UI spikes.
-- Avoid writing all tests up front before implementing anything — TDD works best in tiny 2–5 minute increments.
+- Avoid writing all tests up front before implementing anything: TDD works best in tiny 2–5 minute increments.
 - Don't skip the Refactor step, or 'simplest code' turns into technical debt.

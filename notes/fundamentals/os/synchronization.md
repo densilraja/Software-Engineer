@@ -17,7 +17,7 @@ Think of a lock like the latch on a train washroom door. Only one person enters 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Thread 1** → **counter** (`load 5`): Thread 1 reads the value into a register.
 2. **Thread 2** → **counter** (`load 5`): Thread 2 is scheduled before Thread 1 stores.
@@ -36,6 +36,16 @@ T1: store 6       T2: store 6     → expected 7, got 6
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Synchronization.
+
+## Hands-on: more code and commands
+
+### Producer–consumer with semaphores
+
+```text
+empty = N, full = 0, mutex = 1
+producer: wait(empty); wait(mutex); put(item); signal(mutex); signal(full)
+consumer: wait(full);  wait(mutex); take();    signal(mutex); signal(empty)
+```
 
 ## Real project use
 

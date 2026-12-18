@@ -17,7 +17,7 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Your build** → **~/.m2/repository** (`guava 33 cached?`): Local cache first.
 2. **Your build** → **Nexus / GitHub Packages** (`miss → ask mirror`): Settings.xml mirrors all requests to the company repo.
@@ -37,7 +37,41 @@ Follow along with the animation above—each numbered step matches one move in t
 </distributionManagement>
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Publishing to GitHub Packages
+
+```bash
+./mvnw deploy            # uses <server id="github"> credentials from settings.xml
+```
+GitHub Actions:
+```yaml
+- uses: actions/setup-java@v4
+  with: { distribution: temurin, java-version: 21, server-id: github }
+- run: ./mvnw -B deploy
+  env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+```
+
+### Releasing
+
+```bash
+./mvnw versions:set -DnewVersion=1.5.0 && ./mvnw versions:commit
+./mvnw -B clean deploy
+git tag v1.5.0 && git push origin v1.5.0
+./mvnw versions:set -DnewVersion=1.6.0-SNAPSHOT && ./mvnw versions:commit
+```
+(or `maven-release-plugin`: `release:prepare release:perform`). Maven Central requires signed artifacts with sources and javadoc.
+
+### Housekeeping
+
+```bash
+du -sh ~/.m2/repository
+./mvnw dependency:purge-local-repository   # re-download this project's deps
+rm -rf ~/.m2/repository/com/acme           # nuke a corrupt cache entry
+```
+CI: cache `~/.m2/repository` keyed by a hash of `pom.xml` files.
 
 ## Real project use
 
@@ -75,7 +109,7 @@ Maven fetches artifacts from repositories: first your local cache (~/. m2/reposi
 
 | | `1.5.0-SNAPSHOT` | `1.5.0` |
 |---|---|---|
-| Mutable | Yes — each deploy adds a timestamped build | No — immutable |
+| Mutable | Yes, each deploy adds a timestamped build | No, immutable |
 | Re-checked | Daily by default (or `-U`) | Never |
 | Used for | Ongoing development, integration | Production |
 

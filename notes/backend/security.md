@@ -17,7 +17,7 @@ Application security is like locking your house: a main gate guard (WAF), a lock
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **TLS / WAF** (`HTTPS + Bearer`): TLS encrypts the payload and headers in transit; WAF blocks obvious probes.
 2. **TLS / WAF** → **Auth Filter** (`verify token`): SecurityFilterChain verifies the JWT signature, expiry and required role.
@@ -39,7 +39,7 @@ On **every production login, checkout, and admin endpoint**, this protects custo
 
 ## Common mistakes
 
-- Never roll your own cryptography, JWT parser, or password hashing algorithm — always rely on battle-tested libraries.
+- Never roll your own cryptography, JWT parser, or password hashing algorithm: always rely on battle-tested libraries.
 - Hash passwords with BCrypt/Argon2 (never MD5/SHA-256).
 - Skipping the basics of **Security** and jumping straight into advanced tuning before measuring.
 
@@ -63,7 +63,7 @@ Security is defense in depth: prove who the caller is (AuthN), check what they c
 - 401 Unauthorized = not authenticated; 403 Forbidden = authenticated but lacks permission.
 - Hash passwords with BCrypt/Argon2 (never MD5/SHA-256).
 - Use short-lived access tokens + rotated refresh tokens; keep secrets out of Git.
-- Never roll your own cryptography, JWT parser, or password hashing algorithm — always rely on battle-tested libraries.
+- Never roll your own cryptography, JWT parser, or password hashing algorithm: always rely on battle-tested libraries.
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

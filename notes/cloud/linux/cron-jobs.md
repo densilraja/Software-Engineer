@@ -8,7 +8,7 @@ Cron runs commands on a recurring schedule defined by five fields: minute, hour,
 
 ## Real-life analogy
 
-Cron is the alarm clock on your phone set to 'ring every weekday at 7:00 AM'—except instead of waking you up, it runs a backup script.
+Cron is the alarm clock on your phone set to 'ring every weekday at 7:00 AM', except instead of waking you up, it runs a backup script.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Cron is the alarm clock on your phone set to 'ring every weekday at 7:00 AM'—e
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **crond** → **flock** (`30 2 * * *`): Crond triggers at 02:30.
 2. **flock** → **backup.sh** (`lock acquired`): Ensures previous run finished.
@@ -52,7 +52,7 @@ Wrap the command with flock -n /tmp/job.lock /opt/job.sh so a second instance ex
 </details>
 
 <details><summary>Explain Cron Jobs & Scheduling in simple words.</summary>
-Cron runs commands on a recurring schedule defined by five fields: minute, hour, day-of-month, month, day-of-week. Think of it like this: Cron is the alarm clock on your phone set to 'ring every weekday at 7:00 AM'—except instead of waking you up, it runs a backup script.
+Cron runs commands on a recurring schedule defined by five fields: minute, hour, day-of-month, month, day-of-week. Think of it like this: Cron is the alarm clock on your phone set to 'ring every weekday at 7:00 AM', except instead of waking you up, it runs a backup script.
 </details>
 
 <details><summary>When would you use Cron Jobs & Scheduling in a real backend project?</summary>
@@ -64,5 +64,5 @@ When you SSH into an EC2 server or inspect a Docker container to debug a failing
 - **What it is:** Cron runs commands on a recurring schedule defined by five fields: minute, hour, day-of-month, month, day-of-week.
 - m h dom mon dow (e.g. `0 9 * * 1-5` = weekdays at 9 AM).
 - Use absolute paths, log `>> file 2>&1`, and guard with `flock`.
-- Cron runs with a tiny default PATH (no /usr/local/bin) — always use full paths to binaries and scripts, and redirect stdout/stderr to a log file.
+- Cron runs with a tiny default PATH (no /usr/local/bin): always use full paths to binaries and scripts, and redirect stdout/stderr to a log file.
 - **Watch out:** Skipping the basics of Cron Jobs & Scheduling and jumping straight into advanced tuning before measuring.

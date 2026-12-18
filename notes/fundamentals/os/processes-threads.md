@@ -8,7 +8,7 @@ A process is a running program with its own address space and resources.
 
 ## Real-life analogy
 
-A process is a separate flat with its own kitchen and fridge (memory). Threads are roommates inside the same flat—they share the fridge, which makes talking fast, but they must not fight over the milk.
+A process is a separate flat with its own kitchen and fridge (memory). Threads are roommates inside the same flat: they share the fridge, which makes talking fast, but they must not fight over the milk.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ A process is a separate flat with its own kitchen and fridge (memory). Threads a
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **bash (PID 100)** → **Kernel** (`fork()`): The shell asks the kernel to duplicate it.
 2. **Kernel** → **child (PID 101)** (`new PCB, copy-on-write pages`): The child shares pages until either writes; fork returns 0 in the child.
@@ -38,6 +38,29 @@ if (pid == 0) {
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Processes & Threads.
+
+## Hands-on: more code and commands
+
+### Process memory layout
+
+```text
+high  ┌──────────────┐
+      │ stack ↓      │  local variables, call frames (one per thread)
+      │              │
+      │ heap ↑       │  malloc / new
+      │ BSS, data    │  globals
+low   │ text (code)  │
+      └──────────────┘
+```
+
+### Process states
+
+```text
+new → ready ⇄ running → terminated
+         ↑       ↓
+         └─ waiting (blocked on I/O)
+```
+The kernel tracks each process in a **PCB** (Process Control Block): PID, state, registers, PC, memory info, open files, scheduling priority.
 
 ## Real project use
 

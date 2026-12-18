@@ -17,7 +17,7 @@ Think of LLD like drawing a neat room plan before buying furniture, so you can s
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **BasicPrinter** → **interface Machine** (`implements Machine`): A simple printer must implement scan() and fax().
 2. **BasicPrinter** (`scan() → UnsupportedOperation`): Fake methods that throw at runtime.
@@ -43,6 +43,24 @@ class BasicPrinter implements Machine {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Segregated
+
+```java
+interface Printer { void print(Document d); }
+interface Scanner { void scan(Document d); }
+interface Fax     { void fax(Document d); }
+
+class BasicPrinter implements Printer { ... }
+class OfficeMachine implements Printer, Scanner, Fax { ... }
+
+class PayslipService {
+  private final Printer printer;            // depends only on what it uses
+  PayslipService(Printer printer) { this.printer = printer; }
+}
+```
 
 ## Real project use
 

@@ -17,7 +17,7 @@ Think of rate limiting like a ticket counter giving out 100 tokens an hour so th
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **API client** → **API** (`GET /search`): GET /search
 2. **API** → **Headers** (`429 Too Many Requests`): Quota exhausted for this minute.
@@ -39,6 +39,38 @@ Content-Type: application/problem+json
 ```
 
 **Expected output:** HTTP/1.1 200 OK (with JSON body or expected status header)
+
+## Hands-on: more code and commands
+
+### Spring example
+
+```java
+@GetMapping("/api/search")
+ResponseEntity<?> search(@RequestHeader("X-Api-Key") String key, @RequestParam String q) {
+    ConsumptionProbe probe = buckets.resolve(key).tryConsumeAndReturnRemaining(1);
+    if (!probe.isConsumed()) {
+        long wait = TimeUnit.NANOSECONDS.toSeconds(probe.getNanosToWaitForRefill()) + 1;
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(wait)).build();
+    }
+    return ResponseEntity.ok().header("X-RateLimit-Remaining", String.valueOf(probe.getRemainingTokens()))
+            .body(service.search(q));
+}
+```
+
+### Client behaviour
+
+```java
+RetryConfig cfg = RetryConfig.custom()
+    .maxAttempts(5)
+    .intervalFunction(IntervalFunction.ofExponentialRandomBackoff(500, 2.0, 0.5))  // 0.5s, 1s, 2s… ±50%
+    .retryOnResult(r -> ((HttpResponse<?>) r).statusCode() == 429)
+    .build();
+```
+- Honour `Retry-After` when present.
+- **Jitter** spreads retries so clients don't all return at the same instant.
+- Cap retries; give up with a clear error.
+- Only retry **idempotent** requests (or use idempotency keys).
 
 ## Real project use
 

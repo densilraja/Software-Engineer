@@ -17,7 +17,7 @@ Think of the OS like a station master at a busy railway junction, keeping every 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Java app** → **libc / JVM** (`read(fd, buf, 4096)`): Application code calls the wrapper.
 2. **libc / JVM** → **Kernel entry** (`rax=0 (read); syscall`): The syscall instruction switches to ring 0 and jumps to the kernel entry point.
@@ -34,6 +34,18 @@ strace -e trace=network -p 1234  # live network syscalls of a process
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Path of a system call
+
+```text
+app: fd = open("/etc/hosts", O_RDONLY)
+ → libc wrapper puts syscall number (open = 2 / openat = 257 on x86-64) in rax, args in rdi, rsi, …
+ → `syscall` instruction → CPU switches to ring 0, jumps to kernel entry
+ → kernel looks up handler in syscall table → sys_openat() checks permissions, does work
+ → result in rax → `sysret` back to user mode → libc returns fd (or -1 and sets errno)
+```
 
 ## Real project use
 

@@ -70,7 +70,7 @@ FLOWS["security/sessions-vs-tokens"] = {
           "at": "api",
           "label": "verify signature",
           "kind": "ok",
-          "note": "Verified locally with public key — no Redis call."
+          "note": "Verified locally with public key, no Redis call."
         }
       ]
     }

@@ -8,7 +8,7 @@ Strategy defines a family of interchangeable algorithms behind one interface, so
 
 ## Real-life analogy
 
-Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+Think of a design pattern like a standard travel plug adapter: a proven, reusable shape so you don't reinvent a solution from scratch every time.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a design pattern like a standard travel plug adapter—a proven, reusab
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Customer** → **Checkout** (`Standard, 2 kg`): The context is configured with a strategy.
 2. **Checkout** → **ShippingStrategy** (`shipping.cost(parcel)`): Checkout only knows the interface.
@@ -38,6 +38,28 @@ Follow along with the animation above—each numbered step matches one move in t
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Example: shipping cost
+
+```java
+interface ShippingStrategy { Money cost(Parcel p); }
+
+class StandardShipping implements ShippingStrategy { public Money cost(Parcel p) { return Money.inr(40 + 10 * p.kg()); } }
+class ExpressShipping  implements ShippingStrategy { public Money cost(Parcel p) { return Money.inr(120 + 25 * p.kg()); } }
+class FreeOverThreshold implements ShippingStrategy {
+  public Money cost(Parcel p) { return p.value().gte(Money.inr(999)) ? Money.ZERO : Money.inr(49); }
+}
+
+class Checkout {
+  private ShippingStrategy shipping;
+  Checkout(ShippingStrategy shipping) { this.shipping = shipping; }
+  void setShipping(ShippingStrategy s) { this.shipping = s; }      // swap at runtime
+  Money total(Cart c) { return c.subtotal().plus(shipping.cost(c.parcel())); }
+}
+```
+With lambdas, simple strategies are just functions: `Function<Parcel, Money> standard = p -> ...`.
 
 ## Real project use
 

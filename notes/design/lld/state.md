@@ -8,7 +8,7 @@ State lets an object change its behaviour when its internal state changes, by de
 
 ## Real-life analogy
 
-Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM)—so a nap or power cut never wipes it out.
+Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM): so a nap or power cut never wipes it out.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like writing your shop's daily sales in a physical ledger (disk) ins
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Order (context)** → **Created** (`pay()`): Order delegates to its current state object.
 2. **Created** → **Paid** (`capture payment → Paid`): The state performs the action and returns the next state.
@@ -37,6 +37,40 @@ CANCELLED       CANCELLED
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for State.
+
+## Hands-on: more code and commands
+
+### Example: order lifecycle
+
+```java
+interface OrderState {
+  default OrderState pay(Order o)     { throw illegal("pay"); }
+  default OrderState ship(Order o)    { throw illegal("ship"); }
+  default OrderState deliver(Order o) { throw illegal("deliver"); }
+  default OrderState cancel(Order o)  { throw illegal("cancel"); }
+  private IllegalStateException illegal(String a) { return new IllegalStateException(a + " not allowed in " + getClass().getSimpleName()); }
+}
+
+class Created implements OrderState {
+  public OrderState pay(Order o)    { o.capturePayment(); return new Paid(); }
+  public OrderState cancel(Order o) { return new Cancelled(); }
+}
+class Paid implements OrderState {
+  public OrderState ship(Order o)   { o.createShipment(); return new Shipped(); }
+  public OrderState cancel(Order o) { o.refund(); return new Cancelled(); }
+}
+class Shipped implements OrderState { public OrderState deliver(Order o) { return new Delivered(); } }
+class Delivered implements OrderState {}
+class Cancelled implements OrderState {}
+
+class Order {
+  private OrderState state = new Created();
+  void pay()    { state = state.pay(this); }
+  void ship()   { state = state.ship(this); }
+  void cancel() { state = state.cancel(this); }
+}
+```
+Invalid transitions (ship a cancelled order) fail in one obvious place.
 
 ## Real project use
 
@@ -59,7 +93,7 @@ Store the state's identifier (enum/name) and map it back to the state class when
 </details>
 
 <details><summary>Explain State in simple words.</summary>
-State lets an object change its behaviour when its internal state changes, by delegating to a state object. Think of it like this: Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM)—so a nap or power…
+State lets an object change its behaviour when its internal state changes, by delegating to a state object. Think of it like this: Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM): so a nap or power…
 </details>
 
 ## Quick revision

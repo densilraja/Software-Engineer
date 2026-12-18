@@ -17,7 +17,7 @@ Think of Spring Boot as a smart restaurant manager who wires up the waiters, kit
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Kubelet** → **Actuator** (`GET /health/liveness`): Only checks that the app itself is alive.
 2. **Actuator** → **Kubelet** (`200 UP`): No restart needed.
@@ -37,7 +37,41 @@ management:
   metrics.tags.application: ${spring.application.name}
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Setup
+
+```xml
+<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
+<dependency><groupId>io.micrometer</groupId><artifactId>micrometer-registry-prometheus</artifactId></dependency>
+```
+
+### Custom metrics
+
+```java
+@Service
+class CheckoutService {
+  private final Counter orders; private final Timer paymentTimer;
+  CheckoutService(MeterRegistry reg) {
+    orders = Counter.builder("orders.placed").tag("channel", "web").register(reg);
+    paymentTimer = Timer.builder("payment.latency").publishPercentileHistogram().register(reg);
+  }
+  void checkout() { paymentTimer.record(() -> gateway.charge()); orders.increment(); }
+}
+```
+Or `@Observed(name = "checkout")` to get a timer **and** a trace span.
+
+### Custom health indicator
+
+```java
+@Component
+class PaymentHealth implements HealthIndicator {
+  public Health health() { return gateway.ping() ? Health.up().build() : Health.down().withDetail("gateway", "timeout").build(); }
+}
+```
+Be careful: put only **local** checks in liveness; external dependencies belong in readiness (or nowhere) to avoid restart storms.
 
 ## Real project use
 

@@ -17,7 +17,7 @@ Think of LLD like drawing a neat room plan before buying furniture, so you can s
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **New requirement** → **switch(customerType)** (`add case FESTIVAL`): The tested class is opened and edited.
 2. **switch(customerType)** → **Regression risk** (`redeploy + retest every branch`): A typo could break Premium or Employee discounts.
@@ -43,6 +43,30 @@ class DiscountCalculator {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Refactored with polymorphism
+
+```java
+interface DiscountPolicy {
+  boolean supports(Order o);
+  BigDecimal discount(Order o);
+}
+@Component class PremiumDiscount implements DiscountPolicy { ... }
+@Component class EmployeeDiscount implements DiscountPolicy { ... }
+@Component class FestivalDiscount implements DiscountPolicy { ... }   // NEW: just add a class
+
+@Service
+class DiscountCalculator {
+  private final List<DiscountPolicy> policies;          // Spring injects all implementations
+  DiscountCalculator(List<DiscountPolicy> policies) { this.policies = policies; }
+  BigDecimal discount(Order o) {
+    return policies.stream().filter(p -> p.supports(o))
+        .map(p -> p.discount(o)).max(Comparator.naturalOrder()).orElse(BigDecimal.ZERO);
+  }
+}
+```
 
 ## Real project use
 

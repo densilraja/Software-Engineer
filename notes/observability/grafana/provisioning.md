@@ -8,7 +8,7 @@ Click-built dashboards drift and get lost.
 
 ## Real-life analogy
 
-Think of Grafana like the live scoreboard at a cricket stadium—pulling live numbers from the scorers and showing them clearly on one screen.
+Think of Grafana like the live scoreboard at a cricket stadium: pulling live numbers from the scorers and showing them clearly on one screen.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of Grafana like the live scoreboard at a cricket stadium—pulling live nu
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Git repo** → **ConfigMap** (`Argo CD syncs ConfigMap`): In kube-prometheus-stack, dashboards can ship as ConfigMaps.
 2. **ConfigMap** → **Grafana prod** (`sidecar loads it`): A sidecar watches labelled ConfigMaps and provisions them.
@@ -39,7 +39,40 @@ providers:
     options: { path: /var/lib/grafana/dashboards, foldersFromFilesStructure: true }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### File provisioning
+
+```
+/etc/grafana/provisioning/
+  datasources/prometheus.yaml
+  dashboards/provider.yaml
+  alerting/rules.yaml
+/var/lib/grafana/dashboards/orders.json
+```
+In Kubernetes (kube-prometheus-stack), a ConfigMap labelled `grafana_dashboard: "1"` is picked up by a sidecar automatically.
+
+### Terraform
+
+```hcl
+provider "grafana" {
+  url  = "https://grafana.example.com"
+  auth = var.grafana_token
+}
+resource "grafana_folder" "services" { title = "Services" }
+
+resource "grafana_dashboard" "orders" {
+  folder      = grafana_folder.services.id
+  config_json = file("${path.module}/dashboards/orders.json")
+}
+
+resource "grafana_contact_point" "oncall" {
+  name = "orders-oncall"
+  slack { url = var.slack_webhook }
+}
+```
 
 ## Real project use
 
@@ -58,7 +91,7 @@ Version history, review, reproducibility across environments, recovery after los
 </details>
 
 <details><summary>Explain Provisioning & Dashboards as Code in simple words.</summary>
-Click-built dashboards drift and get lost. Think of it like this: Think of Grafana like the live scoreboard at a cricket stadium—pulling live numbers from the scorers and showing them clearly on one screen.
+Click-built dashboards drift and get lost. Think of it like this: Think of Grafana like the live scoreboard at a cricket stadium: pulling live numbers from the scorers and showing them clearly on one screen.
 </details>
 
 <details><summary>When would you use Provisioning & Dashboards as Code in a real backend project?</summary>

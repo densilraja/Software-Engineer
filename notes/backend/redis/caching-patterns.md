@@ -17,7 +17,7 @@ Think of it like keeping your favourite spice jar right next to the stove instea
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Product service** → **PostgreSQL** (`UPDATE price`): Write to the source of truth first.
 2. **Product service** → **Redis** (`DEL product:42`): Invalidate instead of updating: the next read reloads fresh data.

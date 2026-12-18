@@ -17,7 +17,7 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **App on EC2** → **Instance metadata** (`credentials?`): The SDK's default credential chain asks the instance metadata service.
 2. **Instance metadata** → **IAM role** (`instance profile`): The instance has an instance profile pointing to the role orders-app.
@@ -39,7 +39,75 @@ Follow along with the animation above—each numbered step matches one move in t
 }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Policies
+
+JSON documents attached to identities (identity-based) or resources (resource-based, e.g. S3 bucket policy, SQS queue policy).
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadInvoices",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:ListBucket"],
+      "Resource": ["arn:aws:s3:::acme-invoices", "arn:aws:s3:::acme-invoices/*"],
+      "Condition": { "Bool": { "aws:SecureTransport": "true" } }
+    }
+  ]
+}
+```
+Elements: **Effect** (Allow/Deny), **Action** (`service:Operation`), **Resource** (ARN), **Condition** (IP, tags, MFA, time, TLS), **Principal** (only in resource-based and trust policies).
+
+Types: AWS-managed (`ReadOnlyAccess`), customer-managed (reusable, versioned), inline (embedded in one identity).
+
+### Roles in practice
+
+```text
+EC2 instance profile → role "orders-app" → policy: read secrets, write to SQS
+                                          ↑
+               trust policy: "Principal": {"Service": "ec2.amazonaws.com"}
+```
+The app uses the AWS SDK's default credential chain, which fetches **short-lived credentials** from the instance metadata service (IMDSv2) and rotates them automatically. **No access keys in code or config files.**
+
+Same idea: Lambda execution role, ECS task role, EKS IRSA / Pod Identity, GitHub Actions via **OIDC** (`sts:AssumeRoleWithWebIdentity`), cross-account roles (`sts:AssumeRole`).
+
+### create a user, group, role and policy
+
+**Console steps**
+1. IAM → **User groups** → Create group `developers` → attach policy `ReadOnlyAccess`.
+2. IAM → **Users** → Create user `asha` → add to `developers` → enable console access → require MFA.
+3. IAM → **Policies** → Create policy → JSON → paste a least-privilege policy (below) → name `orders-s3-rw`.
+4. IAM → **Roles** → Create role → Trusted entity: *AWS service* → *EC2* → attach `orders-s3-rw` → name `orders-ec2-role`.
+5. Attach the role to an instance: EC2 → Instance → Actions → Security → **Modify IAM role**.
+
+**Least-privilege policy**
+
+**AWS CLI**
+```bash
+aws iam create-group --group-name developers
+aws iam attach-group-policy --group-name developers --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess
+aws iam create-user --user-name asha
+aws iam add-user-to-group --user-name asha --group-name developers
+
+aws iam create-policy --policy-name orders-s3-rw --policy-document file://orders-s3-rw.json
+
+cat > ec2-trust.json <<'JSON'
+{"Version":"2012-10-17","Statement":[{"Effect":"Allow",
+ "Principal":{"Service":"ec2.amazonaws.com"},"Action":"sts:AssumeRole"}]}
+JSON
+aws iam create-role --role-name orders-ec2-role --assume-role-policy-document file://ec2-trust.json
+aws iam attach-role-policy --role-name orders-ec2-role \
+  --policy-arn arn:aws:iam::123456789012:policy/orders-s3-rw
+aws iam create-instance-profile --instance-profile-name orders-ec2-role
+aws iam add-role-to-instance-profile --instance-profile-name orders-ec2-role --role-name orders-ec2-role
+
+aws iam simulate-principal-policy --policy-source-arn arn:aws:iam::123456789012:role/orders-ec2-role \
+  --action-names s3:DeleteObject --resource-arns arn:aws:s3:::acme-orders-invoices/x   # → implicitDeny
+```
 
 ## Real project use
 

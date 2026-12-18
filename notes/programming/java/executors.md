@@ -17,7 +17,7 @@ A thread pool is like a prepaid auto stand at a railway station. Instead of buil
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **submit(task)** → **core-1** (`task 1`): Fewer than corePoolSize threads are busy, so the task runs on a core thread.
 2. **submit(task)** → **core-2** (`task 2`): Second core thread takes task 2.
@@ -39,6 +39,64 @@ ThreadPoolExecutor exec = new ThreadPoolExecutor(
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### ExecutorService basics
+
+```java
+ExecutorService pool = Executors.newFixedThreadPool(4);
+
+pool.execute(() -> sendEmail(order));                 // fire-and-forget Runnable
+Future<Invoice> f = pool.submit(() -> buildInvoice(order));   // Callable with result
+Invoice inv = f.get(2, TimeUnit.SECONDS);             // blocks; throws on timeout/failure
+
+List<Future<Price>> all = pool.invokeAll(List.of(task1, task2, task3));
+
+pool.shutdown();                                      // stop accepting, finish queued work
+if (!pool.awaitTermination(30, TimeUnit.SECONDS)) pool.shutdownNow();
+```
+Or with try-with-resources (Java 19+): `try (var exec = Executors.newFixedThreadPool(4)) { … }` closes and waits.
+
+### Future vs CompletableFuture
+
+`Future.get()` blocks and you can't chain. `CompletableFuture` is a composable promise:
+```java
+CompletableFuture<User>    user    = CompletableFuture.supplyAsync(() -> userClient.get(id), io);
+CompletableFuture<List<Order>> orders = CompletableFuture.supplyAsync(() -> orderClient.forUser(id), io);
+
+CompletableFuture<Dashboard> dash = user
+    .thenCombine(orders, Dashboard::new)                 // run both in parallel, combine
+    .thenApply(d -> d.withRecommendations(recs.top(d)))  // transform
+    .orTimeout(2, TimeUnit.SECONDS)                      // Java 9
+    .exceptionally(ex -> Dashboard.fallback(id));        // recover
+
+Dashboard result = dash.join();
+```
+| Method | Does |
+|---|---|
+| `supplyAsync` / `runAsync` | Start async work (pass your own executor for I/O!) |
+| `thenApply` | Transform the result (like `map`) |
+| `thenCompose` | Chain another async call (like `flatMap`) |
+| `thenCombine` | Combine two independent futures |
+| `allOf` / `anyOf` | Wait for all / first |
+| `thenAccept` / `thenRun` | Consume / side effect |
+| `exceptionally` / `handle` / `whenComplete` | Error handling |
+| `orTimeout` / `completeOnTimeout` | Timeouts |
+
+Without an executor argument, async methods use the **common ForkJoinPool**, which is small (cores − 1) and shared: don't block it with I/O.
+
+### Spring
+
+```java
+@EnableAsync
+@Configuration class AsyncConfig {
+    @Bean Executor taskExecutor() { /* ThreadPoolTaskExecutor with bounded queue */ }
+}
+@Async public CompletableFuture<Report> build() { … }
+@Scheduled(fixedRate = 60_000) void cleanup() { … }
+```
+Spring Boot 3.2+: `spring.threads.virtual.enabled=true` runs request handling and `@Async` on virtual threads.
 
 ## Real project use
 

@@ -17,7 +17,7 @@ Think of `this` as pointing at yourself ('my phone') and `super` as pointing at 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Caller** → **Manager part** (`Manager(name, 4)`): The Manager constructor starts…
 2. **Manager part** → **Employee part** (`super(name)`): …and its first statement initialises the Employee part of the SAME object.
@@ -41,6 +41,63 @@ class B extends A {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Uses of `this`
+
+```java
+public class Product {
+    private String name;
+    private double price;
+
+    // 1. Disambiguate a field from a parameter with the same name
+    public Product(String name, double price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    // 2. Call another constructor of the same class (must be the first statement)
+    public Product(String name) { this(name, 0.0); }
+
+    // 3. Return the current object (fluent / builder style)
+    public Product withPrice(double price) { this.price = price; return this; }
+
+    // 4. Pass the current object to another method
+    public void register(Catalog catalog) { catalog.add(this); }
+}
+```
+Other uses: `Outer.this.field` inside an inner class to reach the enclosing instance.
+
+`this` is not available in **static** methods/blocks: there is no current object.
+
+### Uses of `super`
+
+```java
+class Employee {
+    protected String name;
+    Employee(String name) { this.name = name; }
+    double bonus() { return 1000; }
+}
+
+class Manager extends Employee {
+    private final int teamSize;
+
+    Manager(String name, int teamSize) {
+        super(name);                   // 1. call the parent constructor (first statement)
+        this.teamSize = teamSize;
+    }
+
+    @Override
+    double bonus() {
+        return super.bonus() + teamSize * 500;   // 2. call the parent's version of an overridden method
+    }
+
+    void print() {
+        System.out.println(super.name);          // 3. access a parent field (useful if hidden)
+    }
+}
+```
 
 ## Real project use
 

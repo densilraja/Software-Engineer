@@ -8,7 +8,7 @@ Run Grafana, install plugins, automate dashboards and data sources with the HTTP
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Script / CI** → **Grafana API** (`Authorization: Bearer glsa_…`): Service-account token, never an admin password.
 2. **Grafana API** → **Data source** (`POST /api/datasources`): Create Prometheus data source.
@@ -55,7 +55,7 @@ From the CI pipeline, POST to /api/annotations with tags (e.g. deploy, service n
 </details>
 
 <details><summary>Explain Grafana Commands & API Cheat Sheet in simple words.</summary>
-Run Grafana, install plugins, automate dashboards and data sources with the HTTP API, and query Loki from the terminal. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+Run Grafana, install plugins, automate dashboards and data sources with the HTTP API, and query Loki from the terminal. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 <details><summary>When would you use Grafana Commands & API Cheat Sheet in a real backend project?</summary>
@@ -67,7 +67,7 @@ Every on-call engineer's war room keeps Grafana open to watch live checkout heal
 - **What it is:** Run Grafana, install plugins, automate dashboards and data sources with the HTTP API, and query Loki from the terminal.
 - **Watch out:** Skipping the basics of Grafana Commands & API Cheat Sheet and jumping straight into advanced tuning before…
 - **In the animation:** starts with `Authorization: Bearer glsa_…` and finishes at `POST /api/annotations`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **Grafana Commands & API Cheat Sheet** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

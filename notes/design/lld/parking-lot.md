@@ -17,7 +17,7 @@ Think of LLD like drawing a neat room plan before buying furniture, so you can s
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Car KA-01-1234** → **EntryGate** (`arrives`): The vehicle type determines which spot types fit.
 2. **EntryGate** → **ParkingLot** (`park(car)`): The gate asks the lot to park the vehicle.
@@ -41,6 +41,42 @@ Payment { ticket, amount, method, status }
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Case Study: Parking Lot.
+
+## Hands-on: more code and commands
+
+### 3. Key code
+
+```java
+enum SpotType { BIKE, CAR, LARGE }
+
+interface SpotAllocationStrategy { Optional<Spot> find(List<Floor> floors, VehicleType t); }
+
+class ParkingLot {
+  private final List<Floor> floors;
+  private final SpotAllocationStrategy allocator;
+  private final PricingStrategy pricing;
+
+  public synchronized Ticket park(Vehicle v) {               // or per-floor locks / CAS on spot
+    Spot spot = allocator.find(floors, v.type()).orElseThrow(LotFullException::new);
+    spot.assign(v);
+    return Ticket.issue(v, spot, Instant.now());
+  }
+  public Receipt exit(Ticket t, PaymentMethod method) {
+    Money due = pricing.price(t, Instant.now());
+    method.pay(due);                                         // strategy for UPI/card/cash
+    t.spot().release();
+    return t.close(due);
+  }
+}
+
+class HourlyPricing implements PricingStrategy {
+  private final Map<VehicleType, Money> perHour = Map.of(BIKE, inr(20), CAR, inr(50), LARGE, inr(100));
+  public Money price(Ticket t, Instant exit) {
+    long hours = Math.max(1, (long) Math.ceil(Duration.between(t.entryTime(), exit).toMinutes() / 60.0));
+    return perHour.get(t.vehicle().type()).times(hours);
+  }
+}
+```
 
 ## Real project use
 

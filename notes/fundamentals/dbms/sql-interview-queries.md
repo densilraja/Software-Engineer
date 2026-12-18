@@ -8,7 +8,7 @@ The queries interviewers ask again and again, each with a working answer, and th
 
 ## Real-life analogy
 
-Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and answer in seconds.
+Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and answer in seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **employee** → **RANK() OVER** (`rank salaries inside each dept`): Window functions keep every row and add a rank.
 2. **RANK() OVER** → **Outer WHERE r = 1** (`wrap in subquery`): You can't filter a window function in the same WHERE, so wrap it.
@@ -40,6 +40,65 @@ INSERT INTO employee VALUES
 ```
 
 **Expected output:** Returns matching rows (or prints `CREATE TABLE` / `INSERT 0 1`).
+
+## Hands-on: more code and commands
+
+### Practice setup (PostgreSQL in Docker)
+
+```bash
+docker run -d --name pg -e POSTGRES_PASSWORD=dev -p 5432:5432 postgres:16
+docker exec -it pg psql -U postgres
+```
+
+### Tricky ones
+
+```sql
+-- 20. Missing ids in a sequence (gaps)
+SELECT s.i AS missing_id
+FROM generate_series((SELECT MIN(id) FROM orders), (SELECT MAX(id) FROM orders)) s(i)
+LEFT JOIN orders o ON o.id = s.i WHERE o.id IS NULL;
+
+-- 21. Pivot: count by status as columns
+SELECT customer_id,
+       COUNT(*) FILTER (WHERE status = 'PAID')      AS paid,
+       COUNT(*) FILTER (WHERE status = 'CANCELLED') AS cancelled
+FROM orders GROUP BY customer_id;
+-- portable: SUM(CASE WHEN status = 'PAID' THEN 1 ELSE 0 END)
+
+-- 22. Employee hierarchy (recursive CTE)
+WITH RECURSIVE tree AS (
+  SELECT id, name, manager_id, 0 AS depth FROM employee WHERE manager_id IS NULL
+  UNION ALL
+  SELECT e.id, e.name, e.manager_id, t.depth + 1 FROM employee e JOIN tree t ON e.manager_id = t.id)
+SELECT repeat('  ', depth) || name AS org_chart FROM tree;
+
+-- 23. Swap two values in a column (M ↔ F) in one UPDATE
+UPDATE person SET gender = CASE gender WHEN 'M' THEN 'F' WHEN 'F' THEN 'M' END;
+
+-- 24. Odd / even rows
+SELECT * FROM employee WHERE id % 2 = 1;
+
+-- 25. Employees hired in the last 90 days
+SELECT * FROM employee WHERE hired_on >= CURRENT_DATE - INTERVAL '90 days';
+
+-- 26. Median salary
+SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary) FROM employee;
+
+-- 27. Copy a table structure (no data) / with data
+CREATE TABLE employee_backup AS SELECT * FROM employee WITH NO DATA;
+CREATE TABLE employee_copy   AS SELECT * FROM employee;
+
+-- 28. Cumulative % of total salary by department
+SELECT dept_id, SUM(salary) s, ROUND(100.0 * SUM(salary) / SUM(SUM(salary)) OVER (), 1) AS pct
+FROM employee GROUP BY dept_id;
+
+-- 29. Find rows present in A but not in B
+SELECT email FROM customer_a EXCEPT SELECT email FROM customer_b;     -- MySQL 8.0.31+: EXCEPT too
+
+-- 30. UNION vs UNION ALL
+SELECT city FROM customer UNION SELECT city FROM supplier;       -- removes duplicates (sort/hash)
+SELECT city FROM customer UNION ALL SELECT city FROM supplier;   -- keeps all, faster
+```
 
 ## Real project use
 
@@ -70,7 +129,7 @@ The queries interviewers ask again and again, each with a working answer, and th
 - **What it is:** The queries interviewers ask again and again, each with a working answer, and the psql / mysql commands you need to practise them.
 - **Watch out:** Skipping the basics of SQL Interview Queries & Client Commands and jumping straight into advanced tuning before…
 - **In the animation:** starts with `rank salaries inside each dept` and finishes at `duplicates removed`.
-- **Remember the analogy:** Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every…
+- **Remember the analogy:** Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every…
 - Practice **SQL Interview Queries & Client Commands** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

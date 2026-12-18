@@ -120,7 +120,7 @@ FLOWS["terraform/environments"] = {
           "to": "sprod",
           "label": "apply dev-sized changes to prod",
           "kind": "err",
-          "note": "Easy to hit the wrong environment — why long-lived envs often use separate directories and accounts."
+          "note": "Easy to hit the wrong environment, why long-lived envs often use separate directories and accounts."
         }
       ]
     }

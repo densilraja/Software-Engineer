@@ -8,7 +8,7 @@ Write safe, readable automation scripts with strict mode, quoted variables, cond
 
 ## Real-life analogy
 
-Think of the Linux shell like a chef's sharp knife—a few short moves get work done faster than clicking through ten menus.
+Think of the Linux shell like a chef's sharp knife: a few short moves get work done faster than clicking through ten menus.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of the Linux shell like a chef's sharp knife—a few short moves get work 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **script.sh** → **for loop** (`start`): Strict mode armed before iterating.
 2. **for loop** → **check_url()** (`call with "$u"`): Quoted variable prevents word splitting.
@@ -61,7 +61,7 @@ When you **SSH into an EC2 server or inspect a Docker container** to debug a fai
 </details>
 
 <details><summary>Explain Bash Scripting Basics in simple words.</summary>
-Write safe, readable automation scripts with strict mode, quoted variables, conditionals, loops and functions. Think of it like this: Think of the Linux shell like a chef's sharp knife—a few short moves get work done faster than clicking through ten menus.
+Write safe, readable automation scripts with strict mode, quoted variables, conditionals, loops and functions. Think of it like this: Think of the Linux shell like a chef's sharp knife, a few short moves get work done faster than clicking through ten menus.
 </details>
 
 <details><summary>When would you use Bash Scripting Basics in a real backend project?</summary>
@@ -73,5 +73,5 @@ When you SSH into an EC2 server or inspect a Docker container to debug a failing
 - **What it is:** Write safe, readable automation scripts with strict mode, quoted variables, conditionals, loops and functions.
 - Shebang: #!/usr/bin/env bash · Strict mode: set -euo pipefail · Quote: "$var".
 - Check scripts with `shellcheck script.sh`.
-- Always start production bash scripts with `set -euo pipefail` — otherwise a failing command or typo in a variable name silently continues!
+- Always start production bash scripts with `set -euo pipefail` - otherwise a failing command or typo in a variable name silently continues!
 - **Watch out:** Skipping the basics of Bash Scripting Basics and jumping straight into advanced tuning before measuring.

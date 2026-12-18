@@ -102,7 +102,7 @@ FLOWS["ansible/variables-facts"] = {
           "to": "final",
           "label": "7000 wins",
           "kind": "warn",
-          "note": "Extra vars always win — handy for one-off overrides in CI."
+          "note": "Extra vars always win, handy for one-off overrides in CI."
         }
       ]
     },

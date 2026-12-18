@@ -8,7 +8,7 @@ A practical interview & architecture checklist to pick between PostgreSQL, Redis
 
 ## Real-life analogy
 
-Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and answer in seconds.
+Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and answer in seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **New Service** → **Need ACID?** (`check patterns`): Check read/write ratio, consistency, joins and growth.
 2. **Need ACID?** → **PostgreSQL** (`Yes (90%)`): PostgreSQL covers most applications cleanly.
@@ -47,7 +47,7 @@ In a **modern e-commerce or chat app**, this helps store product catalogs, user 
 ## Interview corner
 
 <details><summary>Would you use MongoDB or PostgreSQL for a banking ledger?</summary>
-PostgreSQL — strict schema, foreign keys, CHECK constraints, and battle-tested multi-row ACID isolation are essential for double-entry accounting.
+PostgreSQL: strict schema, foreign keys, CHECK constraints, and battle-tested multi-row ACID isolation are essential for double-entry accounting.
 </details>
 
 <details><summary>Explain Choosing the Right Database in simple words.</summary>
@@ -62,6 +62,6 @@ In a modern e-commerce or chat app, this helps store product catalogs, user sess
 
 - **What it is:** A practical interview & architecture checklist to pick between PostgreSQL, Redis, MongoDB, Cassandra, Elasticsearch and Neo4j without over-engineering.
 - Default to PostgreSQL; add Redis for speed; add specialized NoSQL only for proven bottlenecks.
-- Every extra database you add brings its own backups, upgrades, monitoring, failover and on-call burden — keep the stack as small as possible.
+- Every extra database you add brings its own backups, upgrades, monitoring, failover and on-call burden: keep the stack as small as possible.
 - **Watch out:** Skipping the basics of Choosing the Right Database and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `check patterns` and finishes at `Massive scale`.

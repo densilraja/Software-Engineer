@@ -17,7 +17,7 @@ A `HashMap` is like a hostel letterbox with 16 numbered slots. A quick math tric
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **put(key, value)** → **hash()** (`"pen".hashCode()`): Get the key's hashCode and spread its high bits into the low bits.
 2. **hash()** → **index** (`hash & 15`): With 16 buckets, index = hash & 15.
@@ -37,6 +37,27 @@ stock.get("pen");        // 12
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Structure (Java 8+)
+
+```text
+table: Node<K,V>[]   (length is always a power of 2, default 16)
+ [0]  → null
+ [1]  → Node(hash, key, value, next) → Node → …     linked list
+ [2]  → null
+ [5]  → TreeNode … (red-black tree when a bucket gets crowded)
+ …
+```
+Each `Node` holds `hash`, `key`, `value`, `next`.
+
+### Capacity tuning
+
+```java
+new HashMap<>(expected / 0.75f + 1);       // avoid repeated resizing
+HashMap.newHashMap(1000);                   // Java 19+: sized for 1000 entries
+```
 
 ## Real project use
 

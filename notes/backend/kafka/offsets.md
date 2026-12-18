@@ -17,7 +17,7 @@ Think of it like a newspaper subscription. The publisher prints edition #42 once
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **__consumer_offsets** → **Consumer** (`start at committed 4`): Committed offset = next record to read.
 2. **orders-0** → **Consumer** (`poll → records 4..7`): Poll → records 4..7
@@ -38,6 +38,26 @@ while (true) {
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
 
+## Hands-on: more code and commands
+
+### Positions
+
+```
+partition 0:  0 1 2 3 4 5 6 7 8 9
+                      ^committed=4    ^log-end=10
+lag = log-end-offset − committed-offset = 6
+```
+The committed offset is the **next** record to read.
+
+### Replay
+
+```bash
+kafka-consumer-groups.sh --bootstrap-server localhost:9092 --group billing \
+  --topic orders --reset-offsets --to-datetime 2026-12-17T00:00:00.000 --execute
+kafka-consumer-groups.sh --describe --group billing --bootstrap-server localhost:9092   # lag per partition
+```
+Reset only while the group is stopped.
+
 ## Real project use
 
 When a user places an order on **Swiggy**, the Order service drops an event into Kafka so Billing, Kitchen, and Notification services each react independently.
@@ -55,7 +75,7 @@ Disable auto-commit, process records, then commit; make processing idempotent to
 </details>
 
 <details><summary>What is consumer lag?</summary>
-The difference between the partition's latest offset and the group's committed offset — how far behind the consumers are.
+The difference between the partition's latest offset and the group's committed offset: how far behind the consumers are.
 </details>
 
 <details><summary>Explain Offsets & Commits in simple words.</summary>

@@ -17,7 +17,7 @@ A Docker container is a standard shipping container. Whether it travels on a shi
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **docker CLI** → **dockerd** (`docker build -t api:1.0 .`): The CLI sends the build context (minus .dockerignore) to the daemon over a REST API.
 2. **Dockerfile** → **dockerd** (`FROM eclipse-temurin:21-jre`): Each instruction (FROM, COPY, RUN) creates a layer.
@@ -43,6 +43,71 @@ docker system prune -a          # clean unused images/containers (careful)
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### 3. Images and layers
+
+- Each `Dockerfile` instruction that changes the filesystem creates a **read-only layer**, cached by content.
+- Layers are shared between images and only pulled/pushed when missing.
+- Order instructions from **least to most frequently changing** to maximise cache hits.
+
+#### Production Dockerfile for Spring Boot (multi-stage)
+```dockerfile
+# ---- build stage ----
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /src
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+RUN ./mvnw -q dependency:go-offline        # cached unless pom.xml changes
+COPY src src
+RUN ./mvnw -q package -DskipTests
+
+# ---- runtime stage ----
+FROM eclipse-temurin:21-jre-alpine
+RUN addgroup -S app && adduser -S app -G app
+USER app                                    # never run as root
+WORKDIR /app
+COPY --from=build /src/target/*.jar app.jar
+EXPOSE 8080
+HEALTHCHECK CMD wget -qO- http://localhost:8080/actuator/health || exit 1
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
+```
+| Instruction | Notes |
+|---|---|
+| `FROM` | Base image; pin versions, prefer slim/alpine/distroless |
+| `COPY` vs `ADD` | Use `COPY`; `ADD` also extracts tars and fetches URLs |
+| `RUN` | Executes at build time; chain and clean up in one layer |
+| `CMD` vs `ENTRYPOINT` | ENTRYPOINT = the executable; CMD = default args (overridable) |
+| `ENV` / `ARG` | ENV persists at runtime; ARG only at build time (don't pass secrets via ARG) |
+| `EXPOSE` | Documentation only; publishing is `-p` |
+| `.dockerignore` | Keep `target/`, `.git`, `node_modules`, secrets out of the build context |
+
+### 7. Docker Compose
+
+```yaml
+services:
+  api:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/shop
+      SPRING_DATA_REDIS_HOST: cache
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: postgres:16
+    environment: { POSTGRES_DB: shop, POSTGRES_PASSWORD: example }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+  cache:
+    image: redis:7
+volumes:
+  pgdata:
+```
+`docker compose up -d`, `docker compose logs -f api`, `docker compose down -v`.
 
 ## Real project use
 

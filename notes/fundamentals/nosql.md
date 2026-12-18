@@ -8,7 +8,7 @@ NoSQL databases relax rigid relational schemas and multi-table joins in exchange
 
 ## Real-life analogy
 
-SQL is like a neat Excel sheet where every row has the same columns. NoSQL is like a shelf of labelled folders, sticky notes, and index cards—each picked for a specific job.
+SQL is like a neat Excel sheet where every row has the same columns. NoSQL is like a shelf of labelled folders, sticky notes, and index cards: each picked for a specific job.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ SQL is like a neat Excel sheet where every row has the same columns. NoSQL is li
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **App Services** → **Postgres** (`ACID checkout`): Financial transactions live in PostgreSQL.
 2. **App Services** → **MongoDB** (`flexible catalog`): Products with varying attributes live in MongoDB.
@@ -39,7 +39,7 @@ In a **modern e-commerce or chat app**, this helps store product catalogs, user 
 
 ## Common mistakes
 
-- NoSQL does NOT mean 'no schema' — it means 'schema on read'. Without disciplined app-level contracts, documents turn into an unmaintainable mess.
+- NoSQL does NOT mean 'no schema': it means 'schema on read'. Without disciplined app-level contracts, documents turn into an unmaintainable mess.
 - Skipping the basics of **NoSQL** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **NoSQL** locally.
 
@@ -63,7 +63,7 @@ In a modern e-commerce or chat app, this helps store product catalogs, user sess
 - 4 families: Key-Value, Document, Wide-Column, Graph.
 - Model around your queries (access patterns), not 3NF normalization.
 - Default to SQL unless you have a clear reason to pick NoSQL.
-- NoSQL does NOT mean 'no schema' — it means 'schema on read'. Without disciplined app-level contracts, documents turn into an unmaintainable mess.
+- NoSQL does NOT mean 'no schema': it means 'schema on read'. Without disciplined app-level contracts, documents turn into an unmaintainable mess.
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

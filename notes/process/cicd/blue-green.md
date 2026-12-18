@@ -17,7 +17,7 @@ Think of it like opening a brand-new flyover next to the old road. First you sen
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Users** → **Router / ALB** (`requests`): Blue serves everyone.
 2. **Router / ALB** → **Blue env** (`100%`): Green is idle.
@@ -38,7 +38,19 @@ spec:
   ports: [ { port: 80, targetPort: 8080 } ]
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Flow
+
+```text
+1. Blue serves 100% (v1). Green is idle or has the previous release.
+2. Deploy v2 to green; run smoke/integration tests against green's private URL.
+3. Switch the router (LB listener, DNS, Kubernetes Service selector) → green.
+4. Watch metrics. Problem? Switch back to blue in seconds.
+5. Later, blue becomes the next "green" for v3.
+```
 
 ## Real project use
 

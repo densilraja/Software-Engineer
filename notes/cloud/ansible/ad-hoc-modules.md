@@ -1,10 +1,10 @@
 # Ad-hoc Commands & Modules
 
-> **Level:** Beginner · Modules are the building blocks of Ansible — each manages one kind of thing idempotently.
+> **Level:** Beginner · Modules are the building blocks of Ansible, each manages one kind of thing idempotently.
 
 ## In one line
 
-Modules are the building blocks of Ansible — each manages one kind of thing idempotently.
+Modules are the building blocks of Ansible: each manages one kind of thing idempotently.
 
 ## Real-life analogy
 
@@ -13,11 +13,11 @@ Think of Ansible like sending one clear checklist to 50 laptops at once so every
 ## Why it exists
 
 - **Without it:** Without **Ad-hoc Commands & Modules**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
-- **With it:** Modules are the building blocks of Ansible — each manages one kind of thing idempotently.
+- **With it:** Modules are the building blocks of Ansible, each manages one kind of thing idempotently.
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **ad-hoc** → **apt module** (`state=present`): Ad-hoc runs one module against a host pattern.
 2. **apt module** → **Installed?** (`is nginx installed?`): The module first inspects current state.
@@ -37,6 +37,22 @@ ansible all -m setup -a "filter=ansible_distribution*" # gather facts
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Idempotency
+
+Running the same module twice should change nothing the second time:
+```
+web1 | CHANGED => {"changed": true}   # first run: installed nginx
+web1 | SUCCESS => {"changed": false}  # second run: already installed
+```
+`command`/`shell` always report changed: make them idempotent with `creates:`, `removes:` or `changed_when:`.
+```yaml
+- name: Init app DB once
+  ansible.builtin.command: /opt/app/bin/init-db
+  args: { creates: /opt/app/.db-initialized }
+```
 
 ## Real project use
 
@@ -59,12 +75,12 @@ One-off tasks: check uptime on all hosts, restart a service, gather facts, quick
 </details>
 
 <details><summary>Explain Ad-hoc Commands & Modules in simple words.</summary>
-Modules are the building blocks of Ansible — each manages one kind of thing idempotently. Think of it like this: Think of Ansible like sending one clear checklist to 50 laptops at once so every single one gets configured identically.
+Modules are the building blocks of Ansible: each manages one kind of thing idempotently. Think of it like this: Think of Ansible like sending one clear checklist to 50 laptops at once so every single one gets configured identically.
 </details>
 
 ## Quick revision
 
-- **What it is:** Modules are the building blocks of Ansible — each manages one kind of thing idempotently.
+- **What it is:** Modules are the building blocks of Ansible, each manages one kind of thing idempotently.
 - name: Init app DB once
 - **Watch out:** Skipping the basics of Ad-hoc Commands & Modules and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `state=present` and finishes at `always CHANGED`.

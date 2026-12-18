@@ -17,7 +17,7 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **ASG** → **CloudWatch alarm** (`avg CPU 20% for 15 min`): The sale ends.
 2. **CloudWatch alarm** → **ASG** (`desired 4→2`): Scale-in is deliberately slower than scale-out to avoid flapping.
@@ -47,6 +47,65 @@ resource "aws_autoscaling_policy" "cpu" {
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Auto Scaling Groups.
+
+## Hands-on: more code and commands
+
+### Pieces
+
+| Piece | What it says |
+|---|---|
+| **Launch template** | *What* to launch: AMI, instance type, SG, IAM role, user data |
+| **ASG** | *Where and how many*: subnets (AZs), `min`, `desired`, `max` |
+| **Scaling policy** | *When* to change `desired` |
+| **Health checks** | EC2 status checks and optionally ELB health checks |
+
+```text
+min=2  desired=3  max=10   subnets = private-a, private-b, private-c
+```
+
+### Lifecycle
+
+```text
+Pending → (lifecycle hook: install agent) → InService → Terminating → (hook: drain/upload logs) → Terminated
+```
+- **Instance refresh** rolls a new launch template version through the group gradually.
+- **Mixed instances + Spot**: e.g. 30% On-Demand base + Spot for the rest, across several instance types.
+- Termination policy: by default rebalance AZs, then remove the oldest launch template.
+
+### launch template + Auto Scaling group behind the ALB
+
+**Console steps**
+1. EC2 → **Launch Templates** → Create → AMI Amazon Linux 2023, `t3.small`, security group `app-sg`, IAM profile `orders-ec2-role`, user data (the EC2 page's script).
+2. EC2 → **Auto Scaling Groups** → Create → choose the template → VPC `shop` → **2 private subnets** (two AZs).
+3. Attach to existing load balancer → target group `orders-tg` → turn on **ELB health checks**, grace period 120s.
+4. Group size: desired 2, min 2, max 6.
+5. Scaling policy: **Target tracking**, metric *Average CPU utilization*, target **60**.
+6. Create → watch Activity history as instances launch and register.
+7. Test: Instance refresh (Actions → *Start instance refresh*) rolls out a new template version.
+
+**AWS CLI**
+```bash
+aws ec2 create-launch-template --launch-template-name orders-lt --launch-template-data '{
+  "ImageId":"'$AMI'","InstanceType":"t3.small",
+  "IamInstanceProfile":{"Name":"orders-ec2-role"},
+  "SecurityGroupIds":["'$APP_SG'"],
+  "UserData":"'$(base64 -w0 userdata.sh)'"}'
+
+aws autoscaling create-auto-scaling-group --auto-scaling-group-name orders-asg \
+  --launch-template LaunchTemplateName=orders-lt,Version='$Latest' \
+  --min-size 2 --max-size 6 --desired-capacity 2 \
+  --vpc-zone-identifier "subnet-priv-a,subnet-priv-b" \
+  --target-group-arns $TG --health-check-type ELB --health-check-grace-period 120
+
+aws autoscaling put-scaling-policy --auto-scaling-group-name orders-asg --policy-name cpu60 \
+  --policy-type TargetTrackingScaling --target-tracking-configuration '{
+    "PredefinedMetricSpecification":{"PredefinedMetricType":"ASGAverageCPUUtilization"},
+    "TargetValue":60.0}'
+
+aws autoscaling start-instance-refresh --auto-scaling-group-name orders-asg \
+  --preferences '{"MinHealthyPercentage":90}'
+aws autoscaling describe-scaling-activities --auto-scaling-group-name orders-asg --max-items 5
+```
 
 ## Real project use
 

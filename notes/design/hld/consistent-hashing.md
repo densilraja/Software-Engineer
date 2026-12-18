@@ -8,7 +8,7 @@ Consistent hashing maps both servers and keys onto a hash ring; each key belongs
 
 ## Real-life analogy
 
-Imagine 4 friends sitting in a circle sharing locker keys. When a 5th friend joins, only the neighbour next to them hands over a few keys—nobody else moves.
+Imagine 4 friends sitting in a circle sharing locker keys. When a 5th friend joins, only the neighbour next to them hands over a few keys: nobody else moves.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Imagine 4 friends sitting in a circle sharing locker keys. When a 5th friend joi
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **key user:7** → **Node B** (`33 → next clockwise: B(40)`): Positions are hashes on a 0–100 ring (simplified).
 2. **key cart:9** → **Node C** (`52 → C(75)`): Walk clockwise to the first node.
@@ -41,6 +41,25 @@ class HashRing {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Problem with modulo hashing
+
+```text
+3 servers: server = hash(key) % 3
+add a 4th: server = hash(key) % 4   → ~75% of keys change server → cache miss storm / mass data movement
+```
+
+### The ring
+
+```text
+hash space 0 … 2^32-1 arranged in a circle
+place servers: hash("cache-A"), hash("cache-B"), hash("cache-C")
+key → hash(key) → walk clockwise → first server
+```
+- Add server D between B and C → only keys in (B, D] move from C to D.
+- Remove B → only B's keys move to the next server.
 
 ## Real project use
 

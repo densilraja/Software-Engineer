@@ -8,7 +8,7 @@ understand what Git stores, use a clean branching workflow, choose between merge
 
 ## Real-life analogy
 
-Git is like Save Points in a video game—plus the ability to try a risky side-quest on a parallel branch without ruining your main save.
+Git is like Save Points in a video game: plus the ability to try a risky side-quest on a parallel branch without ruining your main save.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Git is like Save Points in a video game—plus the ability to try a risky side-q
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **main** → **feature/login** (`git switch -c feature/login`): A branch is just a movable pointer to a commit, so creating one is instant.
 2. **Working dir** (`edit files`): Changes start in the working directory.
@@ -39,6 +39,53 @@ git rebase -i HEAD~4               # squash / fixup / reword / drop
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### 1. How Git stores data
+
+- Git is a **content-addressed object store**. Objects are identified by their SHA hash:
+  - **blob**: file contents
+  - **tree**: a directory (names → blobs/trees)
+  - **commit**: a tree snapshot + parent(s) + author + message
+  - **tag**: a named pointer to a commit (annotated tags are objects)
+- **Branches** are just files containing a commit hash (`.git/refs/heads/main`). **HEAD** points to the current branch.
+- Each commit is a full **snapshot** (unchanged files are shared, not copied), not a diff.
+
+#### Three areas
+```text
+Working directory  --git add-->  Staging area (index)  --git commit-->  Local repository  --git push-->  Remote
+                   <--git restore--                    <--git reset--                     <--git fetch/pull--
+```
+
+### 2. Everyday commands
+
+```bash
+git clone <url>
+git switch -c feature/login        # create + switch branch (older: git checkout -b)
+git status
+git add -p                         # stage hunks interactively
+git commit -m "feat(auth): add login endpoint"
+git push -u origin feature/login
+git fetch origin                   # download without changing your files
+git pull --rebase                  # fetch + rebase your local commits on top
+git log --oneline --graph --all
+git diff                           # unstaged changes;  git diff --staged for staged
+git stash push -m "wip" / git stash pop
+git tag -a v1.2.0 -m "release"
+```
+
+### 7. Merge conflicts
+
+Conflicts happen when both sides changed the same lines. Git marks them:
+```text
+<<<<<<< HEAD
+timeout = 30
+=======
+timeout = 60
+>>>>>>> feature/tuning
+```
+Edit to the correct result, remove markers, `git add`, then `git commit` (merge) or `git rebase --continue`. Reduce conflicts with small, frequent merges.
 
 ## Real project use
 

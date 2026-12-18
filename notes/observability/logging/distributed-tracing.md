@@ -17,7 +17,7 @@ Imagine tracking a courier parcel across 5 hubs using ONE tracking number (`trac
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Gateway** → **Orders** (`traceparent: 4bf9`): Gateway starts trace 4bf9 and forwards the header.
 2. **Orders** → **Payments** (`traceparent: 4bf9`): Orders creates child span B and calls Payments (span C).
@@ -66,6 +66,6 @@ When a customer says 'my UPI payment went through but my order failed', this let
 
 ## Related topics
 
-- [Prometheus](#lesson=prometheus) — pull-based metrics scraping, PromQL and Alertmanager
-- [Grafana](#lesson=grafana) — dashboards, variables, Loki logs, Tempo traces and alerting
-- [Spring Boot Actuator](#lesson=spring-boot%2Factuator) — built-in health and metrics endpoints
+- [Prometheus](#lesson=prometheus), pull-based metrics scraping, PromQL and Alertmanager
+- [Grafana](#lesson=grafana), dashboards, variables, Loki logs, Tempo traces and alerting
+- [Spring Boot Actuator](#lesson=spring-boot%2Factuator), built-in health and metrics endpoints

@@ -17,7 +17,7 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Browser** → **Server** (`ClientHello + keyShare`): Browser proposes TLS 1.3 ciphers and sends its ECDHE public share.
 2. **Server** → **Browser** (`ServerHello + Cert`): Server sends its key share, signed certificate and Finished.
@@ -39,7 +39,7 @@ On **every production login, checkout, and admin endpoint**, this protects custo
 
 ## Common mistakes
 
-- Never disable TLS certificate verification (curl -k or insecure TrustManager) in production — it opens the door to trivial man-in-the-middle attacks.
+- Never disable TLS certificate verification (curl -k or insecure TrustManager) in production: it opens the door to trivial man-in-the-middle attacks.
 - Skipping the basics of **HTTPS & TLS Handshake** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **HTTPS & TLS Handshake** locally.
 
@@ -62,5 +62,5 @@ On every production login, checkout, and admin endpoint, this protects customer 
 - **What it is:** HTTPS is HTTP over TLS.
 - TLS provides confidentiality (encryption), integrity (MAC/AEAD) and authenticity (CA cert).
 - TLS 1.3 completes in 1-RTT and mandates Perfect Forward Secrecy (ECDHE).
-- Never disable TLS certificate verification (curl -k or insecure TrustManager) in production — it opens the door to trivial man-in-the-middle attacks.
-- **Watch out:** Never disable TLS certificate verification (curl -k or insecure TrustManager) in production — it opens the door…
+- Never disable TLS certificate verification (curl -k or insecure TrustManager) in production: it opens the door to trivial man-in-the-middle attacks.
+- **Watch out:** Never disable TLS certificate verification (curl -k or insecure TrustManager) in production: it opens the door…

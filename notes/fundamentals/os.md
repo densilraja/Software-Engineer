@@ -17,7 +17,7 @@ An Operating System is like the traffic police and manager of a busy mall. It de
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **New** → **Ready queue** (`admitted`): The OS creates a PCB (PID, registers, memory map, open files) and puts the process in the ready queue.
 2. **Ready queue** → **Scheduler** (`pick next`): The short-term scheduler chooses which ready process gets the CPU.
@@ -38,6 +38,29 @@ if (pid == 0) {
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Operating Systems.
+
+## Hands-on: more code and commands
+
+### 4. Synchronization
+
+**Race condition:** the result depends on the interleaving of threads touching shared data. The code that touches it is the **critical section**, which needs:
+1. **Mutual exclusion**, 2. **Progress**, 3. **Bounded waiting**.
+
+| Primitive | What it is |
+|---|---|
+| Mutex | Lock with ownership; only the holder can unlock |
+| Semaphore | Integer counter with `wait()`/P and `signal()`/V. Binary (0/1) or counting (N resources) |
+| Spinlock | Busy-waits; fine for very short sections on multi-core |
+| Monitor / condition variable | Lock + `wait`/`notify` (Java `synchronized` + `wait/notify`) |
+| Atomic ops | Hardware CAS / test-and-set, basis of lock-free structures |
+
+#### Producer–consumer with semaphores
+```text
+empty = N, full = 0, mutex = 1
+producer:  wait(empty); wait(mutex); put(item); signal(mutex); signal(full)
+consumer:  wait(full);  wait(mutex); take();    signal(mutex); signal(empty)
+```
+Classic problems: producer–consumer (bounded buffer), readers–writers, dining philosophers.
 
 ## Real project use
 

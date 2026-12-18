@@ -8,7 +8,7 @@ CQRS (Command Query Responsibility Segregation) separates the write model (comma
 
 ## Real-life analogy
 
-Think of microservices like a food court instead of one giant kitchen—each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
+Think of microservices like a food court instead of one giant kitchen: each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of microservices like a food court instead of one giant kitchen—each sta
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Banking app** → **Command handler** (`Withdraw ₹300`): A command expresses intent.
 2. **Event store** → **Account aggregate** (`load: Opened, +1000`): The aggregate rebuilds state by replaying its events (or from a snapshot).
@@ -46,6 +46,45 @@ class Account {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### CQRS
+
+```text
+Commands (PlaceOrder, CancelOrder) → write model (normalized, enforces rules) → DB
+                                         ↓ events
+Queries (order history screen, search) ← read models (denormalized views, Elasticsearch, Redis)
+```
+| Benefit | Cost |
+|---|---|
+| Read models shaped for each query, scaled separately | Eventual consistency between write and read sides |
+| Simpler write model focused on invariants | More moving parts, sync logic |
+| Combine data from several services into one view | Rebuild/backfill tooling needed |
+
+Use when reads and writes differ a lot (complex dashboards, search, high read:write ratio), not for simple CRUD.
+
+### Event sourcing
+
+```text
+Account 42 events:
+1 AccountOpened(owner=Asha)
+2 MoneyDeposited(1000)
+3 MoneyWithdrawn(300)
+4 MoneyDeposited(200)
+current balance = replay → 900
+```
+- Event store is **append-only**; events are immutable facts.
+- **Snapshots** every N events speed up loading.
+- **Projections** consume events to build read models (CQRS).
+
+| Pros | Cons |
+|---|---|
+| Full audit trail, time travel ("balance on 1 March") | Learning curve, event schema evolution |
+| Rebuild new read models by replaying | Querying current state needs projections |
+| Natural fit for event-driven integration | Eventual consistency, GDPR deletion is tricky |
+
+Tools: EventStoreDB, Axon Framework, Kafka (as a log, with care), plain PostgreSQL tables.
 
 ## Real project use
 

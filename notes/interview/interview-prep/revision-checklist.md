@@ -8,7 +8,7 @@ Track every topic you have revised before interviews.
 
 ## Real-life analogy
 
-Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and answer in seconds.
+Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and answer in seconds.
 
 ## Why it exists
 
@@ -17,10 +17,10 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Study** → **Tick Revised** (`finish topic`): Complete a topic's notes and interview questions.
-2. **Tick Revised** → **localStorage** (`auto-saved`): Your browser remembers your revision status across reloads — no login required.
+2. **Tick Revised** → **localStorage** (`auto-saved`): Your browser remembers your revision status across reloads: no login required.
 3. **Result**: The workflow finishes cleanly and returns the updated state to the caller.
 
 ## Small example
@@ -45,7 +45,7 @@ Use this directly in your **actual technical, design, and hiring-manager rounds*
 ## Interview corner
 
 <details><summary>Explain Revision Checklist Tracker in simple words.</summary>
-Track every topic you have revised before interviews. Think of it like this: Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and…
+Track every topic you have revised before interviews. Think of it like this: Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and…
 </details>
 
 <details><summary>When would you use Revision Checklist Tracker in a real backend project?</summary>

@@ -17,7 +17,7 @@ A message queue is like the kitchen order rail at a busy restaurant. Waiters cli
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **User** → **Order API** (`POST /orders`): The user doesn't wait for payment and email.
 2. **Order API** → **DB** (`INSERT order + outbox row (1 tx)`): The event is stored atomically with the order.

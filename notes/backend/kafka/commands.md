@@ -8,7 +8,7 @@ Run Kafka locally and practise the CLI tools for topics, producing, consuming, c
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **kafka CLI tools** → **orders** (`kafka-topics.sh --create --partitions 6`): Kafka-topics.sh --create --partitions 6
 2. **console-producer** → **orders** (`order-1001:{"status":"PAID"}`): Parse.key=true so the key picks the partition.
@@ -37,6 +37,17 @@ Follow along with the animation above—each numbered step matches one move in t
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Local Kafka (KRaft, single node)
+
+```bash
+docker run -d --name kafka -p 9092:9092 apache/kafka:3.9.0
+docker exec -it kafka bash
+cd /opt/kafka/bin
+BS=localhost:9092
+```
 
 ## Real project use
 
@@ -59,7 +70,7 @@ Stop the group's consumers, run kafka-consumer-groups.sh --reset-offsets with --
 </details>
 
 <details><summary>Explain Kafka CLI Commands Cheat Sheet in simple words.</summary>
-Run Kafka locally and practise the CLI tools for topics, producing, consuming, consumer groups and configs. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+Run Kafka locally and practise the CLI tools for topics, producing, consuming, consumer groups and configs. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 ## Quick revision
@@ -67,7 +78,7 @@ Run Kafka locally and practise the CLI tools for topics, producing, consuming, c
 - **What it is:** Run Kafka locally and practise the CLI tools for topics, producing, consuming, consumer groups and configs.
 - **Watch out:** Skipping the basics of Kafka CLI Commands Cheat Sheet and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `kafka-topics.sh --create --partitions 6` and finishes at `--reset-offsets --to-earliest --execute`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **Kafka CLI Commands Cheat Sheet** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

@@ -17,7 +17,7 @@ Think of it like opening a brand-new flyover next to the old road. First you sen
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Deployment** → **pod v2 #1** (`create 1 surge pod (4 total)`): MaxSurge 1 lets one extra pod exist; maxUnavailable 0 keeps all 3 old ones serving.
 2. **Service / LB** → **pod v2 #1** (`readiness probe passes → add`): Traffic reaches v2 only once it's ready.
@@ -39,7 +39,31 @@ spec:
   minReadySeconds: 10
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Recreate
+
+```text
+v1 v1 v1  →  (all stopped)  →  v2 v2 v2
+```
+Use when versions can't run side by side (incompatible schema migration, singleton jobs) and brief downtime is acceptable.
+
+### Rolling update
+
+```text
+v1 v1 v1 v1
+v2 v1 v1 v1   ← new pod ready (readiness probe) → old pod drained
+v2 v2 v1 v1
+v2 v2 v2 v1
+v2 v2 v2 v2
+```
+Kubernetes:
+```bash
+kubectl rollout status deploy/orders
+kubectl rollout undo deploy/orders      # back to previous ReplicaSet
+```
 
 ## Real project use
 

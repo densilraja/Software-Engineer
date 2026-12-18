@@ -17,7 +17,7 @@ Think of LLD like drawing a neat room plan before buying furniture, so you can s
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **OrderService** → **OrderRepository** (`uses abstraction`): The service only knows the interface its own module defines.
 2. **JpaOrderRepository** → **OrderRepository** (`implements`): The source dependency points inward: infrastructure depends on the domain.
@@ -36,6 +36,27 @@ class OrderService {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Inverted
+
+```java
+// domain module owns the abstractions
+interface OrderRepository { void save(Order o); }
+interface Notifier { void orderPlaced(Order o); }
+
+class OrderService {
+  private final OrderRepository repo; private final Notifier notifier;
+  OrderService(OrderRepository repo, Notifier notifier) { this.repo = repo; this.notifier = notifier; }
+  void place(Order o) { repo.save(o); notifier.orderPlaced(o); }
+}
+
+// infrastructure module implements them
+class JpaOrderRepository implements OrderRepository { ... }
+class SesNotifier implements Notifier { ... }
+```
+The **source-code dependency arrow points inward** (infra → domain), opposite to the runtime call direction (domain → infra).
 
 ## Real project use
 

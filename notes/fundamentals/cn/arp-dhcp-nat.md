@@ -8,7 +8,7 @@ Three small protocols that make a home or office network work: DHCP hands out IP
 
 ## Real-life analogy
 
-Think of networking like India Post—clear addresses, sealed envelopes, and checkpoints that make sure your message reaches the right house.
+Think of networking like India Post: clear addresses, sealed envelopes, and checkpoints that make sure your message reaches the right house.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of networking like India Post—clear addresses, sealed envelopes, and che
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Laptop** → **DHCP server** (`DISCOVER (broadcast)`): The laptop has no address, so it broadcasts.
 2. **DHCP server** → **Laptop** (`OFFER 192.168.1.23`): Includes mask, gateway, DNS servers and lease time.
@@ -36,6 +36,34 @@ server → ACK        "it's yours until the lease expires"
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for ARP, DHCP & NAT.
+
+## Hands-on: more code and commands
+
+### ARP
+
+IP packets on a LAN travel inside Ethernet frames that need the **MAC** of the next hop.
+```text
+"Who has 192.168.1.1? Tell 192.168.1.23"   (broadcast to ff:ff:ff:ff:ff:ff)
+"192.168.1.1 is at a4:2b:b0:11:22:33"      (unicast reply)
+```
+Results are cached in the **ARP table** (`ip neigh`). **Gratuitous ARP** announces a new mapping (used for failover of virtual IPs). **ARP spoofing** is an attack where a host lies about its MAC to intercept traffic.
+
+### NAT
+
+Private addresses (10/8, 172.16/12, 192.168/16) aren't routable on the internet. A NAT router rewrites them:
+
+| Type | Mapping |
+|---|---|
+| Static NAT | 1 private ↔ 1 public |
+| **PAT / NAPT** (most common) | Many private → 1 public, distinguished by **port** |
+
+```text
+inside: 192.168.1.23:51544 → 142.250.1.1:443
+NAT table: public 49.37.10.5:62001 ↔ 192.168.1.23:51544
+outside sees: 49.37.10.5:62001 → 142.250.1.1:443
+reply to 49.37.10.5:62001 → translated back to 192.168.1.23:51544
+```
+Side effects: inbound connections need port forwarding; peer-to-peer apps need STUN/TURN; NAT gateways can run out of ports under heavy outbound load.
 
 ## Real project use
 

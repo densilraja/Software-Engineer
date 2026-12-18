@@ -8,7 +8,7 @@ Run Prometheus locally, validate configs with promtool, query through the HTTP A
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **CI pipeline** → **promtool** (`check config + test rules`): Fail the PR if rules are broken.
 2. **promtool** → **Config deployed** (`pass`): Pass
@@ -38,6 +38,19 @@ amtool config routes test --config.file=alertmanager.yml severity=page team=orde
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Run locally
+
+```bash
+docker run -d --name prom -p 9090:9090 \
+  -v "$PWD/prometheus.yml:/etc/prometheus/prometheus.yml" \
+  -v "$PWD/rules:/etc/prometheus/rules" \
+  prom/prometheus:v3.1.0 --config.file=/etc/prometheus/prometheus.yml --web.enable-lifecycle
+docker run -d --name node -p 9100:9100 prom/node-exporter
+open http://localhost:9090        # UI: Graph, Alerts, Status → Targets
+```
 
 ## Real project use
 
@@ -60,7 +73,7 @@ promtool check rules for syntax and promtool test rules with input series and ex
 </details>
 
 <details><summary>Explain Prometheus Commands & API Cheat Sheet in simple words.</summary>
-Run Prometheus locally, validate configs with promtool, query through the HTTP API, and manage Alertmanager with amtool. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+Run Prometheus locally, validate configs with promtool, query through the HTTP API, and manage Alertmanager with amtool. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 ## Quick revision
@@ -68,7 +81,7 @@ Run Prometheus locally, validate configs with promtool, query through the HTTP A
 - **What it is:** Run Prometheus locally, validate configs with promtool, query through the HTTP API, and manage Alertmanager with amtool.
 - **Watch out:** Skipping the basics of Prometheus Commands & API Cheat Sheet and jumping straight into advanced tuning before…
 - **In the animation:** starts with `check config + test rules` and finishes at `amtool silence add … --duration=2h`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **Prometheus Commands & API Cheat Sheet** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

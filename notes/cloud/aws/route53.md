@@ -17,7 +17,7 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Browser** → **ISP resolver** (`api.acme.com?`): The browser asks the configured recursive resolver.
 2. **ISP resolver** → **Root / .com** (`who serves .com / acme.com?`): If not cached, the resolver walks root → TLD to find acme.com's name servers.
@@ -42,6 +42,44 @@ resource "aws_route53_record" "api_primary" {
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Route 53.
+
+## Hands-on: more code and commands
+
+### How a lookup works
+
+```text
+browser → OS/ISP recursive resolver → root (.) → .com TLD → Route 53 name servers (acme.com zone)
+       ← A/ALIAS answer (cached for TTL seconds)
+```
+
+### point your domain at the load balancer
+
+**Console steps**
+1. Route 53 → **Hosted zones** → Create `example.com` (public). Copy the 4 **NS** records into your domain registrar if the domain is registered elsewhere.
+2. Create record → name `shop` → type **A** → **Alias** ON → *Alias to Application Load Balancer* → Region → pick `shop-alb`.
+3. (Optional) Health checks → Create → HTTPS `shop.example.com/actuator/health`.
+4. For multi-region: create two records with the same name, routing policy **Failover** (primary/secondary) or **Latency**, each linked to a health check.
+5. ACM certificates: DNS validation → *Create records in Route 53* button.
+
+**AWS CLI**
+```bash
+ZONE=$(aws route53 create-hosted-zone --name example.com --caller-reference $(date +%s) \
+       --query HostedZone.Id --output text)
+
+cat > alias.json <<'JSON'
+{"Changes":[{"Action":"UPSERT","ResourceRecordSet":{
+  "Name":"shop.example.com","Type":"A",
+  "AliasTarget":{"HostedZoneId":"ZP97RAFLXTNZK",
+                 "DNSName":"dualstack.shop-alb-123456.ap-south-1.elb.amazonaws.com",
+                 "EvaluateTargetHealth":true}}}]}
+JSON
+aws route53 change-resource-record-sets --hosted-zone-id $ZONE --change-batch file://alias.json
+```
+`AliasTarget.HostedZoneId` is the **load balancer's** canonical zone ID. Get it from `aws elbv2 describe-load-balancers --query "LoadBalancers[0].CanonicalHostedZoneId"`.
+```bash
+dig +short shop.example.com
+aws route53 test-dns-answer --hosted-zone-id $ZONE --record-name shop.example.com --record-type A
+```
 
 ## Real project use
 

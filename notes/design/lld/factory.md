@@ -8,7 +8,7 @@ Factories centralise object creation so client code asks for "a notifier for SMS
 
 ## Real-life analogy
 
-Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+Think of a design pattern like a standard travel plug adapter: a proven, reusable shape so you don't reinvent a solution from scratch every time.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a design pattern like a standard travel plug adapter—a proven, reusab
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **OrderService** → **NotifierFactory** (`get(SMS)`): The client asks for behaviour, not a concrete class.
 2. **NotifierFactory** (`lookup SMS`): The factory knows which implementation serves the channel.
@@ -41,6 +41,48 @@ class NotifierFactory {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Simple factory
+
+```java
+enum Channel { EMAIL, SMS, PUSH }
+
+interface Notifier { void send(String to, String msg); }
+
+class NotifierFactory {
+  static Notifier create(Channel ch) {
+    return switch (ch) {
+      case EMAIL -> new EmailNotifier();
+      case SMS   -> new SmsNotifier();
+      case PUSH  -> new PushNotifier();
+    };
+  }
+}
+Notifier n = NotifierFactory.create(user.preferredChannel());
+```
+
+### Factory Method (GoF)
+
+A superclass defines the algorithm and leaves creation to subclasses:
+```java
+abstract class ReportExporter {
+  void export(Report r) { Writer w = createWriter(); w.write(r); }
+  protected abstract Writer createWriter();          // factory method
+}
+class PdfExporter extends ReportExporter { protected Writer createWriter() { return new PdfWriter(); } }
+```
+
+### Abstract Factory
+
+Create **families** that must match:
+```java
+interface UiFactory { Button button(); Checkbox checkbox(); }
+class DarkThemeFactory  implements UiFactory { ... }
+class LightThemeFactory implements UiFactory { ... }
+```
+Swapping the factory swaps the whole family consistently (cloud SDK clients per provider, DB dialect objects).
 
 ## Real project use
 

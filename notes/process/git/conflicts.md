@@ -17,7 +17,7 @@ Think of a circuit breaker in your home fuse board. When the AC short-circuits, 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **main (ours)** → **Base** (`changed line 42`): Main changed the discount to 10%.
 2. **feature (theirs)** → **Base** (`changed line 42`): Feature changed the same line to 15%.
@@ -37,6 +37,28 @@ Follow along with the animation above—each numbered step matches one move in t
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### What it looks like
+
+```text
+$ git merge feature/discount
+Auto-merging src/PriceService.java
+CONFLICT (content): Merge conflict in src/PriceService.java
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+### Resolving
+
+```bash
+git status                       # lists "both modified" files
+# edit the file: keep one side, combine both, or write something new; remove markers
+git add src/PriceService.java
+git commit                       # merge: complete the merge commit
+# during rebase instead:  git rebase --continue   (or --abort to go back)
+```
+Helpers: `git mergetool`, IDE three-way merge views, `git checkout --ours/--theirs <file>` to take one side wholesale, `git diff --merge`.
 
 ## Real project use
 

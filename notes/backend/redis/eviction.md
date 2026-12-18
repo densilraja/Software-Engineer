@@ -17,7 +17,7 @@ Think of it like keeping your favourite spice jar right next to the stove instea
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **App** → **Redis** (`SET session:abc … EX 1800`): A key with a TTL.
 2. **App** → **Lazy expiry** (`GET after 30 min`): On access Redis checks the TTL…
@@ -36,6 +36,25 @@ PERSIST cart:42      # remove TTL
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### maxmemory & policies
+
+```
+maxmemory 4gb
+maxmemory-policy allkeys-lfu
+```
+| Policy | Evicts |
+|---|---|
+| `noeviction` | Nothing: writes fail with OOM error (good for data you can't lose, e.g. queues) |
+| `allkeys-lru` | Least recently used, any key (classic cache) |
+| `allkeys-lfu` | Least frequently used (better for skewed hot keys) |
+| `volatile-lru` / `volatile-lfu` | Only keys with a TTL |
+| `volatile-ttl` | Keys with the shortest TTL left |
+| `allkeys-random` / `volatile-random` | Random |
+
+Redis uses **approximated LRU/LFU**: it samples a few keys (`maxmemory-samples 5`) and evicts the best candidate: cheap and close to true LRU.
 
 ## Real project use
 
@@ -64,7 +83,7 @@ Two different mechanisms free memory: expiry removes keys whose TTL ran out; evi
 ## Quick revision
 
 - **What it is:** Two different mechanisms free memory: expiry removes keys whose TTL ran out; eviction removes keys (even without TTL) when Redis hits maxmemory, according to a policy.
-- **Lazy**: checked when accessed — expired → deleted and treated as missing.
+- **Lazy**: checked when accessed, expired → deleted and treated as missing.
 - **Active**: a background cycle samples keys with TTLs ~10×/sec and deletes expired ones.
 - Leave headroom (~25%) for fragmentation, replication buffers, and fork copy-on-write during persistence.
 - `INFO memory` → `used_memory`, `mem_fragmentation_ratio`.
@@ -73,7 +92,7 @@ Two different mechanisms free memory: expiry removes keys whose TTL ran out; evi
 
 | Policy | Evicts |
 |---|---|
-| `noeviction` | Nothing — writes fail with OOM error (good for data you can't lose, e.g. queues) |
+| `noeviction` | Nothing: writes fail with OOM error (good for data you can't lose, e.g. queues) |
 | `allkeys-lru` | Least recently used, any key (classic cache) |
 | `allkeys-lfu` | Least frequently used (better for skewed hot keys) |
 | `volatile-lru` / `volatile-lfu` | Only keys with a TTL |

@@ -17,7 +17,7 @@ Think of an API like a clear restaurant menu: customers know exactly what to ask
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Mobile / Web** → **Gateway / BFF** (`REST / GraphQL`): Browser-friendly JSON contract at the edge.
 2. **Gateway / BFF** → **Orders, Users** (`gRPC fan-out`): Fast binary HTTP/2 calls between internal services.
@@ -38,7 +38,7 @@ When your **Android app, iOS app, and web frontend** all call the same backend, 
 
 ## Common mistakes
 
-- Don't switch from REST to GraphQL just for hype — REST with a few well-designed endpoints is simpler to cache, secure and operate.
+- Don't switch from REST to GraphQL just for hype: REST with a few well-designed endpoints is simpler to cache, secure and operate.
 - Skipping the basics of **REST vs GraphQL vs gRPC** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **REST vs GraphQL vs gRPC** locally.
 
@@ -60,8 +60,8 @@ When your Android app, iOS app, and web frontend all call the same backend, this
 
 - **What it is:** Pick the right API style for the job: REST for public APIs, GraphQL for complex client-driven UIs, gRPC for internal microservice communication.
 - Public API → REST. Flexible UI with many screens → GraphQL. Fast internal RPC → gRPC.
-- Don't switch from REST to GraphQL just for hype — REST with a few well-designed endpoints is simpler to cache, secure and operate.
-- **Watch out:** Don't switch from REST to GraphQL just for hype — REST with a few well-designed endpoints is simpler to cache,…
+- Don't switch from REST to GraphQL just for hype: REST with a few well-designed endpoints is simpler to cache, secure and operate.
+- **Watch out:** Don't switch from REST to GraphQL just for hype, REST with a few well-designed endpoints is simpler to cache,…
 - **In the animation:** starts with `REST / GraphQL` and finishes at `gRPC fan-out`.
 
 <details><summary>Quick comparison table (extra reference)</summary>

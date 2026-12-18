@@ -17,7 +17,7 @@ JUnit 5 is a teacher's automated answer-key checker. You list your test question
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **@BeforeAll** → **@BeforeEach** (`init suite`): @BeforeAll runs once before any test method starts.
 2. **@BeforeEach** → **@Test** (`fresh fixture`): @BeforeEach sets up clean state for a single test.
@@ -52,7 +52,7 @@ Before merging a PR that touches **checkout discounts or UPI refunds**, these au
 
 ## Common mistakes
 
-- Avoid sharing mutable state across test methods — JUnit 5 creates a fresh test class instance per method by default, but static fields still leak state.
+- Avoid sharing mutable state across test methods: JUnit 5 creates a fresh test class instance per method by default, but static fields still leak state.
 - Skipping the basics of **JUnit 5 (Annotations & Parameterized)** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **JUnit 5 (Annotations & Parameterized)** locally.
 
@@ -76,7 +76,7 @@ JUnit 5 is the standard Java testing framework (Platform + Jupiter + Vintage). T
 - @BeforeAll → (@BeforeEach → @Test → @AfterEach)* → @AfterAll.
 - Use @ParameterizedTest + @CsvSource / @MethodSource to eliminate copy-pasted tests.
 - Use assertThrows() to assert both exception type and message.
-- Avoid sharing mutable state across test methods — JUnit 5 creates a fresh test class instance per method by default, but static fields still leak state.
+- Avoid sharing mutable state across test methods: JUnit 5 creates a fresh test class instance per method by default, but static fields still leak state.
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

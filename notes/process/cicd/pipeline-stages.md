@@ -17,7 +17,7 @@ Think of it like opening a brand-new flyover next to the old road. First you sen
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **git push** → **Build** (`trigger`): Every push runs the pipeline.
 2. **Build** → **Unit + static** (`compiled`): Cheapest checks first for fast feedback.

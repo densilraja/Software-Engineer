@@ -17,7 +17,7 @@ Normalization is like keeping your friend's address in ONE contact card instead 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **order_flat** → **products** (`2NF: product name/price depend on product_id only`): Partial dependency on the composite key (order_id, product_id) is removed.
 2. **order_flat** → **customers** (`3NF: city depends on customer, not order`): Transitive dependency order → customer → city is removed.
@@ -36,6 +36,35 @@ order_items(order_id → orders, product_id → products, qty, unit_price)
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Normalization.
+
+## Hands-on: more code and commands
+
+### Practice: normalize a flat table with SQL
+
+```sql
+-- 0NF/1NF problem: one row per order with repeated customer data
+CREATE TABLE order_flat (
+  order_id INT, customer_email TEXT, customer_name TEXT, customer_city TEXT,
+  product_sku TEXT, product_name TEXT, qty INT
+);
+
+-- 3NF tables
+CREATE TABLE customer (email TEXT PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE product  (sku TEXT PRIMARY KEY, name TEXT);
+CREATE TABLE orders   (order_id INT PRIMARY KEY, customer_email TEXT REFERENCES customer(email));
+CREATE TABLE order_item (order_id INT REFERENCES orders, sku TEXT REFERENCES product, qty INT,
+                         PRIMARY KEY (order_id, sku));
+
+-- migrate data
+INSERT INTO customer SELECT DISTINCT customer_email, customer_name, customer_city FROM order_flat;
+INSERT INTO product  SELECT DISTINCT product_sku, product_name FROM order_flat;
+INSERT INTO orders   SELECT DISTINCT order_id, customer_email FROM order_flat;
+INSERT INTO order_item SELECT order_id, product_sku, SUM(qty) FROM order_flat GROUP BY order_id, product_sku;
+
+-- find update anomalies before normalizing: same email, different names
+SELECT customer_email, COUNT(DISTINCT customer_name) AS names
+FROM order_flat GROUP BY customer_email HAVING COUNT(DISTINCT customer_name) > 1;
+```
 
 ## Real project use
 

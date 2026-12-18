@@ -8,7 +8,7 @@
 
 ## Real-life analogy
 
-A `@Transactional` block is like a UPI transfer. Debiting your account and crediting your friend's account must both happen—or neither happens.
+A `@Transactional` block is like a UPI transfer. Debiting your account and crediting your friend's account must both happen: or neither happens.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ A `@Transactional` block is like a UPI transfer. Debiting your account and credi
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Controller** → **Service proxy** (`placeOrder(req)`): The controller holds a reference to the proxy, not the real object.
 2. **Service proxy** → **TransactionManager** (`begin`): A connection is taken from the pool, autocommit off.
@@ -43,6 +43,69 @@ class OrderService {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### How it works
+
+```text
+caller → OrderService$$Proxy.placeOrder()
+          → TransactionInterceptor: get connection, setAutoCommit(false)
+          → real OrderService.placeOrder()
+          → commit (or rollback) → release connection
+```
+
+### Complete working example: transfer with rollback rules
+
+```java
+@Service
+@RequiredArgsConstructor
+public class TransferService {
+    private final AccountRepository accounts;
+    private final LedgerRepository ledger;
+    private final AuditService audit;
+
+    @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 5,
+                   rollbackFor = InsufficientFundsException.class)          // checked exceptions don't roll back by default
+    public void transfer(long fromId, long toId, long amount) throws InsufficientFundsException {
+        Account from = accounts.findByIdForUpdate(fromId).orElseThrow();      // SELECT … FOR UPDATE
+        Account to   = accounts.findByIdForUpdate(toId).orElseThrow();
+        if (from.getBalance() < amount) throw new InsufficientFundsException(fromId);
+        from.debit(amount);
+        to.credit(amount);                     // dirty checking: UPDATEs flushed at commit
+        ledger.save(new LedgerEntry(fromId, toId, amount));
+        audit.record("TRANSFER", fromId + "->" + toId);   // REQUIRES_NEW: kept even if we roll back
+    }
+
+    @Transactional(readOnly = true)
+    public long balance(long id) { return accounts.findById(id).orElseThrow().getBalance(); }
+}
+
+@Service
+class AuditService {
+    @Transactional(propagation = Propagation.REQUIRES_NEW)    // separate transaction
+    public void record(String type, String detail) { /* insert audit row */ }
+}
+
+// Pitfall: self-invocation bypasses the proxy, so NO transaction here
+@Service
+class BrokenService {
+    public void outer() { inner(); }          // called on "this", not the proxy
+    @Transactional public void inner() { }
+}
+
+// Programmatic alternative
+@Service
+@RequiredArgsConstructor
+class BatchJob {
+    private final TransactionTemplate tx;
+    void run(List<Long> ids) {
+        for (Long id : ids) {
+            tx.executeWithoutResult(status -> process(id));    // one transaction per item
+        }
+    }
+}
+```
 
 ## Real project use
 

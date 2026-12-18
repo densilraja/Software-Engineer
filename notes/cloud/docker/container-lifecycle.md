@@ -8,7 +8,7 @@ Containers move through created → running → paused → stopped (exited) → 
 
 ## Real-life analogy
 
-Think of Docker like a sealed tiffin box—your app and everything it needs travel together so it tastes the same on every machine.
+Think of Docker like a sealed tiffin box: your app and everything it needs travel together so it tastes the same on every machine.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of Docker like a sealed tiffin box—your app and everything it needs trav
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **created** → **running** (`docker start`): Docker run = create + start.
 2. **logs / exec** → **running** (`docker logs -f / exec -it sh`): Read stdout/stderr or open a shell inside.
@@ -41,6 +41,19 @@ docker run --rm -it alpine sh       # throwaway container
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### States and commands
+
+```text
+docker create ─► created ─► docker start ─► running ─► docker stop ─► exited ─► docker rm ─► removed
+                                    │  ▲                     docker kill (SIGKILL)
+                         docker pause │ docker unpause
+                                      ▼
+                                   paused
+docker run = create + start
+```
 
 ## Real project use
 

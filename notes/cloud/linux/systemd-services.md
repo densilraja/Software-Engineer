@@ -8,7 +8,7 @@ systemd (PID 1) starts, restarts and monitors background daemons on modern Linux
 
 ## Real-life analogy
 
-Think of the Linux shell like a chef's sharp knife—a few short moves get work done faster than clicking through ten menus.
+Think of the Linux shell like a chef's sharp knife: a few short moves get work done faster than clicking through ten menus.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of the Linux shell like a chef's sharp knife—a few short moves get work 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **systemd** → **orders.service** (`start`): Systemd launches the app as appuser.
 2. **orders.service** (`crash (exit 1)`): Process crashes unexpectedly.
@@ -41,7 +41,7 @@ RestartSec=5
 WantedBy=multi-user.target
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 
@@ -60,7 +60,7 @@ start launches the service right now. enable configures it to start automaticall
 </details>
 
 <details><summary>Explain systemd Services in simple words.</summary>
-systemd (PID 1) starts, restarts and monitors background daemons on modern Linux. Think of it like this: Think of the Linux shell like a chef's sharp knife—a few short moves get work done faster than clicking through ten menus.
+systemd (PID 1) starts, restarts and monitors background daemons on modern Linux. Think of it like this: Think of the Linux shell like a chef's sharp knife, a few short moves get work done faster than clicking through ten menus.
 </details>
 
 <details><summary>When would you use systemd Services in a real backend project?</summary>

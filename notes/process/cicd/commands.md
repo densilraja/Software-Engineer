@@ -8,7 +8,7 @@ Pipelines are code.
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **git push** → **GitHub Actions** (`on: push main`): The workflow triggers.
 2. **GitHub Actions** → **./mvnw verify** (`build & test`): Build & test
@@ -42,6 +42,42 @@ act -j build                        # run a job locally in Docker (nektos/act)
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
 
+## Hands-on: more code and commands
+
+### GitHub Actions: build, test, image, deploy
+
+```yaml
+# .github/workflows/ci-cd.yml
+name: ci-cd
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read, packages: write, id-token: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: ./mvnw -B verify                         # unit + integration tests, JaCoCo
+      - uses: docker/login-action@v3
+        if: github.ref == 'refs/heads/main'
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: docker/build-push-action@v6
+        if: github.ref == 'refs/heads/main'
+        with: { push: true, tags: "ghcr.io/${{ github.repository }}:${{ github.sha }}" }
+  deploy-staging:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging                               # protection rules / secrets per environment
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: { role-to-assume: "${{ vars.DEPLOY_ROLE_ARN }}", aws-region: ap-south-1 }
+      - run: aws ecs update-service --cluster shop --service orders --force-new-deployment
+```
+
 ## Real project use
 
 Every time someone merges a PR on a **production app**, this builds, tests, and ships the new version without manual SSH uploads.
@@ -59,7 +95,7 @@ Use OIDC federation (e.g. GitHub → AWS AssumeRoleWithWebIdentity) for short-li
 </details>
 
 <details><summary>Explain CI/CD Commands & Config in simple words.</summary>
-Pipelines are code. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+Pipelines are code. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 <details><summary>When would you use CI/CD Commands & Config in a real backend project?</summary>
@@ -71,7 +107,7 @@ Every time someone merges a PR on a production app, this builds, tests, and ship
 - **What it is:** Pipelines are code.
 - **Watch out:** Skipping the basics of CI/CD Commands & Config and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `on: push main` and finishes at `gh run watch / rerun --failed`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **CI/CD Commands & Config** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

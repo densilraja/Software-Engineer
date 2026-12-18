@@ -113,7 +113,7 @@ FLOWS["redis/eviction"] = {
           "to": "err",
           "label": "if policy = noeviction",
           "kind": "err",
-          "note": "Writes fail instead — right for queues/data you must not lose."
+          "note": "Writes fail instead, right for queues/data you must not lose."
         }
       ]
     }

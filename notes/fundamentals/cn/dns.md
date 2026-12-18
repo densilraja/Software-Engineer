@@ -17,7 +17,7 @@ DNS is your phone's Contacts app. You tap 'Mom' (`google.com`), and the phone si
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Browser** → **OS stub resolver** (`getaddrinfo(api.acme.com)`): Browser cache miss; ask the OS.
 2. **OS stub resolver** → **Recursive resolver** (`recursive query (UDP 53)`): OS cache miss; ask the configured resolver to do the full job.
@@ -35,6 +35,30 @@ nslookup api.acme.com 1.1.1.1
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Hierarchy
+
+```text
+. (root)                      13 root server identities (anycast, hundreds of instances)
+└── com.                      TLD servers (Verisign)
+    └── acme.com.             authoritative servers for acme.com (e.g. Route 53)
+        └── api.acme.com.     A 13.234.1.10
+```
+
+### Resolution
+
+```text
+browser cache → OS cache (/etc/hosts, systemd-resolved) → recursive resolver (ISP, 8.8.8.8, 1.1.1.1)
+resolver (iterative):
+  → root:  "ask .com servers at a.gtld-servers.net"
+  → .com:  "ask acme.com's NS ns-1.awsdns-01.org"
+  → acme:  "api.acme.com A 13.234.1.10, TTL 60"
+resolver caches answer for TTL and returns it
+```
+- **Recursive** query: client asks the resolver to do all the work.
+- **Iterative** queries: the resolver follows referrals itself.
 
 ## Real project use
 

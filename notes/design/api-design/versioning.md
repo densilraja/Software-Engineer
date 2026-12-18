@@ -17,7 +17,7 @@ Think of an API like a clear restaurant menu: customers know exactly what to ask
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Old App** → **Gateway** (`GET /v1/orders`): Legacy mobile client still calls v1.
 2. **Gateway** → **v1 Handler** (`serve + Sunset`): V1 works while warning about deprecation.
@@ -40,14 +40,14 @@ When your **Android app, iOS app, and web frontend** all call the same backend, 
 
 ## Common mistakes
 
-- Avoid maintaining 5 concurrent versions forever — support at most N and N-1 with clear Sunset headers and telemetry.
+- Avoid maintaining 5 concurrent versions forever: support at most N and N-1 with clear Sunset headers and telemetry.
 - Skipping the basics of **API Versioning** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **API Versioning** locally.
 
 ## Interview corner
 
 <details><summary>What is the expand-and-contract pattern?</summary>
-Add the new field alongside the old one (expand), migrate all clients to the new field (verify via logs/metrics), then remove the old field (contract) — zero downtime.
+Add the new field alongside the old one (expand), migrate all clients to the new field (verify via logs/metrics), then remove the old field (contract): zero downtime.
 </details>
 
 <details><summary>Explain API Versioning in simple words.</summary>
@@ -63,8 +63,8 @@ When your Android app, iOS app, and web frontend all call the same backend, this
 - **What it is:** Avoid breaking changes first (expand-and-contract).
 - URI versioning (/v1) is the simplest default for most teams.
 - Prefer additive changes; emit Deprecation & Sunset headers before removing old versions.
-- Avoid maintaining 5 concurrent versions forever — support at most N and N-1 with clear Sunset headers and telemetry.
-- **Watch out:** Avoid maintaining 5 concurrent versions forever — support at most N and N-1 with clear Sunset headers and…
+- Avoid maintaining 5 concurrent versions forever: support at most N and N-1 with clear Sunset headers and telemetry.
+- **Watch out:** Avoid maintaining 5 concurrent versions forever, support at most N and N-1 with clear Sunset headers and…
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

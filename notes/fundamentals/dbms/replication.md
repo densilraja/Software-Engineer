@@ -17,7 +17,7 @@ Replication is like a restaurant franchise keeping a master recipe book (primary
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **App** → **Primary** (`UPDATE name = 'Densil R'`): Writes always go to the primary.
 2. **Primary** → **App** (`COMMIT ok`): Async: the commit doesn't wait for replicas.
@@ -46,6 +46,16 @@ CREATE SUBSCRIPTION orders_sub CONNECTION 'host=src dbname=shop user=repl passwo
 ```
 
 **Expected output:** Returns matching rows (or prints `CREATE TABLE` / `INSERT 0 1`).
+
+## Hands-on: more code and commands
+
+### Failover
+
+```text
+primary dies → detect (health checks, consensus: Patroni/etcd, RDS) → promote most up-to-date replica
+→ repoint clients (DNS/VIP/proxy) → old primary must not come back as primary (fencing)
+```
+Risk: **split brain** (two primaries) → fencing tokens, quorum-based leader election.
 
 ## Real project use
 

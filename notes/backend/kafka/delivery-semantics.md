@@ -8,7 +8,7 @@ Failures happen between "process" and "commit".
 
 ## Real-life analogy
 
-Think of Kafka like a high-speed airport luggage belt with multiple lanes—bags drop on fast and every flight crew picks up its own at its own pace.
+Think of Kafka like a high-speed airport luggage belt with multiple lanes: bags drop on fast and every flight crew picks up its own at its own pace.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of Kafka like a high-speed airport luggage belt with multiple lanes—bags
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **orders topic** → **Payment service** (`poll event 77`): Poll event 77
 2. **Payment service** → **Offsets** (`commit first`): Offset committed before processing…
@@ -58,11 +58,11 @@ Make the handler idempotent: store the event/payment id with a unique constraint
 </details>
 
 <details><summary>Does Kafka give exactly-once to my database?</summary>
-No — transactions cover Kafka topics and offsets. For external systems, combine at-least-once delivery with idempotent writes or store offsets in the same DB transaction.
+No: transactions cover Kafka topics and offsets. For external systems, combine at-least-once delivery with idempotent writes or store offsets in the same DB transaction.
 </details>
 
 <details><summary>Explain Delivery Semantics in simple words.</summary>
-Failures happen between "process" and "commit". Think of it like this: Think of Kafka like a high-speed airport luggage belt with multiple lanes—bags drop on fast and every flight crew picks up its own at its own pace.
+Failures happen between "process" and "commit". Think of it like this: Think of Kafka like a high-speed airport luggage belt with multiple lanes: bags drop on fast and every flight crew picks up its own at its own pace.
 </details>
 
 ## Quick revision

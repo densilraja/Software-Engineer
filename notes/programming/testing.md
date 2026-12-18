@@ -17,13 +17,13 @@ Testing is like taste-testing a spoon of sambar before serving 50 wedding guests
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Developer** → **Unit Tests** (`mvn test`): Fast unit tests run first in milliseconds without starting Spring or Docker.
 2. **Unit Tests** → **Integration** (`pass (240/240)`): Integration tests verify real HTTP controllers and PostgreSQL queries via Testcontainers.
 3. **Integration** → **JaCoCo Gate** (`jacoco.exec`): JaCoCo checks that branch coverage meets the repository threshold.
 4. **JaCoCo Gate** → **E2E Smoke** (`84% OK`): A slim set of end-to-end tests runs against the staging environment.
-5. **E2E Smoke** → **Deploy** (`green build`): All quality gates passed — safe to deploy.
+5. **E2E Smoke** → **Deploy** (`green build`): All quality gates passed, safe to deploy.
 
 ## Small example
 
@@ -42,7 +42,7 @@ Before merging a PR that touches **checkout discounts or UPI refunds**, these au
 ## Common mistakes
 
 - Avoid chasing 100% coverage with assertion-free tests; test behaviour and edge cases instead of private implementation details.
-- Never leave flaky tests ignored in CI — one flaky test trains the whole team to distrust failures.
+- Never leave flaky tests ignored in CI: one flaky test trains the whole team to distrust failures.
 - Use real databases via Testcontainers for repository/SQL tests instead of H2 when possible.
 
 ## Interview corner

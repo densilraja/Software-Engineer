@@ -1,10 +1,10 @@
 # Filtering & Sorting
 
-> **Level:** Beginner · Expose predictable query parameters for filtering, multi-field sorting and sparse fieldsets — backed by strict allowlists and database indexes.
+> **Level:** Beginner · Expose predictable query parameters for filtering, multi-field sorting and sparse fieldsets: backed by strict allowlists and database indexes.
 
 ## In one line
 
-Expose predictable query parameters for filtering, multi-field sorting and sparse fieldsets — backed by strict allowlists and database indexes.
+Expose predictable query parameters for filtering, multi-field sorting and sparse fieldsets: backed by strict allowlists and database indexes.
 
 ## Real-life analogy
 
@@ -13,11 +13,11 @@ Think of an API like a clear restaurant menu: customers know exactly what to ask
 ## Why it exists
 
 - **Without it:** Without **Filtering & Sorting**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
-- **With it:** Expose predictable query parameters for filtering, multi-field sorting and sparse fieldsets — backed by strict allowlists and database indexes.
+- **With it:** Expose predictable query parameters for filtering, multi-field sorting and sparse fieldsets: backed by strict allowlists and database indexes.
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **API** (`?status=PAID&sort=-date`): Client asks for paid orders newest first.
 2. **API** (`validate allowlist`): Only indexed, approved columns are permitted.
@@ -39,7 +39,7 @@ When your **Android app, iOS app, and web frontend** all call the same backend, 
 
 ## Common mistakes
 
-- Never interpolate user-supplied sort column names directly into ORDER BY SQL — always validate against an explicit allowlist.
+- Never interpolate user-supplied sort column names directly into ORDER BY SQL: always validate against an explicit allowlist.
 - Skipping the basics of **Filtering & Sorting** and jumping straight into advanced tuning before measuring.
 - Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Filtering & Sorting** locally.
 
@@ -50,7 +50,7 @@ Two rows can share the exact same timestamp; without a unique tie-breaker, their
 </details>
 
 <details><summary>Explain Filtering & Sorting in simple words.</summary>
-Expose predictable query parameters for filtering, multi-field sorting and sparse fieldsets — backed by strict allowlists and database indexes.
+Expose predictable query parameters for filtering, multi-field sorting and sparse fieldsets: backed by strict allowlists and database indexes.
 </details>
 
 <details><summary>When would you use Filtering & Sorting in a real backend project?</summary>
@@ -59,7 +59,7 @@ When your Android app, iOS app, and web frontend all call the same backend, this
 
 ## Quick revision
 
-- **What it is:** Expose predictable query parameters for filtering, multi-field sorting and sparse fieldsets — backed by strict allowlists and database indexes.
+- **What it is:** Expose predictable query parameters for filtering, multi-field sorting and sparse fieldsets: backed by strict allowlists and database indexes.
 - Filter with query params; sort with ?sort=-createdAt,id.
 - Allowlist sortable/filterable columns and index the common ones.
 - Prefix `-` for descending (`-createdAt`), no prefix for ascending.

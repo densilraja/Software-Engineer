@@ -8,7 +8,7 @@ Sessions store user state on the server (usually Redis) and send an opaque ID co
 
 ## Real-life analogy
 
-A session is a valet parking slip—just a number; the real car details sit in the valet's register. A JWT is a stamped wristband at a concert—it carries your name and VIP badge right on your wrist.
+A session is a valet parking slip: just a number; the real car details sit in the valet's register. A JWT is a stamped wristband at a concert: it carries your name and VIP badge right on your wrist.
 
 ## Why it exists
 
@@ -17,13 +17,13 @@ A session is a valet parking slip—just a number; the real car details sit in t
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client** → **API** (`Cookie: sid=abc`): Browser sends opaque session ID.
 2. **API** → **Redis** (`GET sess:abc`): Server fetches user object from Redis.
 3. **Redis** → **API** (`{user:alice}`): Deleting this key logs Alice out immediately.
 4. **Client** → **API** (`Bearer <jwt>`): Client sends signed JWT.
-5. **API** (`verify signature`): Verified locally with public key — no Redis call.
+5. **API** (`verify signature`): Verified locally with public key, no Redis call.
 
 ## Small example
 
@@ -54,7 +54,7 @@ Keep access tokens very short-lived (5–15 min), store refresh tokens in Redis/
 </details>
 
 <details><summary>Explain Sessions vs Tokens in simple words.</summary>
-Sessions store user state on the server (usually Redis) and send an opaque ID cookie; tokens (JWT) carry signed claims inside the token itself. Think of it like this: A session is a valet parking slip—just a number; the real car details sit in the valet's register.
+Sessions store user state on the server (usually Redis) and send an opaque ID cookie; tokens (JWT) carry signed claims inside the token itself. Think of it like this: A session is a valet parking slip, just a number; the real car details sit in the valet's register.
 </details>
 
 <details><summary>When would you use Sessions vs Tokens in a real backend project?</summary>

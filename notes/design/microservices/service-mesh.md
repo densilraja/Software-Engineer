@@ -8,7 +8,7 @@ A service mesh moves networking concerns (mTLS, retries, timeouts, traffic shift
 
 ## Real-life analogy
 
-Think of microservices like a food court instead of one giant kitchen—each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
+Think of microservices like a food court instead of one giant kitchen: each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of microservices like a food court instead of one giant kitchen—each sta
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Control plane** → **Envoy sidecar, Envoy (payment v1), Envoy (payment v2)** (`certs + routes (90/10)`): The control plane pushes identities and VirtualService rules to every proxy.
 2. **order app** → **Envoy sidecar** (`POST payment/charge`): The app makes an ordinary HTTP call; iptables redirects it to the sidecar.
@@ -45,7 +45,18 @@ spec:
       retries: { attempts: 2, perTryTimeout: 800ms, retryOn: 5xx,reset }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Architecture
+
+```text
+control plane (Istiod / Linkerd control plane): config, certificates, service discovery
+data plane: every pod = app container + sidecar proxy
+order-pod [app → envoy] ──mTLS──> [envoy → app] payment-pod
+```
+(Istio ambient mode and Cilium offer sidecar-less variants using per-node proxies / eBPF.)
 
 ## Real project use
 

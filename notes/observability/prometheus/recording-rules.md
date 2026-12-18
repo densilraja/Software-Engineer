@@ -17,7 +17,7 @@ Think of Prometheus like a security guard recording the temperature of every roo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Raw series** → **Recording rule** (`heavy query`): Sum(rate(...)) by service over thousands of series.
 2. **Recording rule** → **service:http_errors:ratio_rate5m** (`store result as new series`): Computed once per interval, named level:metric:operation.
@@ -34,7 +34,27 @@ remote_write:
     queue_config: { max_samples_per_send: 5000 }
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Recording rules
+
+```yaml
+groups:
+  - name: http.recording
+    interval: 30s
+    rules:
+      - record: service:http_requests:rate5m
+        expr: sum by (service) (rate(http_server_requests_seconds_count[5m]))
+      - record: service:http_errors:ratio_rate5m
+        expr: |
+          sum by (service) (rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+            / service:http_requests:rate5m
+      - record: service:latency_seconds:p99_5m
+        expr: histogram_quantile(0.99, sum by (le, service) (rate(http_server_requests_seconds_bucket[5m])))
+```
+Naming convention: `level:metric:operations`. Dashboards load instantly; alerts use the cheap series.
 
 ## Real project use
 

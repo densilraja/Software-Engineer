@@ -8,7 +8,7 @@ design systems that scale to millions of users.
 
 ## Real-life analogy
 
-HLD is like city planning—deciding how many highways, water tanks, and power stations a city of 1 crore people needs.
+HLD is like city planning: deciding how many highways, water tanks, and power stations a city of 1 crore people needs.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ HLD is like city planning—deciding how many highways, water tanks, and power s
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Users** → **Load balancer** (`POST /shorten`): A write request.
 2. **Load balancer** → **App server 2** (`least connections`): A different server handles it.

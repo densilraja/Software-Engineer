@@ -8,7 +8,7 @@ A shallow copy creates a new outer object but shares the inner (referenced) obje
 
 ## Real-life analogy
 
-Shallow copy is giving your roommate a spare key to the same almirah—if they eat your biscuits, yours are gone too. Deep copy is buying a second almirah with its own biscuits.
+Shallow copy is giving your roommate a spare key to the same almirah: if they eat your biscuits, yours are gone too. Deep copy is buying a second almirah with its own biscuits.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Shallow copy is giving your roommate a spare key to the same almirah—if they e
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **e1** → **Employee (original)** (`e1`): E1 refers to an Employee that references an Address and a skills list.
 2. **Employee (original)** → **Employee (copy)** (`super.clone()`): Object.clone() creates a NEW Employee and copies each field value.
@@ -43,6 +43,70 @@ e2.skills.add("AWS");             // ❗ e1.skills also contains "AWS" (shared l
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### The setup
+
+```java
+class Address {
+    String city;
+    Address(String city) { this.city = city; }
+}
+
+class Employee implements Cloneable {
+    String name;            // immutable String: sharing is harmless
+    Address address;        // mutable object: sharing is the danger
+    List<String> skills;    // mutable collection: same danger
+
+    Employee(String name, Address address, List<String> skills) { … }
+}
+```
+
+### Reference copy (not a copy at all)
+
+```java
+Employee e2 = e1;          // ONE object, two references
+```
+
+### Deep copy
+
+```java
+// Option 1: deep clone()
+@Override
+protected Employee clone() throws CloneNotSupportedException {
+    Employee copy = (Employee) super.clone();
+    copy.address = new Address(address.city);       // new inner object
+    copy.skills  = new ArrayList<>(skills);         // new list (elements are immutable Strings)
+    return copy;
+}
+
+// Option 2 (preferred): copy constructor
+Employee(Employee other) {
+    this.name = other.name;
+    this.address = new Address(other.address.city);
+    this.skills = new ArrayList<>(other.skills);
+}
+
+// Option 3: serialization round-trip (Jackson / Java serialization): deep but slow
+Employee copy = mapper.readValue(mapper.writeValueAsString(e1), Employee.class);
+```
+After a deep copy, `e2.address.city = "Delhi"` leaves `e1` untouched.
+
+### Collections are shallow too
+
+```java
+List<Address> copy = new ArrayList<>(original);   // new list, SAME Address objects
+List<Address> copy2 = List.copyOf(original);       // unmodifiable list, still same Address objects
+```
+To deep-copy: `original.stream().map(a -> new Address(a.city)).toList()`.
+
+### Avoid the problem entirely: immutability
+
+If `Address` is immutable (a `record`), sharing it is safe and a shallow copy *is* enough. Immutable objects never need defensive or deep copies.
+```java
+record Address(String city) {}
+```
 
 ## Real project use
 
@@ -92,7 +156,7 @@ It's a marker interface: Object.clone() checks it and throws CloneNotSupportedEx
 | Referenced objects | **Shared** | **Duplicated** recursively |
 | Speed / memory | Fast, cheap | Slower, more memory |
 | Risk | Changes leak between copies | None (independent) |
-| Default `Object.clone()` | Shallow | — |
+| Default `Object.clone()` | Shallow | - |
 | Fine when | Inner objects are immutable | Inner objects are mutable |
 
 </details>

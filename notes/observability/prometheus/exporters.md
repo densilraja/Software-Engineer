@@ -17,7 +17,7 @@ Think of Prometheus like a security guard recording the temperature of every roo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **postgres_exporter** → **PostgreSQL** (`query stats`): The exporter reads the DB's internal stats…
 2. **Prometheus** → **postgres_exporter** (`scrape`): …and exposes them as Prometheus metrics.
@@ -40,6 +40,31 @@ ordersCreated.increment();
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Blackbox probing
+
+```yaml
+- job_name: blackbox-http
+  metrics_path: /probe
+  params: { module: [http_2xx] }
+  static_configs: [{ targets: ["https://shop.example.com/health"] }]
+  relabel_configs:
+    - { source_labels: [__address__], target_label: __param_target }
+    - { source_labels: [__param_target], target_label: instance }
+    - { target_label: __address__, replacement: blackbox:9115 }
+```
+Gives `probe_success`, `probe_duration_seconds`, `probe_ssl_earliest_cert_expiry`.
+
+### Pushgateway
+
+Batch job → pushes final metrics → Pushgateway keeps them → Prometheus scrapes it.
+```bash
+echo "backup_last_success_timestamp_seconds $(date +%s)" | \
+  curl --data-binary @- http://pushgateway:9091/metrics/job/nightly_backup
+```
+Only for short-lived jobs; not a general push mechanism (no `up`, stale values stay forever).
 
 ## Real project use
 

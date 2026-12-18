@@ -8,7 +8,7 @@ static = belongs to the class, shared by all objects.
 
 ## Real-life analogy
 
-A `static` field is the notice board in your hostel—one board shared by everyone. A `final` variable is your Aadhaar number—once assigned, it never changes.
+A `static` field is the notice board in your hostel: one board shared by everyone. A `final` variable is your Aadhaar number: once assigned, it never changes.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ A `static` field is the notice board in your hostel—one board shared by everyo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Class loading** → **Order class** (`static { … }`): The first time Order is used, the class loads and its static block runs, exactly once.
 2. **Your code** → **Order class** (`new Order()`): Each constructor increments the SHARED static counter…
@@ -41,6 +41,86 @@ final class Money { … }                    // class: can't be extended (String
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### static
+
+```java
+public class Order {
+    private static int created = 0;                 // one copy for the whole class
+    private static final DateTimeFormatter FMT = DateTimeFormatter.ISO_DATE;  // constant
+
+    private final long id;                           // one copy per object
+
+    static {                                         // static block: runs once when the class loads
+        System.out.println("Order class loaded");
+    }
+
+    public Order() { id = ++created; }
+
+    public static int totalCreated() { return created; }   // called on the class
+}
+
+new Order(); new Order();
+Order.totalCreated();   // 2
+```
+| Member | Meaning |
+|---|---|
+| static field | Shared by all instances; lives with the class (heap, referenced from class metadata) |
+| static method | Called without an object (`Math.max`, `List.of`). **No `this`**, can't access instance fields directly |
+| static block | One-time class initialisation (load config, populate a lookup map) |
+| static nested class | Nested class that doesn't need an outer instance (`Map.Entry`, builders) |
+| static import | `import static java.lang.Math.*;` |
+
+#### Rules and pitfalls
+- A static method can't use instance members: there is no object. `main` is static so the JVM can call it without creating one.
+- Static methods are **not overridden** (only hidden) → no polymorphism.
+- **Mutable static state is global state**: hard to test and not thread-safe. In web apps it's shared by all requests and users.
+- Static collections that only grow are a classic **memory leak** (they're GC roots).
+
+### Complete runnable example
+
+```java
+// StaticFinalDemo.java: java StaticFinalDemo.java
+import java.util.ArrayList;
+import java.util.List;
+
+final class Money {                                   // final class: cannot be subclassed
+    private static int created = 0;                   // static: one copy for the class
+    public static final String CURRENCY = "INR";      // constant: static + final
+    private final long paise;                         // final field: set once
+
+    static {                                          // static block: runs once when class loads
+        System.out.println("Money class loaded");
+    }
+
+    Money(long paise) { this.paise = paise; created++; }
+
+    static Money ofRupees(long rupees) { return new Money(rupees * 100); }   // static factory
+    static int created() { return created; }
+
+    Money plus(Money other) { return new Money(this.paise + other.paise); }  // immutable: returns new object
+    @Override public String toString() { return paise / 100 + "." + String.format("%02d", paise % 100) + " " + CURRENCY; }
+}
+
+public class StaticFinalDemo {
+    public static void main(String[] args) {
+        Money a = Money.ofRupees(10);
+        Money b = new Money(250);
+        System.out.println(a.plus(b));                // 12.50 INR
+        System.out.println("created = " + Money.created());
+
+        final List<String> names = new ArrayList<>(); // final reference…
+        names.add("Asha");                            // …but the object can still change
+        // names = new ArrayList<>();                 // compile error: cannot reassign
+
+        final int base = 5;
+        Runnable r = () -> System.out.println(base * 2);   // lambdas need (effectively) final locals
+        r.run();
+    }
+}
+```
 
 ## Real project use
 

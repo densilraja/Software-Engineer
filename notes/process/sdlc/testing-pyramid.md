@@ -8,7 +8,7 @@ Different tests answer different questions at different costs.
 
 ## Real-life analogy
 
-Think of a pilot's pre-flight check—or a quick 'Are you awake?' tap on a friend's shoulder before handing them an urgent call.
+Think of a pilot's pre-flight check: or a quick 'Are you awake?' tap on a friend's shoulder before handing them an urgent call.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a pilot's pre-flight check—or a quick 'Are you awake?' tap on a frien
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Commit** → **Unit tests** (`CI runs unit tests first`): Cheapest, fastest feedback.
 2. **Unit tests** (`PriceCalculatorTest fails`): ₹99.995 rounded wrongly: precise failure message, exact class.

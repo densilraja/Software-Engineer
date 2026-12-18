@@ -17,7 +17,7 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **User Delhi** → **Edge (Delhi)** (`GET /app.3f9a.js`): DNS sends the user to the nearest edge location.
 2. **Edge (Delhi)** (`MISS`): Nobody near Delhi has asked for this file yet.
@@ -38,6 +38,28 @@ aws cloudfront get-distribution --id E1ABCDEF2GHIJK --query "Distribution.Status
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Request path
+
+```text
+user → nearest edge location → (miss) regional edge cache → (miss) origin
+                       ← cached copy for the TTL
+```
+
+### Caching well
+
+- Version static files (`app.3f9a.js`) with long TTL (1 year), keep `index.html` short (60 s).
+- Keep the cache key small: forwarding every header/cookie destroys the hit ratio.
+- APIs: use the `CachingDisabled` policy, or cache GET endpoints briefly.
+- Watch **cache hit ratio** in CloudWatch.
+
+```http
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=31536000, immutable
+X-Cache: Hit from cloudfront
+```
 
 ## Real project use
 

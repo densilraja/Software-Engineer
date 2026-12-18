@@ -8,7 +8,7 @@ Debug DNS, reachability, open ports and HTTP responses from the terminal in seco
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **1. dig** → **2. nc -zv** (`IP OK`): Confirm hostname resolves to the expected IP.
 2. **2. nc -zv** → **3. curl -v** (`port 443 OK`): Confirm firewall/security group allows TCP.
@@ -53,7 +53,7 @@ When you **SSH into an EC2 server or inspect a Docker container** to debug a fai
 </details>
 
 <details><summary>Explain Networking Commands in simple words.</summary>
-Debug DNS, reachability, open ports and HTTP responses from the terminal in seconds. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+Debug DNS, reachability, open ports and HTTP responses from the terminal in seconds. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 <details><summary>When would you use Networking Commands in a real backend project?</summary>
@@ -64,6 +64,6 @@ When you SSH into an EC2 server or inspect a Docker container to debug a failing
 
 - **What it is:** Debug DNS, reachability, open ports and HTTP responses from the terminal in seconds.
 - DNS → dig · Port open → nc -zv / ss -tulpn · HTTP/TLS → curl -v · Route → traceroute.
-- Some cloud servers block ICMP (ping) — always verify TCP reachability on the actual port with `nc -zv host port` or `curl`.
+- Some cloud servers block ICMP (ping): always verify TCP reachability on the actual port with `nc -zv host port` or `curl`.
 - **Watch out:** Skipping the basics of Networking Commands and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `IP OK` and finishes at `200 OK`.

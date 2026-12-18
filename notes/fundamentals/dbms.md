@@ -17,7 +17,7 @@ A database is like a bank's master ledger, except ten thousand clerks can search
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Application** → **Parser** (`SELECT * FROM users WHERE email=?`): A prepared statement arrives.
 2. **Parser** → **Optimizer** (`query tree`): Syntax and names are checked, then the tree is handed to the planner.
@@ -41,6 +41,55 @@ WHERE id = 1 AND version = 7;   -- 0 rows updated → someone else won, retry
 ```
 
 **Expected output:** Returns matching rows (or prints `CREATE TABLE` / `INSERT 0 1`).
+
+## Hands-on: more code and commands
+
+### 4. SQL you must be fluent in
+
+```sql
+-- Joins
+SELECT o.id, c.name, o.total
+FROM orders o
+JOIN customers c ON c.id = o.customer_id           -- INNER: only matches
+LEFT JOIN refunds r ON r.order_id = o.id            -- LEFT: keep all orders
+WHERE o.created_at >= DATE '2026-01-01';
+
+-- Aggregation: WHERE filters rows, HAVING filters groups
+SELECT customer_id, COUNT(*) AS orders, SUM(total) AS spent
+FROM orders
+GROUP BY customer_id
+HAVING SUM(total) > 10000
+ORDER BY spent DESC
+LIMIT 10;
+
+-- Second highest salary
+SELECT MAX(salary) FROM employees
+WHERE salary < (SELECT MAX(salary) FROM employees);
+
+-- Window functions: top earner per department
+SELECT * FROM (
+  SELECT e.*, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk
+  FROM employees e
+) t WHERE rnk = 1;
+
+-- Running total
+SELECT day, revenue,
+       SUM(revenue) OVER (ORDER BY day) AS running_total
+FROM daily_sales;
+
+-- Find duplicates
+SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1;
+
+-- CTE
+WITH recent AS (
+  SELECT * FROM orders WHERE created_at > now() - interval '7 days'
+)
+SELECT status, COUNT(*) FROM recent GROUP BY status;
+```
+- Logical order of evaluation: `FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT`.
+- `ROW_NUMBER` (1,2,3), `RANK` (1,1,3), `DENSE_RANK` (1,1,2).
+- `UNION` removes duplicates, `UNION ALL` doesn't (faster).
+- `DELETE` (row by row, rollback-able, WHERE) vs `TRUNCATE` (fast, resets, minimal logging) vs `DROP` (removes table).
 
 ## Real project use
 

@@ -17,7 +17,7 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Alert rule** → **Data source** (`evaluate every 1m`): Any data source can back a Grafana alert.
 2. **Alert rule** → **Pending 5m** (`5.4% > 5%`): Condition true → Pending.
@@ -72,7 +72,7 @@ Grafana Alerting evaluates rules against any data source (Prometheus, Loki, Clou
 | Concept | Meaning |
 |---|---|
 | **Alert rule** | Query + expressions (reduce, math, threshold) + evaluation interval + pending period |
-| **Labels** | `severity=critical`, `team=orders` — used for routing |
+| **Labels** | `severity=critical`, `team=orders` - used for routing |
 | **Contact point** | Where to send (Slack channel, PagerDuty service) |
 | **Notification policy** | Tree that matches labels → contact point, grouping, timing |
 | **Silence** | Mute matching alerts for a period |

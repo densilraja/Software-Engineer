@@ -17,7 +17,7 @@ Think of a database like a well-indexed bank register: fast to search, safe when
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **customers** → **orders** (`1 : N (places)`): One customer has many orders, so the FK lives on orders.
 2. **orders** → **order_items** (`1 : N`): An order has many lines.
@@ -47,6 +47,47 @@ CREATE TABLE order_items (
 ```
 
 **Expected output:** Returns matching rows (or prints `CREATE TABLE` / `INSERT 0 1`).
+
+## Hands-on: more code and commands
+
+### From ER diagram to SQL
+
+Customer 1, N Order, Order N, M Product (via order_item):
+```sql
+CREATE TABLE customer (
+  id    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name  VARCHAR(100) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE
+);
+CREATE TABLE product (
+  id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  sku         VARCHAR(30) NOT NULL UNIQUE,
+  price_paise BIGINT NOT NULL CHECK (price_paise >= 0)
+);
+CREATE TABLE orders (                                   -- 1:N → FK on the "many" side
+  id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  customer_id BIGINT NOT NULL REFERENCES customer(id),
+  created_at  TIMESTAMP NOT NULL DEFAULT now()
+);
+CREATE TABLE order_item (                               -- M:N → junction table
+  order_id    BIGINT REFERENCES orders(id) ON DELETE CASCADE,
+  product_id  BIGINT REFERENCES product(id),
+  qty         INT NOT NULL CHECK (qty > 0),
+  PRIMARY KEY (order_id, product_id)
+);
+CREATE TABLE customer_profile (                          -- 1:1 → PK is also FK
+  customer_id BIGINT PRIMARY KEY REFERENCES customer(id),
+  date_of_birth DATE
+);
+
+-- practice: everything Asha bought
+SELECT p.sku, oi.qty, o.created_at
+FROM customer c
+JOIN orders o      ON o.customer_id = c.id
+JOIN order_item oi ON oi.order_id = o.id
+JOIN product p     ON p.id = oi.product_id
+WHERE c.email = 'asha@example.com';
+```
 
 ## Real project use
 

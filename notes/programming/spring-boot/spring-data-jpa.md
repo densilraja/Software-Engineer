@@ -17,7 +17,7 @@ Instead of hand-writing the same SQL `SELECT` and `INSERT` for every table, Spri
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **OrderService** → **OrderRepository** (`findAll()`): Load 100 orders.
 2. **Hibernate** → **PostgreSQL** (`select * from orders`): 1 query.
@@ -38,7 +38,111 @@ spring:
 logging.level.org.hibernate.SQL: debug    # see the generated SQL
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Entity and repository
+
+```java
+@Entity @Table(name = "orders")
+class Order {
+  @Id @GeneratedValue(strategy = GenerationType.IDENTITY) Long id;
+  String customerId;
+  @Enumerated(EnumType.STRING) Status status;
+  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+  List<OrderLine> lines = new ArrayList<>();
+  @Version long version;                    // optimistic locking
+}
+
+interface OrderRepository extends JpaRepository<Order, Long> {
+  List<Order> findByCustomerIdAndStatus(String customerId, Status status);   // derived query
+  @Query("select o from Order o join fetch o.lines where o.id = :id")
+  Optional<Order> findWithLines(long id);
+  Page<Order> findByStatus(Status s, Pageable p);
+}
+```
+
+### Fetching and the N+1 problem
+
+| Relation | Default fetch |
+|---|---|
+| `@ManyToOne`, `@OneToOne` | EAGER (change to LAZY) |
+| `@OneToMany`, `@ManyToMany` | LAZY |
+
+```text
+List<Order> orders = repo.findAll();       → 1 query
+orders.forEach(o -> o.getLines().size());  → N more queries  ❌ N+1
+```
+Fixes: `join fetch`, `@EntityGraph(attributePaths = "lines")`, batch fetching (`hibernate.default_batch_fetch_size=50`), or DTO projections.
+
+`LazyInitializationException` = touching a lazy relation after the session closed. Fetch what you need inside the transaction; don't rely on open-in-view (`spring.jpa.open-in-view=false`).
+
+### Useful settings
+
+```yaml
+spring:
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate      # schema by Flyway/Liquibase, not Hibernate
+    properties.hibernate.jdbc.batch_size: 50
+```
+
+### Complete working example: entities, relations, queries
+
+```java
+@Entity
+@Table(name = "orders")
+public class Order {
+    @Id @GeneratedValue(strategy = GenerationType.SEQUENCE) private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderItem> items = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING) private Status status = Status.NEW;
+    private Instant createdAt = Instant.now();
+    @Version private Long version;
+
+    public void addItem(OrderItem item) { items.add(item); item.setOrder(this); }   // keep both sides in sync
+}
+
+@Entity
+public class OrderItem {
+    @Id @GeneratedValue(strategy = GenerationType.SEQUENCE) private Long id;
+    @ManyToOne(fetch = FetchType.LAZY) private Order order;
+    private String sku; private int qty; private long pricePaise;
+}
+
+public interface OrderRepository extends JpaRepository<Order, Long> {
+    // derived query
+    List<Order> findByCustomerIdAndStatusOrderByCreatedAtDesc(Long customerId, Status status);
+
+    // fetch join: avoids N+1 when you need items
+    @Query("select distinct o from Order o join fetch o.items where o.customer.id = :cid")
+    List<Order> findWithItems(@Param("cid") Long customerId);
+
+    // or entity graph
+    @EntityGraph(attributePaths = "items")
+    Optional<Order> findWithItemsById(Long id);
+
+    // projection (only the columns you need)
+    interface OrderSummary { Long getId(); Status getStatus(); Instant getCreatedAt(); }
+    List<OrderSummary> findTop10ByCustomerIdOrderByCreatedAtDesc(Long customerId);
+
+    // native SQL + paging
+    @Query(value = "select * from orders where created_at > now() - interval '7 days'", nativeQuery = true)
+    Page<Order> recent(Pageable pageable);
+
+    // bulk update
+    @Modifying @Transactional
+    @Query("update Order o set o.status = 'CANCELLED' where o.status = 'NEW' and o.createdAt < :cutoff")
+    int cancelStale(@Param("cutoff") Instant cutoff);
+}
+```
 
 ## Real project use
 

@@ -8,7 +8,7 @@ Container files vanish on restart.
 
 ## Real-life analogy
 
-Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM)—so a nap or power cut never wipes it out.
+Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM): so a nap or power cut never wipes it out.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like writing your shop's daily sales in a physical ledger (disk) ins
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **PVC pgdata** (`PVC Pending`): The claim waits for the first pod (WaitForFirstConsumer).
 2. **Scheduler** → **postgres pod** (`place pod in ap-south-1a`): The scheduler picks a node; now the zone is known.
@@ -45,7 +45,7 @@ spec:
   storageClassName: gp3
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
 
 ## Real project use
 
@@ -68,7 +68,7 @@ So the disk is created in the same zone the scheduler picks for the pod; otherwi
 </details>
 
 <details><summary>Explain Volumes, PV & PVC in simple words.</summary>
-Container files vanish on restart. Think of it like this: Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM)—so a nap or power…
+Container files vanish on restart. Think of it like this: Think of it like writing your shop's daily sales in a physical ledger (disk) instead of only keeping the total in your head (RAM): so a nap or power…
 </details>
 
 ## Quick revision

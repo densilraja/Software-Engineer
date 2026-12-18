@@ -8,7 +8,7 @@ NoSQL databases trade some relational features (joins, rigid schema, multi-row t
 
 ## Real-life analogy
 
-Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and answer in seconds.
+Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and answer in seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Client (Mumbai)** → **Node A** (`write x = 2`): Both nodes hold x = 1 initially.
 2. **Node A** → **Network link** (`replicate`): The change travels to the other node.

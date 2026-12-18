@@ -64,7 +64,7 @@ FLOWS["api-design/graphql"] = {
           "to": "db",
           "label": "WHERE id IN (...)",
           "kind": "ok",
-          "note": "1 SQL query instead of 20 — N+1 eliminated."
+          "note": "1 SQL query instead of 20, N+1 eliminated."
         }
       ]
     }

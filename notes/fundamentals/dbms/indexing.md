@@ -17,7 +17,7 @@ A database index is the alphabetical index at the back of a textbook. Instead of
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Query** → **Planner** (`plan?`): Without an index the only option is a sequential scan.
 2. **Planner** → **Table (heap)** (`Seq Scan`): Read all 120,000 pages and test every row.
@@ -36,6 +36,45 @@ CREATE INDEX idx_orders_cust_date ON orders (customer_id, placed_at DESC);
 ```
 
 **Expected output:** Returns matching rows (or prints `CREATE TABLE` / `INSERT 0 1`).
+
+## Hands-on: more code and commands
+
+### B+ tree
+
+```text
+                 [ 50 | 100 ]                ← root (in memory)
+          /           |            \
+   [10|20|30]    [60|70|80]    [120|150]     ← internal nodes: keys only
+     ↓  ↓  ↓       ↓ …            ↓
+   leaves: (key → row pointer / ctid) … linked left-to-right for range scans
+```
+- High fan-out (hundreds of keys per 8 KB page) → **3–4 levels** for millions/billions of rows.
+- Lookup: O(log n) page reads; range scan: find start leaf, follow links.
+- Inserts may split pages; deletes may merge.
+
+### Index commands and practice
+
+```sql
+CREATE INDEX idx_orders_customer ON orders(customer_id);                      -- B-tree
+CREATE INDEX idx_orders_cust_created ON orders(customer_id, created_at DESC);  -- composite
+CREATE UNIQUE INDEX uq_customer_email ON customer(lower(email));               -- expression + unique
+CREATE INDEX idx_orders_open ON orders(created_at) WHERE status = 'NEW';      -- partial
+CREATE INDEX idx_orders_cover ON orders(customer_id) INCLUDE (amount_paise);   -- covering (PostgreSQL)
+CREATE INDEX CONCURRENTLY idx_big ON events(user_id);                         -- no write lock (PostgreSQL)
+DROP INDEX idx_big;
+
+-- does my query use the index?
+EXPLAIN ANALYZE
+SELECT id, amount_paise FROM orders WHERE customer_id = 42 ORDER BY created_at DESC LIMIT 10;
+--  Index Scan using idx_orders_cust_created …  (good)   vs   Seq Scan on orders … (bad)
+
+-- list indexes
+SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'orders';   -- PostgreSQL
+SHOW INDEX FROM orders;                                                    -- MySQL
+
+-- unused indexes (PostgreSQL)
+SELECT relname, indexrelname, idx_scan FROM pg_stat_user_indexes WHERE idx_scan = 0;
+```
 
 ## Real project use
 

@@ -17,7 +17,7 @@ A mock is like a flight simulator for pilots. You can practice landing in a stor
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Test** → **PaymentClient** (`when().thenReturn()`): Arrange: tell the mock what to return when charge() is invoked.
 2. **Test** → **OrderService** (`checkout(order)`): Act: invoke the real method under test.
@@ -52,7 +52,7 @@ Before merging a PR that touches **checkout discounts or UPI refunds**, these au
 
 ## Common mistakes
 
-- When stubbing a @Spy, use doReturn(x).when(spy).method() instead of when(spy.method()).thenReturn(x) — otherwise the real method executes first!
+- When stubbing a @Spy, use doReturn(x).when(spy).method() instead of when(spy.method()).thenReturn(x): otherwise the real method executes first!
 - Never mix raw values and matchers in the same call: use eq("id") alongside any().
 - Skipping the basics of **Mockito (Mock, Spy & Verify)** and jumping straight into advanced tuning before measuring.
 
@@ -76,7 +76,7 @@ Mockito replaces collaborators with controllable test doubles so unit tests stay
 - @ExtendWith(MockitoExtension.class) enables @Mock, @Spy, @Captor, @InjectMocks.
 - Stub with when(...).thenReturn(...) or doThrow(...).when(...).
 - Assert side effects with verify(mock, times(n)).method(...) and ArgumentCaptor.
-- When stubbing a @Spy, use doReturn(x).when(spy).method() instead of when(spy.method()).thenReturn(x) — otherwise the real method executes first!
+- When stubbing a @Spy, use doReturn(x).when(spy).method() instead of when(spy.method()).thenReturn(x): otherwise the real method executes first!
 
 <details><summary>Quick comparison table (extra reference)</summary>
 

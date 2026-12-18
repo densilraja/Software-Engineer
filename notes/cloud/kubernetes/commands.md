@@ -8,7 +8,7 @@ Everyday kubectl and helm commands, grouped by task.
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **kubectl** → **API server** (`kubectl rollout status deploy/orders`): The rollout isn't progressing.
 2. **API server** → **deploy/orders** (`new ReplicaSet stuck`): New ReplicaSet stuck
@@ -62,7 +62,7 @@ kubectl port-forward svc/name localPort:servicePort.
 </details>
 
 <details><summary>Explain kubectl Commands Cheat Sheet in simple words.</summary>
-Everyday kubectl and helm commands, grouped by task. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+Everyday kubectl and helm commands, grouped by task. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 ## Quick revision
@@ -70,7 +70,7 @@ Everyday kubectl and helm commands, grouped by task. Think of it like this: Thin
 - **What it is:** Everyday kubectl and helm commands, grouped by task.
 - **Watch out:** Skipping the basics of kubectl Commands Cheat Sheet and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `kubectl rollout status deploy/orders` and finishes at `kubectl port-forward svc/orders 8080:80`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **kubectl Commands Cheat Sheet** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

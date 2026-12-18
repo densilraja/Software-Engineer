@@ -17,7 +17,7 @@ Think of the OS like a station master at a busy railway junction, keeping every 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Network card** → **DMA engine** (`frame received`): The NIC has a packet for us.
 2. **DMA engine** → **RAM ring buffer** (`write into ring buffer`): DMA copies bytes straight into memory; the CPU keeps doing other work.
@@ -34,6 +34,22 @@ NIC receives packet → raises IRQ → CPU saves state, jumps to handler (top ha
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for I/O, Interrupts & DMA.
+
+## Hands-on: more code and commands
+
+### Application I/O models
+
+| Model | Behaviour | Example |
+|---|---|---|
+| **Blocking** | Thread sleeps until data is ready and copied | `InputStream.read()`, thread-per-request |
+| **Non-blocking** | Returns immediately with EAGAIN if not ready | `O_NONBLOCK` sockets |
+| **I/O multiplexing** | One thread waits on many fds: `select`, `poll`, **`epoll`** | Nginx, Netty, Node.js, Redis |
+| Signal-driven | Kernel sends a signal when ready | Rare |
+| **Asynchronous** | Kernel does the whole operation and notifies on completion | `io_uring`, Windows IOCP |
+
+```text
+epoll: register 10,000 sockets → epoll_wait() → returns only the ready ones → handle → loop
+```
 
 ## Real project use
 

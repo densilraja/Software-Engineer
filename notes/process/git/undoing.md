@@ -17,7 +17,7 @@ Think of a circuit breaker in your home fuse board. When the AC short-circuits, 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **main** → **C** (`main → C (not pushed)`): A local mistake.
 2. **main** → **B** (`git reset --soft HEAD~1`): The branch pointer moves back; C's changes stay staged.
@@ -36,6 +36,17 @@ git switch -c rescue 7d3e10
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### reset modes
+
+```text
+            moves branch   resets index   resets working dir
+--soft          ✓              ✗                ✗
+--mixed         ✓              ✓                ✗
+--hard          ✓              ✓                ✓   (uncommitted work lost)
+```
 
 ## Real project use
 

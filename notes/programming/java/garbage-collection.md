@@ -17,7 +17,7 @@ Garbage collection is like a waiter at a crowded Udupi restaurant. Once nobody i
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **new Order()** → **Eden** (`allocate`): New objects go to Eden.
 2. **Eden** (`Eden full`): Thousands of request-scoped objects later, Eden fills up and a minor GC starts.
@@ -40,6 +40,61 @@ jstat -gcutil <pid> 1000                      # GC stats every second
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Generational heap
+
+```text
+Heap
+├── Young generation
+│   ├── Eden          ← new objects are allocated here (fast "pointer bump")
+│   ├── Survivor S0   ┐ survivors of minor GCs bounce between these,
+│   └── Survivor S1   ┘ gaining "age" each time
+└── Old (tenured) generation   ← objects that survived enough GCs (default max age 15)
+Metaspace (outside heap): class metadata
+```
+**Weak generational hypothesis:** most objects die young (request DTOs, temporary strings). So:
+- **Minor GC** collects only the young generation: copy the few live objects to a survivor space and wipe Eden. Cheap, frequent.
+- **Major / Full GC** collects the old generation: rarer and more expensive.
+
+### watch the GC
+
+```java
+// GcDemo.java: java -Xmx256m -Xlog:gc GcDemo.java
+import java.util.ArrayList;
+import java.util.List;
+
+public class GcDemo {
+    public static void main(String[] args) throws Exception {
+        List<byte[]> survivors = new ArrayList<>();
+        for (int i = 0; i < 2_000; i++) {
+            byte[] temp = new byte[1024 * 1024];      // 1 MB garbage each loop → young GCs
+            if (i % 100 == 0) survivors.add(temp);    // a few survive → promoted to old gen
+            Thread.sleep(2);
+        }
+        System.out.println("kept " + survivors.size() + " MB");
+    }
+}
+```
+```bash
+java -Xmx256m -Xlog:gc GcDemo.java                       # one line per GC
+java -Xmx256m -XX:+UseZGC -Xlog:gc GcDemo.java           # try ZGC
+java -Xlog:gc*:file=gc.log:time,uptime -jar app.jar      # production GC log
+jstat -gcutil <pid> 1000                                  # live: eden/old %, GC counts & time
+jcmd <pid> GC.heap_info
+jcmd <pid> GC.run                                         # request a full GC (debug only)
+jcmd <pid> GC.heap_dump /tmp/heap.hprof                   # analyse in Eclipse MAT / VisualVM
+java -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -jar app.jar
+```
+Memory leak example to recognise:
+```java
+class Cache {
+    private static final Map<String, byte[]> CACHE = new HashMap<>();   // grows forever → OOM
+    static void put(String k) { CACHE.put(k, new byte[10_000]); }
+}
+// fix: bounded cache (Caffeine with maximumSize/expireAfterWrite) or WeakHashMap for metadata
+```
 
 ## Real project use
 

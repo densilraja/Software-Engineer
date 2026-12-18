@@ -17,7 +17,7 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Prometheus** → **Pending** (`condition true`): The alert is pending until it has held for 5 minutes.
 2. **Pending** → **Prometheus** (`still true after 5m → firing`): Brief spikes never page anyone.
@@ -44,7 +44,38 @@ groups:
           dashboard: https://grafana.example.com/d/orders
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Alertmanager routing
+
+```yaml
+route:
+  receiver: default-slack
+  group_by: [alertname, service]
+  group_wait: 30s          # wait to batch the first notification
+  group_interval: 5m       # wait before sending updates for a group
+  repeat_interval: 4h
+  routes:
+    - matchers: [severity="page"]
+      receiver: pagerduty-oncall
+    - matchers: [team="payments"]
+      receiver: payments-slack
+inhibit_rules:
+  - source_matchers: [alertname="ClusterDown"]
+    target_matchers: [severity="warning"]
+    equal: [cluster]
+receivers:
+  - name: pagerduty-oncall
+    pagerduty_configs: [{ routing_key: "<secret>" }]
+  - name: default-slack
+    slack_configs: [{ channel: "#alerts" }]
+```
+- **Grouping**: 50 pods failing → one notification.
+- **Inhibition**: suppress symptoms when the root cause alert fires.
+- **Silences**: mute during maintenance (UI/amtool).
+- Run Alertmanager as a 3-node cluster (gossip) for HA; it dedupes alerts from HA Prometheus pairs.
 
 ## Real project use
 

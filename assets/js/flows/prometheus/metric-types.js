@@ -1,5 +1,5 @@
 FLOWS["prometheus/metric-types"] = {
-  "title": "Counter, gauge, histogram — and the cardinality trap",
+  "title": "Counter, gauge, histogram, and the cardinality trap",
   "nodes": [
     {
       "id": "app",

@@ -8,7 +8,7 @@ A view is a saved SELECT that behaves like a virtual table.
 
 ## Real-life analogy
 
-Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and answer in seconds.
+Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and answer in seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Analyst** → **View** (`SELECT * FROM active_customer_orders`): Looks like a table.
 2. **View** → **Base tables** (`expands to the join query`): The optimizer merges the view's SQL into yours.
@@ -41,6 +41,32 @@ SELECT name, SUM(amount_paise) FROM active_customer_orders GROUP BY name;
 
 **Expected output:** Returns matching rows (or prints `CREATE TABLE` / `INSERT 0 1`).
 
+## Hands-on: more code and commands
+
+### Updatable views
+
+Simple views (one table, no aggregates/DISTINCT/GROUP BY) can accept INSERT/UPDATE/DELETE. `WITH CHECK OPTION` rejects writes that would fall outside the view's WHERE clause.
+```sql
+CREATE VIEW india_customers AS
+SELECT * FROM customer WHERE country = 'IN'
+WITH CHECK OPTION;
+```
+
+### Materialized views
+
+```sql
+CREATE MATERIALIZED VIEW daily_revenue AS
+SELECT date_trunc('day', created_at) AS day, SUM(amount_paise) AS revenue
+FROM orders WHERE status = 'PAID'
+GROUP BY 1;
+
+CREATE UNIQUE INDEX ON daily_revenue(day);
+REFRESH MATERIALIZED VIEW CONCURRENTLY daily_revenue;   -- readers aren't blocked (needs unique index)
+```
+- Reads are fast because the results are precomputed and can be indexed.
+- Data is **stale** until refreshed (scheduled job, cron, after ETL).
+- Oracle supports fast/incremental refresh with MV logs. PostgreSQL recomputes the whole view.
+
 ## Real project use
 
 In a **Flipkart-like order database**, this keeps user profiles, inventory counts, and payment rows fast to search and accurate under heavy load.
@@ -62,7 +88,7 @@ Grant users SELECT on a view exposing only allowed columns and rows, and no acce
 </details>
 
 <details><summary>Explain Views & Materialized Views in simple words.</summary>
-A view is a saved SELECT that behaves like a virtual table. Think of it like this: Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and…
+A view is a saved SELECT that behaves like a virtual table. Think of it like this: Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025': instead of reading every folder, they use sorted cards and…
 </details>
 
 ## Quick revision

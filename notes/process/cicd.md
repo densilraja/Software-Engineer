@@ -17,7 +17,7 @@ CI/CD is an automated assembly line in a car factory. The moment you tighten a b
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Developer** → **GitHub** (`push / PR`): Small, frequent merges to main: the core habit of Continuous Integration.
 2. **GitHub** → **Build** (`workflow triggered`): A runner checks out the exact commit.
@@ -35,6 +35,70 @@ Trigger → Checkout → Build → Unit tests → Static analysis/security → P
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for CI/CD.
+
+## Hands-on: more code and commands
+
+### 3. GitHub Actions example (Spring Boot → Docker → Kubernetes)
+
+```yaml
+name: ci-cd
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions:
+  contents: read
+  id-token: write          # OIDC to AWS, no long-lived keys
+  packages: write
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: ./mvnw -B verify            # compile + unit + integration tests (Testcontainers)
+      - uses: actions/upload-artifact@v4
+        with: { name: app-jar, path: target/*.jar }
+
+  image:
+    needs: build-test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app-jar, path: target }
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: ${{ github.actor }}, password: ${{ secrets.GITHUB_TOKEN }} }
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+      - uses: aquasecurity/trivy-action@master
+        with: { image-ref: "ghcr.io/${{ github.repository }}:${{ github.sha }}", severity: CRITICAL, exit-code: "1" }
+
+  deploy-staging:
+    needs: image
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - run: kubectl set image deploy/orders orders=ghcr.io/${{ github.repository }}:${{ github.sha }} -n staging
+      - run: ./scripts/smoke-test.sh https://staging.example.com
+
+  deploy-prod:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production         # required reviewers = manual approval gate
+    steps:
+      - run: kubectl set image deploy/orders orders=ghcr.io/${{ github.repository }}:${{ github.sha }} -n prod
+      - run: kubectl rollout status deploy/orders -n prod --timeout=5m
+```
+Concepts: **workflow** (YAML file) → **jobs** (run on runners, parallel unless `needs`) → **steps** (actions or shell). Triggers: `push`, `pull_request`, `schedule`, `workflow_dispatch`. Matrix builds test many versions at once.
+
+Other tools: Jenkins (Jenkinsfile, self-hosted, plugins), GitLab CI (`.gitlab-ci.yml`), CircleCI, Azure DevOps, AWS CodePipeline. **GitOps** (Argo CD, Flux): the cluster pulls desired state from a Git repo; deployment = a commit.
 
 ## Real project use
 

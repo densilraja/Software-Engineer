@@ -8,7 +8,7 @@ know when microservices are worth it, how services find and talk to each other, 
 
 ## Real-life analogy
 
-Think of microservices like a food court instead of one giant kitchen—each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
+Think of microservices like a food court instead of one giant kitchen: each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of microservices like a food court instead of one giant kitchen—each sta
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Mobile app** → **API Gateway** (`POST /orders`): One public entry point.
 2. **API Gateway** → **Service registry** (`where is order-svc?`): Service discovery returns healthy instances (in Kubernetes this is just the Service DNS name).
@@ -39,6 +39,29 @@ PaymentResult paymentFallback(Order o, Throwable t) { return PaymentResult.pendi
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### 6. Resilience
+
+```yaml
+resilience4j.circuitbreaker.instances.payment:
+  failure-rate-threshold: 50
+  sliding-window-size: 20
+  wait-duration-in-open-state: 30s
+resilience4j.retry.instances.payment:
+  max-attempts: 3
+  wait-duration: 200ms
+  enable-exponential-backoff: true
+```
+| Pattern | Protects against |
+|---|---|
+| Timeout | Hanging calls holding threads |
+| Retry + backoff + jitter | Transient failures (only for idempotent operations!) |
+| Circuit breaker (Closed → Open → Half-open) | Cascading failure from a sick dependency |
+| Bulkhead | One slow dependency exhausting all threads |
+| Rate limiter | Overload |
+| Fallback | Degrade gracefully (cached data, default) |
 
 ## Real project use
 

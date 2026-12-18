@@ -17,7 +17,7 @@ A load balancer is the usher at a multiplex counter. When 500 moviegoers arrive,
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **User in Pune** → **GeoDNS** (`api.acme.com?`): DNS picks the lowest-latency healthy region.
 2. **GeoDNS** → **User in Pune** (`Mumbai LB IPs`): The user is closest to Mumbai.

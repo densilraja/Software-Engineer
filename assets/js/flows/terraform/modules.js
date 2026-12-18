@@ -72,7 +72,7 @@ FLOWS["terraform/modules"] = {
           "from": "vpcout",
           "to": "db",
           "label": "subnet_ids",
-          "note": "Module.vpc.private_subnets is passed to the RDS module — also creating the dependency."
+          "note": "Module.vpc.private_subnets is passed to the RDS module, also creating the dependency."
         },
         {
           "from": "vpcout",

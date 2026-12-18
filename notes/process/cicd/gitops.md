@@ -17,7 +17,7 @@ Think of CI/CD like an automated toll plaza and quality gate: every change gets 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **App CI** → **PR to config repo** (`open PR: tag 4c1e2a9`): CI never touches the cluster; it proposes a change in Git.
 2. **PR to config repo** → **Config repo (Git)** (`reviewed + merged`): Deployment history = Git history.
@@ -44,7 +44,17 @@ spec:
     syncOptions: [ CreateNamespace=true ]
 ```
 
-**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+**Expected output:** Config is loaded when the service/tool starts, no error means the syntax is valid.
+
+## Hands-on: more code and commands
+
+### Typical repos
+
+```text
+app repo:     source code → CI builds image orders:4c1e2a9 → opens PR to config repo
+config repo:  envs/staging/orders/values.yaml   image.tag: 4c1e2a9
+              envs/prod/orders/values.yaml
+```
 
 ## Real project use
 

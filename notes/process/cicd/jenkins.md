@@ -17,7 +17,7 @@ Think of CI/CD like an automated toll plaza and quality gate: every change gets 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Git server** → **Jenkins controller** (`push webhook`): Multibranch pipelines find the Jenkinsfile on each branch.
 2. **Jenkins controller** → **Kubernetes** (`request agent pod`): The Kubernetes plugin creates a fresh pod per build.
@@ -34,6 +34,44 @@ Jenkins controller: UI, job config, scheduling, credentials, plugins
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Jenkins.
+
+## Hands-on: more code and commands
+
+### Declarative Jenkinsfile
+
+```groovy
+pipeline {
+  agent { kubernetes { yamlFile 'ci/pod.yaml' } }
+  options { timeout(time: 30, unit: 'MINUTES'); buildDiscarder(logRotator(numToKeepStr: '20')) }
+  environment { IMAGE = "registry.acme.com/orders:${env.GIT_COMMIT.take(7)}" }
+
+  stages {
+    stage('Build & Test') {
+      steps { container('maven') { sh './mvnw -B verify' } }
+      post { always { junit 'target/surefire-reports/*.xml' } }
+    }
+    stage('Quality') {
+      parallel {
+        stage('Sonar') { steps { withSonarQubeEnv('sonar') { sh './mvnw sonar:sonar' } } }
+        stage('Deps')  { steps { sh './mvnw org.owasp:dependency-check-maven:check' } }
+      }
+    }
+    stage('Image') {
+      when { branch 'main' }
+      steps {
+        container('kaniko') { sh "/kaniko/executor --destination=${IMAGE}" }
+      }
+    }
+    stage('Deploy prod') {
+      when { branch 'main' }
+      input { message 'Deploy to production?' }
+      steps { withCredentials([file(credentialsId: 'kubeconfig-prod', variable: 'KUBECONFIG')]) {
+        sh "helm upgrade --install orders charts/orders --set image=${IMAGE}" } }
+    }
+  }
+  post { failure { slackSend channel: '#ci', message: "Failed: ${env.JOB_NAME} #${env.BUILD_NUMBER}" } }
+}
+```
 
 ## Real project use
 

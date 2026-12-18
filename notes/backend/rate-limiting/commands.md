@@ -8,7 +8,7 @@ A rate limiter you haven't tested is a guess.
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **hey / xargs -P 50** → **API + limiter** (`50 concurrent requests`): Seq 1 50 | xargs -P 50 -I{} curl …
 2. **API + limiter** → **Redis** (`atomic INCR / Lua`): Every instance shares the same counter.
@@ -55,7 +55,7 @@ Run several app instances behind a load balancer, fire concurrent load with hey/
 </details>
 
 <details><summary>Explain Testing Rate Limits in simple words.</summary>
-A rate limiter you haven't tested is a guess. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+A rate limiter you haven't tested is a guess. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 <details><summary>When would you use Testing Rate Limits in a real backend project?</summary>
@@ -67,7 +67,7 @@ On a login OTP or search endpoint, this stops bots from spamming 10,000 requests
 - **What it is:** A rate limiter you haven't tested is a guess.
 - **Watch out:** Skipping the basics of Testing Rate Limits and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `50 concurrent requests` and finishes at `redis-cli GET / TTL rl:demo:…`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **Testing Rate Limits** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

@@ -17,7 +17,7 @@ Think of rate limiting like a ticket counter giving out 100 tokens an hour so th
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Bursty traffic** → **Bucket (queue)** (`8 arrive`): A burst hits the bucket.
 2. **Bucket (queue)** → **Dropped** (`3 overflow`): Only 5 fit; extra requests are rejected.
@@ -39,6 +39,29 @@ server {
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Leaky Bucket.
+
+## Hands-on: more code and commands
+
+### Algorithm (meter)
+
+```
+on request:
+  level = max(0, level - (now - last) * leakRate)
+  last = now
+  if level + 1 <= capacity: level += 1; allow
+  else: reject
+```
+
+### Queue version in Java
+
+```java
+BlockingQueue<Runnable> bucket = new ArrayBlockingQueue<>(100);       // capacity
+ScheduledExecutorService leak = Executors.newSingleThreadScheduledExecutor();
+leak.scheduleAtFixedRate(() -> { Runnable r = bucket.poll(); if (r != null) r.run(); },
+                         0, 100, TimeUnit.MILLISECONDS);              // 10 per second
+
+boolean accepted = bucket.offer(task);   // false → bucket full → 429
+```
 
 ## Real project use
 

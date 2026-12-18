@@ -17,10 +17,10 @@ Think of Prometheus like a security guard recording the temperature of every roo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Raw series** → **rate()** (`rate(_bucket[5m])`): Rate of each histogram bucket.
-2. **rate()** → **sum by (service)** (`sum by (le)`): Keep the le label — the quantile needs it.
+2. **rate()** → **sum by (service)** (`sum by (le)`): Keep the le label, the quantile needs it.
 3. **sum by (service)** → **p99 latency** (`histogram_quantile(0.99, …)`): Estimated 99th percentile across all pods.
 4. **Raw series** → **Selector** (`pick orders series`): Label matchers select the series; [5m] makes a range vector.
 5. **Selector** → **rate()** (`rate(...[5m])`): Turn ever-growing counters into requests per second.
@@ -36,6 +36,46 @@ avg by (pod) (container_memory_working_set_bytes{namespace="shop"})
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for PromQL.
+
+## Hands-on: more code and commands
+
+### Selectors
+
+```promql
+http_server_requests_seconds_count{service="orders", status=~"5.."}   # instant vector
+http_server_requests_seconds_count{service="orders"}[5m]              # range vector (5 min of samples)
+```
+Matchers: `=`, `!=`, `=~` (regex), `!~`.
+
+### Rates
+
+```promql
+rate(http_server_requests_seconds_count[5m])        # per-second average over 5 min
+irate(...[5m])                                       # last two samples (spiky)
+increase(orders_created_total[1h])                   # total increase over 1h
+```
+Range should be ≥ 4× scrape interval.
+
+### Common queries
+
+```promql
+# Error ratio
+sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+  / sum(rate(http_server_requests_seconds_count[5m]))
+
+# p99 latency per service
+histogram_quantile(0.99,
+  sum by (le, service) (rate(http_server_requests_seconds_bucket[5m])))
+
+# Targets down
+up == 0
+
+# Disk full in 4 hours?
+predict_linear(node_filesystem_avail_bytes{mountpoint="/"}[6h], 4 * 3600) < 0
+
+# CPU usage %
+100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])))
+```
 
 ## Real project use
 
@@ -54,7 +94,7 @@ Raw counters only grow and reset on restarts; rate() gives the per-second increa
 </details>
 
 <details><summary>How do you compute p95 latency across all pods?</summary>
-histogram_quantile(0.95, sum by (le) (rate(..._bucket[5m]))) — aggregate buckets by le first, then compute the quantile.
+histogram_quantile(0.95, sum by (le) (rate(..._bucket[5m]))): aggregate buckets by le first, then compute the quantile.
 </details>
 
 <details><summary>Explain PromQL in simple words.</summary>

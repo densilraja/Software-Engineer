@@ -8,7 +8,7 @@ configure fleets of servers repeatably with playbooks and roles, understand idem
 
 ## Real-life analogy
 
-Ansible is like a head chef shouting one clear instruction over the intercom to 20 kitchen stations at once over SSH—no need to install special software on each station.
+Ansible is like a head chef shouting one clear instruction over the intercom to 20 kitchen stations at once over SSH: no need to install special software on each station.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Ansible is like a head chef shouting one clear instruction over the intercom to 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Inventory** → **Control node** (`hosts: web`): The inventory lists hosts and groups (static INI/YAML or dynamic from AWS).
 2. **site.yml** → **Control node** (`roles: nginx`): A playbook maps groups of hosts to tasks.
@@ -38,6 +38,123 @@ server {
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Ansible.
+
+## Hands-on: more code and commands
+
+### 3. Inventory
+
+```ini
+# inventory/prod.ini
+[web]
+web1 ansible_host=10.0.1.10
+web2 ansible_host=10.0.1.11
+
+[db]
+db1 ansible_host=10.0.2.10
+
+[all:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=~/.ssh/prod.pem
+```
+Group and host variables live in `group_vars/web.yml`, `host_vars/db1.yml`.
+
+### 4. Ad-hoc commands
+
+```bash
+ansible all -i inventory/prod.ini -m ping
+ansible web -i inventory/prod.ini -m apt -a "name=htop state=present" --become
+ansible web -m shell -a "uptime"
+```
+
+### 5. A playbook
+
+```yaml
+# site.yml
+- name: Configure web servers
+  hosts: web
+  become: true
+  vars:
+    app_port: 8080
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Deploy nginx config from template
+      ansible.builtin.template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/sites-available/default
+        mode: "0644"
+      notify: Restart nginx            # only if the file changed
+
+    - name: Ensure nginx is running and enabled
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+
+- name: Configure database
+  hosts: db
+  become: true
+  roles:
+    - postgresql
+```
+Run it:
+```bash
+ansible-playbook -i inventory/prod.ini site.yml --check --diff   # dry run with diffs
+ansible-playbook -i inventory/prod.ini site.yml --limit web1 --tags nginx
+```
+
+### 6. Roles
+
+```text
+roles/nginx/
+  tasks/main.yml
+  handlers/main.yml
+  templates/nginx.conf.j2
+  files/
+  vars/main.yml        # high precedence
+  defaults/main.yml    # lowest precedence, meant to be overridden
+  meta/main.yml        # dependencies
+```
+Create with `ansible-galaxy init nginx`; install community roles/collections with `ansible-galaxy install -r requirements.yml`.
+
+### 7. Variables, conditionals, loops
+
+```yaml
+- name: Install packages
+  ansible.builtin.package:
+    name: "{{ item }}"
+    state: present
+  loop: [git, curl, unzip]
+
+- name: Only on Ubuntu
+  ansible.builtin.apt: { name: ufw }
+  when: ansible_facts['distribution'] == "Ubuntu"
+
+- name: Capture output
+  ansible.builtin.command: java -version
+  register: java_out
+  changed_when: false
+```
+Variable precedence (simplified, low → high): role defaults → inventory/group_vars → host_vars → play vars → role vars → `set_fact`/registered → **extra vars `-e`** (highest).
+
+### 8. Secrets: Ansible Vault
+
+```bash
+ansible-vault create group_vars/db/vault.yml
+ansible-vault edit group_vars/db/vault.yml
+ansible-playbook site.yml --ask-vault-pass   # or --vault-password-file
+```
+Encrypted files can live safely in git.
 
 ## Real project use
 

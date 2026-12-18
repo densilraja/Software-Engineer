@@ -1,5 +1,5 @@
 FLOWS["rate-limiting/sliding-window-log"] = {
-  "title": "Sliding log: trim, count, add — exact rolling limit (3 per 10s)",
+  "title": "Sliding log: trim, count, add, exact rolling limit (3 per 10s)",
   "nodes": [
     {
       "id": "client",

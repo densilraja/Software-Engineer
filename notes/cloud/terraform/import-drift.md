@@ -17,7 +17,7 @@ Think of Terraform like an architect's blueprint that can automatically build, u
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Console user** → **Security group** (`add 22 from 0.0.0.0/0`): A manual change outside Terraform.
 2. **terraform plan** → **Security group** (`refresh`): Plan reads the real security group.
@@ -40,6 +40,45 @@ removed {
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Import, Drift & Refactoring.
+
+## Hands-on: more code and commands
+
+### Import existing resources
+
+```hcl
+import {
+  to = aws_s3_bucket.logs
+  id = "acme-legacy-logs"
+}
+```
+```bash
+terraform plan -generate-config-out=generated.tf   # writes HCL for you
+terraform apply                                     # adds it to state, no changes in cloud
+```
+Old way: `terraform import aws_s3_bucket.logs acme-legacy-logs` (you write the resource block yourself).
+
+### Drift
+
+Someone opens port 22 on the security group in the console.
+```
+~ resource "aws_security_group" "web" {
+    ~ ingress = [
+        - { from_port = 22, cidr_blocks = ["0.0.0.0/0"] },   # will be removed
+      ]
+```
+`plan` refreshes state and shows the difference; `apply` puts it back to the code. Use `terraform plan -refresh-only` to just see/accept drift. Run a scheduled plan in CI to detect drift early.
+
+If a value is intentionally managed elsewhere (e.g. autoscaling changes desired count):
+```hcl
+lifecycle { ignore_changes = [desired_count] }
+```
+
+### Protecting critical resources
+
+```hcl
+lifecycle { prevent_destroy = true }
+```
+plus deletion protection on RDS and S3 versioning.
 
 ## Real project use
 

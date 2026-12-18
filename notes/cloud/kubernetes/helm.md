@@ -17,7 +17,7 @@ Think of Kubernetes like a smart building manager who keeps the right number of 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Chart orders** → **helm** (`templates`): Templates use Go templating ({{ .Values.x }}).
 2. **values-prod.yaml** → **helm** (`values`): Environment-specific values override the defaults.
@@ -39,6 +39,46 @@ helm lint ./orders
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Chart layout
+
+```
+orders/
+  Chart.yaml          # name, version, appVersion, dependencies
+  values.yaml         # defaults
+  templates/
+    deployment.yaml
+    service.yaml
+    _helpers.tpl
+```
+
+### Templating
+
+```yaml
+# templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "orders.fullname" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+```
+```yaml
+# values-prod.yaml
+replicaCount: 4
+image: { repository: ghcr.io/acme/orders, tag: 1.5.0 }
+```
 
 ## Real project use
 

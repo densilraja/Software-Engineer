@@ -8,7 +8,7 @@ All the Terraform CLI commands you need, from first init to fixing state.
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **terraform** → ***.tf code** (`fmt -recursive, validate`): Only reads/writes your files; no API calls.
 2. **terraform** → **tfplan** (`plan -out=tfplan`): Reads state, refreshes from the cloud, writes a plan.
@@ -41,6 +41,27 @@ terraform version
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
 
+## Hands-on: more code and commands
+
+### Core workflow
+
+```bash
+terraform init                         # providers, modules, backend
+terraform init -upgrade                # newer allowed provider/module versions
+terraform init -reconfigure            # backend config changed
+terraform fmt -recursive               # format
+terraform validate                     # static checks
+terraform plan                         # preview
+terraform plan -out=tfplan             # save plan
+terraform plan -var-file=prod.tfvars -var="instance_count=3"
+terraform plan -target=module.vpc      # limit scope (emergencies only)
+terraform plan -destroy                # preview destroy
+terraform apply tfplan                 # apply exactly the saved plan
+terraform apply -auto-approve          # no prompt (CI)
+terraform apply -replace=aws_instance.web   # force recreate one resource
+terraform destroy                      # delete everything in this state
+```
+
 ## Real project use
 
 When spinning up identical **dev, staging, and prod** AWS environments, teams store this in Git instead of clicking in the console.
@@ -62,7 +83,7 @@ It updates state to match real infrastructure without changing any resources, so
 </details>
 
 <details><summary>Explain Terraform Commands Cheat Sheet in simple words.</summary>
-All the Terraform CLI commands you need, from first init to fixing state. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+All the Terraform CLI commands you need, from first init to fixing state. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 ## Quick revision
@@ -70,7 +91,7 @@ All the Terraform CLI commands you need, from first init to fixing state. Think 
 - **What it is:** All the Terraform CLI commands you need, from first init to fixing state.
 - **Watch out:** Skipping the basics of Terraform Commands Cheat Sheet and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `fmt -recursive, validate` and finishes at `destroy`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **Terraform Commands Cheat Sheet** once with a small snippet before moving to the next lesson.
 
 ## Full command reference

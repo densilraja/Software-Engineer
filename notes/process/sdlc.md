@@ -17,7 +17,7 @@ SDLC is the step-by-step playbook for building a house: decide what you want, dr
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Requirements** (`gather & analyse`): Talk to stakeholders, write the SRS, check feasibility.
 2. **Requirements** → **Design** (`signed-off SRS`): In Waterfall each phase finishes before the next starts, with a sign-off gate.

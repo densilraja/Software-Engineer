@@ -17,7 +17,7 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **User in Chennai** → **Edge location** (`https://shop.example.com`): DNS and static content are served from the nearest of hundreds of edge locations.
 2. **Edge location** → **AZ ap-south-1a** (`dynamic request`): API requests go to the Region.

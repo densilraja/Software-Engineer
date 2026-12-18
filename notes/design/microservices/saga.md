@@ -8,7 +8,7 @@ With a database per service, one business transaction (place order) spans severa
 
 ## Real-life analogy
 
-Think of microservices like a food court instead of one giant kitchen—each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
+Think of microservices like a food court instead of one giant kitchen: each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of microservices like a food court instead of one giant kitchen—each sta
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Order saga orchestrator** → **Order service** (`create order (PENDING)`): Each step is a local transaction in one service.
 2. **Order saga orchestrator** → **Payment service** (`ChargePayment`): Payment succeeds.
@@ -75,6 +75,6 @@ A business operation that semantically reverses a completed step, like issuing a
 | 2 | Payment | Charge card | Refund |
 | 3 | Inventory | Reserve stock | Release stock |
 | 4 | Shipping | Schedule delivery | Cancel shipment |
-| 5 | Order | Mark CONFIRMED | — |
+| 5 | Order | Mark CONFIRMED | - |
 
 </details>

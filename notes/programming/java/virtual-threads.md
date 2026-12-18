@@ -17,7 +17,7 @@ Platform threads are like reserving one full waiter per table, even while the fa
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **VT #1** → **carrier-1** (`mount`): A virtual thread runs on a carrier platform thread.
 2. **carrier-1** → **DB / HTTP** (`JDBC query (blocking)`): Code looks blocking and sequential…
@@ -40,6 +40,15 @@ Thread.ofVirtual().name("worker-", 0).start(() -> handle(request));
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Using them
+
+Spring Boot 3.2+:
+```yaml
+spring.threads.virtual.enabled: true    # Tomcat, @Async, schedulers use virtual threads
+```
 
 ## Real project use
 

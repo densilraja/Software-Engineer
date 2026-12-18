@@ -17,7 +17,7 @@ Overloading is like calling a friend named Rahul: you can call him by phone, sen
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Call site** → **Compiler** (`add(2, 3)`): The compiler looks at the number and static types of the arguments.
 2. **Compiler** → **add(int, int)** (`(int, int) exact`): Exact match: add(int, int).
@@ -39,6 +39,66 @@ h(null);           // ❌ ambiguous: neither is more specific
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Example
+
+```java
+public class Calculator {
+    int add(int a, int b)            { return a + b; }
+    int add(int a, int b, int c)     { return a + b + c; }      // different count
+    double add(double a, double b)   { return a + b; }          // different types
+    String add(String a, String b)   { return a + b; }          // different types
+    int add(int... nums)             { return IntStream.of(nums).sum(); } // varargs
+}
+
+calc.add(2, 3);          // add(int, int)
+calc.add(2, 3, 4);       // add(int, int, int)
+calc.add(2.5, 3.1);      // add(double, double)
+calc.add("a", "b");      // add(String, String)
+calc.add(1, 2, 3, 4, 5); // add(int...)
+```
+JDK examples: `System.out.println(int / String / Object / char[] …)`, `Math.max(int,int)` / `max(double,double)`, `List.of(e1)`, `List.of(e1, e2)`…
+
+### What counts as a different signature
+
+| Changes signature (valid overload) | Does NOT (compile error) |
+|---|---|
+| Number of parameters | Only the **return type** |
+| Parameter types | Only parameter **names** |
+| Order of parameter types (`(int, String)` vs `(String, int)`) | Only access modifier / `throws` clause |
+
+```java
+int  total(int a) { … }
+long total(int a) { … }   // ❌ error: already defined, return type alone isn't enough
+```
+
+### How the compiler chooses (resolution phases)
+
+1. **Exact match** or widening of primitives without boxing/varargs (`int → long → float → double`).
+2. If none: allow **boxing/unboxing** (`int → Integer`).
+3. If none: allow **varargs**.
+Within a phase the **most specific** method wins. If two are equally specific → *ambiguous* compile error.
+
+```java
+void f(long x)    { System.out.println("long"); }
+void f(Integer x) { System.out.println("Integer"); }
+void f(int... x)  { System.out.println("varargs"); }
+
+f(5);   // "long"   → widening beats boxing beats varargs
+```
+
+### Overloading uses the reference type, not the object
+
+```java
+void show(Object o) { System.out.println("Object"); }
+void show(String s) { System.out.println("String"); }
+
+Object x = "hello";
+show(x);   // prints "Object"! Chosen at compile time from the declared type of x
+```
+This is the key difference from overriding, which uses the **runtime** object.
 
 ## Real project use
 

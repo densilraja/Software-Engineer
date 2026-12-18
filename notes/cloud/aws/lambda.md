@@ -17,7 +17,7 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **S3 upload** → **Lambda service** (`event: cat.jpg`): An async event invokes the function.
 2. **Lambda service** → **Environment 1** (`no warm env → create`): Cold start: download code, start JVM, run static init (~1–3 s for Java without SnapStart).
@@ -40,6 +40,69 @@ public class ResizeHandler implements RequestHandler<S3Event, String> {
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### How it runs
+
+```text
+event → Lambda service → find a warm execution environment
+                         └─ none? create one: download code, start runtime, run init (cold start)
+                       → call handler(event, context) → result
+```
+- An environment handles **one request at a time**; concurrency = number of environments.
+- Code outside the handler (SDK clients, DB pools) runs once per environment and is reused.
+
+### create and invoke a Lambda function (Java)
+
+**Console steps**
+1. Lambda → **Create function** → *Author from scratch* → name `order-created-handler` → runtime **Java 21** → architecture arm64.
+2. Execution role: *Create a new role with basic Lambda permissions* (CloudWatch Logs).
+3. Upload the shaded JAR (`mvn package`) → Runtime settings → handler `com.acme.OrderHandler::handleRequest`.
+4. Configuration → General: memory 512 MB, timeout 15 s. Turn on **SnapStart** (Published versions) to cut Java cold starts.
+5. Test tab → create test event → **Test** → check logs in CloudWatch.
+6. Add trigger: SQS queue `orders-created` (batch size 10) or API Gateway.
+
+**Handler**
+```java
+package com.acme;
+
+public class OrderHandler implements RequestHandler<SQSEvent, SQSBatchResponse> {
+    @Override
+    public SQSBatchResponse handleRequest(SQSEvent event, Context ctx) {
+        List<SQSBatchResponse.BatchItemFailure> failures = new ArrayList<>();
+        for (SQSEvent.SQSMessage m : event.getRecords()) {
+            try {
+                ctx.getLogger().log("processing " + m.getMessageId());
+                process(m.getBody());
+            } catch (Exception e) {
+                failures.add(new SQSBatchResponse.BatchItemFailure(m.getMessageId()));   // retry only this one
+            }
+        }
+        return new SQSBatchResponse(failures);
+    }
+}
+```
+
+**AWS CLI**
+```bash
+mvn -q package    # produces target/order-handler-1.0.jar (shade plugin)
+aws lambda create-function --function-name order-created-handler \
+  --runtime java21 --architectures arm64 --memory-size 512 --timeout 15 \
+  --handler com.acme.OrderHandler::handleRequest \
+  --role arn:aws:iam::123456789012:role/order-handler-role \
+  --zip-file fileb://target/order-handler-1.0.jar
+
+aws lambda invoke --function-name order-created-handler \
+  --cli-binary-format raw-in-base64-out --payload file://test-event.json out.json && cat out.json
+
+aws lambda create-event-source-mapping --function-name order-created-handler \
+  --event-source-arn arn:aws:sqs:ap-south-1:123456789012:orders-created \
+  --batch-size 10 --function-response-types ReportBatchItemFailures
+
+aws lambda update-function-code --function-name order-created-handler --zip-file fileb://target/order-handler-1.0.jar
+aws logs tail /aws/lambda/order-created-handler --follow
+```
 
 ## Real project use
 

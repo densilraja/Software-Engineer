@@ -17,7 +17,7 @@ Opening a fresh database connection for every click is like dialling a landline 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **PostgreSQL** (`pool opened 3 connections at startup`): The expensive TCP + TLS + auth handshake happens once, not per request.
 2. **Request 1** → **conn #1** (`getConnection() ~µs`): The request borrows an idle connection instantly.
@@ -35,6 +35,63 @@ curl -s localhost:8080/actuator/metrics/hikaricp.connections.pending | jq
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Spring Boot config
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:postgresql://orders-db:5432/orders
+    username: app
+    password: ${DB_PASSWORD}
+    hikari:
+      pool-name: orders-pool
+      maximum-pool-size: 10        # the most important setting
+      minimum-idle: 10             # Hikari recommends fixed-size pools
+      connection-timeout: 3000     # ms to wait for a free connection (fail fast)
+      max-lifetime: 1800000        # 30 min, below DB/firewall idle kill time
+      idle-timeout: 600000
+      keepalive-time: 300000
+      leak-detection-threshold: 20000   # log a stack trace if a connection is held > 20s
+```
+
+### Complete working example: using the pool in code
+
+```java
+@Repository
+@RequiredArgsConstructor
+class ReportDao {
+    private final DataSource dataSource;          // HikariDataSource injected by Spring Boot
+    private final JdbcTemplate jdbc;              // uses the same pool
+
+    long countPaidOrders() {
+        return jdbc.queryForObject("select count(*) from orders where status = 'PAID'", Long.class);
+    }
+
+    // Manual JDBC: ALWAYS try-with-resources so the connection returns to the pool
+    List<String> topSkus() throws SQLException {
+        try (Connection c = dataSource.getConnection();
+             PreparedStatement ps = c.prepareStatement("select sku from order_item group by sku order by sum(qty) desc limit 5");
+             ResultSet rs = ps.executeQuery()) {
+            List<String> out = new ArrayList<>();
+            while (rs.next()) out.add(rs.getString(1));
+            return out;
+        }                                          // c.close() → returned to pool
+    }
+}
+
+// Pool without Spring Boot
+HikariConfig cfg = new HikariConfig();
+cfg.setJdbcUrl("jdbc:postgresql://localhost:5432/shop");
+cfg.setUsername("app"); cfg.setPassword("dev");
+cfg.setMaximumPoolSize(10);
+cfg.setConnectionTimeout(3000);
+cfg.setLeakDetectionThreshold(20000);
+try (HikariDataSource ds = new HikariDataSource(cfg)) { /* use ds */ }
+```
+Watch the pool live:
 
 ## Real project use
 

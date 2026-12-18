@@ -8,7 +8,7 @@ Service instances come and go (autoscaling, deploys, failures), so their IPs cha
 
 ## Real-life analogy
 
-Think of microservices like a food court instead of one giant kitchen—each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
+Think of microservices like a food court instead of one giant kitchen: each stall cooks its own dish, and if the dosa stall closes, the biryani stall keeps serving.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of microservices like a food court instead of one giant kitchen—each sta
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **inventory #1** → **Registry** (`register + heartbeat`): Each instance registers its address under the name inventory-service.
 2. **inventory #2** → **Registry** (`register + heartbeat`): Heartbeats every 30 s keep the lease alive.
@@ -38,6 +38,24 @@ String stock = lbClient.build().get()
 ```
 
 **Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Hands-on: more code and commands
+
+### Spring Cloud with Eureka
+
+```yaml
+# order-service
+spring.application.name: order-service
+eureka.client.service-url.defaultZone: http://eureka:8761/eureka
+```
+
+### In Kubernetes
+
+```text
+Deployment pods (10.1.4.7, 10.1.9.2, …) ← selected by labels ← Service "inventory"
+call http://inventory.prod.svc.cluster.local:8080 → CoreDNS → ClusterIP → kube-proxy → a ready pod
+```
+Readiness probes decide which pods are in the endpoints list. Usually no Eureka needed on Kubernetes.
 
 ## Real project use
 
@@ -60,7 +78,7 @@ A Service gets a stable DNS name and virtual IP; CoreDNS resolves the name and k
 </details>
 
 <details><summary>Explain Service Discovery in simple words.</summary>
-Service instances come and go (autoscaling, deploys, failures), so their IPs change constantly. Think of it like this: Think of microservices like a food court instead of one giant kitchen—each stall cooks its own dish, and if the dosa stall closes, the biryani stall…
+Service instances come and go (autoscaling, deploys, failures), so their IPs change constantly. Think of it like this: Think of microservices like a food court instead of one giant kitchen: each stall cooks its own dish, and if the dosa stall closes, the biryani stall…
 </details>
 
 ## Quick revision

@@ -17,7 +17,7 @@ Linux is the quiet engine under the hood of the internet. The terminal lets you 
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **access.log** → **grep ' 500 '** (`stream lines`): Streams line-by-line without loading the whole file into RAM.
 2. **grep ' 500 '** → **awk '{print $1}'** (`500s only`): Extracts column 1 (client IP).

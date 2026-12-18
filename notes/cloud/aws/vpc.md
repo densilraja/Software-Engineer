@@ -17,7 +17,7 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Internet** → **Internet GW** (`HTTPS to ALB IP`): Traffic from the internet enters the VPC only through the Internet Gateway.
 2. **Internet GW** → **ALB** (`public subnet`): The ALB sits in a public subnet (its route table has 0.0.0.0/0 → IGW) and has public IPs.
@@ -47,6 +47,30 @@ aws ec2 modify-subnet-attribute --subnet-id $PUB --map-public-ip-on-launch
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Public vs private subnet
+
+It's all about the route table:
+```text
+Public subnet route table             Private subnet route table
+10.0.0.0/16  → local                  10.0.0.0/16  → local
+0.0.0.0/0    → igw-123                0.0.0.0/0    → nat-abc   (or no internet route at all)
+```
+Resources in a public subnet still need a **public IP** to be reachable.
+
+### Standard 3-tier layout (2 AZs)
+
+```text
+VPC 10.0.0.0/16
+├── AZ-a: public 10.0.0.0/24 (ALB, NAT-a) · private-app 10.0.10.0/24 (EC2/ECS) · private-db 10.0.20.0/24 (RDS)
+└── AZ-b: public 10.0.1.0/24 (ALB, NAT-b) · private-app 10.0.11.0/24           · private-db 10.0.21.0/24
+```
+- Only the **load balancer** (and NAT) is public.
+- App servers in private subnets: reachable only from the ALB's security group; outbound via NAT.
+- Databases in private subnets with **no** internet route.
+- One NAT Gateway **per AZ** to avoid cross-AZ dependency (and cross-AZ data charges).
 
 ## Real project use
 

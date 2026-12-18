@@ -17,7 +17,7 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **EC2 #1** → **EBS gp3** (`write /var/lib/data`): EBS is a network-attached disk.
 2. **EBS gp3** → **EBS snapshot** (`CreateSnapshot`): Snapshots are incremental (only changed blocks) and stored durably in S3.
@@ -38,6 +38,46 @@ sudo mount -t efs -o tls fs-0123456789abcdef0:/ /mnt/uploads
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### EFS
+
+- Mount via NFS from many EC2 instances, ECS tasks, EKS pods or Lambda in **multiple AZs** (one mount target per AZ).
+- Storage classes: Standard, Infrequent Access, Archive, with lifecycle policies; One Zone variants are cheaper.
+- Throughput modes: Elastic (default), Provisioned, Bursting.
+- Pay for what you store. Windows file shares → **FSx for Windows**; HPC → **FSx for Lustre**.
+
+```bash
+sudo mount -t efs -o tls fs-0abc123:/ /mnt/shared     # amazon-efs-utils
+```
+
+### attach an EBS volume and mount EFS
+
+**EBS console steps**
+1. EC2 → **Volumes** → Create volume → gp3, 20 GiB, **same AZ as the instance**.
+2. Select volume → Actions → **Attach volume** → choose instance → device `/dev/sdf`.
+3. SSH/SSM into the instance and format + mount (commands below).
+4. Snapshots: Volume → Actions → **Create snapshot** (or use AWS Backup / Data Lifecycle Manager).
+
+```bash
+# AWS CLI
+VOL=$(aws ec2 create-volume --availability-zone ap-south-1a --size 20 --volume-type gp3 --query VolumeId --output text)
+aws ec2 wait volume-available --volume-ids $VOL
+aws ec2 attach-volume --volume-id $VOL --instance-id i-0abc123def4567890 --device /dev/sdf
+aws ec2 create-snapshot --volume-id $VOL --description "orders-data daily"
+
+# on the instance (Nitro shows it as an NVMe device)
+lsblk
+sudo mkfs -t xfs /dev/nvme1n1
+sudo mkdir -p /data && sudo mount /dev/nvme1n1 /data
+echo "/dev/nvme1n1 /data xfs defaults,nofail 0 2" | sudo tee -a /etc/fstab
+```
+
+**EFS console steps**
+1. EFS → **Create file system** → VPC `shop` → Create (mount targets are created in each AZ).
+2. Allow NFS **2049** from the instances' security group on the mount-target security group.
+3. Mount from instances in any AZ:
 
 ## Real project use
 

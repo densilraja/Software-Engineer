@@ -97,7 +97,7 @@ FLOWS["testing"] = {
           "to": "prod",
           "label": "green build",
           "kind": "ok",
-          "note": "All quality gates passed — safe to deploy."
+          "note": "All quality gates passed, safe to deploy."
         }
       ]
     }

@@ -17,7 +17,7 @@ Think of Prometheus like a security guard recording the temperature of every roo
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **orders service** → **Counter** (`inc() per request`): Counters only go up (reset on restart).
 2. **Counter** → **PromQL** (`rate(x[5m])`): Always query counters with rate()/increase().
@@ -38,6 +38,16 @@ http_server_requests_seconds_count 1000
 ```
 
 **Expected output:** Runs cleanly and confirms the expected behaviour for Metric Types & Labels.
+
+## Hands-on: more code and commands
+
+### Labels & cardinality
+
+```
+http_requests_total{service="orders", method="GET", route="/api/orders/{id}", status="200"}
+```
+Series count = product of label values. ✅ Bounded labels: method, status class, route template, region.
+❌ **Never** use user IDs, order IDs, emails, full URLs, timestamps as labels → millions of series → Prometheus runs out of memory.
 
 ## Real project use
 
@@ -60,7 +70,7 @@ Histograms expose buckets, so quantiles are computed at query time and can be ag
 </details>
 
 <details><summary>What is high cardinality and why is it bad?</summary>
-Labels with many unique values create huge numbers of time series, increasing memory, storage and query cost — often crashing Prometheus.
+Labels with many unique values create huge numbers of time series, increasing memory, storage and query cost: often crashing Prometheus.
 </details>
 
 ## Quick revision
@@ -75,7 +85,7 @@ Labels with many unique values create huge numbers of time series, increasing me
 
 | Type | Example | Query it with |
 |---|---|---|
-| **Counter** | `http_requests_total`, `orders_created_total` | `rate()` / `increase()` — never the raw value |
+| **Counter** | `http_requests_total`, `orders_created_total` | `rate()` / `increase()` - never the raw value |
 | **Gauge** | `jvm_memory_used_bytes`, `queue_size`, `temperature` | raw value, `avg_over_time()` |
 | **Histogram** | `http_server_requests_seconds_bucket{le="0.5"}` + `_sum` + `_count` | `histogram_quantile()` |
 | **Summary** | `rpc_duration_seconds{quantile="0.99"}` | read quantile directly (can't aggregate across instances) |

@@ -8,7 +8,7 @@ In distributed systems, "consistency" is a spectrum.
 
 ## Real-life analogy
 
-Think of HLD like planning a metro network for a growing city—start with one line, then add stations, express tracks, and extra trains as crowds grow.
+Think of HLD like planning a metro network for a growing city: start with one line, then add stations, express tracks, and extra trains as crowds grow.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of HLD like planning a metro network for a growing city—start with one l
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **Writer** → **Coordinator** (`write 101`): N=3 replicas.
 2. **Coordinator** → **Replica 1, Replica 2** (`replicate`): Replica 3 is slow.
@@ -57,7 +57,7 @@ A single elected leader orders all writes in a log and commits an entry only aft
 </details>
 
 <details><summary>Explain CAP & Consistency Models in simple words.</summary>
-In distributed systems, "consistency" is a spectrum. Think of it like this: Think of HLD like planning a metro network for a growing city—start with one line, then add stations, express tracks, and extra trains as crowds grow.
+In distributed systems, "consistency" is a spectrum. Think of it like this: Think of HLD like planning a metro network for a growing city: start with one line, then add stations, express tracks, and extra trains as crowds grow.
 </details>
 
 ## Quick revision
@@ -73,7 +73,7 @@ In distributed systems, "consistency" is a spectrum. Think of it like this: Thin
 | Model | Guarantee | Example |
 |---|---|---|
 | **Linearizable (strong)** | Every read sees the latest completed write, single global order | etcd, ZooKeeper, Spanner, single-leader DB reads from leader |
-| Sequential | All see the same order, not necessarily real-time | — |
+| Sequential | All see the same order, not necessarily real-time | - |
 | **Causal** | Causally related ops seen in order (reply after question) | Some geo-replicated stores, COPS |
 | **Read-your-writes** | You see your own updates | Session guarantees |
 | Monotonic reads | You never see time go backwards | Sticky replica |

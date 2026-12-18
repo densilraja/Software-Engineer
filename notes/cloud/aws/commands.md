@@ -8,7 +8,7 @@ The AWS CLI (v2) controls every service from the terminal.
 
 ## Real-life analogy
 
-Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two seconds.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 ## How it works
 
-Follow along with the animation above—each numbered step matches one move in the diagram:
+Follow along with the animation above: each numbered step matches one move in the diagram:
 
 1. **aws CLI v2** → **IAM Identity Center** (`aws sso login --profile lab`): Browser sign-in, no long-lived keys.
 2. **IAM Identity Center** → **Temporary credentials** (`short-lived creds`): Short-lived creds
@@ -38,6 +38,19 @@ aws <command> --cli-input-yaml file://in.yaml   # long inputs from a file
 ```
 
 **Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Hands-on: more code and commands
+
+### Setup & identity
+
+```bash
+aws --version
+aws configure sso                       # recommended (IAM Identity Center)
+aws configure --profile lab             # access keys for a lab user
+export AWS_PROFILE=lab AWS_REGION=ap-south-1
+aws sts get-caller-identity
+aws configure list
+```
 
 ## Real project use
 
@@ -60,7 +73,7 @@ It filters and reshapes the JSON response client-side with JMESPath, e.g. pickin
 </details>
 
 <details><summary>Explain AWS CLI Cheat Sheet in simple words.</summary>
-The AWS CLI (v2) controls every service from the terminal. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+The AWS CLI (v2) controls every service from the terminal. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every number, you glance and dial in two…
 </details>
 
 ## Quick revision
@@ -68,7 +81,7 @@ The AWS CLI (v2) controls every service from the terminal. Think of it like this
 - **What it is:** The AWS CLI (v2) controls every service from the terminal.
 - **Watch out:** Skipping the basics of AWS CLI Cheat Sheet and jumping straight into advanced tuning before measuring.
 - **In the animation:** starts with `aws sso login --profile lab` and finishes at `--query "Reservations[].Instances[].[InstanceId,State.Name]" --output table`.
-- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone: you do not memorize every…
 - Practice **AWS CLI Cheat Sheet** once with a small snippet before moving to the next lesson.
 
 ## Full command reference
