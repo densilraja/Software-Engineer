@@ -3,51 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Topic · Software Engineer</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧑‍💻</text></svg>">
-  <link rel="stylesheet" href="assets/vendor/hljs-github-dark.min.css">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <title>Redirecting · Software Engineer</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var t = p.get("t");
+      var s = p.get("s");
+      var lesson = t ? (s && s !== "overview" ? t + "/" + s : t) : "";
+      location.replace("./" + (lesson ? "#lesson=" + encodeURIComponent(lesson) : ""));
+    })();
+  </script>
+  <meta http-equiv="refresh" content="0;url=./">
 </head>
 <body>
-  <header class="topbar">
-    <button class="icon-btn menu-btn" id="menu">☰</button>
-    <a class="brand" href="./">🧑‍💻 Software<span>Engineer</span></a>
-    <div class="spacer"></div>
-    <button class="icon-btn" id="theme">🌓 Theme</button>
-  </header>
-
-  <div class="layout">
-    <nav class="sidebar" id="sidebar"></nav>
-    <article class="content">
-      <div class="crumbs" id="crumbs"></div>
-      <div class="topic-head">
-        <h1 id="title">Loading…</h1>
-        <button class="icon-btn" id="done-btn">☐ Mark as done</button>
-      </div>
-      <nav class="subnav" id="subnav"></nav>
-      <div class="tabs-main" id="tabs">
-        <button data-tab="all" class="active">Workflow + Notes</button>
-        <button data-tab="flow">Workflow only</button>
-        <button data-tab="notes">Notes only</button>
-      </div>
-      <section id="flow-section">
-        <div class="flow-wrap" id="flow"></div>
-      </section>
-      <section id="notes-section">
-        <details class="toc" id="toc" open><summary>On this page</summary><ul></ul></details>
-        <div class="md" id="md"></div>
-      </section>
-      <nav class="pager" id="pager"></nav>
-    </article>
-  </div>
-
-  <script src="assets/vendor/marked.min.js"></script>
-  <script src="assets/vendor/highlight.min.js"></script>
-  <script src="assets/js/protect.js"></script>
-  <script src="assets/js/topics.js"></script>
-  <script src="assets/js/subtopics.js"></script>
-  <script src="assets/js/common.js"></script>
-  <script src="assets/js/flow-engine.js"></script>
-  <script src="assets/js/topic.js"></script>
+  <p>Redirecting to <a href="./">Software Engineer interactive course</a>…</p>
 </body>
 </html>

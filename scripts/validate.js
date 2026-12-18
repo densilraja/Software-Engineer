@@ -6,7 +6,10 @@ const path = require("path");
 const root = path.join(__dirname, "..");
 global.window = {};
 global.FLOWS = window.FLOWS = {};
-for (const f of ["topics.js", "subtopics.js"]) eval(fs.readFileSync(path.join(root, "assets/js", f), "utf8"));
+global.LESSONS = window.LESSONS = {};
+for (const f of ["topics.js", "subtopics.js", "course-data.js", "practice-data.js"]) {
+  eval(fs.readFileSync(path.join(root, "assets/js", f), "utf8"));
+}
 
 let failed = 0, pages = 0;
 const fail = (msg) => { failed++; console.error("✗ " + msg); };
@@ -35,10 +38,21 @@ function checkFlow(key, file) {
   });
 }
 
+function checkLesson(key, file) {
+  if (!fs.existsSync(file)) return fail(`${key}: missing lesson ${path.relative(root, file)}`);
+  eval(fs.readFileSync(file, "utf8"));
+  const lesson = LESSONS[key];
+  if (!lesson) return fail(`${key}: lesson file does not register LESSONS["${key}"]`);
+  if (!lesson.title || !Array.isArray(lesson.steps) || lesson.steps.length === 0) {
+    fail(`${key}: lesson must have a title and at least one step`);
+  }
+}
+
 for (const t of window.TOPICS) {
   if (!window.CATEGORIES.some((c) => c.id === t.category)) fail(`${t.id}: unknown category ${t.category}`);
   if (!fs.existsSync(path.join(root, t.note))) fail(`${t.id}: missing note ${t.note}`);
   checkFlow(t.id, path.join(root, "assets/js/flows", t.id + ".js"));
+  checkLesson(t.id, path.join(root, "assets/js/lessons", t.id + ".js"));
   pages++;
   const subs = (window.SUBTOPICS || {})[t.id] || [];
   const seen = new Set();
@@ -48,9 +62,16 @@ for (const t of window.TOPICS) {
     const note = path.join(root, t.note.replace(/\.md$/, ""), s.id + ".md");
     if (!fs.existsSync(note)) fail(`${t.id}/${s.id}: missing note ${path.relative(root, note)}`);
     checkFlow(`${t.id}/${s.id}`, path.join(root, "assets/js/flows", t.id, s.id + ".js"));
+    checkLesson(`${t.id}/${s.id}`, path.join(root, "assets/js/lessons", t.id, s.id + ".js"));
     pages++;
   }
   console.log(`✓ ${t.id} (${subs.length} subtopics)`);
 }
+if (!window.COURSE_DATA || window.COURSE_DATA.lessons.length !== pages) {
+  fail(`course-data.js lesson count mismatch (${window.COURSE_DATA?.lessons?.length} vs ${pages})`);
+}
+if (!Array.isArray(window.PRACTICE_DATA) || window.PRACTICE_DATA.length === 0) {
+  fail("practice-data.js is missing or empty");
+}
 if (failed) { console.error(`\n${failed} problem(s) found`); process.exit(1); }
-console.log(`\nAll ${pages} pages across ${window.TOPICS.length} topics have notes and valid animated workflows.`);
+console.log(`\nAll ${pages} pages across ${window.TOPICS.length} topics have notes, valid flows, and valid lessons.`);

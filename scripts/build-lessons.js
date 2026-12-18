@@ -1,0 +1,557 @@
+#!/usr/bin/env node
+/**
+ * Converts all existing notes (notes/**\/*.md) and flows (assets/js/flows/**\/*.js)
+ * into static, self-registering lesson JS files under assets/js/lessons/, plus:
+ *   - assets/js/course-data.js   (module/lesson catalog & search metadata)
+ *   - assets/js/practice-data.js (interview Q&A extracted from <details> blocks)
+ *
+ * Hand-crafted lessons (marked `handcrafted: true`) are preserved on re-run.
+ * No build step is needed at deploy/runtime: all generated files are committed static JS.
+ */
+const fs = require("fs");
+const path = require("path");
+
+const root = path.join(__dirname, "..");
+global.window = {};
+global.FLOWS = window.FLOWS = {};
+eval(fs.readFileSync(path.join(root, "assets/js/topics.js"), "utf8"));
+eval(fs.readFileSync(path.join(root, "assets/js/subtopics.js"), "utf8"));
+
+const lessonsDir = path.join(root, "assets/js/lessons");
+fs.mkdirSync(lessonsDir, { recursive: true });
+
+// Ordered course modules with pastel folder colors (matching the warm paper aesthetic)
+const MODULE_ORDER = [
+  { id: "java",          color: "#d9822b", accent: "peach",    level: "Beginner" },
+  { id: "spring-boot",   color: "#5b9a3c", accent: "sage",     level: "Intermediate" },
+  { id: "maven",         color: "#c06c84", accent: "rose",     level: "Beginner" },
+  { id: "dbms",          color: "#7c5cbf", accent: "lavender", level: "Beginner" },
+  { id: "os",            color: "#3b82b8", accent: "sky",      level: "Intermediate" },
+  { id: "cn",            color: "#2a9d8f", accent: "mint",     level: "Intermediate" },
+  { id: "lld",           color: "#d96b94", accent: "rose",     level: "Intermediate" },
+  { id: "hld",           color: "#5b9a3c", accent: "sage",     level: "Intermediate" },
+  { id: "microservices", color: "#6c757d", accent: "sky",      level: "Advanced" },
+  { id: "sdlc",          color: "#d49b35", accent: "peach",    level: "Beginner" },
+  { id: "git",           color: "#e06d53", accent: "peach",    level: "Beginner" },
+  { id: "cicd",          color: "#4a8fe7", accent: "sky",      level: "Intermediate" },
+  { id: "aws",           color: "#e59028", accent: "peach",    level: "Intermediate" },
+  { id: "docker",        color: "#2b95d6", accent: "sky",      level: "Beginner" },
+  { id: "kubernetes",    color: "#6b5ce7", accent: "lavender", level: "Advanced" },
+  { id: "terraform",     color: "#8a5cf6", accent: "lavender", level: "Intermediate" },
+  { id: "ansible",       color: "#c94a5a", accent: "rose",     level: "Intermediate" },
+  { id: "redis",         color: "#d1495b", accent: "rose",     level: "Intermediate" },
+  { id: "kafka",         color: "#3d7ea6", accent: "sky",      level: "Advanced" },
+  { id: "rate-limiting", color: "#5b9a3c", accent: "sage",     level: "Intermediate" },
+  { id: "prometheus",    color: "#d97736", accent: "peach",    level: "Intermediate" },
+  { id: "grafana",       color: "#3aa17e", accent: "mint",     level: "Intermediate" }
+];
+
+// Blueprint lessons (real-world architecture & end-to-end designs)
+const BLUEPRINT_KEYS = new Set([
+  "hld",
+  "hld/scalability",
+  "hld/load-balancing",
+  "hld/caching",
+  "hld/db-scaling",
+  "hld/url-shortener",
+  "hld/chat-system",
+  "hld/news-feed",
+  "lld/parking-lot",
+  "aws",
+  "aws/vpc",
+  "microservices",
+  "microservices/saga",
+  "microservices/outbox-cdc",
+  "microservices/cqrs-event-sourcing",
+  "kubernetes/architecture",
+  "kafka/architecture",
+  "redis/cluster",
+  "rate-limiting/distributed",
+  "cicd/blue-green",
+  "cicd/canary",
+  "prometheus/architecture",
+  "grafana/data-sources"
+]);
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+function stripMd(str) {
+  return (str || "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function truncate(str, max) {
+  if (!str) return "";
+  if (str.length <= max) return str;
+  return str.slice(0, max - 1).trimEnd() + "…";
+}
+
+function shortLabel(text, fallback) {
+  const clean = (text || fallback || "")
+    .replace(/["'`]/g, "")
+    .replace(/\(.*?\)/g, "")
+    .replace(/→|->/g, " ")
+    .replace(/[^a-zA-Z0-9\s\-_/:.+]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const words = clean.split(" ").filter(Boolean);
+  if (words.length === 0) return fallback || "Step";
+  const candidate = words.slice(0, 3).join(" ");
+  return truncate(candidate, 18);
+}
+
+function inferNodeKind(n) {
+  if (n.kind === "db") return "db";
+  if (n.kind === "cache") return "cache";
+  if (n.kind === "queue") return "queue";
+  const s = `${n.id} ${n.label} ${n.sub || ""} ${n.icon || ""}`.toLowerCase();
+  if (/\b(user|users|client|clients|browser|mobile|caller|dev|developer|author|team|engineer|customer)\b|👥|👤|🧑‍|💻|📱|⌨️/.test(s)) return "users";
+  if (/\b(db|database|postgres|mysql|sql|oracle|rds|aurora|dynamo|mongo|table|store|storage|etcd|tsdb|loki|tempo|wal|index|replica|primary|shard|ledger|cassandra)\b|🗄️|🪞/.test(s)) return "db";
+  if (/\b(cache|redis|memcached|cdn|edge|tlb|buffer|pool)\b|⚡|🧠/.test(s)) return "cache";
+  if (/\b(queue|kafka|sqs|sns|rabbit|broker|topic|partition|stream|event|bus|log|inbox|outbox|dlq)\b|📬|📨|📩|📤/.test(s)) return "queue";
+  if (/\b(lb|load balancer|elb|alb|nlb|proxy|gateway|nginx|ingress|router|route53|dns|service|svc|mesh|istio|envoy|firewall|nacl|waf|nat|igw)\b|⚖️|🔀|🌍|🛡️|🚪/.test(s)) return "lb";
+  if (/\b(bucket|s3|blob|volume|ebs|efs|disk|fs|file|inode|folder|repo|registry|ecr|jar|artifact|image|layer)\b|🪣|📁|📦|💿/.test(s)) return "bucket";
+  if (/\b(server|app|node|host|ec2|pod|container|worker|vm|instance|broker|kubelet|api|controller|jvm|cpu|core|kernel|process|thread|scheduler|master|leader|follower|agent|runner|spring|bean|service)\b|🖥️|🏢|🤖|☕|⚙️|📊|🆕/.test(s)) return "server";
+  if (/\b(cloud|aws|vpc|region|az|internet|cluster|zone|subnet|k8s|kubernetes|github|git)\b|☁️|🌐/.test(s)) return "cloud";
+  return "box";
+}
+
+function parseMarkdown(mdText) {
+  const lines = mdText.split(/\r?\n/);
+  let title = "";
+  let hook = "";
+  const headings = [];
+  const codeBlocks = [];
+  const questions = [];
+  const warnings = [];
+  const bullets = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!title && /^#\s+/.test(line)) {
+      title = stripMd(line.replace(/^#\s+/, ""));
+    } else if (!hook && /^>\s+/.test(line)) {
+      hook = stripMd(line.replace(/^>\s+/, "").replace(/^\*\*Goal:\*\*\s*/i, ""));
+    } else if (/^##\s+/.test(line)) {
+      const h = stripMd(line.replace(/^##\s+/, "").replace(/^\d+\.\s*/, ""));
+      if (h && !/^(interview questions|resources|quick recap|summary)$/i.test(h)) {
+        headings.push(h);
+      }
+    } else if (/^[-*]\s+/.test(line)) {
+      const b = stripMd(line.replace(/^[-*]\s+/, ""));
+      if (b.length > 18 && b.length < 180) {
+        bullets.push(b);
+        if (/\b(careful|avoid|pitfall|never|warning|watch out|trap|mistake|gotcha|however|cost|risk|limit|ceiling|deadlock|stale|leak|slow|not thread-safe|danger|spof|single point|fail)\b/i.test(b)) {
+          warnings.push(b);
+        }
+      }
+    }
+  }
+
+  // Extract fenced code blocks
+  const codeRe = /```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/g;
+  let m;
+  while ((m = codeRe.exec(mdText)) !== null) {
+    const lang = (m[1] || "text").trim();
+    const text = m[2].trim();
+    if (text && text.length <= 1600 && text.split("\n").length <= 28) {
+      codeBlocks.push({ lang, text });
+    }
+  }
+
+  // Extract <details><summary>Q</summary>A</details>
+  const detRe = /<details>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi;
+  while ((m = detRe.exec(mdText)) !== null) {
+    const q = stripMd(m[1]);
+    const a = m[2].trim();
+    if (q && a) questions.push({ q, a });
+  }
+
+  // Extract Quick recap bullets if present
+  const recapIdx = mdText.search(/^##\s+(Quick recap|Summary|Key takeaways)/im);
+  const recapBullets = [];
+  if (recapIdx !== -1) {
+    const slice = mdText.slice(recapIdx).split(/\r?\n/).slice(1);
+    for (const l of slice) {
+      if (/^##\s+/.test(l)) break;
+      if (/^[-*]\s+/.test(l)) {
+        recapBullets.push(stripMd(l.replace(/^[-*]\s+/, "")));
+      }
+    }
+  }
+
+  return { title, hook, headings, codeBlocks, questions, warnings, bullets, recapBullets };
+}
+
+function domainMetrics(topicId, categoryId, stepIdx, totalSteps, step, nodesCount, activeCount) {
+  const isErr = step.kind === "err";
+  const isWarn = step.kind === "warn";
+  const isOk = step.kind === "ok";
+  const pct = Math.round(((stepIdx + 1) / Math.max(1, totalSteps)) * 100);
+  const status = isErr ? "bad" : isWarn ? "warn" : isOk ? "ok" : "neutral";
+  const statusText = isErr ? "Error / Alert" : isWarn ? "Degraded" : isOk ? "Healthy" : "Active";
+
+  if (["hld", "aws", "microservices", "rate-limiting", "redis", "kafka", "cn"].includes(topicId)) {
+    const rps = isErr ? "32,000" : isWarn ? "18,400" : isOk ? "12,000" : `${(stepIdx + 1) * 2},400`;
+    const lat = isErr ? "2,400 ms" : isWarn ? "380 ms" : isOk ? "18 ms" : `${24 + stepIdx * 7} ms`;
+    const err = isErr ? "34%" : isWarn ? "4.2%" : "0.0%";
+    const load = isErr ? "99%" : isWarn ? "84%" : `${Math.min(68, 22 + stepIdx * 6)}%`;
+    return [
+      { label: "REQUESTS / S", value: rps, status: isErr ? "bad" : "neutral", icon: "activity" },
+      { label: "P95 LATENCY", value: lat, status: isErr ? "bad" : isWarn ? "warn" : "neutral", icon: "clock" },
+      { label: "ERRORS", value: err, status: isErr ? "bad" : isWarn ? "warn" : "neutral", icon: "alert" },
+      { label: "NODE LOAD", value: load, status: isErr ? "bad" : isWarn ? "warn" : "neutral", icon: "cpu" },
+      { label: "STATUS", value: statusText, status, icon: "check" }
+    ];
+  }
+  if (["kubernetes", "docker", "terraform", "ansible", "cicd", "prometheus", "grafana"].includes(topicId)) {
+    return [
+      { label: "PHASE", value: `${stepIdx + 1} / ${totalSteps}`, status: "neutral", icon: "layers" },
+      { label: "COMPONENTS", value: `${activeCount} / ${nodesCount}`, status: "neutral", icon: "server" },
+      { label: "HEALTH", value: isErr ? "Crash / Fail" : isWarn ? "Pending" : "Ready", status, icon: "check" },
+      { label: "ERRORS", value: isErr ? "1+" : "0", status: isErr ? "bad" : "neutral", icon: "alert" }
+    ];
+  }
+  if (["dbms"].includes(topicId)) {
+    return [
+      { label: "STAGE", value: `${stepIdx + 1} / ${totalSteps}`, status: "neutral", icon: "layers" },
+      { label: "QUERY TIME", value: isErr ? "1,850 ms" : isWarn ? "140 ms" : "4 ms", status: isErr ? "bad" : isWarn ? "warn" : "neutral", icon: "clock" },
+      { label: "LOCKS / WAIT", value: isErr ? "Blocked" : isWarn ? "Contention" : "None", status: isErr ? "bad" : isWarn ? "warn" : "neutral", icon: "alert" },
+      { label: "STATE", value: statusText, status, icon: "check" }
+    ];
+  }
+  // java, spring-boot, maven, os, lld, sdlc, git
+  return [
+    { label: "STEP", value: `${stepIdx + 1} / ${totalSteps}`, status: "neutral", icon: "layers" },
+    { label: "PROGRESS", value: `${pct}%`, status: "neutral", icon: "activity" },
+    { label: "ACTIVE NODES", value: `${activeCount} / ${nodesCount}`, status: "neutral", icon: "cpu" },
+    { label: "STATE", value: statusText, status, icon: "check" }
+  ];
+}
+
+function buildLessonFromLegacy(key, topic, sub, moduleMeta, notePath) {
+  const flowFile = path.join(root, "assets/js/flows", key + ".js");
+  eval(fs.readFileSync(flowFile, "utf8"));
+  const flow = FLOWS[key];
+  const mdText = fs.readFileSync(path.join(root, notePath), "utf8");
+  const parsed = parseMarkdown(mdText);
+
+  const isOverview = sub.id === "overview";
+  const isCheatsheet = /commands|interview-queries/.test(sub.id);
+  const title = isOverview ? topic.title : sub.title;
+  const hook = sub.summary && !isOverview
+    ? (sub.summary.endsWith(".") ? sub.summary : sub.summary + ".")
+    : (parsed.hook || topic.summary);
+
+  // Convert nodes to isometric format (preserving 1000x520 layout coords for auto-projection)
+  const nodes = flow.nodes.map((n) => ({
+    id: n.id,
+    label: n.label,
+    sub: n.sub || "",
+    icon: n.icon || "",
+    kind: inferNodeKind(n),
+    x: n.x,
+    y: n.y,
+    w: n.w || 150,
+    h: n.h || 62
+  }));
+
+  const nodeMap = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  const groups = (flow.groups || []).map((g) => ({ ...g }));
+
+  // Collect all unique edges across all scenarios for subtle background dashed lines
+  const allEdges = [];
+  const seenEdge = new Set();
+  flow.scenarios.forEach((sc) => {
+    sc.steps.forEach((st) => {
+      if (!st.from || !st.to) return;
+      const targets = Array.isArray(st.to) ? st.to : [st.to];
+      targets.forEach((to) => {
+        const ek = [st.from, to].sort().join("|");
+        if (!seenEdge.has(ek)) {
+          seenEdge.add(ek);
+          allEdges.push({ from: st.from, to });
+        }
+      });
+    });
+  });
+
+  // Flatten scenarios into a sequential scripted lesson
+  const steps = [];
+  const visited = new Set();
+  let codeCursor = 0;
+
+  flow.scenarios.forEach((sc, scIdx) => {
+    sc.steps.forEach((st, stIdx) => {
+      const idx = steps.length;
+      const isErr = st.kind === "err";
+      const isWarn = st.kind === "warn";
+      const isOk = st.kind === "ok";
+
+      const tag = isErr ? "PROBLEM" : isWarn ? "PROBLEM" : isOk ? "FIX" : "CONCEPT";
+      const targets = st.to ? (Array.isArray(st.to) ? st.to : [st.to]) : [];
+      const activeIds = [st.at, st.from, ...targets].filter(Boolean);
+      activeIds.forEach((id) => visited.add(id));
+
+      const nodeStates = {};
+      nodes.forEach((n) => {
+        if (st.at === n.id) {
+          nodeStates[n.id] = {
+            state: isErr ? "overloaded" : isWarn ? "warn" : isOk ? "ok" : "active",
+            load: isErr ? 99 : isWarn ? 82 : undefined,
+            badge: st.label || undefined
+          };
+        } else if (st.from === n.id) {
+          nodeStates[n.id] = { state: "active" };
+        } else if (targets.includes(n.id)) {
+          nodeStates[n.id] = {
+            state: isErr ? "overloaded" : isWarn ? "warn" : isOk ? "ok" : "active",
+            load: isErr ? 98 : isWarn ? 78 : undefined
+          };
+        } else if (visited.has(n.id)) {
+          nodeStates[n.id] = { state: "done" };
+        } else {
+          nodeStates[n.id] = { state: "idle" };
+        }
+      });
+
+      const packets = [];
+      if (st.from && targets.length) {
+        targets.forEach((to) => {
+          packets.push({
+            from: st.from,
+            to,
+            label: st.label || "",
+            kind: isErr ? "fail" : isOk ? "ok" : isWarn ? "warn" : "req"
+          });
+        });
+      }
+
+      // What changed bullets
+      const whatChanged = [];
+      if (st.at) {
+        const nm = nodeMap[st.at]?.label || st.at;
+        whatChanged.push(`${nm}: ${st.label || "processes event"}`);
+      } else if (st.from && targets.length) {
+        const fn = nodeMap[st.from]?.label || st.from;
+        const tn = targets.map((t) => nodeMap[t]?.label || t).join(", ");
+        whatChanged.push(`${fn} → ${tn}${st.label ? ` (${st.label})` : ""}`);
+      }
+      if (scIdx > 0 && stIdx === 0) {
+        whatChanged.unshift(`Scenario switched to: ${sc.name}`);
+      }
+      if (isErr) whatChanged.push("Failure or overload triggered — watch latency & errors.");
+      else if (isOk) whatChanged.push("Operation completed successfully.");
+
+      // Watch out callout (pick from parsed warnings on problem/warn steps or key intervals)
+      let watchOut = "";
+      if ((isErr || isWarn) && parsed.warnings.length > 0) {
+        watchOut = parsed.warnings[idx % parsed.warnings.length];
+      }
+
+      // Attach code from flow step or relevant markdown snippet
+      let code = null;
+      if (st.code) {
+        code = { lang: topic.id === "java" || topic.id === "spring-boot" ? "java" : topic.id === "dbms" ? "sql" : "bash", text: st.code };
+      } else if (codeCursor < parsed.codeBlocks.length && (stIdx === 0 || isOk || idx % 3 === 1)) {
+        code = parsed.codeBlocks[codeCursor++];
+      }
+
+      const stepTitle = st.label
+        ? `${sc.name !== "Happy path" && flow.scenarios.length > 1 && stIdx === 0 ? sc.name + ": " : ""}${st.label}`
+        : (sc.name || `Step ${idx + 1}`);
+
+      const caption = `${sc.name} · step ${stIdx + 1}/${sc.steps.length}`;
+
+      steps.push({
+        id: `s${idx + 1}`,
+        shortTitle: shortLabel(st.label, `Step ${idx + 1}`),
+        title: truncate(stepTitle, 56),
+        tag,
+        scenario: flow.scenarios.length > 1 ? sc.name : "",
+        explanation: st.note || `Step ${idx + 1} in ${flow.title}.`,
+        watchOut,
+        whatChanged,
+        code,
+        metrics: [], // filled after totalSteps known
+        diagram: {
+          mode: "projected",
+          caption,
+          nodeStates,
+          packets
+        }
+      });
+    });
+  });
+
+  // Fill metrics now that we know totalSteps
+  steps.forEach((s, i) => {
+    const activeCount = Object.values(s.diagram.nodeStates).filter((x) => x.state !== "idle").length;
+    const rawKind = s.tag === "PROBLEM" ? (s.diagram.packets.some((p) => p.kind === "fail") ? "err" : "warn") : s.tag === "FIX" ? "ok" : "neutral";
+    s.metrics = domainMetrics(topic.id, topic.category, i, steps.length, { kind: rawKind }, nodes.length, activeCount);
+  });
+
+  // Build "You'll learn" objectives (4-5 items distributed across steps)
+  const rawObj = parsed.recapBullets.length >= 3
+    ? parsed.recapBullets.slice(0, 5)
+    : (parsed.headings.length >= 3 ? parsed.headings.slice(0, 5).map((h) => `Understand ${h.toLowerCase()}`) : parsed.bullets.slice(0, 4));
+  if (rawObj.length === 0) {
+    rawObj.push(`Trace ${title} end to end`, `Identify common failure modes and trade-offs`, `Apply ${title} in production and interviews`);
+  }
+  const objectives = rawObj.map((text, oi) => ({
+    text: truncate(text, 88),
+    step: Math.min(steps.length - 1, Math.round(((oi + 1) / rawObj.length) * (steps.length - 1)))
+  }));
+
+  // Estimate reading/study duration in minutes
+  const wordCount = mdText.split(/\s+/).length;
+  const durationMin = Math.max(4, Math.min(25, Math.round(wordCount / 160 + steps.length * 0.45)));
+
+  const lesson = {
+    id: key,
+    topicId: topic.id,
+    subId: sub.id,
+    title,
+    hook,
+    diagramTitle: flow.title || title,
+    duration: `${durationMin} min`,
+    level: isCheatsheet ? "Reference" : moduleMeta.level,
+    tags: topic.tags || [],
+    notePath,
+    isCheatsheet,
+    isBlueprint: BLUEPRINT_KEYS.has(key),
+    nodes,
+    groups,
+    edges: allEdges,
+    objectives,
+    steps
+  };
+
+  return { lesson, questions: parsed.questions, keywords: parsed.headings.slice(0, 12) };
+}
+
+// Run conversion
+const modules = [];
+const allLessonsMeta = [];
+const allPractice = [];
+let preservedCount = 0;
+let generatedCount = 0;
+
+MODULE_ORDER.forEach((modMeta, modIdx) => {
+  const topic = window.TOPICS.find((t) => t.id === modMeta.id);
+  if (!topic) return;
+  const cat = window.CATEGORIES.find((c) => c.id === topic.category);
+  const subs = [
+    { id: "overview", title: "Overview", summary: topic.summary },
+    ...((window.SUBTOPICS || {})[topic.id] || [])
+  ];
+
+  const modLessons = [];
+  subs.forEach((sub, subIdx) => {
+    const key = sub.id === "overview" ? topic.id : `${topic.id}/${sub.id}`;
+    const notePath = sub.id === "overview" ? topic.note : topic.note.replace(/\.md$/, "") + "/" + sub.id + ".md";
+    const outFile = path.join(lessonsDir, key + ".js");
+
+    // Check if an existing handcrafted lesson should be preserved
+    let existing = null;
+    if (fs.existsSync(outFile)) {
+      try {
+        const tmpWin = { LESSONS: {} };
+        const src = fs.readFileSync(outFile, "utf8");
+        const fn = new Function("window", src);
+        fn(tmpWin);
+        if (tmpWin.LESSONS[key] && tmpWin.LESSONS[key].handcrafted) {
+          existing = tmpWin.LESSONS[key];
+        }
+      } catch {}
+    }
+
+    const { lesson, questions, keywords } = buildLessonFromLegacy(key, topic, sub, modMeta, notePath);
+    const finalLesson = existing || lesson;
+
+    if (existing) {
+      preservedCount++;
+    } else {
+      fs.mkdirSync(path.dirname(outFile), { recursive: true });
+      const banner = `// Auto-generated from ${notePath} and assets/js/flows/${key}.js\nwindow.LESSONS = window.LESSONS || {};\nwindow.LESSONS[${JSON.stringify(key)}] = `;
+      fs.writeFileSync(outFile, banner + JSON.stringify(finalLesson) + ";\n", "utf8");
+      generatedCount++;
+    }
+
+    const meta = {
+      id: key,
+      topicId: topic.id,
+      moduleId: topic.id,
+      moduleNum: pad2(modIdx + 1),
+      moduleTitle: topic.title,
+      lessonNum: subIdx + 1,
+      lessonTotal: subs.length,
+      title: finalLesson.title,
+      hook: finalLesson.hook,
+      duration: finalLesson.duration,
+      level: finalLesson.level,
+      stepCount: finalLesson.steps.length,
+      category: topic.category,
+      categoryTitle: cat ? cat.title : topic.category,
+      accent: modMeta.accent,
+      color: modMeta.color,
+      notePath,
+      isBlueprint: !!finalLesson.isBlueprint,
+      isCheatsheet: !!finalLesson.isCheatsheet,
+      handcrafted: !!finalLesson.handcrafted,
+      tags: finalLesson.tags || topic.tags || [],
+      keywords
+    };
+    modLessons.push(meta);
+    allLessonsMeta.push(meta);
+
+    questions.forEach((qa, qi) => {
+      allPractice.push({
+        id: `${key}#q${qi + 1}`,
+        lessonId: key,
+        lessonTitle: finalLesson.title,
+        topicId: topic.id,
+        moduleTitle: topic.title,
+        accent: modMeta.accent,
+        q: qa.q,
+        a: qa.a
+      });
+    });
+  });
+
+  modules.push({
+    id: topic.id,
+    num: pad2(modIdx + 1),
+    title: topic.title,
+    category: topic.category,
+    categoryTitle: cat ? cat.title : topic.category,
+    color: modMeta.color,
+    accent: modMeta.accent,
+    lessonCount: modLessons.length,
+    lessonIds: modLessons.map((l) => l.id)
+  });
+});
+
+fs.writeFileSync(
+  path.join(root, "assets/js/course-data.js"),
+  `// Course catalog generated by scripts/build-lessons.js\nwindow.COURSE_DATA = ${JSON.stringify({ modules, lessons: allLessonsMeta })};\n`,
+  "utf8"
+);
+
+fs.writeFileSync(
+  path.join(root, "assets/js/practice-data.js"),
+  `// Practice Q&A extracted from notes/**\/*.md by scripts/build-lessons.js\nwindow.PRACTICE_DATA = ${JSON.stringify(allPractice)};\n`,
+  "utf8"
+);
+
+console.log(`✓ Generated ${generatedCount} lesson files (preserved ${preservedCount} handcrafted).`);
+console.log(`✓ Wrote course-data.js (${modules.length} modules, ${allLessonsMeta.length} lessons).`);
+console.log(`✓ Wrote practice-data.js (${allPractice.length} interview questions).`);
