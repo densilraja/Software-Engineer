@@ -1067,6 +1067,12 @@ window.SUBTOPICS = {
       "level": "Beginner"
     },
     {
+      "id": "sprint-ceremonies",
+      "title": "Sprint Ceremonies in Practice",
+      "summary": "Planning, standup, refinement, review and retro with agendas and time boxes",
+      "level": "Beginner"
+    },
+    {
       "id": "kanban",
       "title": "Kanban",
       "summary": "Flow, WIP limits, lead and cycle time",
@@ -1076,6 +1082,18 @@ window.SUBTOPICS = {
       "id": "requirements-estimation",
       "title": "Requirements & Estimation",
       "summary": "User stories, acceptance criteria, story points",
+      "level": "Beginner"
+    },
+    {
+      "id": "story-points-velocity",
+      "title": "Story Points, Planning Poker and Velocity",
+      "summary": "Fibonacci sizing, planning poker, velocity, burndown and burnup",
+      "level": "Beginner"
+    },
+    {
+      "id": "jira-workflow",
+      "title": "Jira Workflow for Developers",
+      "summary": "Epics, stories, boards, workflow states, DoD, JQL and Git linking",
       "level": "Beginner"
     },
     {

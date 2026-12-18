@@ -105,7 +105,7 @@ Low throughput compared with feeds or chat. The hard part is correctness, not sc
 ```http
 POST /v1/payments
 Idempotency-Key: ord-1001-attempt-1
-{"amount": 99900, "currency": "INR", "orderId": "ord-1001", "method": "upi", "vpa": "densil@okbank"}
+{"amount": 99900, "currency": "INR", "orderId": "ord-1001", "method": "upi", "vpa": "customer@okbank"}
 → 201 {"id": "pay_71", "status": "PROCESSING"}
 
 GET  /v1/payments/pay_71

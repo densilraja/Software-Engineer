@@ -55,7 +55,7 @@ class Reminder extends Notification {
 public class Main {
     public static void main(String[] args) {
         new UrgentAlert(new SmsChannel()).send("98450xxxxx", "Payment failed");
-        new Reminder(new EmailChannel()).send("densil@example.com", "Cart expires today");
+        new Reminder(new EmailChannel()).send("asha@example.com", "Cart expires today");
     }
 }
 ```
@@ -64,7 +64,7 @@ public class Main {
 
 ```text
 SMS to 98450xxxxx: URGENT: Payment failed
-EMAIL to densil@example.com: Reminder: Cart expires today
+EMAIL to asha@example.com: Reminder: Cart expires today
 ```
 
 ## Hands-on: more code and commands
