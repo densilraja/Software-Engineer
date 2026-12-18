@@ -51,6 +51,45 @@ spring:
 ## Monitoring
 Actuator/Micrometer exposes `hikaricp_connections_active`, `_idle`, `_pending`, `_timeout_total` and `hikaricp_connections_usage_seconds`. Alert when `pending > 0` for a sustained period.
 
+## Complete working example: using the pool in code
+```java
+@Repository
+@RequiredArgsConstructor
+class ReportDao {
+    private final DataSource dataSource;          // HikariDataSource injected by Spring Boot
+    private final JdbcTemplate jdbc;              // uses the same pool
+
+    long countPaidOrders() {
+        return jdbc.queryForObject("select count(*) from orders where status = 'PAID'", Long.class);
+    }
+
+    // Manual JDBC: ALWAYS try-with-resources so the connection returns to the pool
+    List<String> topSkus() throws SQLException {
+        try (Connection c = dataSource.getConnection();
+             PreparedStatement ps = c.prepareStatement("select sku from order_item group by sku order by sum(qty) desc limit 5");
+             ResultSet rs = ps.executeQuery()) {
+            List<String> out = new ArrayList<>();
+            while (rs.next()) out.add(rs.getString(1));
+            return out;
+        }                                          // c.close() → returned to pool
+    }
+}
+
+// Pool without Spring Boot
+HikariConfig cfg = new HikariConfig();
+cfg.setJdbcUrl("jdbc:postgresql://localhost:5432/shop");
+cfg.setUsername("app"); cfg.setPassword("dev");
+cfg.setMaximumPoolSize(10);
+cfg.setConnectionTimeout(3000);
+cfg.setLeakDetectionThreshold(20000);
+try (HikariDataSource ds = new HikariDataSource(cfg)) { /* use ds */ }
+```
+Watch the pool live:
+```bash
+curl -s localhost:8080/actuator/metrics/hikaricp.connections.active | jq
+curl -s localhost:8080/actuator/metrics/hikaricp.connections.pending | jq
+```
+
 ## Interview questions
 <details><summary>Why use a connection pool?</summary>Creating connections is expensive and databases support a limited number. A pool reuses a bounded set of open connections, which cuts latency and protects the database.</details>
 <details><summary>How do you size a HikariCP pool?</summary>Start small (about cores × 2 on the DB side) and make sure pods × pool size stays below the DB's max connections. Then measure pending threads and query time and adjust. A bigger pool is rarely the fix for slow queries.</details>

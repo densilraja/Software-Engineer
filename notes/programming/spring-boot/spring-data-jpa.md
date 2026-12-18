@@ -53,6 +53,70 @@ spring:
 ## Real-world view
 Flyway migrations own the schema; entities are mapped with LAZY everywhere; read endpoints use projections or `join fetch`; SQL logging (or datasource-proxy) in tests catches N+1 regressions.
 
+## Complete working example: entities, relations, queries
+```java
+@Entity
+@Table(name = "orders")
+public class Order {
+    @Id @GeneratedValue(strategy = GenerationType.SEQUENCE) private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderItem> items = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING) private Status status = Status.NEW;
+    private Instant createdAt = Instant.now();
+    @Version private Long version;
+
+    public void addItem(OrderItem item) { items.add(item); item.setOrder(this); }   // keep both sides in sync
+}
+
+@Entity
+public class OrderItem {
+    @Id @GeneratedValue(strategy = GenerationType.SEQUENCE) private Long id;
+    @ManyToOne(fetch = FetchType.LAZY) private Order order;
+    private String sku; private int qty; private long pricePaise;
+}
+
+public interface OrderRepository extends JpaRepository<Order, Long> {
+    // derived query
+    List<Order> findByCustomerIdAndStatusOrderByCreatedAtDesc(Long customerId, Status status);
+
+    // fetch join: avoids N+1 when you need items
+    @Query("select distinct o from Order o join fetch o.items where o.customer.id = :cid")
+    List<Order> findWithItems(@Param("cid") Long customerId);
+
+    // or entity graph
+    @EntityGraph(attributePaths = "items")
+    Optional<Order> findWithItemsById(Long id);
+
+    // projection (only the columns you need)
+    interface OrderSummary { Long getId(); Status getStatus(); Instant getCreatedAt(); }
+    List<OrderSummary> findTop10ByCustomerIdOrderByCreatedAtDesc(Long customerId);
+
+    // native SQL + paging
+    @Query(value = "select * from orders where created_at > now() - interval '7 days'", nativeQuery = true)
+    Page<Order> recent(Pageable pageable);
+
+    // bulk update
+    @Modifying @Transactional
+    @Query("update Order o set o.status = 'CANCELLED' where o.status = 'NEW' and o.createdAt < :cutoff")
+    int cancelStale(@Param("cutoff") Instant cutoff);
+}
+```
+```yaml
+spring:
+  datasource: { url: jdbc:postgresql://localhost:5432/shop, username: app, password: dev }
+  jpa:
+    hibernate.ddl-auto: validate          # schema managed by Flyway/Liquibase
+    open-in-view: false
+    properties.hibernate.jdbc.batch_size: 50
+logging.level.org.hibernate.SQL: debug    # see the generated SQL
+```
+
 ## Interview questions
 <details><summary>What is the N+1 problem?</summary>One query loads N parents, then accessing a lazy collection triggers one query per parent. Solve with fetch joins, entity graphs or batch fetching.</details>
 <details><summary>save() vs dirty checking?</summary>For managed entities inside a transaction changes are flushed automatically; save() is needed for new entities (persist) or detached ones (merge).</details>

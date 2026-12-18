@@ -52,6 +52,57 @@ class OrderService {
 ## Real-world view
 Transactions at the service layer, `readOnly=true` for queries, short transactions, outbox pattern for messaging, and integration tests that verify rollback behaviour.
 
+## Complete working example: transfer with rollback rules
+```java
+@Service
+@RequiredArgsConstructor
+public class TransferService {
+    private final AccountRepository accounts;
+    private final LedgerRepository ledger;
+    private final AuditService audit;
+
+    @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 5,
+                   rollbackFor = InsufficientFundsException.class)          // checked exceptions don't roll back by default
+    public void transfer(long fromId, long toId, long amount) throws InsufficientFundsException {
+        Account from = accounts.findByIdForUpdate(fromId).orElseThrow();      // SELECT … FOR UPDATE
+        Account to   = accounts.findByIdForUpdate(toId).orElseThrow();
+        if (from.getBalance() < amount) throw new InsufficientFundsException(fromId);
+        from.debit(amount);
+        to.credit(amount);                     // dirty checking: UPDATEs flushed at commit
+        ledger.save(new LedgerEntry(fromId, toId, amount));
+        audit.record("TRANSFER", fromId + "->" + toId);   // REQUIRES_NEW: kept even if we roll back
+    }
+
+    @Transactional(readOnly = true)
+    public long balance(long id) { return accounts.findById(id).orElseThrow().getBalance(); }
+}
+
+@Service
+class AuditService {
+    @Transactional(propagation = Propagation.REQUIRES_NEW)    // separate transaction
+    public void record(String type, String detail) { /* insert audit row */ }
+}
+
+// Pitfall: self-invocation bypasses the proxy, so NO transaction here
+@Service
+class BrokenService {
+    public void outer() { inner(); }          // called on "this", not the proxy
+    @Transactional public void inner() { }
+}
+
+// Programmatic alternative
+@Service
+@RequiredArgsConstructor
+class BatchJob {
+    private final TransactionTemplate tx;
+    void run(List<Long> ids) {
+        for (Long id : ids) {
+            tx.executeWithoutResult(status -> process(id));    // one transaction per item
+        }
+    }
+}
+```
+
 ## Interview questions
 <details><summary>Why doesn't @Transactional work when calling a method from the same class?</summary>The call uses `this`, bypassing the Spring proxy that holds the transaction logic.</details>
 <details><summary>REQUIRED vs REQUIRES_NEW?</summary>REQUIRED joins the existing transaction so everything commits or rolls back together; REQUIRES_NEW runs in a separate transaction that commits independently.</details>

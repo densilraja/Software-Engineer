@@ -54,6 +54,62 @@ class Notifier {
 ## Real-world view
 Controllers depend on service interfaces, services on repositories and clients; all wired by constructor. Swapping an implementation (e.g. email provider) is a config change, not a code change across the app.
 
+## Complete working example
+```java
+// PaymentGateway.java: the abstraction
+public interface PaymentGateway {
+    String charge(String orderId, long amountPaise);
+}
+
+// RazorpayGateway.java: one implementation (a bean)
+@Component
+@Primary                                   // default when several implementations exist
+class RazorpayGateway implements PaymentGateway {
+    public String charge(String orderId, long amountPaise) { return "rzp_" + orderId; }
+}
+
+// StripeGateway.java: another implementation, chosen by name
+@Component("stripe")
+class StripeGateway implements PaymentGateway {
+    public String charge(String orderId, long amountPaise) { return "str_" + orderId; }
+}
+
+// CheckoutService.java: constructor injection (no @Autowired needed with one constructor)
+@Service
+public class CheckoutService {
+    private final PaymentGateway gateway;
+    private final PaymentGateway backup;
+    private final Clock clock;
+
+    public CheckoutService(PaymentGateway gateway,
+                           @Qualifier("stripe") PaymentGateway backup,
+                           Clock clock) {
+        this.gateway = gateway; this.backup = backup; this.clock = clock;
+    }
+
+    public String pay(String orderId, long amount) {
+        try { return gateway.charge(orderId, amount); }
+        catch (RuntimeException e) { return backup.charge(orderId, amount); }
+    }
+}
+
+// AppConfig.java: @Bean for classes you don't own
+@Configuration
+class AppConfig {
+    @Bean Clock clock() { return Clock.systemUTC(); }
+}
+
+// Test without Spring: DI makes it trivial
+class CheckoutServiceTest {
+    @Test void fallsBackToStripe() {
+        PaymentGateway failing = (id, amt) -> { throw new RuntimeException("down"); };
+        PaymentGateway ok = (id, amt) -> "str_" + id;
+        var svc = new CheckoutService(failing, ok, Clock.systemUTC());
+        assertEquals("str_1001", svc.pay("1001", 499));
+    }
+}
+```
+
 ## Interview questions
 <details><summary>What is IoC?</summary>Control over object creation and wiring is moved from your code to a container. Your class declares what it needs; the container supplies it.</details>
 <details><summary>Why prefer constructor injection?</summary>Dependencies are mandatory and visible, fields can be final, and tests can construct the class without Spring.</details>

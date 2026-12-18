@@ -81,6 +81,60 @@ Classic mistake: `class Stack extends Vector` (Java's own!) exposes `add(index, 
 - Framework base classes: `extends RuntimeException` for custom exceptions, `extends OncePerRequestFilter` in Spring Security.
 - JPA: `@MappedSuperclass BaseEntity { id, createdAt, updatedAt }` shared by all entities.
 
+## Complete runnable example
+```java
+// Bank.java: run with: java Bank.java
+import java.util.List;
+
+abstract class Account {                       // common state + behaviour
+    protected final String id;
+    protected long balance;
+
+    Account(String id, long opening) { this.id = id; this.balance = opening; }
+
+    void deposit(long amt) { balance += amt; }
+
+    boolean withdraw(long amt) {               // template behaviour
+        if (amt > available()) return false;
+        balance -= amt;
+        return true;
+    }
+
+    long available() { return balance; }       // hook subclasses can change
+    abstract double monthlyInterestRate();
+
+    @Override public String toString() { return getClass().getSimpleName() + "[" + id + ", " + balance + "]"; }
+}
+
+class SavingsAccount extends Account {
+    SavingsAccount(String id, long opening) { super(id, opening); }       // must call super(...)
+    @Override double monthlyInterestRate() { return 0.04 / 12; }
+}
+
+class CurrentAccount extends Account {
+    private final long overdraft;
+    CurrentAccount(String id, long opening, long overdraft) { super(id, opening); this.overdraft = overdraft; }
+    @Override long available() { return balance + overdraft; }            // overrides the hook
+    @Override double monthlyInterestRate() { return 0; }
+}
+
+public class Bank {
+    public static void main(String[] args) {
+        List<Account> accounts = List.of(new SavingsAccount("S1", 1000), new CurrentAccount("C1", 100, 500));
+        for (Account a : accounts) {                                       // polymorphism via inheritance
+            System.out.println(a + " withdraw 400 → " + a.withdraw(400) + " → " + a);
+        }
+        System.out.println(accounts.get(0) instanceof Account);            // true
+    }
+}
+```
+Output:
+```text
+SavingsAccount[S1, 1000] withdraw 400 → true → SavingsAccount[S1, 600]
+CurrentAccount[C1, 100] withdraw 400 → true → CurrentAccount[C1, -300]
+true
+```
+
 ## Interview questions
 <details><summary>Why doesn't Java support multiple inheritance of classes?</summary>
 To avoid the diamond problem (ambiguous inherited implementations and state). Multiple inheritance of type is allowed through interfaces.

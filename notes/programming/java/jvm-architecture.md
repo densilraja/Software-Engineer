@@ -78,6 +78,33 @@ javap -c Main.class                     # disassemble bytecode
 java -XX:+PrintCompilation               # watch JIT compile methods
 ```
 
+## Hands-on: see the JVM at work
+```java
+// Hello.java
+public class Hello {
+    static int counter;                         // in the class's static storage (metaspace refers to it)
+    public static void main(String[] args) {
+        int local = 42;                         // on main thread's stack
+        Person p = new Person("Asha");          // object on the heap, reference on the stack
+        System.out.println(p.greet() + " " + local + " " + (++counter));
+    }
+}
+record Person(String name) { String greet() { return "Hi " + name; } }
+```
+```bash
+javac Hello.java                 # → Hello.class, Person.class (bytecode)
+javap -c Hello                   # disassemble bytecode (getstatic, invokevirtual…)
+java Hello                       # class loading → verification → interpretation/JIT
+java -verbose:class Hello | head # see classes being loaded
+java -Xint Hello                 # interpreter only (no JIT): compare speed
+java -XX:+PrintCompilation -cp . Hello | head    # methods compiled by JIT
+java -XshowSettings:vm -version  # default heap sizes
+jps -l                           # running JVMs
+jcmd <pid> VM.flags              # effective JVM flags
+jcmd <pid> Thread.print          # thread dump (also: jstack <pid>)
+jcmd <pid> VM.native_memory summary   # needs -XX:NativeMemoryTracking=summary
+```
+
 ## Interview questions
 <details><summary>JDK vs JRE vs JVM?</summary>
 JVM executes bytecode; JRE = JVM + standard libraries to run apps; JDK = JRE + development tools (javac, jar, jdb…).

@@ -48,6 +48,49 @@ Create an `@AutoConfiguration` class with conditions plus `@ConfigurationPropert
 ## Real-world view
 Adding `starter-data-jpa` and a JDBC URL gives you a pooled DataSource, EntityManager, transaction manager and repositories with zero Java config. When something unexpected is configured, the debug report tells you why.
 
+## Complete working example: your own starter
+```java
+// my-sms-spring-boot-starter
+@ConfigurationProperties(prefix = "acme.sms")
+public record SmsProperties(String apiKey, String sender, Duration timeout) {}
+
+public class SmsClient {
+    private final SmsProperties props;
+    public SmsClient(SmsProperties props) { this.props = props; }
+    public void send(String to, String text) { /* call provider with props.apiKey() */ }
+}
+
+@AutoConfiguration
+@ConditionalOnClass(SmsClient.class)
+@EnableConfigurationProperties(SmsProperties.class)
+public class SmsAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean                       // user's own SmsClient bean wins
+    @ConditionalOnProperty(prefix = "acme.sms", name = "api-key")
+    SmsClient smsClient(SmsProperties props) {
+        return new SmsClient(props);
+    }
+}
+```
+Register it in `src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`:
+```text
+com.acme.sms.SmsAutoConfiguration
+```
+Use it in an app:
+```yaml
+acme:
+  sms:
+    api-key: ${SMS_API_KEY}
+    sender: ACMESHOP
+    timeout: 3s
+```
+Debug which auto-configurations applied:
+```bash
+java -jar app.jar --debug                       # CONDITIONS EVALUATION REPORT
+curl localhost:8080/actuator/conditions         # same, via Actuator
+```
+
 ## Interview questions
 <details><summary>How does Boot know to create a DataSource?</summary>DataSourceAutoConfiguration is conditional on DataSource being on the classpath and no user-defined DataSource bean existing; properties supply the URL.</details>
 <details><summary>How do you disable an auto-configuration?</summary>Use exclude on @SpringBootApplication, spring.autoconfigure.exclude, or define your own bean so @ConditionalOnMissingBean backs off.</details>

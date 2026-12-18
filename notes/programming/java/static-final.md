@@ -74,6 +74,48 @@ final class Money { … }                    // class: can't be extended (String
 - Utility classes: `final class StringUtils { private StringUtils() {} static … }`
 - Spring beans with `private final` dependencies (constructor injection).
 
+## Complete runnable example
+```java
+// StaticFinalDemo.java: java StaticFinalDemo.java
+import java.util.ArrayList;
+import java.util.List;
+
+final class Money {                                   // final class: cannot be subclassed
+    private static int created = 0;                   // static: one copy for the class
+    public static final String CURRENCY = "INR";      // constant: static + final
+    private final long paise;                         // final field: set once
+
+    static {                                          // static block: runs once when class loads
+        System.out.println("Money class loaded");
+    }
+
+    Money(long paise) { this.paise = paise; created++; }
+
+    static Money ofRupees(long rupees) { return new Money(rupees * 100); }   // static factory
+    static int created() { return created; }
+
+    Money plus(Money other) { return new Money(this.paise + other.paise); }  // immutable: returns new object
+    @Override public String toString() { return paise / 100 + "." + String.format("%02d", paise % 100) + " " + CURRENCY; }
+}
+
+public class StaticFinalDemo {
+    public static void main(String[] args) {
+        Money a = Money.ofRupees(10);
+        Money b = new Money(250);
+        System.out.println(a.plus(b));                // 12.50 INR
+        System.out.println("created = " + Money.created());
+
+        final List<String> names = new ArrayList<>(); // final reference…
+        names.add("Asha");                            // …but the object can still change
+        // names = new ArrayList<>();                 // compile error: cannot reassign
+
+        final int base = 5;
+        Runnable r = () -> System.out.println(base * 2);   // lambdas need (effectively) final locals
+        r.run();
+    }
+}
+```
+
 ## Interview questions
 <details><summary>Can we override a static method?</summary>
 No, it is hidden. The call is bound by the reference type at compile time.

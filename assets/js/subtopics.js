@@ -30,7 +30,8 @@ window.SUBTOPICS = {
     { id: "virtual-threads", title: "Virtual Threads (Java 21)", summary: "Millions of cheap threads for blocking I/O: how they mount on carriers and when they pin." },
     { id: "jvm-architecture", title: "JVM Architecture & Class Loading", summary: "Class loaders, runtime areas, execution engine, JIT" },
     { id: "garbage-collection", title: "Memory & Garbage Collection", summary: "Heap generations, GC roots, collectors, leaks" },
-    { id: "modern-java", title: "Java 8 → 21 Features", summary: "Records, sealed types, pattern matching, virtual threads" }
+    { id: "modern-java", title: "Java 8 → 21 Features", summary: "Records, sealed types, pattern matching, virtual threads" },
+    { id: "commands", title: "Java Commands & JDK Tools", summary: "javac, java, jar, jshell, javap and the troubleshooting tools jps, jcmd, jstack, jmap, jstat, JFR." }
   ],
   aws: [
     { id: "global-infra", title: "Regions, AZs & Shared Responsibility", summary: "Global infrastructure and who secures what" },
@@ -76,7 +77,8 @@ window.SUBTOPICS = {
     { id: "profiles-config", title: "Profiles & Configuration", summary: "application.yml, @ConfigurationProperties, profiles" },
     { id: "aop", title: "Spring AOP", summary: "Aspects, pointcuts and proxies" },
     { id: "actuator", title: "Actuator & Observability", summary: "Health, metrics and Micrometer" },
-    { id: "testing", title: "Testing Spring Boot", summary: "@WebMvcTest, @DataJpaTest, Testcontainers" }
+    { id: "testing", title: "Testing Spring Boot", summary: "@WebMvcTest, @DataJpaTest, Testcontainers" },
+    { id: "commands", title: "Spring Boot Commands Cheat Sheet", summary: "Create, run, configure, package, containerize and inspect a Spring Boot app from the command line." }
   ],
   os: [
     { id: "processes-threads", title: "Processes & Threads", summary: "PCB, process states, fork/exec, user vs kernel threads" },

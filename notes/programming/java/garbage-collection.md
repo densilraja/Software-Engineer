@@ -76,6 +76,43 @@ Watch in production (Micrometer/Prometheus): `jvm_gc_pause_seconds`, heap used a
 
 **First fix the code, then tune flags:** reduce allocation in hot paths, avoid huge temporary collections, stream large results instead of loading them, bound caches.
 
+## Hands-on: watch the GC
+```java
+// GcDemo.java: java -Xmx256m -Xlog:gc GcDemo.java
+import java.util.ArrayList;
+import java.util.List;
+
+public class GcDemo {
+    public static void main(String[] args) throws Exception {
+        List<byte[]> survivors = new ArrayList<>();
+        for (int i = 0; i < 2_000; i++) {
+            byte[] temp = new byte[1024 * 1024];      // 1 MB garbage each loop → young GCs
+            if (i % 100 == 0) survivors.add(temp);    // a few survive → promoted to old gen
+            Thread.sleep(2);
+        }
+        System.out.println("kept " + survivors.size() + " MB");
+    }
+}
+```
+```bash
+java -Xmx256m -Xlog:gc GcDemo.java                       # one line per GC
+java -Xmx256m -XX:+UseZGC -Xlog:gc GcDemo.java           # try ZGC
+java -Xlog:gc*:file=gc.log:time,uptime -jar app.jar      # production GC log
+jstat -gcutil <pid> 1000                                  # live: eden/old %, GC counts & time
+jcmd <pid> GC.heap_info
+jcmd <pid> GC.run                                         # request a full GC (debug only)
+jcmd <pid> GC.heap_dump /tmp/heap.hprof                   # analyse in Eclipse MAT / VisualVM
+java -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -jar app.jar
+```
+Memory leak example to recognise:
+```java
+class Cache {
+    private static final Map<String, byte[]> CACHE = new HashMap<>();   // grows forever → OOM
+    static void put(String k) { CACHE.put(k, new byte[10_000]); }
+}
+// fix: bounded cache (Caffeine with maximumSize/expireAfterWrite) or WeakHashMap for metadata
+```
+
 ## Interview questions
 <details><summary>How does the JVM decide an object is garbage?</summary>
 Reachability analysis from GC roots; not reference counting, so cycles are collected too.

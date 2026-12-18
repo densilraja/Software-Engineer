@@ -50,6 +50,52 @@ bean(*Service)                            beans named ...Service
 ## Real-world view
 Audit logging of admin actions, method timing metrics, tenant context propagation and standard retry policies, all without touching the business methods.
 
+## Complete working example: timing + audit aspect
+```java
+// 1. custom annotation
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Audited { String action(); }
+
+// 2. the aspect
+@Aspect
+@Component
+@Slf4j
+public class AuditAspect {
+
+    @Pointcut("within(com.acme.orders.service..*)")
+    void serviceLayer() {}
+
+    @Around("serviceLayer()")
+    public Object time(ProceedingJoinPoint pjp) throws Throwable {
+        long start = System.nanoTime();
+        try {
+            return pjp.proceed();                        // call the real method
+        } finally {
+            log.info("{} took {} ms", pjp.getSignature().toShortString(), (System.nanoTime() - start) / 1_000_000);
+        }
+    }
+
+    @AfterReturning(pointcut = "@annotation(audited)", returning = "result")
+    public void audit(JoinPoint jp, Audited audited, Object result) {
+        log.info("AUDIT action={} args={} result={}", audited.action(), Arrays.toString(jp.getArgs()), result);
+    }
+
+    @AfterThrowing(pointcut = "serviceLayer()", throwing = "ex")
+    public void onError(JoinPoint jp, Exception ex) {
+        log.warn("{} failed: {}", jp.getSignature().getName(), ex.getMessage());
+    }
+}
+
+// 3. use it
+@Service
+public class OrderService {
+    @Audited(action = "CANCEL_ORDER")
+    public boolean cancel(long orderId) { /* … */ return true; }
+}
+```
+Dependency: `spring-boot-starter-aop`.
+
 ## Interview questions
 <details><summary>JDK proxy vs CGLIB?</summary>JDK proxies implement the bean's interfaces; CGLIB generates a subclass and works without interfaces (Boot's default). Final classes/methods can't be proxied by CGLIB.</details>
 <details><summary>Which advice can change the return value or skip the method?</summary>@Around, because it controls whether and how proceed() is called.</details>
