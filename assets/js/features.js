@@ -704,7 +704,7 @@
       closeTrace();
       if (wi.on && wi.lessonId !== lesson.id) setWhatIf(false);
       if (auto.on && stepIdx === 0) scheduleAuto(); else if (auto.on) stopAuto();
-      $("#fx-whatif").hidden = lesson.sceneType === "isometric-stage";
+      $("#fx-whatif").hidden = lesson.sceneType === "isometric-stage" || String(lesson.topicId || lesson.id).startsWith("dsa-");
       updateQuizBadge();
     }
     requestAnimationFrame(() => syncCode(lesson, stepIdx));

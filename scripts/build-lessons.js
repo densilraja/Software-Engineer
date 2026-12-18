@@ -55,7 +55,8 @@ const MODULE_ORDER = [
   { id: "logging",        color: "#e67e22", accent: "peach",    level: "Intermediate" },
   { id: "prometheus",     color: "#d97736", accent: "peach",    level: "Intermediate" },
   { id: "grafana",        color: "#3aa17e", accent: "mint",     level: "Intermediate" },
-  { id: "interview-prep", color: "#2e7d32", accent: "sage",     level: "All Levels" }
+  { id: "interview-prep", color: "#2e7d32", accent: "sage",     level: "All Levels" },
+  { id: "dsa-arrays-hashing", color: "#c0703a", accent: "peach",    level: "Beginner" },
 ];
 
 // Blueprint lessons (real-world architecture & end-to-end designs)
@@ -367,7 +368,11 @@ function buildLessonFromLegacy(key, topic, sub, moduleMeta, notePath) {
       if (scIdx > 0 && stIdx === 0) {
         whatChanged.unshift(`Scenario switched to: ${sc.name}`);
       }
-      if (isErr) whatChanged.push("Failure or overload triggered: watch latency & errors.");
+      if (st.vars) whatChanged.push(Object.entries(st.vars).map(([k, v]) => `${k} = ${v}`).join(", "));
+      if (topic.category === "dsa") {
+        if (isErr) whatChanged.push("This path is rejected.");
+        else if (isOk) whatChanged.push("Progress towards the answer.");
+      } else if (isErr) whatChanged.push("Failure or overload triggered: watch latency & errors.");
       else if (isOk) whatChanged.push("Operation completed successfully.");
 
       // Watch out callout (pick from parsed warnings on problem/warn steps or key intervals)
@@ -379,7 +384,7 @@ function buildLessonFromLegacy(key, topic, sub, moduleMeta, notePath) {
       // Attach code from flow step or relevant markdown snippet
       let code = null;
       if (st.code) {
-        code = { lang: topic.id === "java" || topic.id === "spring-boot" ? "java" : topic.id === "dbms" ? "sql" : "bash", text: st.code };
+        code = { lang: topic.id === "java" || topic.id === "spring-boot" || topic.category === "dsa" ? "java" : topic.id === "dbms" ? "sql" : "bash", text: st.code };
       } else if (codeCursor < parsed.codeBlocks.length && (stIdx === 0 || isOk || idx % 3 === 1)) {
         code = parsed.codeBlocks[codeCursor++];
       }
@@ -401,6 +406,7 @@ function buildLessonFromLegacy(key, topic, sub, moduleMeta, notePath) {
         whatChanged,
         code,
         metrics: [], // filled after totalSteps known
+        vars: st.vars || null,
         diagram: {
           mode: "projected",
           caption,
@@ -412,10 +418,23 @@ function buildLessonFromLegacy(key, topic, sub, moduleMeta, notePath) {
   });
 
   // Fill metrics now that we know totalSteps
+  let runVars = null, runScenario = null;
   steps.forEach((s, i) => {
+    if (s.vars || runVars) {
+      // carry DSA variables forward within a scenario so the panel always shows the full state
+      if (s.scenario !== runScenario) { runVars = {}; runScenario = s.scenario; }
+      runVars = { ...(runVars || {}), ...(s.vars || {}) };
+      s.vars = { ...runVars };
+    }
     const activeCount = Object.values(s.diagram.nodeStates).filter((x) => x.state !== "idle").length;
     const rawKind = s.tag === "PROBLEM" ? (s.diagram.packets.some((p) => p.kind === "fail") ? "err" : "warn") : s.tag === "FIX" ? "ok" : "neutral";
     s.metrics = domainMetrics(topic.id, topic.category, i, steps.length, { kind: rawKind }, nodes.length, activeCount);
+    if (s.vars) {
+      // DSA dry runs: show the algorithm's variables instead of generic metrics
+      s.metrics = [{ label: "STEP", value: `${i + 1} / ${steps.length}`, status: "neutral", icon: "layers" }]
+        .concat(Object.entries(s.vars).slice(-4).map(([k, v]) => ({ label: k.toUpperCase(), value: String(v), status: "neutral", icon: "activity" })));
+    }
+    delete s.vars;
   });
 
   // Build "You'll learn" objectives (4-5 items distributed across steps)

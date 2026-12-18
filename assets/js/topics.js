@@ -2,6 +2,7 @@
 window.CATEGORIES = [
   { id: "programming", title: "Core Programming", icon: "☕", blurb: "The language and framework you ship with every day." },
   { id: "fundamentals", title: "CS Fundamentals", icon: "🧠", blurb: "Operating systems, networking and databases: the questions every interview opens with." },
+  { id: "dsa", title: "DSA & Problem Solving", icon: "🧩", blurb: "Data structures and algorithms by pattern: ~170 interview problems with brute force, optimal Java and animated dry runs." },
   { id: "design", title: "System Design", icon: "🏗️", blurb: "From classes and patterns (LLD) to distributed systems at scale (HLD)." },
   { id: "process", title: "Engineering Process", icon: "🔁", blurb: "How software moves from an idea to production." },
   { id: "cloud", title: "Cloud & DevOps", icon: "☁️", blurb: "Run, package, provision and configure infrastructure." },
@@ -51,5 +52,6 @@ window.TOPICS = [
   { id: "grafana", title: "Grafana", category: "observability", note: "notes/observability/grafana.md", tags: ["Dashboards", "Alerts", "Loki"], summary: "Data sources, dashboards, variables, alerting and the LGTM stack." },
   { id: "logging", title: "Logging & Observability", category: "observability", note: "notes/observability/logging.md", tags: ["SLF4J", "ELK", "OpenTelemetry", "SLO"], summary: "Three pillars, structured logging & MDC, ELK/EFK, distributed tracing, Actuator/Micrometer and alerting with SLI/SLO/SLA." },
 
-  { id: "interview-prep", title: "Interview Prep", category: "interview", note: "notes/interview/interview-prep.md", tags: ["STAR", "LLD", "HLD", "Cheatsheets"], summary: "Behavioral STAR answers, intro/project templates, LLD/HLD round guides, one-page cheatsheets and a saved revision checklist." }
+  { id: "interview-prep", title: "Interview Prep", category: "interview", note: "notes/interview/interview-prep.md", tags: ["STAR", "LLD", "HLD", "Cheatsheets"], summary: "Behavioral STAR answers, intro/project templates, LLD/HLD round guides, one-page cheatsheets and a saved revision checklist." },
+  { id: "dsa-arrays-hashing", title: "DSA: Arrays & Hashing", category: "dsa", note: "notes/dsa/dsa-arrays-hashing.md", tags: ["HashMap", "HashSet", "Counting"], summary: "Use HashMaps, HashSets and counting arrays to turn O(n\u00b2) searches into O(n): Two Sum, anagrams, top K, product of array, longest consecutive and more." },
 ];

@@ -2486,5 +2486,99 @@ window.SUBTOPICS = {
       "summary": "Show-level seats, lock provider with TTL, booking states",
       "level": "Advanced"
     }
+  ],
+  "dsa-arrays-hashing": [
+    {
+      "id": "two-sum",
+      "title": "Two Sum",
+      "summary": "Find two indices whose values add up to a target, in one pass with a HashMap",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 1
+    },
+    {
+      "id": "contains-duplicate",
+      "title": "Contains Duplicate",
+      "summary": "Detect any repeated value with a HashSet in one pass",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 217
+    },
+    {
+      "id": "valid-anagram",
+      "title": "Valid Anagram",
+      "summary": "Check two strings have the same letter counts with an int[26]",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 242
+    },
+    {
+      "id": "majority-element",
+      "title": "Majority Element",
+      "summary": "Find the element appearing more than n/2 times with Boyer-Moore voting",
+      "level": "Beginner",
+      "lc": 169
+    },
+    {
+      "id": "group-anagrams",
+      "title": "Group Anagrams",
+      "summary": "Group words by a canonical key (sorted letters or letter counts)",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 49
+    },
+    {
+      "id": "top-k-frequent",
+      "title": "Top K Frequent Elements",
+      "summary": "Count with a HashMap, then bucket sort by frequency for O(n)",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 347
+    },
+    {
+      "id": "product-except-self",
+      "title": "Product of Array Except Self",
+      "summary": "Prefix and suffix products without division, O(1) extra space",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 238
+    },
+    {
+      "id": "valid-sudoku",
+      "title": "Valid Sudoku",
+      "summary": "Check rows, columns and 3×3 boxes for repeats with HashSets",
+      "level": "Intermediate",
+      "lc": 36
+    },
+    {
+      "id": "longest-consecutive",
+      "title": "Longest Consecutive Sequence",
+      "summary": "Use a HashSet and only start counting at sequence starts, O(n)",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 128
+    },
+    {
+      "id": "encode-decode-strings",
+      "title": "Encode and Decode Strings",
+      "summary": "Length-prefix each string so any characters, even the delimiter, survive",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 271
+    },
+    {
+      "id": "sort-colors",
+      "title": "Sort Colors (Dutch National Flag)",
+      "summary": "Three pointers partition 0s, 1s and 2s in one pass",
+      "level": "Intermediate",
+      "lc": 75
+    },
+    {
+      "id": "next-permutation",
+      "title": "Next Permutation",
+      "summary": "Find the pivot, swap with the next larger from the right, reverse the suffix",
+      "level": "Intermediate",
+      "lc": 31
+    }
   ]
 };

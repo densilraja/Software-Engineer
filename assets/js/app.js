@@ -1110,7 +1110,8 @@
     { label: "3. Daily Tools & Process", ids: ["git", "linux", "sdlc", "cicd"] },
     { label: "4. Design & APIs", ids: ["lld", "lld-problems", "api-design", "hld", "microservices", "spring-cloud"] },
     { label: "5. Cloud, Scale & Security", ids: ["docker", "aws", "redis", "kafka", "rabbitmq", "elasticsearch", "rate-limiting", "security", "kubernetes", "terraform", "ansible"] },
-    { label: "6. Observe & Interview", ids: ["logging", "prometheus", "grafana", "interview-prep"] }
+    { label: "6. Observe & Interview", ids: ["logging", "prometheus", "grafana", "interview-prep"] },
+    { label: "7. DSA Patterns", ids: ["dsa-arrays-hashing"] }
   ];
 
   function renderStartPath() {
