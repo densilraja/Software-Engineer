@@ -2728,5 +2728,64 @@ window.SUBTOPICS = {
       "level": "Intermediate",
       "lc": 525
     }
+  ],
+  "dsa-stack": [
+    {
+      "id": "valid-parentheses",
+      "title": "Valid Parentheses",
+      "summary": "Push openers, pop and match on each closer",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 20
+    },
+    {
+      "id": "min-stack",
+      "title": "Min Stack",
+      "summary": "Store the minimum so far alongside each value",
+      "level": "Intermediate",
+      "lc": 155
+    },
+    {
+      "id": "evaluate-rpn",
+      "title": "Evaluate Reverse Polish Notation",
+      "summary": "Push numbers, pop two on each operator",
+      "level": "Intermediate",
+      "lc": 150
+    },
+    {
+      "id": "generate-parentheses",
+      "title": "Generate Parentheses",
+      "summary": "Backtrack: add '(' while open < n, add ')' while close < open",
+      "level": "Intermediate",
+      "lc": 22
+    },
+    {
+      "id": "daily-temperatures",
+      "title": "Daily Temperatures",
+      "summary": "Monotonic decreasing stack of indices waiting for a warmer day",
+      "level": "Intermediate",
+      "lc": 739
+    },
+    {
+      "id": "car-fleet",
+      "title": "Car Fleet",
+      "summary": "Sort by position, compare arrival times from the front",
+      "level": "Intermediate",
+      "lc": 853
+    },
+    {
+      "id": "largest-rectangle-histogram",
+      "title": "Largest Rectangle in Histogram",
+      "summary": "Increasing stack; a shorter bar closes rectangles of taller bars",
+      "level": "Advanced",
+      "lc": 84
+    },
+    {
+      "id": "next-greater-element",
+      "title": "Next Greater Element I",
+      "summary": "Monotonic stack over nums2, then look up each nums1 value in a map",
+      "level": "Beginner",
+      "lc": 496
+    }
   ]
 };
