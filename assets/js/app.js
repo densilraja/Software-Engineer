@@ -1111,7 +1111,7 @@
     { label: "4. Design & APIs", ids: ["lld", "lld-problems", "api-design", "hld", "microservices", "spring-cloud"] },
     { label: "5. Cloud, Scale & Security", ids: ["docker", "aws", "redis", "kafka", "rabbitmq", "elasticsearch", "rate-limiting", "security", "kubernetes", "terraform", "ansible"] },
     { label: "6. Observe & Interview", ids: ["logging", "prometheus", "grafana", "interview-prep"] },
-    { label: "7. DSA Patterns", ids: ["dsa-arrays-hashing", "dsa-two-pointers", "dsa-sliding-window", "dsa-prefix-kadane", "dsa-stack", "dsa-binary-search", "dsa-linked-list", "dsa-trees", "dsa-tries", "dsa-heap", "dsa-backtracking", "dsa-graphs", "dsa-advanced-graphs"] }
+    { label: "7. DSA Patterns", ids: ["dsa-arrays-hashing", "dsa-two-pointers", "dsa-sliding-window", "dsa-prefix-kadane", "dsa-stack", "dsa-binary-search", "dsa-linked-list", "dsa-trees", "dsa-tries", "dsa-heap", "dsa-backtracking", "dsa-graphs", "dsa-advanced-graphs", "dsa-dp-1d"] }
   ];
 
   function renderStartPath() {

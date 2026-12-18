@@ -3346,5 +3346,100 @@ window.SUBTOPICS = {
       "level": "Advanced",
       "lc": 332
     }
+  ],
+  "dsa-dp-1d": [
+    {
+      "id": "climbing-stairs",
+      "title": "Climbing Stairs",
+      "summary": "ways(i) = ways(i-1) + ways(i-2)",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 70
+    },
+    {
+      "id": "min-cost-climbing-stairs",
+      "title": "Min Cost Climbing Stairs",
+      "summary": "dp[i] = cost[i] + min(dp[i-1], dp[i-2])",
+      "level": "Beginner",
+      "lc": 746
+    },
+    {
+      "id": "house-robber",
+      "title": "House Robber",
+      "summary": "dp[i] = max(dp[i-1], dp[i-2] + nums[i])",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 198
+    },
+    {
+      "id": "house-robber-ii",
+      "title": "House Robber II",
+      "summary": "Circle: max(rob without first, rob without last)",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 213
+    },
+    {
+      "id": "longest-palindromic-substring",
+      "title": "Longest Palindromic Substring",
+      "summary": "Expand around each centre (odd and even)",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 5
+    },
+    {
+      "id": "palindromic-substrings",
+      "title": "Palindromic Substrings",
+      "summary": "Count expansions around every centre",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 647
+    },
+    {
+      "id": "decode-ways",
+      "title": "Decode Ways",
+      "summary": "dp[i] += dp[i-1] if one digit valid, += dp[i-2] if two digits in 10..26",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 91
+    },
+    {
+      "id": "coin-change",
+      "title": "Coin Change",
+      "summary": "dp[a] = 1 + min(dp[a - coin]) over coins",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 322
+    },
+    {
+      "id": "word-break",
+      "title": "Word Break",
+      "summary": "dp[i] = some j < i with dp[j] and s[j..i) in dict",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 139
+    },
+    {
+      "id": "longest-increasing-subsequence",
+      "title": "Longest Increasing Subsequence",
+      "summary": "O(n²) dp, or O(n log n) with tails + binary search",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 300
+    },
+    {
+      "id": "partition-equal-subset-sum",
+      "title": "Partition Equal Subset Sum",
+      "summary": "Subset sum to total/2 with a boolean dp, iterate sums downwards",
+      "level": "Intermediate",
+      "lc": 416
+    },
+    {
+      "id": "max-product-subarray-dp",
+      "title": "Maximum Product Subarray (DP view)",
+      "summary": "Two DP states per index: max and min product ending here",
+      "level": "Intermediate",
+      "lc": 152
+    }
   ]
 };
