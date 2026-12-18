@@ -33,6 +33,7 @@ const MODULE_ORDER = [
   { id: "os",             color: "#3b82b8", accent: "sky",      level: "Intermediate" },
   { id: "cn",             color: "#2a9d8f", accent: "mint",     level: "Intermediate" },
   { id: "lld",            color: "#d96b94", accent: "rose",     level: "Intermediate" },
+  { id: "lld-problems",   color: "#b5527a", accent: "rose",     level: "Intermediate" },
   { id: "hld",            color: "#5b9a3c", accent: "sage",     level: "Intermediate" },
   { id: "api-design",     color: "#2b8cbe", accent: "sky",      level: "Intermediate" },
   { id: "microservices",  color: "#6c757d", accent: "sky",      level: "Advanced" },

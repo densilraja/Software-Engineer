@@ -2316,5 +2316,175 @@ window.SUBTOPICS = {
       "summary": "Docker setup, index, search, _cat APIs, reindex and aliases",
       "level": "Beginner"
     }
+  ],
+  "lld-problems": [
+    {
+      "id": "stack-overflow",
+      "title": "Design Stack Overflow",
+      "summary": "Questions, answers, one vote per user, accepted answers, reputation",
+      "level": "Beginner"
+    },
+    {
+      "id": "vending-machine",
+      "title": "Design a Vending Machine",
+      "summary": "State pattern, sold out, change with fewest coins",
+      "level": "Beginner"
+    },
+    {
+      "id": "logging-framework",
+      "title": "Design a Logging Framework",
+      "summary": "Levels, appenders, formatters, async writing, lazy messages",
+      "level": "Beginner"
+    },
+    {
+      "id": "traffic-signal",
+      "title": "Design a Traffic Signal Control System",
+      "summary": "Signal states, no conflicting greens, adaptive timing, emergency",
+      "level": "Beginner"
+    },
+    {
+      "id": "coffee-vending-machine",
+      "title": "Design a Coffee Vending Machine",
+      "summary": "Recipes, Decorator add-ons, all-or-nothing ingredients, alerts",
+      "level": "Beginner"
+    },
+    {
+      "id": "task-management",
+      "title": "Design a Task Management System",
+      "summary": "Workflow rules, assignment, notifications, search, history",
+      "level": "Beginner"
+    },
+    {
+      "id": "atm",
+      "title": "Design an ATM",
+      "summary": "Card and PIN states, note dispensing chain, debit then dispense",
+      "level": "Intermediate"
+    },
+    {
+      "id": "linkedin",
+      "title": "Design LinkedIn",
+      "summary": "Connection graph, degrees, mutuals, suggestions, jobs",
+      "level": "Intermediate"
+    },
+    {
+      "id": "lru-cache",
+      "title": "Design an LRU Cache",
+      "summary": "HashMap + doubly linked list, O(1), LinkedHashMap, thread safety",
+      "level": "Intermediate"
+    },
+    {
+      "id": "tic-tac-toe",
+      "title": "Design Tic Tac Toe",
+      "summary": "n x n board, O(1) win check, undo, bot strategy",
+      "level": "Intermediate"
+    },
+    {
+      "id": "pub-sub",
+      "title": "Design a Pub Sub System",
+      "summary": "Topics, offsets, per-subscriber threads, at-least-once",
+      "level": "Intermediate"
+    },
+    {
+      "id": "elevator",
+      "title": "Design an Elevator System",
+      "summary": "Dispatcher cost, LOOK scheduling, states, a thread per car",
+      "level": "Intermediate"
+    },
+    {
+      "id": "car-rental",
+      "title": "Design a Car Rental System",
+      "summary": "Date overlap, reservations under lock, pricing strategy",
+      "level": "Intermediate"
+    },
+    {
+      "id": "online-auction",
+      "title": "Design an Online Auction System",
+      "summary": "Atomic highest bid, outbid alerts, auto-close, anti-sniping",
+      "level": "Intermediate"
+    },
+    {
+      "id": "hotel-management",
+      "title": "Design a Hotel Management System",
+      "summary": "Per-night availability, check-in/out, charges and invoice",
+      "level": "Intermediate"
+    },
+    {
+      "id": "digital-wallet",
+      "title": "Design a Digital Wallet Service",
+      "summary": "Transfers with lock ordering, BigDecimal, idempotent requests",
+      "level": "Intermediate"
+    },
+    {
+      "id": "airline-management",
+      "title": "Design an Airline Management System",
+      "summary": "Flight vs instance, seat holds with expiry, PNR, dynamic fares",
+      "level": "Intermediate"
+    },
+    {
+      "id": "library-management",
+      "title": "Design a Library Management System",
+      "summary": "Book vs copy, loans, fines, reservation queue",
+      "level": "Intermediate"
+    },
+    {
+      "id": "facebook",
+      "title": "Design a Social Network like Facebook",
+      "summary": "Friends, privacy rule, reactions, feed merge, notifications",
+      "level": "Intermediate"
+    },
+    {
+      "id": "restaurant-management",
+      "title": "Design a Restaurant Management System",
+      "summary": "Tables, kitchen commands, item status, GST bill, split",
+      "level": "Intermediate"
+    },
+    {
+      "id": "concert-ticket-booking",
+      "title": "Design a Concert Ticket Booking System",
+      "summary": "CAS seat holds, expiry sweeper, multi-seat, general admission",
+      "level": "Intermediate"
+    },
+    {
+      "id": "cricinfo",
+      "title": "Design CricInfo",
+      "summary": "Match, innings, overs, balls, extras, live scorecard observers",
+      "level": "Advanced"
+    },
+    {
+      "id": "splitwise",
+      "title": "Design Splitwise",
+      "summary": "Split strategies, net balances, simplify debts greedily",
+      "level": "Advanced"
+    },
+    {
+      "id": "chess",
+      "title": "Design a Chess Game",
+      "summary": "Piece polymorphism, path checks, king safety, checkmate",
+      "level": "Advanced"
+    },
+    {
+      "id": "snake-and-ladder",
+      "title": "Design a Snake and Ladder Game",
+      "summary": "Jumps map, turn queue, injectable dice, exact finish",
+      "level": "Advanced"
+    },
+    {
+      "id": "ride-sharing",
+      "title": "Design a Ride-Sharing Service like Uber (LLD)",
+      "summary": "Matching and fare strategies, atomic driver reserve, ride states",
+      "level": "Advanced"
+    },
+    {
+      "id": "course-registration",
+      "title": "Design a Course Registration System",
+      "summary": "Prerequisites, clashes, credit limit, capacity, waitlist",
+      "level": "Advanced"
+    },
+    {
+      "id": "movie-ticket-booking",
+      "title": "Design a Movie Ticket Booking System (LLD)",
+      "summary": "Show-level seats, lock provider with TTL, booking states",
+      "level": "Advanced"
+    }
   ]
 };

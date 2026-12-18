@@ -1,167 +1,126 @@
 FLOWS["lld/parking-lot"] = {
-  "title": "A car parks and exits: the classes collaborating",
+  "title": "Parking a car and paying on exit",
   "nodes": [
     {
       "id": "car",
       "label": "Car KA-01-1234",
-      "sub": "Vehicle",
+      "sub": "vehicle",
       "icon": "🚗",
-      "w": 180,
-      "x": 110,
-      "y": 100
+      "x": 100,
+      "y": 250
     },
     {
       "id": "entry",
-      "label": "EntryGate",
-      "sub": "",
+      "label": "Entry gate",
+      "sub": "issues ticket",
       "icon": "🚧",
-      "x": 110,
-      "y": 300
+      "x": 300,
+      "y": 250,
+      "w": 150
     },
     {
       "id": "lot",
       "label": "ParkingLot",
       "sub": "singleton",
       "icon": "🅿️",
-      "x": 380,
-      "y": 200
+      "x": 530,
+      "y": 120,
+      "w": 150
     },
     {
-      "id": "alloc",
-      "label": "SpotAllocationStrategy",
-      "sub": "NearestFirst",
-      "icon": "🧭",
-      "w": 220,
-      "x": 380,
-      "y": 420
+      "id": "strategy",
+      "label": "SpotStrategy",
+      "sub": "nearest first",
+      "icon": "🎯",
+      "x": 800,
+      "y": 120,
+      "w": 160
     },
     {
       "id": "spot",
       "label": "Spot F1-C07",
-      "sub": "CAR",
+      "sub": "COMPACT",
       "icon": "🔲",
-      "x": 650,
-      "y": 420
-    },
-    {
-      "id": "board",
-      "label": "DisplayBoard",
-      "sub": "observer",
-      "icon": "📺",
-      "x": 650,
-      "y": 70
-    },
-    {
-      "id": "ticket",
-      "label": "Ticket #T88",
-      "sub": "ACTIVE → PAID",
-      "icon": "🎫",
-      "w": 160,
-      "x": 880,
-      "y": 250
-    },
-    {
-      "id": "pricing",
-      "label": "PricingStrategy",
-      "sub": "₹50/hour",
-      "icon": "💰",
-      "w": 170,
-      "x": 880,
-      "y": 440
+      "x": 800,
+      "y": 330,
+      "w": 150
     },
     {
       "id": "exit",
-      "label": "ExitGate",
-      "sub": "UPI payment",
-      "icon": "🏁",
-      "x": 880,
-      "y": 70
+      "label": "Exit gate",
+      "sub": "fee + payment",
+      "icon": "💳",
+      "x": 530,
+      "y": 420,
+      "w": 150
     }
   ],
   "scenarios": [
     {
-      "name": "Park",
+      "name": "Park and leave",
       "steps": [
         {
           "from": "car",
           "to": "entry",
-          "label": "arrives",
-          "note": "The vehicle type determines which spot types fit."
+          "label": "arrive",
+          "note": "A car arrives at the entry gate."
         },
         {
           "from": "entry",
           "to": "lot",
-          "label": "park(car)",
-          "note": "The gate asks the lot to park the vehicle."
+          "label": "findSpot(CAR)",
+          "note": "The gate asks the lot for a free spot that fits the vehicle type."
         },
         {
           "from": "lot",
-          "to": "alloc",
-          "label": "find(CAR)",
-          "note": "Allocation rules are a pluggable strategy."
+          "to": "strategy",
+          "label": "pick spot",
+          "note": "A strategy decides which spot: nearest to the gate, or fill lower floors first."
         },
         {
-          "from": "alloc",
+          "from": "strategy",
           "to": "spot",
-          "label": "F1-C07 free",
+          "label": "F1-C07",
           "kind": "ok",
-          "note": "The spot is claimed atomically so two gates can't take it."
+          "note": "The spot is marked occupied atomically so two gates can't give it to two cars."
         },
         {
-          "from": "spot",
-          "to": "board",
-          "label": "CAR free: 41 → 40",
-          "note": "Observers update the display board."
+          "from": "entry",
+          "to": "car",
+          "label": "ticket T-981, 10:02",
+          "kind": "ok",
+          "note": "A ticket records spot and entry time."
         },
         {
-          "from": "lot",
-          "to": "ticket",
-          "label": "issue ticket",
+          "from": "car",
+          "to": "exit",
+          "label": "leave at 13:40",
+          "note": "At the exit the ticket is scanned."
+        },
+        {
+          "from": "exit",
+          "to": "spot",
+          "label": "free spot, ₹80",
           "kind": "ok",
-          "note": "Ticket records vehicle, spot and entry time."
+          "note": "A pricing strategy computes the fee (4 started hours × ₹20), payment is taken and the spot is freed."
         }
       ]
     },
     {
-      "name": "Exit",
+      "name": "Lot full",
       "steps": [
         {
-          "from": "exit",
-          "to": "ticket",
-          "label": "scan #T88 (2 h 10 m)",
-          "note": "The driver leaves."
+          "from": "entry",
+          "to": "lot",
+          "label": "findSpot(TRUCK)",
+          "note": "A truck arrives."
         },
         {
-          "from": "ticket",
-          "to": "pricing",
-          "label": "price(ticket, now)",
-          "note": "Pricing is another strategy (weekend, hourly, pass holders)."
-        },
-        {
-          "from": "pricing",
-          "to": "exit",
-          "label": "₹150 (3 h × ₹50)",
-          "note": "Partial hours round up."
-        },
-        {
-          "from": "exit",
-          "to": "ticket",
-          "label": "paid → PAID/CLOSED",
-          "kind": "ok",
-          "note": "Ticket state transitions."
-        },
-        {
-          "from": "ticket",
-          "to": "spot",
-          "label": "release()",
-          "kind": "ok",
-          "note": "The spot is free again."
-        },
-        {
-          "from": "spot",
-          "to": "board",
-          "label": "CAR free: 41",
-          "note": "Board updated."
+          "from": "lot",
+          "to": "strategy",
+          "label": "no LARGE spot",
+          "kind": "err",
+          "note": "No large spot is free. The gate shows FULL for trucks while cars can still enter."
         }
       ]
     }

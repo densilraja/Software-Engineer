@@ -10,7 +10,7 @@ Every topic page has two parts:
 
 Progress ("mark as done"), search across all notes and a light/dark theme are built in.
 
-**375 subtopic pages (408 lessons total across 33 topics).** Every topic is split into focused subtopics, and **each subtopic has its own notes, animated workflow, runnable code/commands, interview Q&As and revision cheatsheet**. Open a topic in the interactive 3-column course UI (`index.html#lesson=java/overriding`) or via legacy links (`topic.html?t=java&s=overriding`).
+**403 subtopic pages (437 lessons total across 34 topics).** Every topic is split into focused subtopics, and **each subtopic has its own notes, animated workflow, runnable code/commands, interview Q&As and revision cheatsheet**. Open a topic in the interactive 3-column course UI (`index.html#lesson=java/overriding`) or via legacy links (`topic.html?t=java&s=overriding`).
 
 **Hands-on everywhere:** runnable Java and Spring Boot code, Docker/Git/GitHub/Maven commands, SQL practice queries (plus 30 interview queries), AWS console + CLI creation steps for every service, and a `commands` cheat-sheet page for every tool topic (kubectl/helm, terraform, ansible, redis-cli, kafka CLI, promtool, Grafana API, AWS CLI, Linux, networking, CI/CD).
 
@@ -20,7 +20,7 @@ Progress ("mark as done"), search across all notes and a light/dark theme are bu
 |---|---|
 | ☕ Core Programming | [Java](notes/programming/java.md) · [Spring Boot](notes/programming/spring-boot.md) · [Hibernate & JPA](notes/programming/jpa-hibernate.md) · [Spring Cloud](notes/programming/spring-cloud.md) · [Maven](notes/programming/maven.md) ⭐ · [Testing](notes/programming/testing.md) |
 | 🧠 CS Fundamentals | [DBMS & SQL](notes/fundamentals/dbms.md) ⭐ · [NoSQL](notes/fundamentals/nosql.md) · [Operating Systems](notes/fundamentals/os.md) · [Computer Networks](notes/fundamentals/cn.md) |
-| 🏗️ System Design | [Low-Level Design](notes/design/lld.md) · [High-Level Design](notes/design/hld.md) · [API Design](notes/design/api-design.md) · [Microservices](notes/design/microservices.md) ⭐ |
+| 🏗️ System Design | [Low-Level Design](notes/design/lld.md) · [LLD Problems (Machine Coding)](notes/design/lld-problems.md) · [High-Level Design](notes/design/hld.md) · [API Design](notes/design/api-design.md) · [Microservices](notes/design/microservices.md) ⭐ |
 | 🔁 Engineering Process | [SDLC](notes/process/sdlc.md) · [Git](notes/process/git.md) ⭐ · [CI/CD](notes/process/cicd.md) |
 | ☁️ Cloud & DevOps | [Linux & Shell](notes/cloud/linux.md) · [AWS](notes/cloud/aws.md) · [Docker](notes/cloud/docker.md) ⭐ · [Kubernetes](notes/cloud/kubernetes.md) · [Terraform](notes/cloud/terraform.md) · [Ansible](notes/cloud/ansible.md) |
 | ⚡ Advanced Backend | [Redis](notes/backend/redis.md) · [Apache Kafka](notes/backend/kafka.md) · [RabbitMQ](notes/backend/rabbitmq.md) · [Elasticsearch](notes/backend/elasticsearch.md) · [Rate Limiting](notes/backend/rate-limiting.md) · [Security](notes/backend/security.md) |
@@ -43,6 +43,7 @@ Progress ("mark as done"), search across all notes and a light/dark theme are bu
 | Security | 10 | Testing | 9 | Logging & Obs. | 7 |
 | NoSQL | 5 | Interview Prep | 5 | Hibernate & JPA | 7 |
 | Spring Cloud | 6 | RabbitMQ | 6 | Elasticsearch | 6 |
+| LLD Problems (Easy/Medium/Hard) | 28 | | | | |
 
 The full list with one-line summaries lives in [`assets/js/subtopics.js`](assets/js/subtopics.js); every subtopic's notes are readable on GitHub under `notes/<category>/<topic>/`.
 
