@@ -12,6 +12,7 @@ window.CATEGORIES = [
 window.TOPICS = [
   { id: "java", title: "Java", category: "programming", note: "notes/programming/java.md", tags: ["JVM", "OOP", "Collections", "Concurrency"], summary: "JVM internals, OOP, collections, streams, concurrency and memory management." },
   { id: "spring-boot", title: "Spring Boot", category: "programming", note: "notes/programming/spring-boot.md", tags: ["IoC", "REST", "JPA", "Security"], summary: "IoC container, auto-configuration, REST APIs, JPA, security and testing." },
+  { id: "maven", title: "Maven", category: "programming", note: "notes/programming/maven.md", tags: ["Build", "Dependencies", "Plugins"], summary: "Build Java projects: POM, lifecycle, dependencies, plugins, multi-module builds and every command you need.", extra: true },
 
   { id: "os", title: "Operating Systems", category: "fundamentals", note: "notes/fundamentals/os.md", tags: ["Processes", "Scheduling", "Memory", "Deadlock"], summary: "Processes, threads, scheduling, synchronization, deadlocks and virtual memory." },
   { id: "cn", title: "Computer Networks", category: "fundamentals", note: "notes/fundamentals/cn.md", tags: ["OSI", "TCP/IP", "HTTP", "DNS"], summary: "OSI and TCP/IP models, TCP vs UDP, HTTP/HTTPS, DNS and what happens when you type a URL." },

@@ -16,7 +16,7 @@ Progress ("mark as done"), search across all notes and a light/dark theme are bu
 
 | Category | Topics |
 |---|---|
-| ☕ Core Programming | [Java](notes/programming/java.md) · [Spring Boot](notes/programming/spring-boot.md) |
+| ☕ Core Programming | [Java](notes/programming/java.md) · [Maven](notes/programming/maven.md) ⭐ · [Spring Boot](notes/programming/spring-boot.md) |
 | 🧠 CS Fundamentals | [Operating Systems](notes/fundamentals/os.md) · [Computer Networks](notes/fundamentals/cn.md) · [DBMS & SQL](notes/fundamentals/dbms.md) ⭐ |
 | 🏗️ System Design | [Low-Level Design](notes/design/lld.md) · [High-Level Design](notes/design/hld.md) · [Microservices](notes/design/microservices.md) ⭐ |
 | 🔁 Engineering Process | [SDLC](notes/process/sdlc.md) · [Git](notes/process/git.md) ⭐ · [CI/CD](notes/process/cicd.md) |
@@ -65,7 +65,7 @@ The full list with one-line summaries lives in [`assets/js/subtopics.js`](assets
 | Grafana | Debugging a latency spike across metrics → logs → traces; alerting |
 
 ## 🗺️ Suggested study order
-Java → OS → CN → DBMS → Git → Spring Boot → LLD → SDLC → Docker → CI/CD → AWS → Redis → Kafka → Rate Limiting → HLD → Microservices → Kubernetes → Terraform → Ansible → Prometheus → Grafana
+Java → Maven → OS → CN → DBMS → Git → Spring Boot → LLD → SDLC → Docker → CI/CD → AWS → Redis → Kafka → Rate Limiting → HLD → Microservices → Kubernetes → Terraform → Ansible → Prometheus → Grafana
 
 ## 🗂️ Repository layout
 ```text

@@ -52,6 +52,16 @@ window.SUBTOPICS = {
     { id: "containers", title: "ECS, EKS, Fargate & ECR", summary: "Running containers on AWS" },
     { id: "cloudwatch", title: "CloudWatch & CloudTrail", summary: "Metrics, logs, alarms and API auditing" }
   ],
+  maven: [
+    { id: "pom-basics", title: "POM & Project Structure", summary: "Coordinates (groupId, artifactId, version), standard folders, packaging and the effective POM." },
+    { id: "lifecycle", title: "Build Lifecycle, Phases & Goals", summary: "validate \u2192 compile \u2192 test \u2192 package \u2192 verify \u2192 install \u2192 deploy, and how plugins bind to phases." },
+    { id: "dependencies", title: "Dependencies & Scopes", summary: "compile/provided/runtime/test scopes, transitive deps, conflicts, exclusions and BOMs." },
+    { id: "plugins", title: "Plugins", summary: "Compiler, Surefire/Failsafe, Spring Boot, Shade, JaCoCo and how to configure them." },
+    { id: "multi-module", title: "Multi-Module Projects", summary: "Parent POM, modules, dependencyManagement and building one module with -pl -am." },
+    { id: "profiles-properties", title: "Profiles & Properties", summary: "Per-environment builds with profiles, properties, resource filtering and settings.xml." },
+    { id: "repositories", title: "Repositories & Publishing", summary: "Local ~/.m2, Maven Central, Nexus/Artifactory/GitHub Packages, SNAPSHOT vs release, deploy." },
+    { id: "commands", title: "Maven Commands Cheat Sheet", summary: "Every everyday mvn command: build, test, run, skip, debug dependencies, release and the wrapper." }
+  ],
   "spring-boot": [
     { id: "ioc-di", title: "IoC & Dependency Injection", summary: "Beans, the container and constructor injection" },
     { id: "bean-lifecycle", title: "Bean Scopes & Lifecycle", summary: "Singleton vs prototype, @PostConstruct, BeanPostProcessor" },
