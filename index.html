@@ -177,50 +177,54 @@
     <!-- Right Inspector Panel -->
     <aside class="right-col" aria-label="Step explanation">
       <section class="inspector-card">
-        <div class="inspector-top">
-          <span class="eyebrow" id="step-counter">STEP 1 / 1</span>
-          <span class="step-tag tag-CONCEPT" id="step-tag">CONCEPT</span>
+        <div class="inspector-header">
+          <div class="inspector-top">
+            <span class="eyebrow" id="step-counter">STEP 1 / 1</span>
+            <span class="step-tag tag-CONCEPT" id="step-tag">CONCEPT</span>
+          </div>
+          <h2 class="step-title" id="step-title">Loading…</h2>
+          <div class="step-scenario" id="step-scenario" hidden></div>
         </div>
 
-        <h2 class="step-title" id="step-title">Loading…</h2>
-        <div class="step-scenario" id="step-scenario" hidden></div>
+        <div class="inspector-body" id="inspector-body">
+          <div class="step-explanation" id="step-explanation"></div>
 
-        <div class="step-explanation" id="step-explanation"></div>
+          <div class="watch-out" id="watch-out" hidden>
+            <span class="watch-out-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <div>
+              <div class="watch-out-title">WATCH OUT</div>
+              <div id="watch-out-text"></div>
+            </div>
+          </div>
 
-        <div class="watch-out" id="watch-out" hidden>
-          <span class="watch-out-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          </span>
-          <div>
-            <div class="watch-out-title">WATCH OUT</div>
-            <div id="watch-out-text"></div>
+          <div id="what-changed-wrap" hidden>
+            <div class="eyebrow">WHAT CHANGED</div>
+            <ul class="what-changed-list" id="what-changed-list"></ul>
+          </div>
+
+          <div class="code-box" id="code-box" hidden>
+            <div class="code-box-head">
+              <span id="code-lang">CODE</span>
+              <button class="copy-code-btn" id="btn-copy-code">Copy</button>
+            </div>
+            <pre><code id="code-text"></code></pre>
           </div>
         </div>
 
-        <div id="what-changed-wrap" hidden>
-          <div class="eyebrow">WHAT CHANGED</div>
-          <ul class="what-changed-list" id="what-changed-list"></ul>
-        </div>
-
-        <div class="code-box" id="code-box" hidden>
-          <div class="code-box-head">
-            <span id="code-lang">CODE</span>
-            <button class="copy-code-btn" id="btn-copy-code">Copy</button>
+        <div class="inspector-footer">
+          <div class="inspector-nav">
+            <button class="btn" id="btn-back">← Back</button>
+            <button class="btn btn-primary" id="btn-next">Next →</button>
           </div>
-          <pre><code id="code-text"></code></pre>
-        </div>
-
-        <div class="inspector-nav">
-          <button class="btn" id="btn-back">← Back</button>
-          <button class="btn btn-primary" id="btn-next">Next →</button>
-        </div>
-
-        <div class="key-hints">
-          <span><kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd> step</span>
-          <span>·</span>
-          <span><kbd class="kbd">R</kbd> replay</span>
-          <span>·</span>
-          <span><kbd class="kbd">Space</kbd> pause</span>
+          <div class="key-hints">
+            <span><kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd> step</span>
+            <span>·</span>
+            <span><kbd class="kbd">R</kbd> replay</span>
+            <span>·</span>
+            <span><kbd class="kbd">Space</kbd> pause</span>
+          </div>
         </div>
       </section>
 

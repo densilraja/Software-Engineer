@@ -48,8 +48,16 @@
     searchIndex: 0,
     searchMatches: [],
     practiceLoaded: false,
-    notesExpanded: true
+    notesExpanded: true,
+    transitioning: false,
+    pendingStep: null,
+    stepTimer: null,
+    stepRaf: null
   };
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
 
   const iso = new window.IsoEngine($("#iso-stage"));
 
@@ -297,9 +305,20 @@
     syncPauseButton();
 
     const clamped = Math.max(0, Math.min(lesson.steps.length - 1, stepIdx));
+    // Cancel any in-flight step transition from the previous lesson
+    clearTimeout(state.stepTimer);
+    cancelAnimationFrame(state.stepRaf);
+    state.transitioning = false;
+    state.pendingStep = null;
+    $("#inspector-body").classList.remove("is-fading");
+    $("#step-title").classList.remove("is-fading");
+
     iso.load(lesson, clamped);
     renderStepper();
-    goToStep(clamped, false);
+    renderObjectives(lesson);
+    // Reset metrics cache when switching lessons
+    $("#metrics-row").dataset.sig = "";
+    goToStep(clamped, false, true);
 
     // Load original markdown notes asynchronously
     loadMarkdownNotes(meta.notePath, meta.id);
@@ -449,12 +468,227 @@
     });
   }
 
-  function goToStep(idx, updateHash = true) {
+  function renderObjectives(lesson) {
+    const learnList = $("#learn-list");
+    learnList.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    (lesson.objectives || []).forEach((obj, i) => {
+      const li = document.createElement("li");
+      li.className = "learn-item";
+      li.dataset.objStep = String(obj.step);
+      li.dataset.objIdx = String(i);
+      const chk = document.createElement("span");
+      chk.className = "learn-check";
+      const txt = document.createElement("span");
+      txt.textContent = obj.text;
+      li.appendChild(chk);
+      li.appendChild(txt);
+      frag.appendChild(li);
+    });
+    learnList.appendChild(frag);
+  }
+
+  function syncObjectives(lesson, maxReached) {
+    const isDone = state.done.has(lesson.id);
+    $$("#learn-list .learn-item").forEach((li) => {
+      const reqStep = Number(li.dataset.objStep);
+      const ticked = maxReached >= reqStep || isDone;
+      if (li.classList.contains("done") !== ticked) {
+        li.classList.toggle("done", ticked);
+        const chk = li.querySelector(".learn-check");
+        if (chk) chk.textContent = ticked ? "✓" : "";
+      }
+    });
+  }
+
+  function updateMetricsInPlace(metrics) {
+    const mRow = $("#metrics-row");
+    const list = metrics || [];
+    const sig = list.map((m) => `${m.icon || ""}:${m.label}`).join("|");
+    if (mRow.dataset.sig !== sig) {
+      mRow.dataset.sig = sig;
+      mRow.innerHTML = "";
+      const frag = document.createDocumentFragment();
+      list.forEach((m) => {
+        const card = document.createElement("div");
+        card.className = `metric-card is-${m.status || "neutral"}`;
+        const lbl = document.createElement("div");
+        lbl.className = "metric-label";
+        lbl.innerHTML = `${METRIC_ICONS[m.icon] || ""}<span>${escapeHtml(m.label)}</span>`;
+        const val = document.createElement("div");
+        val.className = "metric-value";
+        val.textContent = m.value;
+        card.appendChild(lbl);
+        card.appendChild(val);
+        frag.appendChild(card);
+      });
+      mRow.appendChild(frag);
+      return;
+    }
+    const cards = mRow.children;
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      const card = cards[i];
+      if (!card) continue;
+      const cls = `metric-card is-${m.status || "neutral"}`;
+      if (card.className !== cls) card.className = cls;
+      const val = card.querySelector(".metric-value");
+      if (val && val.textContent !== m.value) val.textContent = m.value;
+    }
+  }
+
+  function updateInlineCodeText(container, text) {
+    // Only touch DOM when source text changes
+    if (container.dataset.raw === text) return;
+    container.dataset.raw = text;
+    container.innerHTML = escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  function updateWhatChanged(items) {
+    const wcWrap = $("#what-changed-wrap");
+    const listEl = $("#what-changed-list");
+    const arr = items || [];
+    if (!arr.length) {
+      wcWrap.hidden = true;
+      return;
+    }
+    wcWrap.hidden = false;
+    while (listEl.children.length > arr.length) listEl.lastElementChild.remove();
+    arr.forEach((text, i) => {
+      let li = listEl.children[i];
+      if (!li) {
+        li = document.createElement("li");
+        listEl.appendChild(li);
+      }
+      updateInlineCodeText(li, text);
+    });
+  }
+
+  function applyStepDom(clamped, updateHash) {
+    const lesson = state.lesson;
+    if (!lesson) return;
+    const total = lesson.steps.length;
+    const step = lesson.steps[clamped];
+    if (!step) return;
+
+    // 1. Diagram (reuses SVG nodes)
+    iso.renderStep(clamped);
+
+    // 2. Metrics (reuses card DOM nodes)
+    updateMetricsInPlace(step.metrics);
+
+    // 3. Stepper
+    $("#stepper-counter").textContent = `Step ${clamped + 1} of ${total}`;
+    const maxReached = state.stepProgress[lesson.id] ?? clamped;
+    $$("#stepper-track .step-node").forEach((btn, i) => {
+      btn.classList.toggle("current", i === clamped);
+      btn.classList.toggle("done", i < clamped || (i <= maxReached && i !== clamped));
+      btn.setAttribute("aria-current", i === clamped ? "step" : "false");
+    });
+    const curBtn = $(`#stepper-track .step-node[data-step="${clamped}"]`);
+    if (curBtn) curBtn.scrollIntoView({ inline: "center", block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+
+    // 4. Right inspector (update only changed fields)
+    $("#step-counter").textContent = `STEP ${clamped + 1} / ${total}`;
+    const tagEl = $("#step-tag");
+    const tagText = step.tag || "CONCEPT";
+    if (tagEl.textContent !== tagText) tagEl.textContent = tagText;
+    const tagCls = `step-tag tag-${tagText}`;
+    if (tagEl.className !== tagCls) tagEl.className = tagCls;
+
+    const titleEl = $("#step-title");
+    const titleText = step.title || `Step ${clamped + 1}`;
+    if (titleEl.textContent !== titleText) titleEl.textContent = titleText;
+
+    const scenEl = $("#step-scenario");
+    if (step.scenario) {
+      const stxt = `Scenario: ${step.scenario}`;
+      if (scenEl.textContent !== stxt) scenEl.textContent = stxt;
+      scenEl.hidden = false;
+    } else {
+      scenEl.hidden = true;
+    }
+
+    const expEl = $("#step-explanation");
+    if (expEl.dataset.raw !== (step.explanation || "")) {
+      expEl.dataset.raw = step.explanation || "";
+      expEl.innerHTML = renderExplanation(step.explanation);
+    }
+
+    const wo = $("#watch-out");
+    if (step.watchOut) {
+      updateInlineCodeText($("#watch-out-text"), step.watchOut);
+      wo.hidden = false;
+    } else {
+      wo.hidden = true;
+    }
+
+    updateWhatChanged(step.whatChanged);
+
+    const codeBox = $("#code-box");
+    if (step.code && step.code.text) {
+      const langLabel = (step.code.lang || "code").toUpperCase();
+      $("#code-lang").textContent = langLabel;
+      const codeEl = $("#code-text");
+      if (codeEl.dataset.raw !== step.code.text) {
+        codeEl.dataset.raw = step.code.text;
+        codeEl.textContent = step.code.text;
+        codeEl.className = step.code.lang ? `language-${step.code.lang}` : "";
+        delete codeEl.dataset.highlighted;
+        try { if (window.hljs) window.hljs.highlightElement(codeEl); } catch {}
+      }
+      codeBox.hidden = false;
+    } else {
+      codeBox.hidden = true;
+    }
+
+    // Reset scrollable body to top of the new step
+    const bodyEl = $("#inspector-body");
+    if (bodyEl) bodyEl.scrollTop = 0;
+
+    // 5. Back / Next buttons (fixed width; ellipsis truncation + full title tooltip)
+    const backBtn = $("#btn-back");
+    backBtn.disabled = clamped === 0;
+
+    const nextBtn = $("#btn-next");
+    let nextText;
+    if (clamped < total - 1) {
+      const nextStep = lesson.steps[clamped + 1];
+      const nextLabel = nextStep.shortTitle || `Step ${clamped + 2}`;
+      nextText = `Next: ${nextLabel} →`;
+    } else {
+      const curIdx = DATA.lessons.findIndex((l) => l.id === lesson.id);
+      const nextLesson = DATA.lessons[curIdx + 1];
+      nextText = nextLesson ? `Next lesson →` : `Course complete ✓`;
+    }
+    if (nextBtn.textContent !== nextText) nextBtn.textContent = nextText;
+    nextBtn.title = nextText;
+
+    // 6. You'll learn checklist (toggles classes only)
+    syncObjectives(lesson, maxReached);
+
+    if (updateHash && state.tab === "learn") {
+      history.replaceState(null, "", `#lesson=${encodeURIComponent(lesson.id)}${clamped ? `&step=${clamped + 1}` : ""}`);
+    }
+  }
+
+  function goToStep(idx, updateHash = true, immediate = false) {
     const lesson = state.lesson;
     if (!lesson) return;
     const total = lesson.steps.length;
     const clamped = Math.max(0, Math.min(total - 1, idx));
+
+    // Debounce / wait for current transition on rapid clicks or arrow keys
+    if (!immediate && state.transitioning) {
+      state.pendingStep = { idx: clamped, updateHash };
+      return;
+    }
+    if (!immediate && clamped === state.stepIdx && $("#inspector-body").dataset.loaded === lesson.id) {
+      return;
+    }
+
     state.stepIdx = clamped;
+    $("#inspector-body").dataset.loaded = lesson.id;
 
     // Record max step reached
     const prevMax = state.stepProgress[lesson.id] ?? -1;
@@ -470,107 +704,38 @@
       renderSidebar();
     }
 
-    // Update isometric diagram
-    iso.renderStep(clamped);
-
-    const step = lesson.steps[clamped];
-
-    // Update metrics row
-    const mRow = $("#metrics-row");
-    mRow.innerHTML = (step.metrics || []).map((m) => `
-      <div class="metric-card is-${m.status || "neutral"}">
-        <div class="metric-label">${METRIC_ICONS[m.icon] || ""}${escapeHtml(m.label)}</div>
-        <div class="metric-value">${escapeHtml(m.value)}</div>
-      </div>
-    `).join("");
-
-    // Update stepper
-    $("#stepper-counter").textContent = `Step ${clamped + 1} of ${total}`;
-    const maxReached = state.stepProgress[lesson.id] ?? clamped;
-    $$("#stepper-track .step-node").forEach((btn, i) => {
-      btn.classList.toggle("current", i === clamped);
-      btn.classList.toggle("done", i < clamped || (i <= maxReached && i !== clamped));
-      btn.setAttribute("aria-current", i === clamped ? "step" : "false");
-    });
-    const curBtn = $(`#stepper-track .step-node[data-step="${clamped}"]`);
-    if (curBtn) curBtn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-
-    // Update right inspector
-    $("#step-counter").textContent = `STEP ${clamped + 1} / ${total}`;
-    const tagEl = $("#step-tag");
-    tagEl.textContent = step.tag || "CONCEPT";
-    tagEl.className = `step-tag tag-${step.tag || "CONCEPT"}`;
-    $("#step-title").textContent = step.title || `Step ${clamped + 1}`;
-
-    const scenEl = $("#step-scenario");
-    if (step.scenario) {
-      scenEl.textContent = `Scenario: ${step.scenario}`;
-      scenEl.hidden = false;
-    } else {
-      scenEl.hidden = true;
+    if (immediate || prefersReducedMotion()) {
+      cancelAnimationFrame(state.stepRaf);
+      state.stepRaf = requestAnimationFrame(() => applyStepDom(clamped, updateHash));
+      return;
     }
 
-    $("#step-explanation").innerHTML = renderExplanation(step.explanation);
+    // Opacity-only crossfade (85ms out, swap in one rAF, 85ms in = ~170ms total)
+    const bodyEl = $("#inspector-body");
+    const titleEl = $("#step-title");
+    state.transitioning = true;
+    bodyEl.classList.add("is-fading");
+    titleEl.classList.add("is-fading");
 
-    const wo = $("#watch-out");
-    if (step.watchOut) {
-      $("#watch-out-text").innerHTML = escapeHtml(step.watchOut).replace(/`([^`]+)`/g, "<code>$1</code>");
-      wo.hidden = false;
-    } else {
-      wo.hidden = true;
-    }
-
-    const wcWrap = $("#what-changed-wrap");
-    if (step.whatChanged && step.whatChanged.length) {
-      $("#what-changed-list").innerHTML = step.whatChanged.map((c) => `<li>${escapeHtml(c).replace(/`([^`]+)`/g, "<code>$1</code>")}</li>`).join("");
-      wcWrap.hidden = false;
-    } else {
-      wcWrap.hidden = true;
-    }
-
-    const codeBox = $("#code-box");
-    if (step.code && step.code.text) {
-      $("#code-lang").textContent = (step.code.lang || "code").toUpperCase();
-      const codeEl = $("#code-text");
-      codeEl.textContent = step.code.text;
-      codeEl.className = step.code.lang ? `language-${step.code.lang}` : "";
-      delete codeEl.dataset.highlighted;
-      try { if (window.hljs) window.hljs.highlightElement(codeEl); } catch {}
-      codeBox.hidden = false;
-    } else {
-      codeBox.hidden = true;
-    }
-
-    // Back / Next buttons
-    const backBtn = $("#btn-back");
-    backBtn.disabled = clamped === 0;
-
-    const nextBtn = $("#btn-next");
-    if (clamped < total - 1) {
-      const nextStep = lesson.steps[clamped + 1];
-      const nextLabel = nextStep.shortTitle || `Step ${clamped + 2}`;
-      nextBtn.textContent = `Next: ${nextLabel} →`;
-    } else {
-      const curIdx = DATA.lessons.findIndex((l) => l.id === lesson.id);
-      const nextLesson = DATA.lessons[curIdx + 1];
-      nextBtn.textContent = nextLesson ? `Next lesson →` : `Course complete ✓`;
-    }
-
-    // You'll learn checklist
-    const learnList = $("#learn-list");
-    learnList.innerHTML = (lesson.objectives || []).map((obj) => {
-      const ticked = maxReached >= obj.step || state.done.has(lesson.id);
-      return `
-        <li class="learn-item${ticked ? " done" : ""}">
-          <span class="learn-check">${ticked ? "✓" : ""}</span>
-          <span>${escapeHtml(obj.text)}</span>
-        </li>
-      `;
-    }).join("");
-
-    if (updateHash && state.tab === "learn") {
-      history.replaceState(null, "", `#lesson=${encodeURIComponent(lesson.id)}${clamped ? `&step=${clamped + 1}` : ""}`);
-    }
+    clearTimeout(state.stepTimer);
+    state.stepTimer = setTimeout(() => {
+      cancelAnimationFrame(state.stepRaf);
+      state.stepRaf = requestAnimationFrame(() => {
+        applyStepDom(clamped, updateHash);
+        requestAnimationFrame(() => {
+          bodyEl.classList.remove("is-fading");
+          titleEl.classList.remove("is-fading");
+          state.stepTimer = setTimeout(() => {
+            state.transitioning = false;
+            if (state.pendingStep !== null) {
+              const next = state.pendingStep;
+              state.pendingStep = null;
+              if (next.idx !== state.stepIdx) goToStep(next.idx, next.updateHash, false);
+            }
+          }, 95);
+        });
+      });
+    }, 85);
   }
 
   // Controls

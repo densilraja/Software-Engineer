@@ -170,11 +170,13 @@
     constructor(container) {
       this.container = container;
       this.lesson = null;
+      this.loadedLessonId = null;
       this.stepIdx = 0;
       this.paused = false;
       this.rafId = null;
       this.startTime = performance.now();
       this.dots = [];
+      this.cache = { nodes: {}, edges: {}, groupsBuilt: false, platformBuilt: false, people: [], lastUsers: -1 };
       this.buildSvg();
     }
 
@@ -218,7 +220,12 @@
     }
 
     load(lesson, stepIdx = 0) {
+      const isNewLesson = !lesson || lesson.id !== this.loadedLessonId;
       this.lesson = lesson;
+      if (isNewLesson) {
+        this.loadedLessonId = lesson ? lesson.id : null;
+        this.clearLayers();
+      }
       this.svg.setAttribute("aria-label", lesson.diagramTitle || lesson.title);
       this.renderStep(stepIdx);
       this.startLoop();
@@ -248,12 +255,12 @@
       this.gDots.innerHTML = "";
       this.gOverlay.innerHTML = "";
       this.dots = [];
+      this.cache = { nodes: {}, edges: {}, groupsBuilt: false, platformBuilt: false, people: [], lastUsers: -1 };
     }
 
     renderStep(stepIdx) {
       if (!this.lesson) return;
       this.stepIdx = Math.max(0, Math.min(this.lesson.steps.length - 1, stepIdx));
-      this.clearLayers();
       this.startTime = performance.now();
       const step = this.lesson.steps[this.stepIdx];
       if (!step) return;
@@ -290,6 +297,10 @@
       };
 
       // Draw edges / request streams (behind nodes)
+      this.gEdges.innerHTML = "";
+      this.gDots.innerHTML = "";
+      this.gOverlay.innerHTML = "";
+      this.dots = [];
       const streams = diag.streams || [];
       streams.forEach((st, idx) => {
         let p1, p2;
@@ -328,62 +339,65 @@
         }
       });
 
-      // Draw visible server/infra isometric blocks (sorted by y)
-      const visibleNodes = this.lesson.nodes
-        .map((n) => ({ node: n, st: nodeStates[n.id] }))
-        .filter((x) => x.st && x.st.visible)
-        .sort((a, b) => a.node.y - b.node.y);
-
-      visibleNodes.forEach(({ node, st }) => {
-        this.drawIsoDiamondBlock(node, st);
+      // Build all diamond nodes once (sorted by y), then reuse & update attributes
+      const sortedNodes = [...this.lesson.nodes].sort((a, b) => a.y - b.y);
+      sortedNodes.forEach((node) => {
+        const st = nodeStates[node.id];
+        this.drawIsoDiamondBlock(node, st || { visible: false });
       });
 
-      // Draw user crowd platform (in front of edges, nicely angled)
+      // Draw user crowd platform once (in front of edges, nicely angled)
       if (plat) {
         const w = plat.width || 56;
-        const dx = plat.p2.x - plat.p1.x;
-        const dy = plat.p2.y - plat.p1.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const nx = dy / len;
-        const ny = -dx / len;
-        const depth = 11;
+        if (!this.cache.platformBuilt) {
+          this.cache.platformBuilt = true;
+          const dx = plat.p2.x - plat.p1.x;
+          const dy = plat.p2.y - plat.p1.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = dy / len;
+          const ny = -dx / len;
+          const depth = 11;
 
-        const c1 = { x: plat.p1.x + nx * w * 0.5, y: plat.p1.y + ny * w * 0.5 };
-        const c2 = { x: plat.p2.x + nx * w * 0.5, y: plat.p2.y + ny * w * 0.5 };
-        const c3 = { x: plat.p2.x - nx * w * 0.5, y: plat.p2.y - ny * w * 0.5 };
-        const c4 = { x: plat.p1.x - nx * w * 0.5, y: plat.p1.y - ny * w * 0.5 };
+          const c1 = { x: plat.p1.x + nx * w * 0.5, y: plat.p1.y + ny * w * 0.5 };
+          const c2 = { x: plat.p2.x + nx * w * 0.5, y: plat.p2.y + ny * w * 0.5 };
+          const c3 = { x: plat.p2.x - nx * w * 0.5, y: plat.p2.y - ny * w * 0.5 };
+          const c4 = { x: plat.p1.x - nx * w * 0.5, y: plat.p1.y - ny * w * 0.5 };
 
-        // Side extrusions (front-left and front-right)
-        el("polygon", {
-          points: `${c4.x},${c4.y} ${c3.x},${c3.y} ${c3.x},${c3.y + depth} ${c4.x},${c4.y + depth}`,
-          fill: "var(--plat-side)", stroke: "#2b2623", "stroke-width": "1.2", "stroke-linejoin": "round"
-        }, this.gFront);
-        el("polygon", {
-          points: `${c3.x},${c3.y} ${c2.x},${c2.y} ${c2.x},${c2.y + depth} ${c3.x},${c3.y + depth}`,
-          fill: "var(--plat-side-dark)", stroke: "#2b2623", "stroke-width": "1.2", "stroke-linejoin": "round"
-        }, this.gFront);
-        // Top slab
-        el("polygon", {
-          points: `${c1.x},${c1.y} ${c2.x},${c2.y} ${c3.x},${c3.y} ${c4.x},${c4.y}`,
-          fill: "var(--plat-top)", stroke: "#2b2623", "stroke-width": "1.2", "stroke-linejoin": "round",
-          filter: "url(#isoDrop)"
-        }, this.gFront);
-
-        // Draw colored user figures sorted back-to-front by y
-        const userCount = Math.min(54, Math.max(0, diag.users || 0));
-        const rng = seeded(101 + userCount * 17);
-        const people = [];
-        for (let i = 0; i < userCount; i++) {
-          const row = i % 3;
-          const col = Math.floor(i / 3);
-          const cols = Math.ceil(userCount / 3);
-          const t = 0.08 + (cols > 1 ? (col / (cols - 1)) * 0.84 : 0.42) + (rng() - 0.5) * 0.025;
-          const off = (row - 1) * (w * 0.25) + (rng() - 0.5) * 5;
-          const pt = platPoint(Math.max(0.05, Math.min(0.95, t)), off);
-          people.push({ x: pt.x, y: pt.y, color: USER_COLORS[Math.floor(rng() * USER_COLORS.length)] });
+          el("polygon", {
+            points: `${c4.x},${c4.y} ${c3.x},${c3.y} ${c3.x},${c3.y + depth} ${c4.x},${c4.y + depth}`,
+            fill: "var(--plat-side)", stroke: "#2b2623", "stroke-width": "1.2", "stroke-linejoin": "round"
+          }, this.gFront);
+          el("polygon", {
+            points: `${c3.x},${c3.y} ${c2.x},${c2.y} ${c2.x},${c2.y + depth} ${c3.x},${c3.y + depth}`,
+            fill: "var(--plat-side-dark)", stroke: "#2b2623", "stroke-width": "1.2", "stroke-linejoin": "round"
+          }, this.gFront);
+          el("polygon", {
+            points: `${c1.x},${c1.y} ${c2.x},${c2.y} ${c3.x},${c3.y} ${c4.x},${c4.y}`,
+            fill: "var(--plat-top)", stroke: "#2b2623", "stroke-width": "1.2", "stroke-linejoin": "round",
+            filter: "url(#isoDrop)"
+          }, this.gFront);
+          this.cache.peopleGroup = el("g", { class: "iso-people-group" }, this.gFront);
         }
-        people.sort((a, b) => a.y - b.y);
-        people.forEach((p) => drawPerson(p.x, p.y, p.color, this.gFront, 1));
+
+        // Only update crowd figures when count changes
+        const userCount = Math.min(54, Math.max(0, diag.users || 0));
+        if (userCount !== this.cache.lastUsers && this.cache.peopleGroup) {
+          this.cache.lastUsers = userCount;
+          this.cache.peopleGroup.innerHTML = "";
+          const rng = seeded(101 + userCount * 17);
+          const people = [];
+          for (let i = 0; i < userCount; i++) {
+            const row = i % 3;
+            const col = Math.floor(i / 3);
+            const cols = Math.ceil(userCount / 3);
+            const t = 0.08 + (cols > 1 ? (col / (cols - 1)) * 0.84 : 0.42) + (rng() - 0.5) * 0.025;
+            const off = (row - 1) * (w * 0.25) + (rng() - 0.5) * 5;
+            const pt = platPoint(Math.max(0.05, Math.min(0.95, t)), off);
+            people.push({ x: pt.x, y: pt.y, color: USER_COLORS[Math.floor(rng() * USER_COLORS.length)] });
+          }
+          people.sort((a, b) => a.y - b.y);
+          people.forEach((p) => drawPerson(p.x, p.y, p.color, this.cache.peopleGroup, 1));
+        }
       }
 
       // Bottom-right caption pill (near right end of platform)
@@ -394,6 +408,42 @@
 
     drawIsoDiamondBlock(node, st) {
       const scale = node.scale || 1;
+      const rx = 50 * scale;
+      const ry = 29 * scale;
+      const h = 24 * scale;
+
+      let ref = this.cache.nodes[node.id];
+      if (!ref) {
+        const g = el("g", { transform: `translate(${node.x},${node.y})`, class: "iso-block" }, this.gNodes);
+        const pulse = el("ellipse", {
+          cx: 0, cy: h * 0.55, rx: rx + 12, ry: ry + 8,
+          fill: "none", stroke: "#d94343", "stroke-width": "2.2",
+          class: "iso-pulse-ring", display: "none"
+        }, g);
+        el("ellipse", { cx: 0, cy: h + 8, rx: rx * 0.92, ry: ry * 0.72, fill: "rgba(0,0,0,0.09)" }, g);
+        const sideL = el("path", { d: `M ${-rx},0 L 0,${ry} L 0,${ry + h} L ${-rx},${h} Z`, "stroke-width": "1.3", "stroke-linejoin": "round" }, g);
+        const sideR = el("path", { d: `M ${rx},0 L 0,${ry} L 0,${ry + h} L ${rx},${h} Z`, "stroke-width": "1.3", "stroke-linejoin": "round" }, g);
+        const top = el("path", { d: `M 0,${-ry} L ${rx},0 L 0,${ry} L ${-rx},0 Z`, "stroke-width": "1.3", "stroke-linejoin": "round" }, g);
+        drawGlyph(node.kind, 0, -4 * scale, g, "#2b2623");
+        const lbl = el("text", {
+          x: 0, y: 17 * scale, "text-anchor": "middle",
+          "font-size": `${10.5 * Math.min(1.15, scale)}`, "font-weight": "700",
+          "font-family": "var(--font-mono)"
+        }, g);
+        const downX = el("g", { transform: `translate(${rx * 0.55},${-ry * 0.55})`, display: "none" }, g);
+        el("circle", { r: 10, fill: "#d94343", stroke: "#222", "stroke-width": "1.2" }, downX);
+        el("path", { d: "M-4,-4 L4,4 M4,-4 L-4,4", stroke: "#fff", "stroke-width": "2", "stroke-linecap": "round" }, downX);
+        const pillSlot = el("g", {}, g);
+        ref = { g, pulse, sideL, sideR, top, lbl, downX, pillSlot, lastPill: "" };
+        this.cache.nodes[node.id] = ref;
+      }
+
+      if (!st || !st.visible) {
+        ref.g.setAttribute("display", "none");
+        return;
+      }
+      ref.g.setAttribute("display", "inline");
+
       const state = st.state || "ok";
       const toneKey = state === "overloaded" ? "overloaded"
         : state === "booting" ? "booting"
@@ -402,74 +452,24 @@
         : (node.tone || "sage");
       const tone = TONES[toneKey] || TONES.sage;
 
-      const rx = 50 * scale;
-      const ry = 29 * scale;
-      const h = 24 * scale;
+      ref.g.setAttribute("class", `iso-block is-${state}`);
+      ref.pulse.setAttribute("display", state === "overloaded" ? "inline" : "none");
+      ref.sideL.setAttribute("fill", tone.sideL);
+      ref.sideL.setAttribute("stroke", tone.stroke);
+      ref.sideR.setAttribute("fill", tone.sideR);
+      ref.sideR.setAttribute("stroke", tone.stroke);
+      ref.top.setAttribute("fill", tone.top);
+      ref.top.setAttribute("stroke", tone.stroke);
+      ref.lbl.setAttribute("fill", state === "down" ? "#6e2b2b" : "#222");
+      ref.lbl.textContent = st.label || node.label;
+      ref.downX.setAttribute("display", state === "down" ? "inline" : "none");
 
-      const g = el("g", {
-        transform: `translate(${node.x},${node.y})`,
-        class: `iso-block is-${state}`
-      }, this.gNodes);
-
-      // Pulse ring when overloaded
-      if (state === "overloaded") {
-        el("ellipse", {
-          cx: 0, cy: h * 0.55, rx: rx + 12, ry: ry + 8,
-          fill: "none", stroke: "#d94343", "stroke-width": "2.2",
-          class: "iso-pulse-ring"
-        }, g);
-      }
-
-      // Ground shadow
-      el("ellipse", {
-        cx: 0, cy: h + 8, rx: rx * 0.92, ry: ry * 0.72,
-        fill: "rgba(0,0,0,0.09)"
-      }, g);
-
-      // Left extruded face
-      el("path", {
-        d: `M ${-rx},0 L 0,${ry} L 0,${ry + h} L ${-rx},${h} Z`,
-        fill: tone.sideL, stroke: tone.stroke, "stroke-width": "1.3", "stroke-linejoin": "round"
-      }, g);
-      // Right extruded face
-      el("path", {
-        d: `M ${rx},0 L 0,${ry} L 0,${ry + h} L ${rx},${h} Z`,
-        fill: tone.sideR, stroke: tone.stroke, "stroke-width": "1.3", "stroke-linejoin": "round"
-      }, g);
-      // Top diamond face
-      el("path", {
-        d: `M 0,${-ry} L ${rx},0 L 0,${ry} L ${-rx},0 Z`,
-        fill: tone.top, stroke: tone.stroke, "stroke-width": "1.3", "stroke-linejoin": "round"
-      }, g);
-
-      // Glyph centered on top face
-      drawGlyph(node.kind, 0, -4 * scale, g, state === "down" ? "#6e2b2b" : "#2b2623");
-
-      // Label inside lower top face
-      const lbl = el("text", {
-        x: 0, y: 17 * scale, "text-anchor": "middle",
-        "font-size": `${10.5 * Math.min(1.15, scale)}`,
-        "font-weight": "700",
-        fill: state === "down" ? "#6e2b2b" : "#222",
-        "font-family": "var(--font-mono)"
-      }, g);
-      lbl.textContent = st.label || node.label;
-
-      // Down X overlay
-      if (state === "down") {
-        const xg = el("g", { transform: `translate(${rx * 0.55},${-ry * 0.55})` }, g);
-        el("circle", { r: 10, fill: "#d94343", stroke: "#222", "stroke-width": "1.2" }, xg);
-        el("path", { d: "M-4,-4 L4,4 M4,-4 L-4,4", stroke: "#fff", "stroke-width": "2", "stroke-linecap": "round" }, xg);
-      }
-
-      // Floating load bar pill
-      if (typeof st.load === "number") {
-        drawLoadPill(rx * 0.35, -ry - 14, st.load, g);
-      }
-
-      // Floating boot timer badge
-      if (st.bootTimer) {
-        drawTimerPill(0, -ry - 18, st.bootTimer, g);
+      const pillSig = `${typeof st.load === "number" ? st.load : ""}|${st.bootTimer || ""}`;
+      if (pillSig !== ref.lastPill) {
+        ref.lastPill = pillSig;
+        ref.pillSlot.innerHTML = "";
+        if (typeof st.load === "number") drawLoadPill(rx * 0.35, -ry - 14, st.load, ref.pillSlot);
+        if (st.bootTimer) drawTimerPill(0, -ry - 18, st.bootTimer, ref.pillSlot);
       }
     }
 
@@ -490,43 +490,48 @@
       const tx = (x) => padX + x * sx;
       const ty = (y) => padY + y * sy;
 
-      // Draw group plates
-      groups.forEach((gr) => {
-        const gx = tx(gr.x), gy = ty(gr.y), gw = gr.w * sx, gh = gr.h * sy;
-        el("rect", {
-          x: gx + 3, y: gy + 5, width: gw, height: gh, rx: 14,
-          fill: "var(--group-shadow)"
-        }, this.gBack);
-        el("rect", {
-          x: gx, y: gy, width: gw, height: gh, rx: 14,
-          fill: "var(--group-bg)", stroke: "var(--group-border)",
-          "stroke-width": "1.2", "stroke-dasharray": "6 4"
-        }, this.gBack);
-        const t = el("text", {
-          x: gx + 12, y: gy + gh - 10,
-          "font-size": "10", "font-weight": "700",
-          fill: "var(--text-muted)", "font-family": "var(--font-mono)"
-        }, this.gBack);
-        t.textContent = gr.label;
-      });
+      // Draw group plates once per lesson
+      if (!this.cache.groupsBuilt) {
+        this.cache.groupsBuilt = true;
+        groups.forEach((gr) => {
+          const gx = tx(gr.x), gy = ty(gr.y), gw = gr.w * sx, gh = gr.h * sy;
+          el("rect", {
+            x: gx + 3, y: gy + 5, width: gw, height: gh, rx: 14,
+            fill: "var(--group-shadow)"
+          }, this.gBack);
+          el("rect", {
+            x: gx, y: gy, width: gw, height: gh, rx: 14,
+            fill: "var(--group-bg)", stroke: "var(--group-border)",
+            "stroke-width": "1.2", "stroke-dasharray": "6 4"
+          }, this.gBack);
+          const t = el("text", {
+            x: gx + 12, y: gy + gh - 10,
+            "font-size": "10", "font-weight": "700",
+            fill: "var(--text-muted)", "font-family": "var(--font-mono)"
+          }, this.gBack);
+          t.textContent = gr.label;
+        });
+      }
 
       const nodeMap = Object.fromEntries(nodes.map((n) => [n.id, n]));
       const activeEdgeKeys = new Set(packets.map((p) => [p.from, p.to].sort().join("|")));
 
-      // Background dashed edges
+      // Reuse background dashed edges; update active class & dasharray only
       edges.forEach((e) => {
         const a = nodeMap[e.from], b = nodeMap[e.to];
         if (!a || !b) return;
         const ek = [e.from, e.to].sort().join("|");
         const isActive = activeEdgeKeys.has(ek);
-        el("line", {
-          x1: tx(a.x), y1: ty(a.y), x2: tx(b.x), y2: ty(b.y),
-          class: "iso-edge" + (isActive ? " is-active" : " is-faint"),
-          "stroke-dasharray": isActive ? "6 4" : "4 6"
-        }, this.gEdges);
+        let line = this.cache.edges[ek];
+        if (!line) {
+          line = el("line", { x1: tx(a.x), y1: ty(a.y), x2: tx(b.x), y2: ty(b.y) }, this.gEdges);
+          this.cache.edges[ek] = line;
+        }
+        line.setAttribute("class", "iso-edge" + (isActive ? " is-active" : " is-faint"));
+        line.setAttribute("stroke-dasharray", isActive ? "6 4" : "4 6");
       });
 
-      // Draw isometric 3D-extruded node blocks
+      // Reuse isometric 3D-extruded node blocks; update attributes only
       nodes.forEach((n) => {
         const st = nodeStates[n.id] || { state: "idle" };
         const state = st.state || "idle";
@@ -552,84 +557,83 @@
         }
         const tone = TONES[toneKey] || TONES.idle;
 
-        const g = el("g", {
-          transform: `translate(${cx - w / 2},${cy - h / 2})`,
-          class: `iso-card-node is-${state}`,
-          opacity: state === "idle" ? "0.78" : "1"
-        }, this.gNodes);
-
-        if (state === "overloaded") {
-          el("rect", {
+        let ref = this.cache.nodes[n.id];
+        if (!ref) {
+          const g = el("g", { transform: `translate(${cx - w / 2},${cy - h / 2})`, class: "iso-card-node" }, this.gNodes);
+          const pulse = el("rect", {
             x: -5, y: -5, width: w + 10, height: h + depth + 10, rx: 14,
             fill: "none", stroke: "#d94343", "stroke-width": "2.2",
-            class: "iso-pulse-ring"
+            class: "iso-pulse-ring", display: "none"
           }, g);
-        }
+          const side = el("rect", { x: 0, y: depth, width: w, height: h, rx: 11 }, g);
+          const top = el("rect", { x: 0, y: 0, width: w, height: h, rx: 11 }, g);
 
-        // 3D bottom extruded slab
-        el("rect", {
-          x: 0, y: depth, width: w, height: h, rx: 11,
-          fill: tone.sideL, stroke: state === "active" || state === "overloaded" ? "#222" : tone.stroke,
-          "stroke-width": state === "active" || state === "overloaded" ? "1.6" : "1.1"
-        }, g);
+          if (n.kind === "users") {
+            drawPerson(16, h / 2 + 9, "#f2b880", g, 0.72);
+            drawPerson(25, h / 2 + 11, "#b8c7f2", g, 0.72);
+          } else {
+            drawGlyph(n.kind, 20, h / 2, g, "#2b2623");
+          }
 
-        // Top face
-        el("rect", {
-          x: 0, y: 0, width: w, height: h, rx: 11,
-          fill: tone.top, stroke: state === "active" || state === "overloaded" ? "#222" : tone.stroke,
-          "stroke-width": state === "active" || state === "overloaded" ? "1.6" : "1.1"
-        }, g);
-
-        // Left glyph badge or mini users
-        if (n.kind === "users") {
-          drawPerson(16, h / 2 + 9, "#f2b880", g, 0.72);
-          drawPerson(25, h / 2 + 11, "#b8c7f2", g, 0.72);
-        } else {
-          drawGlyph(n.kind, 20, h / 2, g, "#2b2623");
-        }
-
-        // Label & sublabel
-        const textX = 36 + (w - 42) / 2;
-        const maxChars = Math.max(10, Math.floor((w - 44) / 6.3));
-        const labelStr = n.label.length > maxChars ? n.label.slice(0, maxChars - 1) + "…" : n.label;
-        const lbl = el("text", {
-          x: textX, y: n.sub ? h / 2 - 4 : h / 2 + 4,
-          "text-anchor": "middle",
-          "font-size": "10.5", "font-weight": "700",
-          fill: "#1f1c19", "font-family": "var(--font-mono)"
-        }, g);
-        lbl.textContent = labelStr;
-
-        if (n.sub) {
-          const maxSub = Math.max(10, Math.floor((w - 44) / 5.4));
-          const subStr = n.sub.length > maxSub ? n.sub.slice(0, maxSub - 1) + "…" : n.sub;
-          const sub = el("text", {
-            x: textX, y: h / 2 + 12,
-            "text-anchor": "middle",
-            "font-size": "8.8", "font-weight": "500",
-            fill: "#4d463e", "font-family": "var(--font-mono)"
+          const textX = 36 + (w - 42) / 2;
+          const maxChars = Math.max(10, Math.floor((w - 44) / 6.3));
+          const labelStr = n.label.length > maxChars ? n.label.slice(0, maxChars - 1) + "…" : n.label;
+          const lbl = el("text", {
+            x: textX, y: n.sub ? h / 2 - 4 : h / 2 + 4,
+            "text-anchor": "middle", "font-size": "10.5", "font-weight": "700",
+            fill: "#1f1c19", "font-family": "var(--font-mono)"
           }, g);
-          sub.textContent = subStr;
+          lbl.textContent = labelStr;
+
+          if (n.sub) {
+            const maxSub = Math.max(10, Math.floor((w - 44) / 5.4));
+            const subStr = n.sub.length > maxSub ? n.sub.slice(0, maxSub - 1) + "…" : n.sub;
+            const sub = el("text", {
+              x: textX, y: h / 2 + 12,
+              "text-anchor": "middle", "font-size": "8.8", "font-weight": "500",
+              fill: "#4d463e", "font-family": "var(--font-mono)"
+            }, g);
+            sub.textContent = subStr;
+          }
+
+          const pillSlot = el("g", {}, g);
+          ref = { g, pulse, side, top, pillSlot, lastPill: "" };
+          this.cache.nodes[n.id] = ref;
         }
 
-        // Load pill if warn/overloaded
-        if (typeof st.load === "number") {
-          drawLoadPill(w - 28, -12, st.load, g);
-        }
+        const sw = state === "active" || state === "overloaded" ? "1.6" : "1.1";
+        const sc = state === "active" || state === "overloaded" ? "#222" : tone.stroke;
+        ref.g.setAttribute("class", `iso-card-node is-${state}`);
+        ref.g.setAttribute("opacity", state === "idle" ? "0.78" : "1");
+        ref.pulse.setAttribute("display", state === "overloaded" ? "inline" : "none");
+        ref.side.setAttribute("fill", tone.sideL);
+        ref.side.setAttribute("stroke", sc);
+        ref.side.setAttribute("stroke-width", sw);
+        ref.top.setAttribute("fill", tone.top);
+        ref.top.setAttribute("stroke", sc);
+        ref.top.setAttribute("stroke-width", sw);
 
-        // Floating action badge for `at` steps
-        if (st.badge) {
-          const bText = st.badge.length > 28 ? st.badge.slice(0, 27) + "…" : st.badge;
-          const bw = Math.min(230, bText.length * 6.3 + 22);
-          const bg = el("g", { transform: `translate(${w / 2},${-18})` }, g);
-          el("rect", { x: -bw / 2 + 1.5, y: -10 + 1.5, width: bw, height: 20, rx: 10, fill: "#222" }, bg);
-          el("rect", { x: -bw / 2, y: -10, width: bw, height: 20, rx: 10, fill: state === "overloaded" ? "#f9d6d6" : "#fffdf9", stroke: "#222", "stroke-width": "1.1" }, bg);
-          const bt = el("text", { x: 0, y: 3.2, "text-anchor": "middle", "font-size": "9.2", "font-weight": "700", fill: "#222", "font-family": "var(--font-mono)" }, bg);
-          bt.textContent = bText;
+        const pillSig = `${typeof st.load === "number" ? st.load : ""}|${st.badge || ""}|${state}`;
+        if (pillSig !== ref.lastPill) {
+          ref.lastPill = pillSig;
+          ref.pillSlot.innerHTML = "";
+          if (typeof st.load === "number") drawLoadPill(w - 28, -12, st.load, ref.pillSlot);
+          if (st.badge) {
+            const bText = st.badge.length > 28 ? st.badge.slice(0, 27) + "…" : st.badge;
+            const bw = Math.min(230, bText.length * 6.3 + 22);
+            const bg = el("g", { transform: `translate(${w / 2},${-18})` }, ref.pillSlot);
+            el("rect", { x: -bw / 2 + 1.5, y: -10 + 1.5, width: bw, height: 20, rx: 10, fill: "#222" }, bg);
+            el("rect", { x: -bw / 2, y: -10, width: bw, height: 20, rx: 10, fill: state === "overloaded" ? "#f9d6d6" : "#fffdf9", stroke: "#222", "stroke-width": "1.1" }, bg);
+            const bt = el("text", { x: 0, y: 3.2, "text-anchor": "middle", "font-size": "9.2", "font-weight": "700", fill: "#222", "font-family": "var(--font-mono)" }, bg);
+            bt.textContent = bText;
+          }
         }
       });
 
-      // Animated traveling packets
+      // Refresh only transient traveling dots & overlay pills
+      this.gDots.innerHTML = "";
+      this.gOverlay.innerHTML = "";
+      this.dots = [];
       packets.forEach((pk, idx) => {
         const a = nodeMap[pk.from], b = nodeMap[pk.to];
         if (!a || !b) return;
