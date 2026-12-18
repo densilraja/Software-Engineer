@@ -209,9 +209,8 @@
     state.tab = tab;
     $$(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
     $("#view-learn").classList.toggle("hidden", tab !== "learn");
-    $("#view-practice").classList.toggle("hidden", tab !== "practice");
-    $("#view-blueprints").classList.toggle("hidden", tab !== "blueprints");
-    $("#view-cheatsheets").classList.toggle("hidden", tab !== "cheatsheets");
+    $$(".alt-view").forEach((v) => v.classList.toggle("hidden", v.id !== `view-${tab}`));
+    document.dispatchEvent(new CustomEvent("se:tab", { detail: { tab } }));
 
     if (tab === "practice") ensurePracticeView();
     if (tab === "blueprints") renderBlueprints();
@@ -333,6 +332,9 @@
       const res = await fetch(notePath);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const md = await res.text();
+      state.noteMd = md;
+      state.noteLessonId = lessonId;
+      document.dispatchEvent(new CustomEvent("se:notes", { detail: { lessonId, md } }));
       target.innerHTML = window.marked ? window.marked.parse(md, { gfm: true }) : `<pre>${escapeHtml(md)}</pre>`;
       target.querySelectorAll("pre code").forEach((block) => {
         try { if (window.hljs) window.hljs.highlightElement(block); } catch {}
@@ -575,7 +577,8 @@
     iso.renderStep(clamped);
 
     // 2. Metrics (reuses card DOM nodes)
-    updateMetricsInPlace(step.metrics);
+    const metricsHook = window.SEApp && window.SEApp.metricsOverride;
+    updateMetricsInPlace((metricsHook && metricsHook(step, clamped)) || step.metrics);
 
     // 3. Stepper
     $("#stepper-counter").textContent = `Step ${clamped + 1} of ${total}`;
@@ -636,14 +639,17 @@
     updateWhatChanged(step.whatChanged);
 
     const codeBox = $("#code-box");
-    if (step.code && step.code.text) {
-      const langLabel = (step.code.lang || "code").toUpperCase();
+    // Keep the most recent code on screen so each step can highlight its line in it
+    let stepCode = step.code;
+    for (let k = clamped; !(stepCode && stepCode.text) && k >= 0; k--) stepCode = lesson.steps[k].code;
+    if (stepCode && stepCode.text) {
+      const langLabel = (stepCode.lang || "code").toUpperCase();
       $("#code-lang").textContent = langLabel;
       const codeEl = $("#code-text");
-      if (codeEl.dataset.raw !== step.code.text) {
-        codeEl.dataset.raw = step.code.text;
-        codeEl.textContent = step.code.text;
-        codeEl.className = step.code.lang ? `language-${step.code.lang}` : "";
+      if (codeEl.dataset.raw !== stepCode.text) {
+        codeEl.dataset.raw = stepCode.text;
+        codeEl.textContent = stepCode.text;
+        codeEl.className = stepCode.lang ? `language-${stepCode.lang}` : "";
         delete codeEl.dataset.highlighted;
         try { if (window.hljs) window.hljs.highlightElement(codeEl); } catch {}
       }
@@ -680,6 +686,7 @@
     if (updateHash && state.tab === "learn") {
       history.replaceState(null, "", `#lesson=${encodeURIComponent(lesson.id)}${clamped ? `&step=${clamped + 1}` : ""}`);
     }
+    document.dispatchEvent(new CustomEvent("se:step", { detail: { lesson, stepIdx: clamped, total } }));
   }
 
   function goToStep(idx, updateHash = true, immediate = false) {
@@ -772,10 +779,16 @@
     if (state.stepIdx > 0) goToStep(state.stepIdx - 1);
   });
 
+  function nextIntercepted() {
+    const hook = window.SEApp && window.SEApp.beforeNext;
+    return !!(hook && hook(state.stepIdx));
+  }
+
   $("#btn-next").addEventListener("click", () => {
     const lesson = state.lesson;
     if (!lesson) return;
     if (state.stepIdx < lesson.steps.length - 1) {
+      if (nextIntercepted()) return;
       goToStep(state.stepIdx + 1);
     } else {
       const curIdx = DATA.lessons.findIndex((l) => l.id === lesson.id);
@@ -932,10 +945,11 @@
     if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
 
     if (state.tab !== "learn") return;
+    if (document.querySelector(".fx-modal:not(.hidden)")) return;
 
     if (key === "ArrowRight") {
       e.preventDefault();
-      if (state.lesson && state.stepIdx < state.lesson.steps.length - 1) goToStep(state.stepIdx + 1);
+      if (state.lesson && state.stepIdx < state.lesson.steps.length - 1 && !nextIntercepted()) goToStep(state.stepIdx + 1);
     } else if (key === "ArrowLeft") {
       e.preventDefault();
       if (state.stepIdx > 0) goToStep(state.stepIdx - 1);
@@ -1151,6 +1165,7 @@
   // =========================================================================
   // Initial Route Boot
   // =========================================================================
+  const ALT_TABS = ["practice", "blueprints", "cheatsheets", "review", "progress"];
   function parseHash() {
     const raw = (location.hash || "").replace(/^#/, "");
     const p = new URLSearchParams(raw);
@@ -1163,7 +1178,7 @@
 
   function boot() {
     const route = parseHash();
-    if (route.tab && ["practice", "blueprints", "cheatsheets"].includes(route.tab)) {
+    if (route.tab && ALT_TABS.includes(route.tab)) {
       const last = localStorage.getItem(KEYS.lastLesson) || DEFAULT_LESSON;
       openLesson(last, 0, false).then(() => switchTab(route.tab, false));
     } else if (route.lesson && LESSON_MAP[route.lesson]) {
@@ -1178,12 +1193,20 @@
 
   window.addEventListener("hashchange", () => {
     const route = parseHash();
-    if (route.tab && ["practice", "blueprints", "cheatsheets"].includes(route.tab)) {
+    if (route.tab && ALT_TABS.includes(route.tab)) {
       switchTab(route.tab, false);
     } else if (route.lesson && LESSON_MAP[route.lesson] && route.lesson !== state.lessonId) {
       openLesson(route.lesson, route.step, true);
     }
   });
+
+  window.SEApp = Object.assign(window.SEApp || {}, {
+    state, iso, DATA, LESSON_MAP, KEYS,
+    goToStep, openLesson, switchTab, readJson, writeJson, escapeHtml, loadScript, toast, copyText,
+    refreshStep() { if (state.lesson) applyStepDom(state.stepIdx, false); },
+    setPaused(p) { state.paused = !!p; iso.setPaused(state.paused); syncPauseButton(); }
+  });
+  document.dispatchEvent(new CustomEvent("se:ready"));
 
   boot();
 })();

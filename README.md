@@ -70,6 +70,17 @@ The full list with one-line summaries lives in [`assets/js/subtopics.js`](assets
 | Prometheus | Scrape, store, query; alert pending → firing → Alertmanager |
 | Grafana | Debugging a latency spike across metrics → logs → traces; alerting |
 
+## 🎮 Learning features
+- **What if?** on any animation: raise the users slider, turn the cache off, or click a box to kill it, and watch latency, errors and load react.
+- **Speed and scrubber**: 0.5x to 2x playback, drag through steps, or auto-play them.
+- **Request tracing**: click a moving dot to see its path, per-hop latency and which component handled it.
+- **Code synced to the animation**: the line that matches the current step is highlighted.
+- **Predict the next step** prompts mid-lesson and a **quiz** after each lesson.
+- **Review tab**: flashcards with spaced repetition (built from each lesson's quick revision) and a timed **interview mode**.
+- **Progress tab**: streak, 12-week activity, topics done and weak areas from your quiz, card and interview results.
+
+Progress is stored in the browser (localStorage). Rebuild lesson data and flashcards after editing notes with `node scripts/build-lessons.js`.
+
 ## 🗺️ Suggested study order
 Java → Spring Boot → Maven → Testing → DBMS & SQL → NoSQL → OS → CN → Git → Linux & Shell → LLD → API Design → HLD → Microservices → Security → SDLC → Docker → CI/CD → AWS → Redis → Kafka → Rate Limiting → Kubernetes → Terraform → Ansible → Logging & Observability → Prometheus → Grafana → Interview Prep
 

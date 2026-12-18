@@ -175,6 +175,12 @@
       this.paused = false;
       this.rafId = null;
       this.startTime = performance.now();
+      this.speed = 1;          // 0.5x .. 2x playback speed
+      this.clock = 0;          // virtual ms, advances by real time * speed while playing
+      this.clockStart = 0;
+      this.whatIf = null;      // { down: Set<id>, loadByNode: {id: pct}, offBadge: {id: text}, dotsPer: n }
+      this.onNodeClick = null; // (nodeId) => void
+      this.onDotClick = null;  // (dotInfo, clientX, clientY) => void
       this.dots = [];
       this.cache = { nodes: {}, edges: {}, groupsBuilt: false, platformBuilt: false, people: [], lastUsers: -1 };
       this.buildSvg();
@@ -236,8 +242,13 @@
       this.svg.classList.toggle("is-paused", this.paused);
     }
 
+    setSpeed(x) {
+      this.speed = Math.max(0.25, Math.min(3, Number(x) || 1));
+    }
+
     replay() {
       this.startTime = performance.now();
+      this.clockStart = this.clock;
       this.setPaused(false);
       this.renderStep(this.stepIdx);
     }
@@ -262,6 +273,7 @@
       if (!this.lesson) return;
       this.stepIdx = Math.max(0, Math.min(this.lesson.steps.length - 1, stepIdx));
       this.startTime = performance.now();
+      this.clockStart = this.clock;
       const step = this.lesson.steps[this.stepIdx];
       if (!step) return;
 
@@ -478,11 +490,34 @@
     // -----------------------------------------------------------------------
     renderProjectedFlow(step) {
       const diag = step.diagram || {};
-      const nodeStates = diag.nodeStates || {};
+      const wi = this.whatIf;
+      let nodeStates = diag.nodeStates || {};
+      let packets = diag.packets || [];
+      if (wi) {
+        const ns = {};
+        (this.lesson.nodes || []).forEach((n) => {
+          const base = Object.assign({ state: "idle" }, nodeStates[n.id] || {});
+          if (wi.down && wi.down.has(n.id)) {
+            ns[n.id] = { state: "down", badge: (wi.offBadge && wi.offBadge[n.id]) || "DOWN" };
+          } else {
+            const ld = wi.loadByNode ? wi.loadByNode[n.id] : undefined;
+            if (typeof ld === "number" && base.state !== "idle") {
+              base.load = Math.round(Math.min(100, ld));
+              if (ld >= 100) base.state = "overloaded";
+              else if (ld >= 80 && base.state !== "overloaded") base.state = "warn";
+            }
+            ns[n.id] = base;
+          }
+        });
+        nodeStates = ns;
+        packets = packets.map((p) => (wi.down && (wi.down.has(p.from) || wi.down.has(p.to)))
+          ? Object.assign({}, p, { kind: "fail" })
+          : (wi.loadByNode && (wi.loadByNode[p.to] || 0) >= 100 ? Object.assign({}, p, { kind: p.kind === "ok" ? "warn" : "fail" }) : p));
+      }
+      this.effective = { nodeStates, packets };
       const nodes = this.lesson.nodes || [];
       const groups = this.lesson.groups || [];
       const edges = this.lesson.edges || [];
-      const packets = diag.packets || [];
 
       const padX = 28, padY = 26;
       const sx = (VW - padX * 2) / 1000;
@@ -541,7 +576,8 @@
         const depth = 8;
 
         let toneKey = "idle";
-        if (state === "overloaded") toneKey = "overloaded";
+        if (state === "down") toneKey = "idle";
+        else if (state === "overloaded") toneKey = "overloaded";
         else if (state === "warn") toneKey = "warn";
         else if (state === "ok") toneKey = "ok";
         else if (state === "active") {
@@ -560,6 +596,8 @@
         let ref = this.cache.nodes[n.id];
         if (!ref) {
           const g = el("g", { transform: `translate(${cx - w / 2},${cy - h / 2})`, class: "iso-card-node" }, this.gNodes);
+          g.dataset.node = n.id;
+          g.addEventListener("click", () => { if (this.onNodeClick) this.onNodeClick(n.id); });
           const pulse = el("rect", {
             x: -5, y: -5, width: w + 10, height: h + depth + 10, rx: 14,
             fill: "none", stroke: "#d94343", "stroke-width": "2.2",
@@ -604,7 +642,7 @@
         const sw = state === "active" || state === "overloaded" ? "1.6" : "1.1";
         const sc = state === "active" || state === "overloaded" ? "#222" : tone.stroke;
         ref.g.setAttribute("class", `iso-card-node is-${state}`);
-        ref.g.setAttribute("opacity", state === "idle" ? "0.78" : "1");
+        ref.g.setAttribute("opacity", state === "idle" ? "0.78" : state === "down" ? "0.5" : "1");
         ref.pulse.setAttribute("display", state === "overloaded" ? "inline" : "none");
         ref.side.setAttribute("fill", tone.sideL);
         ref.side.setAttribute("stroke", sc);
@@ -623,7 +661,7 @@
             const bw = Math.min(230, bText.length * 6.3 + 22);
             const bg = el("g", { transform: `translate(${w / 2},${-18})` }, ref.pillSlot);
             el("rect", { x: -bw / 2 + 1.5, y: -10 + 1.5, width: bw, height: 20, rx: 10, fill: "#222" }, bg);
-            el("rect", { x: -bw / 2, y: -10, width: bw, height: 20, rx: 10, fill: state === "overloaded" ? "#f9d6d6" : "#fffdf9", stroke: "#222", "stroke-width": "1.1" }, bg);
+            el("rect", { x: -bw / 2, y: -10, width: bw, height: 20, rx: 10, fill: state === "overloaded" || state === "down" ? "#f9d6d6" : "#fffdf9", stroke: "#222", "stroke-width": "1.1" }, bg);
             const bt = el("text", { x: 0, y: 3.2, "text-anchor": "middle", "font-size": "9.2", "font-weight": "700", fill: "#222", "font-family": "var(--font-mono)" }, bg);
             bt.textContent = bText;
           }
@@ -640,15 +678,22 @@
         const x1 = tx(a.x), y1 = ty(a.y), x2 = tx(b.x), y2 = ty(b.y);
         const kind = pk.kind || "req";
 
-        // Two dots per active packet for lively streaming
-        for (let k = 0; k < 2; k++) {
-          this.dots.push({
+        // Dots per active packet (more when the what-if load is higher)
+        const per = Math.max(1, Math.min(6, (wi && wi.dotsPer) || 2));
+        for (let k = 0; k < per; k++) {
+          const dot = {
             x1, y1, x2, y2,
-            phase: k * 0.5 + idx * 0.12,
+            phase: k / per + idx * 0.12,
             speed: 0.42,
             kind,
+            info: { from: pk.from, to: pk.to, label: pk.label || "", kind, stepIdx: this.stepIdx },
             el: this.createDotEl(kind)
+          };
+          dot.el.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (this.onDotClick) this.onDotClick(dot.info, ev.clientX, ev.clientY);
           });
+          this.dots.push(dot);
         }
 
         // Midpoint label pill on the active path
@@ -676,6 +721,7 @@
 
     createDotEl(kind) {
       const g = el("g", { class: `iso-dot is-${kind}` }, this.gDots);
+      el("circle", { r: 12, fill: "transparent", class: "iso-dot-hit" }, g);
       if (kind === "fail") {
         el("circle", { r: 6.2, fill: "#d94343", stroke: "#222", "stroke-width": "1.1" }, g);
         el("path", { d: "M-2.2,-2.2 L2.2,2.2 M2.2,-2.2 L-2.2,2.2", stroke: "#fff", "stroke-width": "1.5", "stroke-linecap": "round" }, g);
@@ -691,7 +737,7 @@
 
     tickDots(now) {
       if (!this.dots.length) return;
-      const elapsed = reducedMotion() ? 0.8 : (now - this.startTime) / 1000;
+      const elapsed = reducedMotion() ? 0.8 : (this.clock - this.clockStart) / 1000;
       for (const d of this.dots) {
         const t = (d.phase + elapsed * d.speed) % 1;
         // Failed dots stop slightly before target and fade out
@@ -714,6 +760,7 @@
         if (this.paused) {
           this.startTime += (now - last);
         } else if (!reducedMotion()) {
+          this.clock += Math.min(100, now - last) * this.speed;
           this.tickDots(now);
         }
         last = now;

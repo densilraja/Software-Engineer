@@ -582,3 +582,6 @@ fs.writeFileSync(
 console.log(`✓ Generated ${generatedCount} lesson files (preserved ${preservedCount} handcrafted).`);
 console.log(`✓ Wrote course-data.js (${modules.length} modules, ${allLessonsMeta.length} lessons).`);
 console.log(`✓ Wrote practice-data.js (${allPractice.length} interview questions).`);
+
+// Flashcards are built from the same notes
+require("./build-flashcards.js");
