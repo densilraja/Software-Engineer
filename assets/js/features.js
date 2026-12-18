@@ -1078,6 +1078,53 @@
     });
   }
 
+  // DSA tracker: Blind 75 + every DSA problem, grouped by pattern.
+  // A problem counts as solved once its dry run reaches the last step (same rule as "lesson done").
+  function renderDsaTracker() {
+    const probs = DATA.lessons.filter((l) => l.category === "dsa" && l.lessonNum > 1 && l.topicId !== "dsa-roadmap");
+    if (!probs.length) return "";
+    const isDone = (l) => state.done.has(l.id);
+    const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+    const blind = probs.filter((l) => l.blind75);
+    const blindDone = blind.filter(isDone).length;
+    const allDone = probs.filter(isDone).length;
+    const LV = [["Beginner", "Easy"], ["Intermediate", "Medium"], ["Advanced", "Hard"]];
+    const byLevel = LV.map(([k, label]) => {
+      const ls = probs.filter((l) => l.level === k);
+      return `${label} ${ls.filter(isDone).length}/${ls.length}`;
+    }).join(" · ");
+    const groups = DATA.modules.filter((m) => m.id.startsWith("dsa-") && m.id !== "dsa-roadmap").map((m) => {
+      const ls = probs.filter((l) => l.topicId === m.id);
+      return { m, ls, done: ls.filter(isDone).length, b: ls.filter((l) => l.blind75) };
+    }).filter((g) => g.ls.length);
+    const short = (t) => t.replace(/^DSA:\s*/, "");
+    const chip = (l) => `<button class="fx-dsa-chip${isDone(l) ? " done" : ""}" data-open="${esc(l.id)}" title="${esc(l.title)}${l.lc ? " (LeetCode " + l.lc + ")" : ""}">
+        <span class="fx-dsa-tick">${isDone(l) ? "✓" : ""}</span><span class="fx-dsa-title">${esc(l.title)}</span>${l.lc ? `<span class="fx-dsa-lc">#${l.lc}</span>` : ""}</button>`;
+    return `
+      <section class="fx-panel fx-dsa">
+        <div class="fx-year-head"><div class="eyebrow">DSA TRACKER</div><span class="fx-muted">A problem counts as solved when you reach the last step of its dry run.</span></div>
+        <div class="fx-dsa-stats">
+          <div class="fx-dsa-stat"><b>${blindDone} / ${blind.length}</b><span>Blind 75 solved</span><span class="fx-topic-bar"><span style="width:${pct(blindDone, blind.length)}%"></span></span></div>
+          <div class="fx-dsa-stat"><b>${allDone} / ${probs.length}</b><span>All DSA problems</span><span class="fx-topic-bar"><span style="width:${pct(allDone, probs.length)}%"></span></span></div>
+          <div class="fx-dsa-stat"><b>${pct(allDone, probs.length)}%</b><span>${byLevel}</span></div>
+        </div>
+        <div class="fx-topics">${groups.map((g) => `
+          <button class="fx-topic" data-open="${esc((g.ls.find((l) => !isDone(l)) || g.ls[0]).id)}">
+            <span class="fx-topic-name">${esc(short(g.m.title))}</span>
+            <span class="fx-topic-bar"><span style="width:${pct(g.done, g.ls.length)}%"></span></span>
+            <span class="fx-topic-num">${g.done}/${g.ls.length}${g.b.length ? ` · Blind 75: ${g.b.filter(isDone).length}/${g.b.length}` : ""}</span>
+          </button>`).join("")}</div>
+        <details class="fx-dsa-list">
+          <summary>Blind 75 checklist</summary>
+          ${groups.filter((g) => g.b.length).map((g) => `<div class="fx-dsa-group"><div class="fx-dsa-gname">${esc(short(g.m.title))} <span class="fx-muted">${g.b.filter(isDone).length}/${g.b.length}</span></div><div class="fx-dsa-chips">${g.b.map(chip).join("")}</div></div>`).join("")}
+        </details>
+        <details class="fx-dsa-list">
+          <summary>All ${probs.length} problems</summary>
+          ${groups.map((g) => `<div class="fx-dsa-group"><div class="fx-dsa-gname">${esc(short(g.m.title))} <span class="fx-muted">${g.done}/${g.ls.length}</span></div><div class="fx-dsa-chips">${g.ls.map(chip).join("")}</div></div>`).join("")}
+        </details>
+      </section>`;
+  }
+
   function renderProgress() {
     const host = $("#fx-progress");
     const { cur, best } = streaks();
@@ -1158,6 +1205,7 @@
             : `<p class="fx-muted">Nothing flagged yet. Take a few lesson quizzes, review flashcards or try interview mode, and topics you struggle with will show up here.</p>`}
         </section>
       </div>
+      ${renderDsaTracker()}
       <section class="fx-panel">
         <div class="eyebrow">TOPICS</div>
         <div class="fx-topics">${topics.map((t) => `
