@@ -743,6 +743,12 @@ window.SUBTOPICS = {
       "level": "Beginner"
     },
     {
+      "id": "design-patterns-catalog",
+      "title": "GoF Patterns Catalog (all 23)",
+      "summary": "Every Gang of Four pattern on one page, grouped, with links and look-alike comparisons",
+      "level": "Beginner"
+    },
+    {
       "id": "singleton",
       "title": "Singleton",
       "summary": "One instance, thread-safe creation",
@@ -758,6 +764,24 @@ window.SUBTOPICS = {
       "id": "builder",
       "title": "Builder",
       "summary": "Readable construction of complex objects",
+      "level": "Beginner"
+    },
+    {
+      "id": "facade",
+      "title": "Facade",
+      "summary": "One simple entry point in front of many subsystems",
+      "level": "Beginner"
+    },
+    {
+      "id": "iterator",
+      "title": "Iterator",
+      "summary": "Walk any collection with hasNext/next, lazy paging, fail-fast vs fail-safe",
+      "level": "Beginner"
+    },
+    {
+      "id": "template-method",
+      "title": "Template Method",
+      "summary": "Fixed algorithm skeleton, subclasses fill in steps, hooks, JdbcTemplate",
       "level": "Beginner"
     },
     {
@@ -807,6 +831,60 @@ window.SUBTOPICS = {
       "title": "Chain of Responsibility",
       "summary": "Pass a request along handlers",
       "level": "Intermediate"
+    },
+    {
+      "id": "abstract-factory",
+      "title": "Abstract Factory",
+      "summary": "Create matching families of objects, e.g. one payment provider kit",
+      "level": "Intermediate"
+    },
+    {
+      "id": "prototype",
+      "title": "Prototype",
+      "summary": "Copy a configured template, shallow vs deep copy, why not Cloneable",
+      "level": "Intermediate"
+    },
+    {
+      "id": "bridge",
+      "title": "Bridge",
+      "summary": "Separate what from how: notification type x channel, JDBC drivers",
+      "level": "Intermediate"
+    },
+    {
+      "id": "composite",
+      "title": "Composite",
+      "summary": "Treat one item and a group the same: combos, file trees, menus",
+      "level": "Intermediate"
+    },
+    {
+      "id": "mediator",
+      "title": "Mediator",
+      "summary": "Objects talk through one hub: chat rooms, form logic, orchestrators",
+      "level": "Intermediate"
+    },
+    {
+      "id": "memento",
+      "title": "Memento",
+      "summary": "Snapshots for undo and redo without exposing private state",
+      "level": "Intermediate"
+    },
+    {
+      "id": "flyweight",
+      "title": "Flyweight",
+      "summary": "Share heavy immutable state across thousands of objects, Integer cache",
+      "level": "Advanced"
+    },
+    {
+      "id": "visitor",
+      "title": "Visitor",
+      "summary": "Add operations without touching classes, double dispatch, sealed + switch",
+      "level": "Advanced"
+    },
+    {
+      "id": "interpreter",
+      "title": "Interpreter",
+      "summary": "Evaluate rule text as an expression tree, SpEL in practice",
+      "level": "Advanced"
     },
     {
       "id": "parking-lot",
