@@ -586,7 +586,17 @@
       btn.setAttribute("aria-current", i === clamped ? "step" : "false");
     });
     const curBtn = $(`#stepper-track .step-node[data-step="${clamped}"]`);
-    if (curBtn) curBtn.scrollIntoView({ inline: "center", block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    // Centre the current node by scrolling ONLY the stepper's own horizontal
+    // scroller. scrollIntoView() also scrolls the page vertically to reach the
+    // stepper, which made the Back/Next buttons jump on every click.
+    if (curBtn) {
+      let sc = curBtn.parentElement;
+      while (sc && sc !== document.body && !(sc.scrollWidth > sc.clientWidth && /(auto|scroll)/.test(getComputedStyle(sc).overflowX))) sc = sc.parentElement;
+      if (sc && sc !== document.body) {
+        const left = curBtn.getBoundingClientRect().left - sc.getBoundingClientRect().left + sc.scrollLeft - (sc.clientWidth - curBtn.offsetWidth) / 2;
+        sc.scrollTo({ left: Math.max(0, left), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      }
+    }
 
     // 4. Right inspector (update only changed fields)
     $("#step-counter").textContent = `STEP ${clamped + 1} / ${total}`;
