@@ -3746,5 +3746,39 @@ window.SUBTOPICS = {
       "level": "Intermediate",
       "lc": 7
     }
+  ],
+  "dsa-sorting": [
+    {
+      "id": "merge-sort",
+      "title": "Merge Sort",
+      "summary": "Divide in half, sort both, merge with one buffer",
+      "level": "Intermediate"
+    },
+    {
+      "id": "quick-sort",
+      "title": "Quick Sort",
+      "summary": "Random pivot, Lomuto or Hoare partition, recurse on both sides",
+      "level": "Intermediate"
+    },
+    {
+      "id": "quickselect",
+      "title": "Quickselect (k-th smallest)",
+      "summary": "Partition once, recurse only into the side holding index k",
+      "level": "Intermediate",
+      "lc": 215
+    },
+    {
+      "id": "sort-an-array",
+      "title": "Sort an Array",
+      "summary": "Write an O(n log n) sort without built-ins: heap sort shown here",
+      "level": "Intermediate",
+      "lc": 912
+    },
+    {
+      "id": "big-o-cheatsheet",
+      "title": "Big-O Cheatsheet",
+      "summary": "Read the constraints, pick the complexity, pick the pattern",
+      "level": "Beginner"
+    }
   ]
 };
