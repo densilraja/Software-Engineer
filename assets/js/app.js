@@ -12,7 +12,8 @@
     done: "se-done",
     lastLesson: "se-last-lesson",
     stepProgress: "se-step-progress",
-    practiced: "se-practiced"
+    practiced: "se-practiced",
+    revised: "se-revised"
   };
 
   const DEFAULT_LESSON = "hld/scalability";
@@ -42,6 +43,7 @@
     done: new Set(readJson(KEYS.done, [])),
     stepProgress: readJson(KEYS.stepProgress, {}),
     practiced: new Set(readJson(KEYS.practiced, [])),
+    revised: new Set(readJson(KEYS.revised, [])),
     openModules: new Set(),
     searchIndex: 0,
     searchMatches: [],
@@ -299,12 +301,12 @@
     goToStep(clamped, false);
 
     // Load original markdown notes asynchronously
-    loadMarkdownNotes(meta.notePath);
+    loadMarkdownNotes(meta.notePath, meta.id);
 
     history.replaceState(null, "", `#lesson=${encodeURIComponent(meta.id)}${clamped ? `&step=${clamped + 1}` : ""}`);
   }
 
-  async function loadMarkdownNotes(notePath) {
+  async function loadMarkdownNotes(notePath, lessonId) {
     const target = $("#md-content");
     target.innerHTML = "<p>Loading full reference notes…</p>";
     try {
@@ -323,9 +325,112 @@
           pre.appendChild(btn);
         }
       });
+      if (lessonId === "interview-prep/revision-checklist") {
+        mountRevisionChecklist(target);
+      }
     } catch (e) {
       target.innerHTML = `<p>Could not load notes (<code>${escapeHtml(notePath)}</code>). If viewing from disk, run a local server such as <code>python -m http.server</code>.</p>`;
     }
+  }
+
+  function mountRevisionChecklist(container) {
+    const wrap = document.createElement("div");
+    wrap.className = "rev-wrap";
+    let filterMode = "all";
+    let searchQ = "";
+
+    const render = () => {
+      const trackable = DATA.lessons.filter((l) => l.id !== "interview-prep/revision-checklist");
+      const total = trackable.length;
+      const done = trackable.filter((l) => state.revised.has(l.id)).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      wrap.innerHTML = `
+        <div class="rev-head">
+          <div>
+            <div class="eyebrow">SAVED IN LOCALSTORAGE</div>
+            <strong>${done} / ${total} lessons revised (${pct}%)</strong>
+          </div>
+          <div class="rev-controls">
+            <input type="search" class="filter-input rev-search" placeholder="Filter topics..." value="${escapeHtml(searchQ)}">
+            <select class="filter-select rev-filter">
+              <option value="all"${filterMode === "all" ? " selected" : ""}>All</option>
+              <option value="todo"${filterMode === "todo" ? " selected" : ""}>Remaining</option>
+              <option value="done"${filterMode === "done" ? " selected" : ""}>Revised</option>
+            </select>
+            <button class="btn btn-sm" data-rev-reset>Reset</button>
+          </div>
+        </div>
+        <div class="progress-track" style="margin-bottom:14px"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="rev-groups">
+          ${DATA.modules.map((mod) => {
+            const items = mod.lessonIds
+              .map((id) => LESSON_MAP[id])
+              .filter((l) => l && l.id !== "interview-prep/revision-checklist")
+              .filter((l) => {
+                const isR = state.revised.has(l.id);
+                if (filterMode === "done" && !isR) return false;
+                if (filterMode === "todo" && isR) return false;
+                if (searchQ && !`${l.title} ${mod.title}`.toLowerCase().includes(searchQ.toLowerCase())) return false;
+                return true;
+              });
+            if (!items.length) return "";
+            const modDone = mod.lessonIds.filter((id) => state.revised.has(id)).length;
+            return `
+              <details class="rev-group" ${searchQ || modDone > 0 ? "open" : ""}>
+                <summary>
+                  <span>${mod.num}. ${escapeHtml(mod.title)}</span>
+                  <span class="pill pill-${mod.accent || "sage"}">${modDone} / ${mod.lessonCount}</span>
+                </summary>
+                <div class="rev-items">
+                  ${items.map((l) => {
+                    const checked = state.revised.has(l.id);
+                    return `
+                      <label class="rev-item${checked ? " is-done" : ""}">
+                        <input type="checkbox" data-rev-id="${escapeHtml(l.id)}" ${checked ? "checked" : ""}>
+                        <span class="rev-title">${escapeHtml(l.title)}</span>
+                        <a href="#lesson=${encodeURIComponent(l.id)}" class="rev-open">Open →</a>
+                      </label>
+                    `;
+                  }).join("")}
+                </div>
+              </details>
+            `;
+          }).join("") || `<p class="eyebrow" style="text-align:center;padding:16px">No lessons match this filter.</p>`}
+        </div>
+      `;
+
+      wrap.querySelector(".rev-search").addEventListener("input", (e) => {
+        searchQ = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const inp = wrap.querySelector(".rev-search");
+        if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      });
+      wrap.querySelector(".rev-filter").addEventListener("change", (e) => {
+        filterMode = e.target.value;
+        render();
+      });
+      wrap.querySelector("[data-rev-reset]").addEventListener("click", () => {
+        if (!confirm("Clear all revised checkmarks?")) return;
+        state.revised.clear();
+        writeJson(KEYS.revised, []);
+        render();
+        toast("Revision checklist reset");
+      });
+      wrap.querySelectorAll("input[data-rev-id]").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const id = cb.dataset.revId;
+          if (cb.checked) state.revised.add(id);
+          else state.revised.delete(id);
+          writeJson(KEYS.revised, [...state.revised]);
+          render();
+        });
+      });
+    };
+
+    render();
+    container.prepend(wrap);
   }
 
   function renderStepper() {

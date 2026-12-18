@@ -22,28 +22,35 @@ fs.mkdirSync(lessonsDir, { recursive: true });
 
 // Ordered course modules with pastel folder colors (matching the warm paper aesthetic)
 const MODULE_ORDER = [
-  { id: "java",          color: "#d9822b", accent: "peach",    level: "Beginner" },
-  { id: "spring-boot",   color: "#5b9a3c", accent: "sage",     level: "Intermediate" },
-  { id: "maven",         color: "#c06c84", accent: "rose",     level: "Beginner" },
-  { id: "dbms",          color: "#7c5cbf", accent: "lavender", level: "Beginner" },
-  { id: "os",            color: "#3b82b8", accent: "sky",      level: "Intermediate" },
-  { id: "cn",            color: "#2a9d8f", accent: "mint",     level: "Intermediate" },
-  { id: "lld",           color: "#d96b94", accent: "rose",     level: "Intermediate" },
-  { id: "hld",           color: "#5b9a3c", accent: "sage",     level: "Intermediate" },
-  { id: "microservices", color: "#6c757d", accent: "sky",      level: "Advanced" },
-  { id: "sdlc",          color: "#d49b35", accent: "peach",    level: "Beginner" },
-  { id: "git",           color: "#e06d53", accent: "peach",    level: "Beginner" },
-  { id: "cicd",          color: "#4a8fe7", accent: "sky",      level: "Intermediate" },
-  { id: "aws",           color: "#e59028", accent: "peach",    level: "Intermediate" },
-  { id: "docker",        color: "#2b95d6", accent: "sky",      level: "Beginner" },
-  { id: "kubernetes",    color: "#6b5ce7", accent: "lavender", level: "Advanced" },
-  { id: "terraform",     color: "#8a5cf6", accent: "lavender", level: "Intermediate" },
-  { id: "ansible",       color: "#c94a5a", accent: "rose",     level: "Intermediate" },
-  { id: "redis",         color: "#d1495b", accent: "rose",     level: "Intermediate" },
-  { id: "kafka",         color: "#3d7ea6", accent: "sky",      level: "Advanced" },
-  { id: "rate-limiting", color: "#5b9a3c", accent: "sage",     level: "Intermediate" },
-  { id: "prometheus",    color: "#d97736", accent: "peach",    level: "Intermediate" },
-  { id: "grafana",       color: "#3aa17e", accent: "mint",     level: "Intermediate" }
+  { id: "java",           color: "#d9822b", accent: "peach",    level: "Beginner" },
+  { id: "spring-boot",    color: "#5b9a3c", accent: "sage",     level: "Intermediate" },
+  { id: "maven",          color: "#c06c84", accent: "rose",     level: "Beginner" },
+  { id: "testing",        color: "#4d9078", accent: "mint",     level: "Intermediate" },
+  { id: "dbms",           color: "#7c5cbf", accent: "lavender", level: "Beginner" },
+  { id: "nosql",          color: "#9b5de5", accent: "lavender", level: "Intermediate" },
+  { id: "os",             color: "#3b82b8", accent: "sky",      level: "Intermediate" },
+  { id: "cn",             color: "#2a9d8f", accent: "mint",     level: "Intermediate" },
+  { id: "lld",            color: "#d96b94", accent: "rose",     level: "Intermediate" },
+  { id: "hld",            color: "#5b9a3c", accent: "sage",     level: "Intermediate" },
+  { id: "api-design",     color: "#2b8cbe", accent: "sky",      level: "Intermediate" },
+  { id: "microservices",  color: "#6c757d", accent: "sky",      level: "Advanced" },
+  { id: "sdlc",           color: "#d49b35", accent: "peach",    level: "Beginner" },
+  { id: "git",            color: "#e06d53", accent: "peach",    level: "Beginner" },
+  { id: "cicd",           color: "#4a8fe7", accent: "sky",      level: "Intermediate" },
+  { id: "linux",          color: "#525252", accent: "sage",     level: "Beginner" },
+  { id: "aws",            color: "#e59028", accent: "peach",    level: "Intermediate" },
+  { id: "docker",         color: "#2b95d6", accent: "sky",      level: "Beginner" },
+  { id: "kubernetes",     color: "#6b5ce7", accent: "lavender", level: "Advanced" },
+  { id: "terraform",      color: "#8a5cf6", accent: "lavender", level: "Intermediate" },
+  { id: "ansible",        color: "#c94a5a", accent: "rose",     level: "Intermediate" },
+  { id: "redis",          color: "#d1495b", accent: "rose",     level: "Intermediate" },
+  { id: "kafka",          color: "#3d7ea6", accent: "sky",      level: "Advanced" },
+  { id: "rate-limiting",  color: "#5b9a3c", accent: "sage",     level: "Intermediate" },
+  { id: "security",       color: "#c0392b", accent: "rose",     level: "Intermediate" },
+  { id: "logging",        color: "#e67e22", accent: "peach",    level: "Intermediate" },
+  { id: "prometheus",     color: "#d97736", accent: "peach",    level: "Intermediate" },
+  { id: "grafana",        color: "#3aa17e", accent: "mint",     level: "Intermediate" },
+  { id: "interview-prep", color: "#2e7d32", accent: "sage",     level: "All Levels" }
 ];
 
 // Blueprint lessons (real-world architecture & end-to-end designs)
@@ -70,7 +77,14 @@ const BLUEPRINT_KEYS = new Set([
   "cicd/blue-green",
   "cicd/canary",
   "prometheus/architecture",
-  "grafana/data-sources"
+  "grafana/data-sources",
+  "security/oauth2-oidc",
+  "security/jwt",
+  "api-design/api-gateway",
+  "api-design/idempotency",
+  "logging/elk-efk",
+  "logging/distributed-tracing",
+  "testing/testcontainers"
 ]);
 
 function pad2(n) {
@@ -199,7 +213,7 @@ function domainMetrics(topicId, categoryId, stepIdx, totalSteps, step, nodesCoun
   const status = isErr ? "bad" : isWarn ? "warn" : isOk ? "ok" : "neutral";
   const statusText = isErr ? "Error / Alert" : isWarn ? "Degraded" : isOk ? "Healthy" : "Active";
 
-  if (["hld", "aws", "microservices", "rate-limiting", "redis", "kafka", "cn"].includes(topicId)) {
+  if (["hld", "aws", "microservices", "rate-limiting", "redis", "kafka", "cn", "api-design", "security"].includes(topicId)) {
     const rps = isErr ? "32,000" : isWarn ? "18,400" : isOk ? "12,000" : `${(stepIdx + 1) * 2},400`;
     const lat = isErr ? "2,400 ms" : isWarn ? "380 ms" : isOk ? "18 ms" : `${24 + stepIdx * 7} ms`;
     const err = isErr ? "34%" : isWarn ? "4.2%" : "0.0%";
@@ -212,7 +226,7 @@ function domainMetrics(topicId, categoryId, stepIdx, totalSteps, step, nodesCoun
       { label: "STATUS", value: statusText, status, icon: "check" }
     ];
   }
-  if (["kubernetes", "docker", "terraform", "ansible", "cicd", "prometheus", "grafana"].includes(topicId)) {
+  if (["kubernetes", "docker", "terraform", "ansible", "cicd", "prometheus", "grafana", "linux", "logging", "testing"].includes(topicId)) {
     return [
       { label: "PHASE", value: `${stepIdx + 1} / ${totalSteps}`, status: "neutral", icon: "layers" },
       { label: "COMPONENTS", value: `${activeCount} / ${nodesCount}`, status: "neutral", icon: "server" },
@@ -220,7 +234,7 @@ function domainMetrics(topicId, categoryId, stepIdx, totalSteps, step, nodesCoun
       { label: "ERRORS", value: isErr ? "1+" : "0", status: isErr ? "bad" : "neutral", icon: "alert" }
     ];
   }
-  if (["dbms"].includes(topicId)) {
+  if (["dbms", "nosql"].includes(topicId)) {
     return [
       { label: "STAGE", value: `${stepIdx + 1} / ${totalSteps}`, status: "neutral", icon: "layers" },
       { label: "QUERY TIME", value: isErr ? "1,850 ms" : isWarn ? "140 ms" : "4 ms", status: isErr ? "bad" : isWarn ? "warn" : "neutral", icon: "clock" },
@@ -245,7 +259,7 @@ function buildLessonFromLegacy(key, topic, sub, moduleMeta, notePath) {
   const parsed = parseMarkdown(mdText);
 
   const isOverview = sub.id === "overview";
-  const isCheatsheet = /commands|interview-queries/.test(sub.id);
+  const isCheatsheet = /commands|interview-queries|revision-cheatsheets/.test(sub.id);
   const title = isOverview ? topic.title : sub.title;
   const hook = sub.summary && !isOverview
     ? (sub.summary.endsWith(".") ? sub.summary : sub.summary + ".")

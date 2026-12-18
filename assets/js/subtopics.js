@@ -316,5 +316,78 @@ window.SUBTOPICS = {
     { id: "tempo-traces", title: "Traces with Tempo", summary: "Distributed traces, OpenTelemetry, and jumping between metrics, logs and traces." },
     { id: "provisioning", title: "Provisioning & Dashboards as Code", summary: "Data sources and dashboards from files, Terraform and Git workflows." },
     { id: "commands", title: "Grafana Commands & API Cheat Sheet", summary: "Run Grafana, grafana-cli plugins, HTTP API for dashboards and data sources, logcli for Loki." }
+  ],
+  testing: [
+    { id: "test-pyramid", title: "Test Pyramid", summary: "Balancing fast unit tests, focused integration tests and sparse E2E suites." },
+    { id: "unit-integration-e2e", title: "Unit vs Integration vs E2E", summary: "Scope, speed, flakiness, dependencies and when to write each type." },
+    { id: "junit5", title: "JUnit 5 (Annotations & Parameterized)", summary: "Lifecycle hooks, assertions, nested tests, @DisplayName and @ParameterizedTest." },
+    { id: "mockito", title: "Mockito (Mock, Spy & Verify)", summary: "Stubbing dependencies, @Mock vs @Spy, verify(), ArgumentCaptor and BDDMockito." },
+    { id: "spring-boot-testing", title: "Spring Boot Testing & MockMvc", summary: "@SpringBootTest, @WebMvcTest, @DataJpaTest, @MockitoBean and MockMvc slices." },
+    { id: "testcontainers", title: "Testcontainers", summary: "Throwaway real Docker containers (Postgres, Redis, Kafka) in integration tests." },
+    { id: "tdd", title: "Test-Driven Development (TDD)", summary: "Red-Green-Refactor loop, writing minimal code and designing testable APIs." },
+    { id: "jacoco-coverage", title: "Code Coverage with JaCoCo", summary: "Line vs branch coverage, Maven plugin setup, HTML reports and CI gates." },
+    { id: "commands", title: "Testing Commands Cheat Sheet", summary: "mvn test, single test/method filters, Surefire vs Failsafe, debug and coverage flags." }
+  ],
+  security: [
+    { id: "authn-vs-authz", title: "Authentication vs Authorization", summary: "Verifying identity (401) vs checking permissions (403); RBAC and ABAC." },
+    { id: "sessions-vs-tokens", title: "Sessions vs Tokens", summary: "Stateful server-side sessions in Redis vs stateless signed bearer tokens." },
+    { id: "jwt", title: "JWT (Structure, Signing & Refresh)", summary: "Header, payload, signature, HS256 vs RS256, short-lived access tokens and refresh rotation." },
+    { id: "oauth2-oidc", title: "OAuth2 & OpenID Connect", summary: "Authorization Code + PKCE, Client Credentials, ID tokens vs access tokens." },
+    { id: "spring-security", title: "Spring Security & JWT Setup", summary: "SecurityFilterChain, UserDetailsService, BCrypt, @PreAuthorize and JWT filter." },
+    { id: "owasp-top-10", title: "OWASP Top 10 & Fixes", summary: "SQL injection, XSS, CSRF, broken access control, SSRF and concrete defenses." },
+    { id: "hashing-vs-encryption", title: "Hashing vs Encryption", summary: "One-way salted hashing (BCrypt/Argon2) vs symmetric (AES) and asymmetric (RSA) encryption." },
+    { id: "https-tls", title: "HTTPS & TLS Handshake", summary: "Certificates, chain of trust, TLS 1.3 1-RTT handshake and symmetric session keys." },
+    { id: "cors", title: "CORS", summary: "Same-Origin Policy, Access-Control-Allow-* headers, preflight OPTIONS and credentials." },
+    { id: "secrets-management", title: "Secrets Management", summary: "Environment variables, Vault, AWS Secrets Manager, rotation and keeping secrets out of Git." }
+  ],
+  "api-design": [
+    { id: "rest-principles", title: "REST Principles & Naming", summary: "Resources as plural nouns, statelessness, uniform interface, nesting and HATEOAS." },
+    { id: "http-methods-status", title: "HTTP Methods & Status Codes", summary: "GET, POST, PUT, PATCH, DELETE; safe vs idempotent; 2xx, 3xx, 4xx and 5xx semantics." },
+    { id: "idempotency", title: "Idempotency & Keys", summary: "Preventing duplicate payments/orders on retries with Idempotency-Key headers." },
+    { id: "pagination", title: "Pagination (Offset vs Cursor)", summary: "LIMIT/OFFSET drift vs fast, consistent keyset/cursor pagination." },
+    { id: "filtering-sorting", title: "Filtering & Sorting", summary: "Query parameters, operators, multi-field sorting, sparse fieldsets and indexing." },
+    { id: "versioning", title: "API Versioning", summary: "URI (/v1), header, query param and content negotiation; backward compatibility." },
+    { id: "error-responses", title: "Error Response Format", summary: "Consistent RFC 9457 / 7807 ProblemDetail payloads with correlation IDs and field errors." },
+    { id: "openapi-swagger", title: "OpenAPI & Swagger", summary: "Contract-first specs, springdoc-openapi, interactive docs and client SDK generation." },
+    { id: "graphql", title: "GraphQL Basics", summary: "Schema, queries, mutations, resolvers, over/under-fetching and the N+1 DataLoader fix." },
+    { id: "grpc-protobuf", title: "gRPC & Protobuf Basics", summary: "Binary framing over HTTP/2, .proto schemas, unary/streaming RPCs and deadlines." },
+    { id: "rest-graphql-grpc", title: "REST vs GraphQL vs gRPC", summary: "Comparing payload size, caching, typing, browser support and ideal use cases." },
+    { id: "api-gateway", title: "API Gateway", summary: "Single entry point for routing, auth, rate limiting, TLS termination and BFFs." }
+  ],
+  nosql: [
+    { id: "sql-vs-nosql-cap", title: "SQL vs NoSQL & CAP Theorem", summary: "Schema, joins, ACID vs BASE, CAP during partitions and PACELC." },
+    { id: "mongodb", title: "MongoDB & Spring Data", summary: "BSON documents, CRUD, compound indexes, aggregation pipelines and embedding vs referencing." },
+    { id: "cassandra", title: "Cassandra & Data Modeling", summary: "Partition keys, clustering columns, query-first modeling, LSM trees and tunable consistency." },
+    { id: "store-types", title: "NoSQL Store Types", summary: "Key-value, document, wide-column and graph stores side by side." },
+    { id: "when-to-pick", title: "Choosing the Right Database", summary: "Decision framework matching access patterns, scale, consistency and team familiarity." }
+  ],
+  linux: [
+    { id: "filesystem-navigation", title: "File System & Navigation", summary: "FHS layout (/, /etc, /var, /opt, /proc), pwd, ls, cd, cp, mv, rm and symlinks." },
+    { id: "text-commands", title: "File & Text Commands", summary: "Piping grep, find, awk, sed, sort, uniq, cut, head, tail and xargs." },
+    { id: "permissions-ownership", title: "Permissions & Ownership", summary: "rwx bits, octal chmod (755/644/600), chown, umask, sudo and SUID." },
+    { id: "processes-signals", title: "Processes & Signals", summary: "ps, top/htop, lsof, SIGTERM vs SIGKILL, kill, jobs, bg/fg and nohup." },
+    { id: "networking-commands", title: "Networking Commands", summary: "curl, ss/netstat, ping, dig, traceroute, nc, ip addr and testing ports." },
+    { id: "package-management", title: "Package Management", summary: "apt, dnf/yum, apk, updating repos, installing pinned versions and cleanup." },
+    { id: "systemd-services", title: "systemd Services", summary: "Writing unit files, systemctl start/enable/status/restart and journalctl." },
+    { id: "cron-jobs", title: "Cron Jobs & Scheduling", summary: "Crontab syntax (min hour dom mon dow), crontab -e, logging output and pitfalls." },
+    { id: "ssh-scp", title: "SSH & SCP", summary: "Key-based login, ssh-keygen, ~/.ssh/config, scp, rsync and port forwarding." },
+    { id: "bash-scripting", title: "Bash Scripting Basics", summary: "Shebang, set -euo pipefail, variables, quoting, conditionals, loops and functions." },
+    { id: "reading-logs", title: "Reading & Inspecting Logs", summary: "/var/log, tail -f, less, zgrep, journalctl filters and logrotate." }
+  ],
+  logging: [
+    { id: "three-pillars", title: "Three Pillars of Observability", summary: "How logs, metrics and distributed traces complement each other during incidents." },
+    { id: "structured-logging", title: "Structured Logging (SLF4J & MDC)", summary: "JSON logs with Logback/Logstash encoder and propagating traceId via MDC." },
+    { id: "log-levels", title: "Log Levels & Best Practices", summary: "TRACE, DEBUG, INFO, WARN, ERROR; what to log, PII scrubbing and sampling." },
+    { id: "elk-efk", title: "ELK / EFK Stack", summary: "Elasticsearch, Logstash/Fluentd/Fluent Bit, Kibana and indexing lifecycle." },
+    { id: "distributed-tracing", title: "Distributed Tracing (OTel)", summary: "OpenTelemetry SDK/Collector, trace & span IDs, W3C traceparent, Jaeger and Zipkin." },
+    { id: "actuator-micrometer", title: "Spring Boot Actuator & Micrometer", summary: "/actuator/health, /prometheus, counters/timers/gauges and linking to Prometheus." },
+    { id: "alerting-sli-slo-sla", title: "Alerting & SLI / SLO / SLA", summary: "SLI vs SLO vs SLA, error budgets, burn-rate alerts and avoiding alert fatigue." }
+  ],
+  "interview-prep": [
+    { id: "behavioral-star", title: "Behavioral Questions & STAR", summary: "Situation, Task, Action, Result framework with concrete engineering sample answers." },
+    { id: "intro-project-templates", title: "Intro & Project Templates", summary: "60-second 'Tell me about yourself' script and deep-dive project walkthroughs." },
+    { id: "lld-hld-approach", title: "Approaching LLD & HLD Rounds", summary: "Time-boxed 45-minute checklists for object-oriented and distributed system rounds." },
+    { id: "revision-cheatsheets", title: "One-Page Revision Cheatsheets", summary: "Compact one-screen revision summary for every single topic in this site." },
+    { id: "revision-checklist", title: "Revision Checklist Tracker", summary: "Interactive checklist tracking every revised topic and lesson, saved in localStorage." }
   ]
 };
