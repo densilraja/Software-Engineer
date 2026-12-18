@@ -3301,5 +3301,50 @@ window.SUBTOPICS = {
       "level": "Advanced",
       "lc": 127
     }
+  ],
+  "dsa-advanced-graphs": [
+    {
+      "id": "network-delay-time",
+      "title": "Network Delay Time",
+      "summary": "Dijkstra from k; answer is the largest shortest distance",
+      "level": "Intermediate",
+      "lc": 743
+    },
+    {
+      "id": "cheapest-flights-k-stops",
+      "title": "Cheapest Flights Within K Stops",
+      "summary": "Bellman-Ford for k + 1 rounds using a copy of the previous round",
+      "level": "Intermediate",
+      "lc": 787
+    },
+    {
+      "id": "min-cost-connect-points",
+      "title": "Min Cost to Connect All Points",
+      "summary": "Prim's MST on the complete graph with Manhattan distances",
+      "level": "Intermediate",
+      "lc": 1584
+    },
+    {
+      "id": "swim-in-rising-water",
+      "title": "Swim in Rising Water",
+      "summary": "Dijkstra where path cost is the maximum height so far",
+      "level": "Advanced",
+      "lc": 778
+    },
+    {
+      "id": "alien-dictionary",
+      "title": "Alien Dictionary",
+      "summary": "First differing letters of adjacent words give edges; topological sort",
+      "level": "Advanced",
+      "blind75": true,
+      "lc": 269
+    },
+    {
+      "id": "reconstruct-itinerary",
+      "title": "Reconstruct Itinerary",
+      "summary": "Hierholzer's algorithm with min-heaps; add airports on the way back",
+      "level": "Advanced",
+      "lc": 332
+    }
   ]
 };
