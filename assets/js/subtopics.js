@@ -2044,5 +2044,49 @@ window.SUBTOPICS = {
       "summary": "Time-boxed 45-minute checklists for object-oriented and distributed system rounds.",
       "level": "Advanced"
     }
+  ],
+  "jpa-hibernate": [
+    {
+      "id": "entity-lifecycle",
+      "title": "Entity Lifecycle & Persistence Context",
+      "summary": "Transient, managed, detached, removed; persist vs merge",
+      "level": "Beginner"
+    },
+    {
+      "id": "mappings-relationships",
+      "title": "Entity Mappings & Relationships",
+      "summary": "OneToMany, ManyToOne, ManyToMany, owning side, cascade",
+      "level": "Beginner"
+    },
+    {
+      "id": "dirty-checking-flush",
+      "title": "Dirty Checking & Flush",
+      "summary": "Why no save() is needed and when SQL is really sent",
+      "level": "Intermediate"
+    },
+    {
+      "id": "lazy-vs-eager",
+      "title": "Lazy vs Eager Loading",
+      "summary": "Proxies, defaults, LazyInitializationException and fetch plans",
+      "level": "Intermediate"
+    },
+    {
+      "id": "n-plus-one",
+      "title": "The N+1 Problem",
+      "summary": "Spot it in the SQL log and fix it with JOIN FETCH, entity graphs, batching",
+      "level": "Intermediate"
+    },
+    {
+      "id": "caching-levels",
+      "title": "First-Level, Second-Level & Query Cache",
+      "summary": "Per-session cache, shared Ehcache cache, query cache and staleness",
+      "level": "Intermediate"
+    },
+    {
+      "id": "transaction-propagation",
+      "title": "@Transactional Propagation & Isolation",
+      "summary": "REQUIRED vs REQUIRES_NEW, NESTED, rollback rules, self-invocation",
+      "level": "Advanced"
+    }
   ]
 };

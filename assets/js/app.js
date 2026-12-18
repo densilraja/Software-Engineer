@@ -1105,7 +1105,7 @@
   // Start Here: Recommended Study Path
   // =========================================================================
   const STUDY_STAGES = [
-    { label: "1. Core Java & Testing", ids: ["java", "spring-boot", "maven", "testing"] },
+    { label: "1. Core Java & Testing", ids: ["java", "spring-boot", "jpa-hibernate", "maven", "testing"] },
     { label: "2. CS & Databases", ids: ["dbms", "nosql", "os", "cn"] },
     { label: "3. Daily Tools & Process", ids: ["git", "linux", "sdlc", "cicd"] },
     { label: "4. Design & APIs", ids: ["lld", "api-design", "hld", "microservices"] },

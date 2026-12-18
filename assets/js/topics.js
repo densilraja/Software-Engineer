@@ -13,6 +13,7 @@ window.CATEGORIES = [
 window.TOPICS = [
   { id: "java", title: "Java", category: "programming", note: "notes/programming/java.md", tags: ["JVM", "OOP", "Collections", "Concurrency"], summary: "JVM internals, OOP, collections, streams, concurrency and memory management." },
   { id: "spring-boot", title: "Spring Boot", category: "programming", note: "notes/programming/spring-boot.md", tags: ["IoC", "REST", "JPA", "Security"], summary: "IoC container, auto-configuration, REST APIs, JPA, security and testing." },
+  { id: "jpa-hibernate", title: "Hibernate & JPA", category: "programming", note: "notes/programming/jpa-hibernate.md", tags: ["ORM", "Lazy loading", "N+1", "Transactions"], summary: "Entity lifecycle, mappings, dirty checking, lazy vs eager, the N+1 problem, caching levels and @Transactional propagation." },
   { id: "maven", title: "Maven", category: "programming", note: "notes/programming/maven.md", tags: ["Build", "Dependencies", "Plugins"], summary: "Build Java projects: POM, lifecycle, dependencies, plugins, multi-module builds and every command you need.", extra: true },
   { id: "testing", title: "Testing", category: "programming", note: "notes/programming/testing.md", tags: ["JUnit 5", "Mockito", "Testcontainers", "TDD"], summary: "Test pyramid, JUnit 5, Mockito, Spring Boot test slices, Testcontainers, TDD, JaCoCo and CLI commands." },
 

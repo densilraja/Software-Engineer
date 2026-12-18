@@ -24,6 +24,7 @@ fs.mkdirSync(lessonsDir, { recursive: true });
 const MODULE_ORDER = [
   { id: "java",           color: "#d9822b", accent: "peach",    level: "Beginner" },
   { id: "spring-boot",    color: "#5b9a3c", accent: "sage",     level: "Intermediate" },
+  { id: "jpa-hibernate",  color: "#8c6d3f", accent: "peach",    level: "Intermediate" },
   { id: "maven",          color: "#c06c84", accent: "rose",     level: "Beginner" },
   { id: "testing",        color: "#4d9078", accent: "mint",     level: "Intermediate" },
   { id: "dbms",           color: "#7c5cbf", accent: "lavender", level: "Beginner" },
