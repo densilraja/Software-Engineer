@@ -2689,5 +2689,44 @@ window.SUBTOPICS = {
       "level": "Intermediate",
       "lc": 1004
     }
+  ],
+  "dsa-prefix-kadane": [
+    {
+      "id": "maximum-subarray",
+      "title": "Maximum Subarray",
+      "summary": "Kadane: extend the running sum or restart at the current element",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 53
+    },
+    {
+      "id": "maximum-product-subarray",
+      "title": "Maximum Product Subarray",
+      "summary": "Track both max and min product ending here, because a negative flips them",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 152
+    },
+    {
+      "id": "subarray-sum-equals-k",
+      "title": "Subarray Sum Equals K",
+      "summary": "Count earlier prefix sums equal to current - k with a HashMap",
+      "level": "Intermediate",
+      "lc": 560
+    },
+    {
+      "id": "range-sum-query",
+      "title": "Range Sum Query - Immutable",
+      "summary": "Build prefix sums once, answer each query in O(1)",
+      "level": "Beginner",
+      "lc": 303
+    },
+    {
+      "id": "contiguous-array",
+      "title": "Contiguous Array",
+      "summary": "Turn 0 into -1, then find the longest subarray with sum 0",
+      "level": "Intermediate",
+      "lc": 525
+    }
   ]
 };
