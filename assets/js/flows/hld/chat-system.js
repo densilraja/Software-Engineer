@@ -1,154 +1,193 @@
 FLOWS["hld/chat-system"] = {
-  "title": "A message from A to B, online and offline",
+  "title": "Sending a WhatsApp-style message, online and offline",
   "nodes": [
     {
-      "id": "a",
-      "label": "Alice's phone",
-      "sub": "WebSocket",
-      "icon": "📱",
-      "w": 160,
-      "x": 100,
-      "y": 100
+      "id": "alice",
+      "label": "Alice",
+      "sub": "sender",
+      "icon": "🙋",
+      "x": 90,
+      "y": 150
     },
     {
-      "id": "g1",
-      "label": "Gateway 1",
-      "sub": "Alice connected",
+      "id": "gw1",
+      "label": "Chat server A",
+      "sub": "WebSocket",
       "icon": "🔌",
-      "x": 330,
-      "y": 100
+      "x": 290,
+      "y": 150,
+      "w": 150
     },
     {
       "id": "chat",
-      "label": "Chat service",
-      "sub": "ids, ordering",
+      "label": "Message service",
+      "sub": "ids, storage",
       "icon": "💬",
-      "w": 160,
-      "x": 560,
-      "y": 250
+      "x": 520,
+      "y": 150,
+      "w": 160
     },
     {
-      "id": "store",
-      "label": "Message store",
-      "sub": "Cassandra by convo",
+      "id": "msgdb",
+      "label": "Messages DB",
+      "sub": "Cassandra",
       "icon": "🗄️",
-      "w": 180,
-      "x": 560,
-      "y": 440
+      "x": 520,
+      "y": 360,
+      "w": 150
     },
     {
-      "id": "registry",
-      "label": "Session registry",
-      "sub": "Redis: user → gw",
-      "icon": "📇",
-      "w": 180,
-      "x": 330,
-      "y": 440
+      "id": "presence",
+      "label": "Session store",
+      "sub": "Redis: user → server",
+      "icon": "🟢",
+      "x": 800,
+      "y": 60,
+      "w": 180
     },
     {
-      "id": "g7",
-      "label": "Gateway 7",
-      "sub": "Bob connected",
+      "id": "gw2",
+      "label": "Chat server B",
+      "sub": "WebSocket",
       "icon": "🔌",
-      "x": 830,
-      "y": 100
+      "x": 800,
+      "y": 230,
+      "w": 150
     },
     {
-      "id": "b",
-      "label": "Bob's phone",
-      "sub": "",
-      "icon": "📱",
-      "x": 830,
-      "y": 290
+      "id": "bob",
+      "label": "Bob",
+      "sub": "receiver",
+      "icon": "🙆",
+      "x": 800,
+      "y": 400
     },
     {
       "id": "push",
-      "label": "Push (FCM/APNs)",
-      "sub": "offline",
+      "label": "Push service",
+      "sub": "FCM / APNs",
       "icon": "🔔",
-      "w": 170,
-      "x": 830,
-      "y": 450
+      "x": 290,
+      "y": 400,
+      "w": 150
     }
   ],
   "scenarios": [
     {
-      "name": "Bob online",
+      "name": "Bob is online",
       "steps": [
         {
-          "from": "a",
-          "to": "g1",
-          "label": "send {clientMsgId, \"Hi\"}",
-          "note": "Over the existing WebSocket."
+          "from": "alice",
+          "to": "gw1",
+          "label": "send(m, to Bob)",
+          "note": "Alice's phone keeps one WebSocket open to a chat server. The message carries a client id for de-duplication."
         },
         {
-          "from": "g1",
+          "from": "gw1",
           "to": "chat",
           "label": "forward",
-          "note": "The chat service assigns a message id and conversation sequence."
+          "note": "The chat server hands the message to the message service."
         },
         {
           "from": "chat",
-          "to": "store",
-          "label": "persist",
+          "to": "msgdb",
+          "label": "append (conv, seq)",
           "kind": "ok",
-          "note": "Stored before delivery: never lose a message."
+          "note": "The message gets a per-conversation sequence number and is stored before anything else happens."
         },
         {
           "from": "chat",
-          "to": "g1",
-          "label": "ack: sent ✓",
-          "note": "Alice sees one tick."
+          "to": "alice",
+          "label": "✓ sent",
+          "kind": "ok",
+          "note": "Alice sees one tick once the server has stored it."
         },
         {
           "from": "chat",
-          "to": "registry",
+          "to": "presence",
           "label": "where is Bob?",
-          "note": "Lookup user → gateway."
+          "note": "The session store says Bob is connected to chat server B."
         },
         {
           "from": "chat",
-          "to": "g7",
-          "label": "route to gateway 7",
-          "note": "Gateways talk via internal RPC or pub/sub."
+          "to": "gw2",
+          "label": "route",
+          "note": "The message is routed to server B (through a pub/sub channel or direct RPC)."
         },
         {
-          "from": "g7",
-          "to": "b",
-          "label": "push over WebSocket",
+          "from": "gw2",
+          "to": "bob",
+          "label": "deliver",
           "kind": "ok",
-          "note": "Bob's app acks → 'delivered' ✓✓ goes back to Alice."
+          "note": "Bob's phone receives it and sends back a delivery ack, which becomes Alice's double tick."
         }
       ]
     },
     {
-      "name": "Bob offline",
+      "name": "Bob is offline",
       "steps": [
         {
+          "from": "alice",
+          "to": "gw1",
+          "label": "send",
+          "note": "Alice sends while Bob's phone is off."
+        },
+        {
+          "from": "gw1",
+          "to": "chat",
+          "label": "forward",
+          "note": "Same path as before."
+        },
+        {
           "from": "chat",
-          "to": "registry",
-          "label": "where is Bob?",
-          "note": "No live session."
+          "to": "msgdb",
+          "label": "store",
+          "kind": "ok",
+          "note": "The message is stored and marked undelivered for Bob."
+        },
+        {
+          "from": "chat",
+          "to": "presence",
+          "label": "Bob?",
+          "kind": "warn",
+          "note": "No live session for Bob."
         },
         {
           "from": "chat",
           "to": "push",
-          "label": "notification",
+          "label": "notify",
+          "note": "A push notification wakes Bob's phone."
+        },
+        {
+          "from": "push",
+          "to": "bob",
+          "label": "🔔 new message",
+          "note": "When Bob reconnects, his phone asks for everything after its last seen sequence number and acks it."
+        }
+      ]
+    },
+    {
+      "name": "Chat server crashes",
+      "steps": [
+        {
+          "at": "gw2",
+          "label": "server B dies",
+          "kind": "err",
+          "note": "Every WebSocket on server B drops at once."
+        },
+        {
+          "from": "bob",
+          "to": "gw1",
+          "label": "reconnect",
           "kind": "warn",
-          "note": "A push notification wakes the device."
+          "note": "Clients reconnect with jittered backoff to another server, and the session store is updated."
         },
         {
-          "from": "b",
+          "from": "bob",
           "to": "chat",
-          "label": "reconnect: since seq 41",
-          "note": "On reconnect the app asks for messages after its last seen sequence."
-        },
-        {
-          "from": "store",
-          "to": "b",
-          "label": "messages 42…",
+          "label": "sync after seq 41",
           "kind": "ok",
-          "note": "History syncs; duplicates are ignored by message id."
+          "note": "Because messages were stored before delivery, nothing is lost. Bob simply syncs the gap."
         }
       ]
     }

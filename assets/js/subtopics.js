@@ -867,19 +867,37 @@ window.SUBTOPICS = {
     {
       "id": "url-shortener",
       "title": "Design: URL Shortener",
-      "summary": "Capacity estimates, encoding, caching, redirects",
+      "summary": "Estimates, base62 ids, 302 redirects, caching, click analytics",
       "level": "Advanced"
     },
     {
       "id": "chat-system",
-      "title": "Design: Chat System",
-      "summary": "WebSockets, presence, fan-out, storage",
+      "title": "Design: WhatsApp (Chat System)",
+      "summary": "WebSockets, ordering, ticks, offline sync, groups, presence",
       "level": "Advanced"
     },
     {
       "id": "news-feed",
       "title": "Design: News Feed",
       "summary": "Fan-out on write vs read, ranking, celebrities",
+      "level": "Advanced"
+    },
+    {
+      "id": "uber",
+      "title": "Design: Uber (Ride Hailing)",
+      "summary": "Live locations, geo cells, matching, trip state machine, surge",
+      "level": "Advanced"
+    },
+    {
+      "id": "bookmyshow",
+      "title": "Design: BookMyShow (Ticket Booking)",
+      "summary": "Seat holds with TTL, no double booking, payments, flash sales",
+      "level": "Advanced"
+    },
+    {
+      "id": "payment-system",
+      "title": "Design: Payment System",
+      "summary": "Idempotency, state machine, double-entry ledger, reconciliation",
       "level": "Advanced"
     }
   ],

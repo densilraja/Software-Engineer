@@ -1,48 +1,49 @@
 FLOWS["hld/url-shortener"] = {
-  "title": "Creating a short link and serving a redirect",
+  "title": "Shorten a link, serve a redirect, count the click",
   "nodes": [
     {
       "id": "user",
       "label": "Client",
-      "sub": "",
+      "sub": "browser / app",
       "icon": "🧑",
       "x": 90,
-      "y": 250
+      "y": 260
     },
     {
       "id": "lb",
-      "label": "LB / edge",
-      "sub": "",
+      "label": "LB / CDN edge",
+      "sub": "TLS, rate limit",
       "icon": "⚖️",
-      "x": 290,
-      "y": 250
+      "x": 270,
+      "y": 260,
+      "w": 150
     },
     {
       "id": "create",
       "label": "Create service",
       "sub": "POST /api/links",
       "icon": "✂️",
-      "w": 170,
-      "x": 520,
-      "y": 80
+      "x": 500,
+      "y": 90,
+      "w": 170
     },
     {
       "id": "idgen",
       "label": "ID generator",
-      "sub": "Snowflake",
+      "sub": "range allocator",
       "icon": "🆔",
-      "w": 160,
       "x": 800,
-      "y": 80
+      "y": 90,
+      "w": 160
     },
     {
       "id": "redirect",
       "label": "Redirect service",
       "sub": "GET /{code}",
       "icon": "↪️",
-      "w": 170,
-      "x": 520,
-      "y": 330
+      "x": 500,
+      "y": 300,
+      "w": 170
     },
     {
       "id": "cache",
@@ -50,24 +51,34 @@ FLOWS["hld/url-shortener"] = {
       "sub": "code → url",
       "icon": "⚡",
       "x": 800,
-      "y": 250
+      "y": 240
     },
     {
       "id": "db",
       "label": "Links DB",
-      "sub": "code PK",
+      "sub": "Cassandra / DynamoDB",
       "icon": "🗄️",
       "x": 800,
-      "y": 420
+      "y": 400,
+      "w": 180
     },
     {
       "id": "kafka",
       "label": "Click events",
-      "sub": "Kafka → analytics",
+      "sub": "Kafka topic",
+      "icon": "📨",
+      "x": 500,
+      "y": 460,
+      "w": 150
+    },
+    {
+      "id": "olap",
+      "label": "Analytics store",
+      "sub": "ClickHouse",
       "icon": "📊",
-      "w": 170,
-      "x": 290,
-      "y": 450
+      "x": 220,
+      "y": 460,
+      "w": 160
     }
   ],
   "scenarios": [
@@ -78,81 +89,99 @@ FLOWS["hld/url-shortener"] = {
           "from": "user",
           "to": "lb",
           "label": "POST {url}",
-          "note": "A user submits a long URL."
+          "note": "A user submits a long URL. Writes are about 1% of traffic, so this path can be a little slower."
         },
         {
           "from": "lb",
           "to": "create",
           "label": "route",
-          "note": "Writes are only ~1% of traffic."
+          "note": "The edge checks the per-user rate limit, then routes to the create service."
         },
         {
           "from": "create",
           "to": "idgen",
           "label": "next id",
-          "note": "Unique 64-bit id, e.g."
+          "note": "Each create-service instance grabs a block of 1,000 ids at a time, so this is usually a local counter bump, not a network call."
         },
         {
           "at": "create",
-          "label": "base62 → aZ3kP9",
-          "note": "Encode to a short code (optionally scrambled to be unguessable)."
+          "label": "base62(id) → aZ3kP9",
+          "note": "The numeric id is base62-encoded into a 7 character code. Unique id in, unique code out: no collision checks."
         },
         {
           "from": "create",
           "to": "db",
-          "label": "INSERT (code, url)",
+          "label": "PUT code → url",
           "kind": "ok",
-          "note": "Unique code guaranteed by the id generator."
+          "note": "The mapping is stored with the code as the partition key, plus owner and expiry."
         },
         {
           "from": "create",
           "to": "user",
-          "label": "https://sho.rt/aZ3kP9",
+          "label": "201 sho.rt/aZ3kP9",
           "kind": "ok",
-          "note": "Returned to the user."
+          "note": "The short link goes back to the user."
         }
       ]
     },
     {
-      "name": "Redirect",
+      "name": "Redirect (cache hit and miss)",
       "steps": [
         {
           "from": "user",
           "to": "lb",
           "label": "GET /aZ3kP9",
-          "note": "Someone clicks the link."
+          "note": "About 99% of traffic is redirects, so this path must be very fast."
         },
         {
           "from": "lb",
           "to": "redirect",
           "label": "route",
-          "note": "Reads dominate: thousands per second."
+          "note": "The redirect service is stateless and scales horizontally."
         },
         {
           "from": "redirect",
           "to": "cache",
           "label": "GET aZ3kP9",
-          "note": "Hot links are almost always cached."
+          "kind": "ok",
+          "note": "Hot links are in Redis. Most requests end here in about a millisecond."
         },
         {
-          "from": "cache",
-          "to": "redirect",
-          "label": "hit → long URL",
-          "kind": "ok",
-          "note": "Sub-millisecond lookup; on a miss read the DB and populate."
+          "from": "redirect",
+          "to": "db",
+          "label": "miss → read",
+          "kind": "warn",
+          "note": "On a cache miss the service reads the database once and writes the result back to Redis with a TTL."
         },
         {
           "from": "redirect",
           "to": "kafka",
-          "label": "click event (async)",
-          "note": "Analytics never slow the redirect."
+          "label": "click event",
+          "note": "The click is published asynchronously. The user does not wait for analytics."
         },
         {
           "from": "redirect",
           "to": "user",
-          "label": "302 Location: long URL",
+          "label": "302 Location",
           "kind": "ok",
-          "note": "The browser follows the redirect."
+          "note": "A 302 makes the browser come back every time, so every click is counted."
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "steps": [
+        {
+          "from": "kafka",
+          "to": "olap",
+          "label": "batch insert",
+          "note": "A consumer reads click events in batches and writes them to a column store."
+        },
+        {
+          "at": "olap",
+          "label": "GROUP BY code, day",
+          "kind": "ok",
+          "note": "Dashboards query clicks per day, country and referrer without touching the redirect path."
         }
       ]
     }

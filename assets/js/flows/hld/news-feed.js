@@ -1,124 +1,183 @@
 FLOWS["hld/news-feed"] = {
-  "title": "Hybrid fan-out: push for normal users, pull for celebrities",
+  "title": "Publishing a post and reading the feed",
   "nodes": [
     {
       "id": "author",
-      "label": "Normal user posts",
-      "sub": "300 followers",
+      "label": "Author",
+      "sub": "posts a photo",
       "icon": "🧑",
-      "w": 180,
-      "x": 120,
-      "y": 90
+      "x": 90,
+      "y": 120
     },
     {
-      "id": "celeb",
-      "label": "Celebrity posts",
-      "sub": "50M followers",
-      "icon": "🌟",
-      "w": 180,
-      "x": 120,
+      "id": "reader",
+      "label": "Reader",
+      "sub": "opens the app",
+      "icon": "📱",
+      "x": 90,
       "y": 400
     },
     {
       "id": "post",
       "label": "Post service",
-      "sub": "store post",
+      "sub": "writes posts",
       "icon": "📝",
-      "x": 400,
-      "y": 250
+      "x": 320,
+      "y": 120,
+      "w": 150
+    },
+    {
+      "id": "postdb",
+      "label": "Posts DB",
+      "sub": "Cassandra",
+      "icon": "🗄️",
+      "x": 560,
+      "y": 60,
+      "w": 140
     },
     {
       "id": "fanout",
       "label": "Fan-out workers",
       "sub": "Kafka consumers",
-      "icon": "📤",
-      "w": 170,
-      "x": 660,
-      "y": 90
+      "icon": "📨",
+      "x": 560,
+      "y": 220,
+      "w": 170
     },
     {
-      "id": "feeds",
+      "id": "graph",
+      "label": "Social graph",
+      "sub": "who follows whom",
+      "icon": "🕸️",
+      "x": 840,
+      "y": 120,
+      "w": 160
+    },
+    {
+      "id": "feedcache",
       "label": "Feed cache",
-      "sub": "Redis zset per user",
+      "sub": "Redis list per user",
       "icon": "⚡",
-      "w": 170,
-      "x": 900,
-      "y": 250
+      "x": 840,
+      "y": 330,
+      "w": 170
     },
     {
-      "id": "reader",
-      "label": "Follower opens app",
+      "id": "feed",
+      "label": "Feed service",
       "sub": "GET /feed",
-      "icon": "📱",
-      "w": 180,
-      "x": 660,
-      "y": 430
+      "icon": "📰",
+      "x": 320,
+      "y": 400,
+      "w": 150
+    },
+    {
+      "id": "rank",
+      "label": "Ranker",
+      "sub": "scores posts",
+      "icon": "🎯",
+      "x": 560,
+      "y": 450,
+      "w": 140
     }
   ],
   "scenarios": [
     {
-      "name": "Push (normal user)",
+      "name": "Fan-out on write",
       "steps": [
         {
           "from": "author",
           "to": "post",
-          "label": "create post",
-          "note": "The post is stored once."
+          "label": "POST /posts",
+          "note": "An author with 300 followers publishes a post."
+        },
+        {
+          "from": "post",
+          "to": "postdb",
+          "label": "save post",
+          "kind": "ok",
+          "note": "The post is stored once. Feeds will hold only post ids."
         },
         {
           "from": "post",
           "to": "fanout",
-          "label": "PostCreated event",
-          "note": "Async: the author's request returns immediately."
+          "label": "PostCreated",
+          "note": "An event goes to Kafka so the author gets a fast response."
         },
         {
           "from": "fanout",
-          "to": "feeds",
-          "label": "ZADD into 300 follower feeds",
-          "kind": "ok",
-          "note": "Fan-out on write: precompute each follower's feed."
+          "to": "graph",
+          "label": "followers?",
+          "note": "Workers fetch the follower list in pages."
         },
         {
-          "from": "reader",
-          "to": "feeds",
-          "label": "ZREVRANGE feed:me 0 20",
+          "from": "fanout",
+          "to": "feedcache",
+          "label": "LPUSH id ×300",
           "kind": "ok",
-          "note": "Reads are a single fast cache lookup + hydration."
+          "note": "The post id is pushed to each follower's feed list, trimmed to the latest 800 ids."
         }
       ]
     },
     {
-      "name": "Pull (celebrity)",
+      "name": "Read the feed",
       "steps": [
         {
-          "from": "celeb",
+          "from": "reader",
+          "to": "feed",
+          "label": "GET /feed",
+          "note": "The reader opens the app."
+        },
+        {
+          "from": "feed",
+          "to": "feedcache",
+          "label": "LRANGE 0 199",
+          "kind": "ok",
+          "note": "The precomputed list of post ids comes back in one call."
+        },
+        {
+          "from": "feed",
+          "to": "postdb",
+          "label": "multi-get posts",
+          "note": "Post bodies, counts and authors are fetched in a batch (mostly from a post cache)."
+        },
+        {
+          "from": "feed",
+          "to": "rank",
+          "label": "score",
+          "note": "Recent, close-friend and high-engagement posts move up."
+        },
+        {
+          "from": "feed",
+          "to": "reader",
+          "label": "20 posts + cursor",
+          "kind": "ok",
+          "note": "The first page is returned with a cursor for the next page."
+        }
+      ]
+    },
+    {
+      "name": "Celebrity post (hybrid)",
+      "steps": [
+        {
+          "from": "author",
           "to": "post",
-          "label": "create post",
-          "note": "Pushing into 50M feeds would take minutes and lots of writes."
+          "label": "post by 50M-follower star",
+          "kind": "warn",
+          "note": "Fanning out to 50 million lists would take minutes and waste writes on inactive users."
         },
         {
           "at": "fanout",
-          "label": "skip fan-out for celebrities",
+          "label": "skip fan-out",
           "kind": "warn",
-          "note": "Above a follower threshold, posts are not pushed."
+          "note": "Accounts above a follower threshold are not fanned out."
         },
         {
-          "from": "reader",
-          "to": "feeds",
-          "label": "read precomputed feed",
-          "note": "Normal users' posts are already there."
-        },
-        {
-          "from": "reader",
-          "to": "post",
-          "label": "fetch recent posts of followed celebrities",
-          "note": "Fan-out on read for the few heavy accounts."
-        },
-        {
-          "at": "reader",
-          "label": "merge + rank + cursor",
+          "from": "feed",
+          "to": "postdb",
+          "label": "pull star posts at read",
           "kind": "ok",
-          "note": "Best of both: fast reads and bounded write cost."
+          "note": "At read time the feed service merges the reader's precomputed list with recent posts from the few celebrities they follow."
         }
       ]
     }
