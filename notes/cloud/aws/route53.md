@@ -53,6 +53,34 @@ resource "aws_route53_record" "api_primary" {
 ## Real-world view
 `acme.com` and `www` → CloudFront via ALIAS; `api.acme.com` → latency records for two regions with health checks; private zone for internal service names; TTL lowered a day before any cut-over.
 
+## Hands-on: point your domain at the load balancer
+**Console steps**
+1. Route 53 → **Hosted zones** → Create `example.com` (public). Copy the 4 **NS** records into your domain registrar if the domain is registered elsewhere.
+2. Create record → name `shop` → type **A** → **Alias** ON → *Alias to Application Load Balancer* → Region → pick `shop-alb`.
+3. (Optional) Health checks → Create → HTTPS `shop.example.com/actuator/health`.
+4. For multi-region: create two records with the same name, routing policy **Failover** (primary/secondary) or **Latency**, each linked to a health check.
+5. ACM certificates: DNS validation → *Create records in Route 53* button.
+
+**AWS CLI**
+```bash
+ZONE=$(aws route53 create-hosted-zone --name example.com --caller-reference $(date +%s) \
+       --query HostedZone.Id --output text)
+
+cat > alias.json <<'JSON'
+{"Changes":[{"Action":"UPSERT","ResourceRecordSet":{
+  "Name":"shop.example.com","Type":"A",
+  "AliasTarget":{"HostedZoneId":"ZP97RAFLXTNZK",
+                 "DNSName":"dualstack.shop-alb-123456.ap-south-1.elb.amazonaws.com",
+                 "EvaluateTargetHealth":true}}}]}
+JSON
+aws route53 change-resource-record-sets --hosted-zone-id $ZONE --change-batch file://alias.json
+```
+`AliasTarget.HostedZoneId` is the **load balancer's** canonical zone ID. Get it from `aws elbv2 describe-load-balancers --query "LoadBalancers[0].CanonicalHostedZoneId"`.
+```bash
+dig +short shop.example.com
+aws route53 test-dns-answer --hosted-zone-id $ZONE --record-name shop.example.com --record-type A
+```
+
 ## Interview questions
 <details><summary>CNAME vs ALIAS?</summary>A CNAME cannot be used at the zone apex and costs a query; ALIAS is a Route 53 extension that resolves to an AWS resource's IPs, works at the apex and is free for AWS targets.</details>
 <details><summary>Why doesn't DNS failover happen instantly?</summary>Resolvers and clients cache answers for the TTL, and health checks need a few failed probes before marking unhealthy.</details>

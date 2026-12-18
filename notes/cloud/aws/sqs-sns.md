@@ -47,6 +47,45 @@ public void onOrder(OrderPlaced e) {
 ## Real-world view
 Order service publishes `OrderPlaced` to SNS. Queues for payment, inventory and email subscribe. Each consumer is idempotent, has a DLQ with an alarm, and scales on queue depth (`ApproximateNumberOfMessagesVisible`).
 
+## Hands-on: SNS topic fanning out to SQS queues
+**Console steps**
+1. SQS → **Create queue** → Standard → `orders-billing` → visibility timeout 60 s → **Dead-letter queue**: create `orders-billing-dlq`, max receives 5.
+2. Repeat for `orders-shipping`.
+3. SNS → **Create topic** → Standard → `order-events`.
+4. Topic → **Create subscription** → protocol *Amazon SQS* → select each queue. Enable *raw message delivery*.
+5. The console offers to add the queue access policy that allows SNS to send. Accept it.
+6. Topic → **Publish message** → check that both queues receive it (Send and receive messages → *Poll*).
+
+**AWS CLI**
+```bash
+DLQ=$(aws sqs create-queue --queue-name orders-billing-dlq --query QueueUrl --output text)
+DLQ_ARN=$(aws sqs get-queue-attributes --queue-url $DLQ --attribute-names QueueArn --query Attributes.QueueArn --output text)
+Q=$(aws sqs create-queue --queue-name orders-billing --attributes '{
+  "VisibilityTimeout":"60",
+  "RedrivePolicy":"{\"deadLetterTargetArn\":\"'$DLQ_ARN'\",\"maxReceiveCount\":\"5\"}"}' --query QueueUrl --output text)
+
+TOPIC=$(aws sns create-topic --name order-events --query TopicArn --output text)
+aws sns subscribe --topic-arn $TOPIC --protocol sqs \
+  --notification-endpoint arn:aws:sqs:ap-south-1:123456789012:orders-billing \
+  --attributes RawMessageDelivery=true
+# (also set the queue policy allowing sns.amazonaws.com with aws:SourceArn = $TOPIC)
+
+aws sns publish --topic-arn $TOPIC --message '{"orderId":1001,"amount":499}'
+aws sqs receive-message --queue-url $Q --wait-time-seconds 10 --max-number-of-messages 10
+aws sqs delete-message --queue-url $Q --receipt-handle "<handle>"
+```
+
+**Spring Boot consumer (Spring Cloud AWS 3)**
+```java
+@Component
+class BillingListener {
+    @SqsListener("orders-billing")
+    void onOrder(OrderCreated event) {
+        billing.charge(event);      // exception → message becomes visible again → DLQ after 5 tries
+    }
+}
+```
+
 ## Interview questions
 <details><summary>What is the visibility timeout?</summary>The time a received message stays hidden from other consumers. If not deleted before it expires, the message becomes visible and is redelivered.</details>
 <details><summary>Why must SQS consumers be idempotent?</summary>Standard queues deliver at least once, and timeouts cause redelivery, so the same message may be processed twice.</details>

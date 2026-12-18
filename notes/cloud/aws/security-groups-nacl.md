@@ -57,6 +57,28 @@ Tools: VPC **Reachability Analyzer**, **Flow Logs** (`REJECT` entries).
 - One SG per role (alb, app, db), descriptive names and descriptions.
 - Use NACLs sparingly; WAF at the edge for L7 attacks, Shield for DDoS.
 
+## Hands-on: create the 3-tier security groups
+**Console steps**
+1. EC2 → **Security Groups** → Create → `alb-sg` in VPC `shop` → Inbound: HTTPS 443 from `0.0.0.0/0`.
+2. Create `app-sg` → Inbound: Custom TCP **8080**, Source: **alb-sg** (pick the SG, not a CIDR).
+3. Create `db-sg` → Inbound: PostgreSQL **5432**, Source: **app-sg**.
+4. Leave outbound as "All traffic" (default), or restrict it for stricter setups.
+5. Optional NACL: VPC → Network ACLs → Create → associate with private subnets → add inbound and **outbound ephemeral 1024-65535** rules.
+
+**AWS CLI**
+```bash
+ALB_SG=$(aws ec2 create-security-group --group-name alb-sg --description "ALB" --vpc-id $VPC --query GroupId --output text)
+aws ec2 authorize-security-group-ingress --group-id $ALB_SG --protocol tcp --port 443 --cidr 0.0.0.0/0
+
+APP_SG=$(aws ec2 create-security-group --group-name app-sg --description "App" --vpc-id $VPC --query GroupId --output text)
+aws ec2 authorize-security-group-ingress --group-id $APP_SG --protocol tcp --port 8080 --source-group $ALB_SG
+
+DB_SG=$(aws ec2 create-security-group --group-name db-sg --description "DB" --vpc-id $VPC --query GroupId --output text)
+aws ec2 authorize-security-group-ingress --group-id $DB_SG --protocol tcp --port 5432 --source-group $APP_SG
+
+aws ec2 describe-security-groups --group-ids $DB_SG --query "SecurityGroups[].IpPermissions"
+```
+
 ## Interview questions
 <details><summary>Stateful vs stateless firewall?</summary>
 A stateful firewall remembers connections and allows return traffic automatically (security groups). A stateless one evaluates every packet independently, so return traffic needs its own rule (NACLs).

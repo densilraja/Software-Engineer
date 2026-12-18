@@ -51,6 +51,26 @@ The line moves with the service: on **EC2** you manage much more than on **Lambd
 ## Well-Architected Framework (6 pillars)
 Operational Excellence · Security · Reliability · Performance Efficiency · Cost Optimization · Sustainability.
 
+## Hands-on: set up your account safely
+**Console steps**
+1. Sign up at aws.amazon.com, then sign in as the **root user** once.
+2. IAM → Dashboard → enable **MFA** on the root user, and never use root again for daily work.
+3. Billing → **Budgets** → Create budget → "Zero spend" or a monthly budget (e.g. $5) with email alerts.
+4. IAM Identity Center (or IAM → Users) → create an admin user for yourself with MFA.
+5. Top-right region selector → choose your home Region (e.g. **ap-south-1 Mumbai**).
+
+**AWS CLI**
+```bash
+aws configure sso                     # or: aws configure (access key for a lab user)
+aws sts get-caller-identity           # who am I?
+aws ec2 describe-regions --query "Regions[].RegionName" --output table
+aws ec2 describe-availability-zones --region ap-south-1 \
+  --query "AvailabilityZones[].ZoneName" --output text
+aws budgets create-budget --account-id 123456789012 --budget '{
+  "BudgetName":"monthly-5usd","BudgetLimit":{"Amount":"5","Unit":"USD"},
+  "TimeUnit":"MONTHLY","BudgetType":"COST"}'
+```
+
 ## Interview questions
 <details><summary>Region vs Availability Zone?</summary>
 A Region is a geographic area containing multiple isolated AZs; an AZ is one or more data centers with independent power and networking. Deploy across AZs for high availability, across Regions for DR or global reach.

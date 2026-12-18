@@ -47,6 +47,39 @@ NVMe disks physically attached to the host: highest IOPS, no extra cost, but **e
 - Files accessed over HTTP, huge scale, cheap → **S3**.
 - Temporary super-fast scratch → **instance store**.
 
+## Hands-on: attach an EBS volume and mount EFS
+**EBS console steps**
+1. EC2 → **Volumes** → Create volume → gp3, 20 GiB, **same AZ as the instance**.
+2. Select volume → Actions → **Attach volume** → choose instance → device `/dev/sdf`.
+3. SSH/SSM into the instance and format + mount (commands below).
+4. Snapshots: Volume → Actions → **Create snapshot** (or use AWS Backup / Data Lifecycle Manager).
+
+```bash
+# AWS CLI
+VOL=$(aws ec2 create-volume --availability-zone ap-south-1a --size 20 --volume-type gp3 --query VolumeId --output text)
+aws ec2 wait volume-available --volume-ids $VOL
+aws ec2 attach-volume --volume-id $VOL --instance-id i-0abc123def4567890 --device /dev/sdf
+aws ec2 create-snapshot --volume-id $VOL --description "orders-data daily"
+
+# on the instance (Nitro shows it as an NVMe device)
+lsblk
+sudo mkfs -t xfs /dev/nvme1n1
+sudo mkdir -p /data && sudo mount /dev/nvme1n1 /data
+echo "/dev/nvme1n1 /data xfs defaults,nofail 0 2" | sudo tee -a /etc/fstab
+```
+
+**EFS console steps**
+1. EFS → **Create file system** → VPC `shop` → Create (mount targets are created in each AZ).
+2. Allow NFS **2049** from the instances' security group on the mount-target security group.
+3. Mount from instances in any AZ:
+```bash
+aws efs create-file-system --performance-mode generalPurpose --throughput-mode elastic --encrypted \
+  --tags Key=Name,Value=shared-uploads
+sudo dnf install -y amazon-efs-utils
+sudo mkdir -p /mnt/uploads
+sudo mount -t efs -o tls fs-0123456789abcdef0:/ /mnt/uploads
+```
+
 ## Interview questions
 <details><summary>Can an EBS volume be attached to an instance in another AZ?</summary>
 No. EBS volumes are AZ-scoped. Snapshot it and create a new volume in the target AZ.

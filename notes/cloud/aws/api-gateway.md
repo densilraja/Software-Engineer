@@ -53,6 +53,31 @@ Resources:
 ## Real-world view
 A serverless backend: Cognito login → JWT → HTTP API → Lambda → DynamoDB. Partners get REST API keys with usage plans (1,000 req/day). Stages `dev`/`prod`, CloudWatch access logs and alarms on 5XX.
 
+## Hands-on: HTTP API in front of Lambda
+**Console steps**
+1. API Gateway → **Create API** → **HTTP API** → Build.
+2. Integrations → *Lambda* → choose `orders-api` function.
+3. Routes: `GET /orders/{id}`, `POST /orders` → same integration.
+4. Stage `$default` with auto-deploy → Create → copy the **Invoke URL**.
+5. Authorization → attach a **JWT authorizer** (issuer = Cognito user pool / Auth0, audience = client id).
+6. Throttling: Stage → *Edit* → rate 100 req/s, burst 200. CORS: allow your web origin.
+7. Custom domain `api.example.com` + ACM cert → API mapping → Route 53 alias.
+
+**AWS CLI**
+```bash
+API=$(aws apigatewayv2 create-api --name orders-api --protocol-type HTTP \
+  --target arn:aws:lambda:ap-south-1:123456789012:function:orders-api \
+  --query ApiId --output text)                # quick create: default route + stage + integration
+
+aws lambda add-permission --function-name orders-api --statement-id apigw \
+  --action lambda:InvokeFunction --principal apigateway.amazonaws.com \
+  --source-arn "arn:aws:execute-api:ap-south-1:123456789012:$API/*"
+
+aws apigatewayv2 get-api --api-id $API --query ApiEndpoint --output text
+curl https://$API.execute-api.ap-south-1.amazonaws.com/orders/1001
+```
+REST API (v1) is created with `aws apigateway create-rest-api`. Use it when you need usage plans/API keys, request validation or WAF on the API.
+
 ## Interview questions
 <details><summary>HTTP API vs REST API?</summary>HTTP API is cheaper and faster with JWT auth; REST API adds API keys/usage plans, request validation, caching, WAF and private endpoints.</details>
 <details><summary>How does API Gateway protect the backend?</summary>Authentication at the edge, throttling and quotas, request validation, WAF, and only forwarding valid traffic.</details>

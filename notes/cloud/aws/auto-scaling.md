@@ -59,6 +59,40 @@ Application Auto Scaling uses the same ideas for ECS service task count, DynamoD
 ## Real-world view
 Stateless app servers behind an ALB, target tracking on request count per target, scheduled scale-up before a known sale, instance refresh for deployments, Spot for cost. State lives in RDS/Redis/S3, never on the instance.
 
+## Hands-on: launch template + Auto Scaling group behind the ALB
+**Console steps**
+1. EC2 → **Launch Templates** → Create → AMI Amazon Linux 2023, `t3.small`, security group `app-sg`, IAM profile `orders-ec2-role`, user data (the EC2 page's script).
+2. EC2 → **Auto Scaling Groups** → Create → choose the template → VPC `shop` → **2 private subnets** (two AZs).
+3. Attach to existing load balancer → target group `orders-tg` → turn on **ELB health checks**, grace period 120s.
+4. Group size: desired 2, min 2, max 6.
+5. Scaling policy: **Target tracking**, metric *Average CPU utilization*, target **60**.
+6. Create → watch Activity history as instances launch and register.
+7. Test: Instance refresh (Actions → *Start instance refresh*) rolls out a new template version.
+
+**AWS CLI**
+```bash
+aws ec2 create-launch-template --launch-template-name orders-lt --launch-template-data '{
+  "ImageId":"'$AMI'","InstanceType":"t3.small",
+  "IamInstanceProfile":{"Name":"orders-ec2-role"},
+  "SecurityGroupIds":["'$APP_SG'"],
+  "UserData":"'$(base64 -w0 userdata.sh)'"}'
+
+aws autoscaling create-auto-scaling-group --auto-scaling-group-name orders-asg \
+  --launch-template LaunchTemplateName=orders-lt,Version='$Latest' \
+  --min-size 2 --max-size 6 --desired-capacity 2 \
+  --vpc-zone-identifier "subnet-priv-a,subnet-priv-b" \
+  --target-group-arns $TG --health-check-type ELB --health-check-grace-period 120
+
+aws autoscaling put-scaling-policy --auto-scaling-group-name orders-asg --policy-name cpu60 \
+  --policy-type TargetTrackingScaling --target-tracking-configuration '{
+    "PredefinedMetricSpecification":{"PredefinedMetricType":"ASGAverageCPUUtilization"},
+    "TargetValue":60.0}'
+
+aws autoscaling start-instance-refresh --auto-scaling-group-name orders-asg \
+  --preferences '{"MinHealthyPercentage":90}'
+aws autoscaling describe-scaling-activities --auto-scaling-group-name orders-asg --max-items 5
+```
+
 ## Interview questions
 <details><summary>Why must instances in an ASG be stateless?</summary>Any instance can be terminated at any time during scale-in or replacement. Sessions, files and caches must live in shared stores.</details>
 <details><summary>Target tracking vs step scaling?</summary>Target tracking computes the adjustment for you to hold a metric at a value and handles both directions. Step scaling needs hand-written thresholds and is useful for unusual metrics.</details>

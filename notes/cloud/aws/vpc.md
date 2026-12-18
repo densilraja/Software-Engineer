@@ -52,6 +52,39 @@ VPC 10.0.0.0/16
 ## Cost notes
 NAT Gateway charges per hour **and** per GB processed; S3/DynamoDB traffic through NAT is a common surprise → use gateway endpoints. Cross-AZ traffic is billed per GB.
 
+## Hands-on: create a VPC with public and private subnets
+**Console steps (fastest way)**
+1. VPC console → **Create VPC** → choose **VPC and more**.
+2. Name `shop`, IPv4 CIDR `10.0.0.0/16`.
+3. Number of AZs: **2**, public subnets: **2**, private subnets: **2**.
+4. NAT gateways: **1 per AZ** (production) or **In 1 AZ** (cheaper lab). VPC endpoints: **S3 Gateway**.
+5. Create → the wizard builds subnets, Internet Gateway, NAT, route tables and associations. Check the preview diagram.
+
+**AWS CLI (manual, to understand each piece)**
+```bash
+VPC=$(aws ec2 create-vpc --cidr-block 10.0.0.0/16 --query Vpc.VpcId --output text)
+aws ec2 create-tags --resources $VPC --tags Key=Name,Value=shop
+
+PUB=$(aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.0.1.0/24 --availability-zone ap-south-1a --query Subnet.SubnetId --output text)
+PRIV=$(aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.0.11.0/24 --availability-zone ap-south-1a --query Subnet.SubnetId --output text)
+
+IGW=$(aws ec2 create-internet-gateway --query InternetGateway.InternetGatewayId --output text)
+aws ec2 attach-internet-gateway --internet-gateway-id $IGW --vpc-id $VPC
+
+RT_PUB=$(aws ec2 create-route-table --vpc-id $VPC --query RouteTable.RouteTableId --output text)
+aws ec2 create-route --route-table-id $RT_PUB --destination-cidr-block 0.0.0.0/0 --gateway-id $IGW
+aws ec2 associate-route-table --route-table-id $RT_PUB --subnet-id $PUB
+aws ec2 modify-subnet-attribute --subnet-id $PUB --map-public-ip-on-launch
+
+EIP=$(aws ec2 allocate-address --domain vpc --query AllocationId --output text)
+NAT=$(aws ec2 create-nat-gateway --subnet-id $PUB --allocation-id $EIP --query NatGateway.NatGatewayId --output text)
+aws ec2 wait nat-gateway-available --nat-gateway-ids $NAT
+RT_PRIV=$(aws ec2 create-route-table --vpc-id $VPC --query RouteTable.RouteTableId --output text)
+aws ec2 create-route --route-table-id $RT_PRIV --destination-cidr-block 0.0.0.0/0 --nat-gateway-id $NAT
+aws ec2 associate-route-table --route-table-id $RT_PRIV --subnet-id $PRIV
+```
+A NAT gateway costs money per hour. Delete it after a lab.
+
 ## Interview questions
 <details><summary>What makes a subnet public?</summary>
 Its route table has a 0.0.0.0/0 route to an Internet Gateway. Instances also need a public or Elastic IP to be reachable.

@@ -55,6 +55,56 @@ A **hot partition** (one PK receiving most traffic) throttles even if the table 
 ## Real-world view
 Shopping carts, sessions, user profiles, IoT readings, leaderboards and idempotency keys. Teams list access patterns first, then design keys and GSIs to serve each with a single `Query`.
 
+## Hands-on: create a table and read/write items
+**Console steps**
+1. DynamoDB → **Create table** → name `Orders` → Partition key `PK` (String), Sort key `SK` (String).
+2. Table settings: *Customize* → capacity mode **On-demand**.
+3. Create → Explore items → **Create item** → `PK = CUSTOMER#42`, `SK = ORDER#2026-12-18#1001`, add `amount`, `status`.
+4. Indexes → **Create GSI** `GSI1` on `status` + `SK` to query orders by status.
+5. Additional settings: enable **Point-in-time recovery** and **TTL** on attribute `expiresAt`.
+
+**AWS CLI**
+```bash
+aws dynamodb create-table --table-name Orders \
+  --attribute-definitions AttributeName=PK,AttributeType=S AttributeName=SK,AttributeType=S \
+  --key-schema AttributeName=PK,KeyType=HASH AttributeName=SK,KeyType=RANGE \
+  --billing-mode PAY_PER_REQUEST
+
+aws dynamodb put-item --table-name Orders --item '{
+  "PK":{"S":"CUSTOMER#42"},"SK":{"S":"ORDER#2026-12-18#1001"},
+  "amount":{"N":"499"},"status":{"S":"PAID"}}'
+
+aws dynamodb query --table-name Orders \
+  --key-condition-expression "PK = :pk AND begins_with(SK, :o)" \
+  --expression-attribute-values '{":pk":{"S":"CUSTOMER#42"},":o":{"S":"ORDER#2026-12"}}'
+
+aws dynamodb update-item --table-name Orders \
+  --key '{"PK":{"S":"CUSTOMER#42"},"SK":{"S":"ORDER#2026-12-18#1001"}}' \
+  --update-expression "SET #s = :new" --condition-expression "#s = :old" \
+  --expression-attribute-names '{"#s":"status"}' \
+  --expression-attribute-values '{":new":{"S":"SHIPPED"},":old":{"S":"PAID"}}'
+
+aws dynamodb update-continuous-backups --table-name Orders \
+  --point-in-time-recovery-specification PointInTimeRecoveryEnabled=true
+```
+
+**Java (Enhanced Client, SDK v2)**
+```java
+@DynamoDbBean
+public class OrderItem {
+    private String pk, sk, status; private long amount;
+    @DynamoDbPartitionKey @DynamoDbAttribute("PK") public String getPk() { return pk; }
+    @DynamoDbSortKey      @DynamoDbAttribute("SK") public String getSk() { return sk; }
+    // other getters/setters…
+}
+
+DynamoDbEnhancedClient enhanced = DynamoDbEnhancedClient.create();
+DynamoDbTable<OrderItem> table = enhanced.table("Orders", TableSchema.fromBean(OrderItem.class));
+table.putItem(order);
+List<OrderItem> dec = table.query(QueryConditional.sortBeginsWith(
+        k -> k.partitionValue("CUSTOMER#42").sortValue("ORDER#2026-12"))).items().stream().toList();
+```
+
 ## Interview questions
 <details><summary>Why avoid Scan?</summary>It reads every item in the table, consuming capacity proportional to table size. Query reads only one partition.</details>
 <details><summary>What is a hot partition and how do you fix it?</summary>Too many requests to one partition key. Use better key design, write sharding, or caching (DAX).</details>
