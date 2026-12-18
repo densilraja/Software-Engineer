@@ -3057,5 +3057,31 @@ window.SUBTOPICS = {
       "level": "Intermediate",
       "lc": 103
     }
+  ],
+  "dsa-tries": [
+    {
+      "id": "implement-trie",
+      "title": "Implement Trie (Prefix Tree)",
+      "summary": "Children array plus end flag; insert, search, startsWith in O(L)",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 208
+    },
+    {
+      "id": "add-search-words",
+      "title": "Design Add and Search Words",
+      "summary": "Trie search with DFS branching on '.'",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 211
+    },
+    {
+      "id": "word-search-ii",
+      "title": "Word Search II",
+      "summary": "Build a trie of words, DFS the grid following trie edges",
+      "level": "Advanced",
+      "blind75": true,
+      "lc": 212
+    }
   ]
 };
