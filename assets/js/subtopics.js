@@ -3441,5 +3441,85 @@ window.SUBTOPICS = {
       "level": "Intermediate",
       "lc": 152
     }
+  ],
+  "dsa-dp-2d": [
+    {
+      "id": "unique-paths",
+      "title": "Unique Paths",
+      "summary": "dp[i][j] = dp[i-1][j] + dp[i][j-1], one row is enough",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 62
+    },
+    {
+      "id": "longest-common-subsequence",
+      "title": "Longest Common Subsequence",
+      "summary": "Match → diagonal + 1, else max(up, left)",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 1143
+    },
+    {
+      "id": "stock-with-cooldown",
+      "title": "Best Time to Buy and Sell Stock with Cooldown",
+      "summary": "Three states per day: hold, sold, rest",
+      "level": "Intermediate",
+      "lc": 309
+    },
+    {
+      "id": "coin-change-ii",
+      "title": "Coin Change II",
+      "summary": "Count combinations: coins in the outer loop, amounts inner",
+      "level": "Intermediate",
+      "lc": 518
+    },
+    {
+      "id": "target-sum",
+      "title": "Target Sum",
+      "summary": "Reduce to counting subsets with sum (total + target) / 2",
+      "level": "Intermediate",
+      "lc": 494
+    },
+    {
+      "id": "interleaving-string",
+      "title": "Interleaving String",
+      "summary": "dp[i][j]: can s1[0..i) and s2[0..j) form s3[0..i+j)?",
+      "level": "Intermediate",
+      "lc": 97
+    },
+    {
+      "id": "longest-increasing-path-matrix",
+      "title": "Longest Increasing Path in a Matrix",
+      "summary": "DFS with memo: each cell's answer is 1 + max of bigger neighbours",
+      "level": "Advanced",
+      "lc": 329
+    },
+    {
+      "id": "edit-distance",
+      "title": "Edit Distance",
+      "summary": "Match → diagonal; else 1 + min(insert, delete, replace)",
+      "level": "Intermediate",
+      "lc": 72
+    },
+    {
+      "id": "distinct-subsequences",
+      "title": "Distinct Subsequences",
+      "summary": "dp[i][j] = dp[i-1][j] + (match ? dp[i-1][j-1] : 0)",
+      "level": "Advanced",
+      "lc": 115
+    },
+    {
+      "id": "burst-balloons",
+      "title": "Burst Balloons",
+      "summary": "Interval DP: choose the LAST balloon to burst in (l, r)",
+      "level": "Advanced",
+      "lc": 312
+    },
+    {
+      "id": "knapsack-01",
+      "title": "0/1 Knapsack",
+      "summary": "dp[w] = max(dp[w], dp[w - weight] + value), capacity going down",
+      "level": "Intermediate"
+    }
   ]
 };
