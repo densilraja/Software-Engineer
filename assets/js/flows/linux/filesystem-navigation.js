@@ -76,7 +76,7 @@ FLOWS["linux/filesystem-navigation"] = {
           ],
           "label": "apps & state",
           "kind": "ok",
-          "note": "Third-party software in /opt; live PIDs in /proc/<pid>."
+          "note": "Third-party software in /opt; live PIDs in /proc/."
         }
       ]
     }

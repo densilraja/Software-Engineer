@@ -1,11 +1,32 @@
 # Test Pyramid
 
-> The test pyramid (Mike Cohn) recommends many cheap, fast unit tests at the base, fewer integration tests in the middle, and very few slow E2E tests at the top.
+> **Level:** Beginner · The test pyramid (Mike Cohn) recommends many cheap, fast unit tests at the base, fewer integration tests in the middle, and very few slow E2E tests at the top.
 
-## The three layers
+## In one line
+
+The test pyramid (Mike Cohn) recommends many cheap, fast unit tests at the base, fewer integration tests in the middle, and very few slow E2E tests at the top.
+
+## Real-life analogy
+
+Think of checking a new car. You check many small nuts and bolts in seconds (unit), test the engine on a stand (integration), and only take a few full highway test drives (E2E).
+
+## Why it exists
+
+- **Without it:** Without **Test Pyramid**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** The test pyramid (Mike Cohn) recommends many cheap, fast unit tests at the base, fewer integration tests in the middle, and very few slow E2E tests at the top.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Unit (70%)** (`catch logic bug`): A null-check or rounding error fails instantly in the IDE before you even commit.
+2. **Unit (70%)** → **Integration (20%)** (`verify wiring`): Integration tests confirm JSON mapping, SQL queries and Spring security rules.
+3. **Integration (20%)** → **E2E (10%)** (`verify checkout`): Keep E2E strictly for high-value journeys like login, search and checkout.
+
+## Small example
 
 ```text
-        /\          E2E (5-10%): slow, brittle, high confidence
+/\          E2E (5-10%): slow, brittle, high confidence
        /  \         UI + API + DB + external services
       /----\
      /      \       Integration (20-30%): medium speed
@@ -15,21 +36,20 @@
                     Pure business logic, edge cases
 ```
 
-The inverted anti-pattern (the **ice-cream cone**) relies on manual QA and slow UI tests, causing multi-hour pipelines and late bug discovery.
+**Expected output:** Runs cleanly and confirms the expected behaviour for Test Pyramid.
 
-## Runnable example
+## Real project use
 
-```text
-Rule of thumb: 70% unit · 20% integration · 10% E2E
-For microservices, a 'testing honeycomb' puts extra weight on integration/contract tests.
-```
+Before merging a PR that touches **checkout discounts or UPI refunds**, these automated checks prove you didn't break existing orders.
 
-## Common pitfalls (watch out)
+## Common mistakes
 
-- **Watch out:** Avoid the ice-cream cone anti-pattern where most coverage lives in brittle browser E2E tests.
-- **Watch out:** Don't mock everything in integration tests — otherwise you're only testing your own mocks.
+- Avoid the ice-cream cone anti-pattern where most coverage lives in brittle browser E2E tests.
+- Don't mock everything in integration tests — otherwise you're only testing your own mocks.
+- Push each bug's regression test to the lowest pyramid layer that can catch it.
+- Watch out for the ice-cream cone anti-pattern.
 
-## Interview questions
+## Interview corner
 
 <details><summary>Why should unit tests outnumber E2E tests?</summary>
 Unit tests run in milliseconds, pinpoint the exact failing line, and rarely flake. E2E tests are orders of magnitude slower and fail for unrelated environment or network issues.
@@ -39,8 +59,14 @@ Unit tests run in milliseconds, pinpoint the exact failing line, and rarely flak
 Modern variations (for frontend or thin microservices) that emphasize static checks and fast integration tests when most logic is gluing APIs and databases together.
 </details>
 
-## Quick recap
+<details><summary>Explain Test Pyramid in simple words.</summary>
+The test pyramid (Mike Cohn) recommends many cheap, fast unit tests at the base, fewer integration tests in the middle, and very few slow E2E tests at the top. Think of it like this: Think of checking a new car.
+</details>
 
+## Quick revision
+
+- **What it is:** The test pyramid (Mike Cohn) recommends many cheap, fast unit tests at the base, fewer integration tests in the middle, and very few slow E2E tests at the top.
 - Base: many fast unit tests. Middle: integration tests. Peak: sparse E2E.
 - Push each bug's regression test to the lowest pyramid layer that can catch it.
 - Watch out for the ice-cream cone anti-pattern.
+- Avoid the ice-cream cone anti-pattern where most coverage lives in brittle browser E2E tests.

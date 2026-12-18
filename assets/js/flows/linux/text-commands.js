@@ -40,14 +40,14 @@ FLOWS["linux/text-commands"] = {
           "from": "f",
           "to": "x",
           "label": "null-separated paths",
-          "note": "find emits matching paths safely separated by NUL."
+          "note": "Find emits matching paths safely separated by NUL."
         },
         {
           "from": "x",
           "to": "gz",
           "label": "gzip f1 f2 f3",
           "kind": "ok",
-          "note": "xargs invokes gzip once per batch instead of once per file."
+          "note": "Xargs invokes gzip once per batch instead of once per file."
         }
       ]
     }

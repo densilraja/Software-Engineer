@@ -1,28 +1,35 @@
 # Architecture & Pull Model
 
-> Prometheus **scrapes** (pulls) metrics over HTTP from targets' `/metrics` endpoints at a fixed interval, stores them as **time series** in its local **TSDB**, evaluates **rules**, and sends alerts to **Alertmanager**. Grafana queries it with **PromQL**.
+> **Level:** Beginner · Prometheus scrapes (pulls) metrics over HTTP from targets' /metrics endpoints at a fixed interval, stores them as time series in its local TSDB, evaluates rules, and sends…
 
-## Components
-| Component | Role |
-|---|---|
-| **Prometheus server** | Discovery, scraping, TSDB storage, rule evaluation, HTTP API |
-| **Targets / exporters** | Expose `/metrics` in text format |
-| **Service discovery** | Kubernetes, EC2, Consul, file-based |
-| **Alertmanager** | Dedupe, group, route, silence alerts → Slack/PagerDuty/email |
-| **Pushgateway** | For short-lived batch jobs that can't be scraped |
-| **Grafana** | Dashboards on top of PromQL |
+## In one line
 
-## Exposition format
-```
-# HELP http_server_requests_seconds_count Number of requests
-# TYPE http_server_requests_seconds_count counter
-http_server_requests_seconds_count{method="GET",uri="/api/orders",status="200"} 10432
-jvm_memory_used_bytes{area="heap"} 2.31e+08
-```
-A **time series** = metric name + unique label set. Each scrape adds a (timestamp, value) sample.
+Prometheus scrapes (pulls) metrics over HTTP from targets' /metrics endpoints at a fixed interval, stores them as time series in its local TSDB, evaluates rules, and sends…
 
-## Config
+## Real-life analogy
+
+Think of Prometheus like a security guard recording the temperature of every room on a clipboard every 15 seconds.
+
+## Why it exists
+
+- **Without it:** Without **Architecture & Pull Model**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Prometheus scrapes (pulls) metrics over HTTP from targets' /metrics endpoints at a fixed interval, stores them as time series in its local TSDB, evaluates rules, and sends…
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Service discovery** → **Prometheus** (`current targets`): Prometheus watches the platform for targets.
+2. **Prometheus** → **orders pod** (`GET /actuator/prometheus`): It pulls metrics over HTTP.
+3. **Prometheus** → **node_exporter** (`GET /metrics`): Same for exporters.
+4. **Prometheus** → **TSDB** (`append samples`): Each series gets a new (timestamp, value) sample; up=1 recorded.
+5. **Grafana** → **Prometheus** (`PromQL query`): Dashboards query the HTTP API.
+6. **orders pod** (`pod crashes`): Pod crashes
+
+## Small example
+
 ```yaml
+# Minimal example: Architecture & Pull Model
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
@@ -36,18 +43,49 @@ alerting:
   alertmanagers: [{ static_configs: [{ targets: ["alertmanager:9093"] }] }]
 ```
 
-## Why pull?
+**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+
+## Real project use
+
+On a **live production cluster**, Prometheus watches request rate, errors, and latency so your team knows about a slowdown before Twitter does.
+
+## Common mistakes
+
+- Skipping the basics of **Architecture & Pull Model** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Architecture & Pull Model** locally.
+- Copying a snippet from the internet without checking how **Architecture & Pull Model** behaves under real production load.
+
+## Interview corner
+
+<details><summary>Why does Prometheus pull instead of push?</summary>
+Pull gives central control of scrape rate, built-in health (up metric), simple HA by running duplicates, and decoupled targets. Push is supported via Pushgateway or remote write for special cases.
+</details>
+
+<details><summary>What is a time series in Prometheus?</summary>
+A stream of timestamped values identified by a metric name and a unique set of label key-value pairs.
+</details>
+
+<details><summary>Explain Architecture & Pull Model in simple words.</summary>
+Prometheus scrapes (pulls) metrics over HTTP from targets' /metrics endpoints at a fixed interval, stores them as time series in its local TSDB, evaluates rules, and sends… Think of it like this: Think of Prometheus like a security guard recording the temperature of every room on a clipboard every 15 seconds.
+</details>
+
+## Quick revision
+
+- **What it is:** Prometheus scrapes (pulls) metrics over HTTP from targets' /metrics endpoints at a fixed interval, stores them as time series in its local TSDB, evaluates rules, and sends…
 - Prometheus controls the load and knows when a target is **down** (`up == 0`).
 - Easy to run a second Prometheus for HA or debugging — just scrape the same targets.
 - Targets need no knowledge of the monitoring system.
-Downside: needs network reachability to targets; short jobs need the Pushgateway.
+- **Watch out:** Skipping the basics of Architecture & Pull Model and jumping straight into advanced tuning before measuring.
 
-## Storage
-Local TSDB: 2-hour in-memory head block + WAL, then compacted blocks on disk. Default retention 15 days. For long-term/HA storage: remote write to Thanos, Mimir, Cortex, or Amazon Managed Prometheus.
+<details><summary>Quick comparison table (extra reference)</summary>
 
-## Interview questions
-<details><summary>Why does Prometheus pull instead of push?</summary>Pull gives central control of scrape rate, built-in health (up metric), simple HA by running duplicates, and decoupled targets. Push is supported via Pushgateway or remote write for special cases.</details>
-<details><summary>What is a time series in Prometheus?</summary>A stream of timestamped values identified by a metric name and a unique set of label key-value pairs.</details>
+| Component | Role |
+|---|---|
+| **Prometheus server** | Discovery, scraping, TSDB storage, rule evaluation, HTTP API |
+| **Targets / exporters** | Expose `/metrics` in text format |
+| **Service discovery** | Kubernetes, EC2, Consul, file-based |
+| **Alertmanager** | Dedupe, group, route, silence alerts → Slack/PagerDuty/email |
+| **Pushgateway** | For short-lived batch jobs that can't be scraped |
+| **Grafana** | Dashboards on top of PromQL |
 
-## Quick recap
-Discover → scrape /metrics → TSDB → rules → Alertmanager; Grafana queries with PromQL. Pull model with `up` for free.
+</details>

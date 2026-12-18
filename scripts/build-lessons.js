@@ -153,7 +153,7 @@ function parseMarkdown(mdText) {
     if (!title && /^#\s+/.test(line)) {
       title = stripMd(line.replace(/^#\s+/, ""));
     } else if (!hook && /^>\s+/.test(line)) {
-      hook = stripMd(line.replace(/^>\s+/, "").replace(/^\*\*Goal:\*\*\s*/i, ""));
+      hook = stripMd(line.replace(/^>\s+/, "").replace(/^\*\*Goal:\*\*\s*/i, "").replace(/^\*\*Level:\*\*\s*(Beginner|Intermediate|Advanced)\s*·\s*/i, ""));
     } else if (/^##\s+/.test(line)) {
       const h = stripMd(line.replace(/^##\s+/, "").replace(/^\d+\.\s*/, ""));
       if (h && !/^(interview questions|resources|quick recap|summary)$/i.test(h)) {
@@ -261,9 +261,9 @@ function buildLessonFromLegacy(key, topic, sub, moduleMeta, notePath) {
   const isOverview = sub.id === "overview";
   const isCheatsheet = /commands|interview-queries|revision-cheatsheets/.test(sub.id);
   const title = isOverview ? topic.title : sub.title;
-  const hook = sub.summary && !isOverview
-    ? (sub.summary.endsWith(".") ? sub.summary : sub.summary + ".")
-    : (parsed.hook || topic.summary);
+  const hook = parsed.hook && parsed.hook.length > 18
+    ? parsed.hook
+    : (sub.summary && !isOverview ? (sub.summary.endsWith(".") ? sub.summary : sub.summary + ".") : topic.summary);
 
   // Convert nodes to isometric format (preserving 1000x520 layout coords for auto-projection)
   const nodes = flow.nodes.map((n) => ({
@@ -437,7 +437,7 @@ function buildLessonFromLegacy(key, topic, sub, moduleMeta, notePath) {
     hook,
     diagramTitle: flow.title || title,
     duration: `${durationMin} min`,
-    level: isCheatsheet ? "Reference" : moduleMeta.level,
+    level: isOverview ? "Beginner" : (sub.level || moduleMeta.level),
     tags: topic.tags || [],
     notePath,
     isCheatsheet,

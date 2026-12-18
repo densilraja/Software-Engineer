@@ -63,7 +63,7 @@ FLOWS["testing/commands"] = {
           "to": "v",
           "label": "check summary",
           "kind": "ok",
-          "note": "verify fails the build only after post-integration cleanup finishes."
+          "note": "Verify fails the build only after post-integration cleanup finishes."
         }
       ]
     }

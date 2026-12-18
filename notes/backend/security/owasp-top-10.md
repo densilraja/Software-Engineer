@@ -1,8 +1,75 @@
 # OWASP Top 10 & Fixes
 
-> Know the most critical web vulnerabilities — how an attacker exploits them and the exact code fix.
+> **Level:** Advanced · Know the most critical web vulnerabilities — how an attacker exploits them and the exact code fix.
 
-## Top vulnerabilities & defenses
+## In one line
+
+Know the most critical web vulnerabilities — how an attacker exploits them and the exact code fix.
+
+## Real-life analogy
+
+Think of it like an office ID badge. An intern's badge opens the lobby and cafeteria; only a senior admin's badge opens the server room.
+
+## Why it exists
+
+- **Without it:** Without **OWASP Top 10 & Fixes**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Know the most critical web vulnerabilities — how an attacker exploits them and the exact code fix.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Attacker** → **API** (`malicious input`): Input is glued directly into the SQL string.
+2. **API** → **Database** (`WHERE 1=1`): DB treats input as SQL code and dumps every user!
+3. **Attacker** → **API** (`malicious input`): Input is bound strictly as a literal parameter.
+4. **API** → **Database** (`bind ? = literal`): DB searches for that literal string — 0 rows leaked.
+
+## Small example
+
+```java
+// VULNERABLE: string concatenation
+// "SELECT * FROM users WHERE email = '" + email + "'"
+
+// SAFE: parameterized query
+PreparedStatement ps = conn.prepareStatement("SELECT * FROM users WHERE email = ?");
+ps.setString(1, email);
+```
+
+**Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Real project use
+
+On **every production login, checkout, and admin endpoint**, this protects customer accounts, tokens, and money from attackers.
+
+## Common mistakes
+
+- Never rely on blacklisting characters (like stripping quotes) to stop SQLi or XSS — always use parameterized queries and context-aware output encoding.
+- Skipping the basics of **OWASP Top 10 & Fixes** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **OWASP Top 10 & Fixes** locally.
+
+## Interview corner
+
+<details><summary>What is the difference between XSS and CSRF?</summary>
+XSS exploits the user's trust in a site by injecting malicious JS into it. CSRF exploits a site's trust in the user's browser by tricking the browser into sending an authenticated cookie to that site.
+</details>
+
+<details><summary>Explain OWASP Top 10 & Fixes in simple words.</summary>
+Know the most critical web vulnerabilities — how an attacker exploits them and the exact code fix. Think of it like this: Think of it like an office ID badge.
+</details>
+
+<details><summary>When would you use OWASP Top 10 & Fixes in a real backend project?</summary>
+On every production login, checkout, and admin endpoint, this protects customer accounts, tokens, and money from attackers. Use it when the trade-off clearly beats a simpler approach.
+</details>
+
+## Quick revision
+
+- **What it is:** Know the most critical web vulnerabilities — how an attacker exploits them and the exact code fix.
+- SQLi → PreparedStatement. XSS → escape + CSP. CSRF → SameSite + CSRF token.
+- Always authorize ownership on every resource ID (stop IDOR/BOLA).
+- Never rely on blacklisting characters (like stripping quotes) to stop SQLi or XSS — always use parameterized queries and context-aware output encoding.
+- **Watch out:** Never rely on blacklisting characters (like stripping quotes) to stop SQLi or XSS — always use parameterized…
+
+<details><summary>Quick comparison table (extra reference)</summary>
 
 | Risk | Example attack | Concrete fix |
 |---|---|---|
@@ -14,28 +81,4 @@
 | **SSRF** | User supplies `http://169.254.169.254` | Allowlist domains, block private/metadata IP ranges |
 | **Vulnerable Components** | Unpatched Log4j | Dependabot / Trivy / OWASP Dependency-Check in CI |
 
-## Runnable example
-
-```java
-// VULNERABLE: string concatenation
-// "SELECT * FROM users WHERE email = '" + email + "'"
-
-// SAFE: parameterized query
-PreparedStatement ps = conn.prepareStatement("SELECT * FROM users WHERE email = ?");
-ps.setString(1, email);
-```
-
-## Common pitfalls (watch out)
-
-- **Watch out:** Never rely on blacklisting characters (like stripping quotes) to stop SQLi or XSS — always use parameterized queries and context-aware output encoding.
-
-## Interview questions
-
-<details><summary>What is the difference between XSS and CSRF?</summary>
-XSS exploits the user's trust in a site by injecting malicious JS into it. CSRF exploits a site's trust in the user's browser by tricking the browser into sending an authenticated cookie to that site.
 </details>
-
-## Quick recap
-
-- SQLi → PreparedStatement. XSS → escape + CSP. CSRF → SameSite + CSRF token.
-- Always authorize ownership on every resource ID (stop IDOR/BOLA).

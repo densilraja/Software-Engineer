@@ -50,7 +50,7 @@ FLOWS["linux/cron-jobs"] = {
           "from": "cd",
           "to": "fl",
           "label": "30 2 * * *",
-          "note": "crond triggers at 02:30."
+          "note": "Crond triggers at 02:30."
         },
         {
           "from": "fl",

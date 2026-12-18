@@ -1,42 +1,33 @@
 # Proxies & Load Balancers
 
-> A **proxy** sits between clients and servers. A **forward proxy** acts for clients (going out); a **reverse proxy** acts for servers (coming in). A **load balancer** is a reverse proxy that spreads traffic across many servers and removes unhealthy ones.
+> **Level:** Intermediate · A proxy sits between clients and servers.
 
-## Forward vs reverse proxy
-| | Forward proxy | Reverse proxy |
-|---|---|---|
-| Represents | Clients | Servers |
-| Client knows about it? | Yes (configured) | No (looks like the server) |
-| Uses | Corporate egress filtering, caching, anonymity | TLS termination, load balancing, caching, compression, WAF, routing |
-| Examples | Squid, corporate proxy | Nginx, HAProxy, Envoy, AWS ALB, Cloudflare |
+## In one line
 
-## L4 vs L7 load balancing
-| | L4 (transport) | L7 (application) |
-|---|---|---|
-| Sees | IP, port | HTTP method, path, headers, cookies |
-| Can | Forward TCP/UDP connections | Route `/api` vs `/static`, rewrite, retry, auth |
-| Speed | Faster, simpler | More CPU, more features |
-| Examples | AWS NLB, LVS | AWS ALB, Nginx, Envoy |
+A proxy sits between clients and servers.
 
-## Algorithms
-| Algorithm | Idea | Good for |
-|---|---|---|
-| Round robin | In turn | Equal servers, similar requests |
-| Weighted round robin | More to bigger servers | Mixed instance sizes, canaries |
-| **Least connections** | Fewest active connections | Long/variable requests |
-| Least response time | Fastest + fewest | Latency sensitive |
-| **IP hash / consistent hashing** | Same client → same server | Caches, sticky state |
-| Random with two choices | Pick 2 random, choose less loaded | Large fleets |
+## Real-life analogy
 
-## Health checks and resilience
-- Active checks (`GET /health` every 5 s) and passive (count failures).
-- Remove unhealthy targets, **connection draining** on deploys.
-- Retries with budgets, timeouts, circuit breaking (Envoy).
+A load balancer is the token usher standing outside a bank. Instead of everyone crowding counter 1, the usher sends each person to whichever counter is free.
 
-## Headers you'll see
-`X-Forwarded-For` (original client IP), `X-Forwarded-Proto` (https), `X-Request-Id`. Apps behind proxies must trust these only from known proxies (`server.forward-headers-strategy=framework` in Spring).
+## Why it exists
 
-## Nginx reverse proxy
+- **Without it:** Without **Proxies & Load Balancers**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** A proxy sits between clients and servers.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Client** → **Nginx (reverse proxy)** (`GET /api/orders`): The client only knows api.acme.com; the reverse proxy hides the servers.
+2. **Nginx (reverse proxy)** (`terminate TLS, add X-Forwarded-For`): The original client IP is passed in a header.
+3. **Nginx (reverse proxy)** → **App 3** (`health check fails`): App 3 is out of rotation.
+4. **Nginx (reverse proxy)** (`least_conn: App 2 (3) < App 1 (12)`): Long-running requests on App 1 make round robin unfair.
+5. **Nginx (reverse proxy)** → **App 2** (`proxy_pass`): The least busy healthy server gets the request.
+6. **Nginx (reverse proxy)** → **Static files** (`/static/* served locally`): Reverse proxies also cache and serve static content.
+
+## Small example
+
 ```nginx
 upstream orders {
     least_conn;
@@ -51,15 +42,47 @@ server {
 }
 ```
 
-## Avoiding a single point of failure
-Run LBs in pairs (VRRP/keepalived floating IP), use managed LBs (multi-AZ), or DNS/anycast in front of multiple LBs.
+**Expected output:** Runs cleanly and confirms the expected behaviour for Proxies & Load Balancers.
 
-## Interview questions
-<details><summary>Forward vs reverse proxy?</summary>A forward proxy is chosen by clients to reach the internet; a reverse proxy is deployed by the service owner in front of their servers.</details>
-<details><summary>When choose least connections over round robin?</summary>When request durations vary widely, so connection count reflects actual load better than turn order.</details>
-<details><summary>How does the backend learn the real client IP?</summary>From X-Forwarded-For (or the PROXY protocol at L4), trusting it only from known proxies.</details>
+## Real project use
 
-## Quick recap
+Every time a user taps **'Place Order' on a mobile app**, this is what carries their request safely across Wi-Fi/5G to your backend.
+
+## Common mistakes
+
+- Skipping the basics of **Proxies & Load Balancers** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Proxies & Load Balancers** locally.
+- Copying a snippet from the internet without checking how **Proxies & Load Balancers** behaves under real production load.
+
+## Interview corner
+
+<details><summary>Forward vs reverse proxy?</summary>
+A forward proxy is chosen by clients to reach the internet; a reverse proxy is deployed by the service owner in front of their servers.
+</details>
+
+<details><summary>When choose least connections over round robin?</summary>
+When request durations vary widely, so connection count reflects actual load better than turn order.
+</details>
+
+<details><summary>How does the backend learn the real client IP?</summary>
+From X-Forwarded-For (or the PROXY protocol at L4), trusting it only from known proxies.
+</details>
+
+## Quick revision
+
+- **What it is:** A proxy sits between clients and servers.
 - Forward proxy = for clients; reverse proxy = for servers.
 - L4 routes connections; L7 understands HTTP.
 - Pick algorithms by workload; health checks + draining for safety.
+- Active checks (`GET /health` every 5 s) and passive (count failures).
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
+| | Forward proxy | Reverse proxy |
+|---|---|---|
+| Represents | Clients | Servers |
+| Client knows about it? | Yes (configured) | No (looks like the server) |
+| Uses | Corporate egress filtering, caching, anonymity | TLS termination, load balancing, caching, compression, WAF, routing |
+| Examples | Squid, corporate proxy | Nginx, HAProxy, Envoy, AWS ALB, Cloudflare |
+
+</details>

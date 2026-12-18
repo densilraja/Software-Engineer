@@ -44,24 +44,6 @@ FLOWS["security/authn-vs-authz"] = {
   ],
   "scenarios": [
     {
-      "name": "Missing token (401)",
-      "steps": [
-        {
-          "from": "u",
-          "to": "an",
-          "label": "no header",
-          "note": "Caller presents no credentials."
-        },
-        {
-          "from": "an",
-          "to": "u",
-          "label": "401 Unauthorized",
-          "kind": "err",
-          "note": "Rejected before authorization even runs."
-        }
-      ]
-    },
-    {
       "name": "Wrong role (403)",
       "steps": [
         {
@@ -83,6 +65,24 @@ FLOWS["security/authn-vs-authz"] = {
           "label": "403 Forbidden",
           "kind": "err",
           "note": "Alice is known, but not allowed here."
+        }
+      ]
+    },
+    {
+      "name": "Missing token (401)",
+      "steps": [
+        {
+          "from": "u",
+          "to": "an",
+          "label": "no header",
+          "note": "Caller presents no credentials."
+        },
+        {
+          "from": "an",
+          "to": "u",
+          "label": "401 Unauthorized",
+          "kind": "err",
+          "note": "Rejected before authorization even runs."
         }
       ]
     }

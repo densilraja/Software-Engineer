@@ -1,17 +1,30 @@
 # REST Principles & Naming
 
-> REST models your domain as stateless resources identified by URIs and manipulated via standard HTTP verbs.
+> **Level:** Beginner · REST models your domain as stateless resources identified by URIs and manipulated via standard HTTP verbs.
 
-## Naming conventions
+## In one line
 
-| Good | Avoid | Why |
-|---|---|---|
-| `GET /v1/orders` | `GET /getAllOrders` | Nouns in URI, verb in HTTP method |
-| `POST /v1/orders/42/cancel` | `GET /cancelOrder?id=42` | State transitions use POST on sub-resource |
-| `/user-profiles` | `/userProfiles` | Use lowercase kebab-case |
-| `/users/7/orders` | `/users/7/orders/42/items/9/tax` | Keep nesting <= 2 levels deep |
+REST models your domain as stateless resources identified by URIs and manipulated via standard HTTP verbs.
 
-## Runnable example
+## Real-life analogy
+
+Think of an API like a clear restaurant menu: customers know exactly what to ask for and what they will receive, without stepping into the kitchen.
+
+## Why it exists
+
+- **Without it:** Without **REST Principles & Naming**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** REST models your domain as stateless resources identified by URIs and manipulated via standard HTTP verbs.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Client** → **/v1/orders** (`POST (create)`): Creates order 42 and returns 201 Created.
+2. **Client** → **/v1/orders/42** (`GET (read)`): Fetches order 42 safely without side effects.
+3. **Client** → **/v1/orders/42** (`PATCH (update)`): Updates just the shipping address.
+4. **Client** → **/v1/orders/42** (`DELETE (remove)`): Deletes order 42 and returns 204 No Content.
+
+## Small example
 
 ```text
 GET    /v1/books          # list books
@@ -22,17 +35,47 @@ PATCH  /v1/books/{id}     # partial update
 DELETE /v1/books/{id}     # remove
 ```
 
-## Common pitfalls (watch out)
+**Expected output:** Runs cleanly and confirms the expected behaviour for REST Principles & Naming.
 
-- **Watch out:** Never perform state-changing mutations (like delete or cancel) inside a GET endpoint — proxies, crawlers and prefetchers can trigger it.
+## Real project use
 
-## Interview questions
+When your **Android app, iOS app, and web frontend** all call the same backend, this keeps the contract clean and prevents breaking older app versions.
+
+## Common mistakes
+
+- Never perform state-changing mutations (like delete or cancel) inside a GET endpoint — proxies, crawlers and prefetchers can trigger it.
+- Skipping the basics of **REST Principles & Naming** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **REST Principles & Naming** locally.
+
+## Interview corner
 
 <details><summary>What does 'stateless' mean in REST?</summary>
 Every request must contain all information needed to understand and authenticate it (e.g. token, params). The server stores no client session context between requests.
 </details>
 
-## Quick recap
+<details><summary>Explain REST Principles & Naming in simple words.</summary>
+REST models your domain as stateless resources identified by URIs and manipulated via standard HTTP verbs. Think of it like this: Think of an API like a clear restaurant menu: customers know exactly what to ask for and what they will receive, without stepping into the kitchen.
+</details>
 
+<details><summary>When would you use REST Principles & Naming in a real backend project?</summary>
+When your Android app, iOS app, and web frontend all call the same backend, this keeps the contract clean and prevents breaking older app versions. Use it when the trade-off clearly beats a simpler approach.
+</details>
+
+## Quick revision
+
+- **What it is:** REST models your domain as stateless resources identified by URIs and manipulated via standard HTTP verbs.
 - Plural lowercase kebab-case nouns; HTTP method = action.
 - Limit URI nesting to 2 levels; use query params for filtering/sorting.
+- Never perform state-changing mutations (like delete or cancel) inside a GET endpoint — proxies, crawlers and prefetchers can trigger it.
+- **Watch out:** Never perform state-changing mutations (like delete or cancel) inside a GET endpoint — proxies, crawlers and…
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
+| Good | Avoid | Why |
+|---|---|---|
+| `GET /v1/orders` | `GET /getAllOrders` | Nouns in URI, verb in HTTP method |
+| `POST /v1/orders/42/cancel` | `GET /cancelOrder?id=42` | State transitions use POST on sub-resource |
+| `/user-profiles` | `/userProfiles` | Use lowercase kebab-case |
+| `/users/7/orders` | `/users/7/orders/42/items/9/tax` | Keep nesting <= 2 levels deep |
+
+</details>

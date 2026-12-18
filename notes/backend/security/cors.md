@@ -1,14 +1,29 @@
-# CORS (Cross-Origin Resource Sharing)
+# CORS
 
-> Browsers enforce the Same-Origin Policy (same scheme + host + port). CORS headers let a backend explicitly allow JavaScript on another origin to read its responses.
+> **Level:** Beginner · Browsers enforce the Same-Origin Policy (same scheme + host + port).
 
-## Simple vs Preflight
+## In one line
 
-- **Origin** = `scheme://host:port` (e.g. `https://app.com` ≠ `https://api.com`).
-- **Simple requests** (`GET`/`HEAD`/`POST` with standard headers) go straight through; the browser checks `Access-Control-Allow-Origin` on the response.
-- **Preflight requests** (`PUT`, `DELETE`, `Authorization`, `application/json`) trigger an automatic `OPTIONS` check first.
+Browsers enforce the Same-Origin Policy (same scheme + host + port).
 
-## Runnable example
+## Real-life analogy
+
+CORS is a bank rule: a random website (`evil.com`) sitting open in another browser tab cannot silently read your `mybank.com` balance unless `mybank.com` explicitly allows it.
+
+## Why it exists
+
+- **Without it:** Without **CORS**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Browsers enforce the Same-Origin Policy (same scheme + host + port).
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Browser** → **API** (`OPTIONS /items/1`): Browser asks permission before sending DELETE with Authorization.
+2. **API** → **Browser** (`Allow-Origin: app.com`): Server approves origin, method and headers.
+3. **Browser** → **API** (`DELETE /items/1`): Browser now sends the actual request.
+
+## Small example
 
 ```java
 @Bean
@@ -23,19 +38,36 @@ CorsConfigurationSource cors() {
 }
 ```
 
-## Common pitfalls (watch out)
+**Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
 
-- **Watch out:** Browsers forbid combining Access-Control-Allow-Origin: * with Access-Control-Allow-Credentials: true — list explicit origins instead.
-- **Watch out:** CORS is enforced by browsers only, NOT by curl, Postman, or malicious servers.
+## Real project use
 
-## Interview questions
+On **every production login, checkout, and admin endpoint**, this protects customer accounts, tokens, and money from attackers.
+
+## Common mistakes
+
+- Browsers forbid combining Access-Control-Allow-Origin: * with Access-Control-Allow-Credentials: true — list explicit origins instead.
+- Skipping the basics of **CORS** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **CORS** locally.
+
+## Interview corner
 
 <details><summary>Why does my API work in Postman but fail with a CORS error in React?</summary>
 Postman does not enforce the browser Same-Origin Policy. Your backend must return the matching Access-Control-Allow-Origin header.
 </details>
 
-## Quick recap
+<details><summary>Explain CORS in simple words.</summary>
+Browsers enforce the Same-Origin Policy (same scheme + host + port). Think of it like this: CORS is a bank rule: a random website (`evil.com`) sitting open in another browser tab cannot silently read your `mybank.com` balance unless…
+</details>
 
+<details><summary>When would you use CORS in a real backend project?</summary>
+On every production login, checkout, and admin endpoint, this protects customer accounts, tokens, and money from attackers. Use it when the trade-off clearly beats a simpler approach.
+</details>
+
+## Quick revision
+
+- **What it is:** Browsers enforce the Same-Origin Policy (same scheme + host + port).
 - Origin = protocol + domain + port.
 - Preflight = OPTIONS request before non-simple cross-origin calls.
 - Cache preflights with Access-Control-Max-Age.
+- **Origin** = `scheme://host:port` (e.g. `https://app.com` ≠ `https://api.com`).

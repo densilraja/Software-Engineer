@@ -1,63 +1,80 @@
 # equals() & hashCode()
 
-> `equals()` decides whether two objects are **logically equal**. `hashCode()` returns an `int` used by hash-based collections (`HashMap`, `HashSet`) to pick a **bucket**. They must be overridden **together** and stay consistent.
+> **Level:** Intermediate · equals() decides whether two objects are logically equal.
 
-## Default behaviour (from Object)
-- `equals()` → same as `==`: true only for the **same object**.
-- `hashCode()` → identity-based number (typically derived from the object's identity, not its fields).
+## In one line
 
-```java
-new Point(1, 2).equals(new Point(1, 2));   // false by default!
-```
+equals() decides whether two objects are logically equal.
 
-## The contract
-1. **Reflexive:** `a.equals(a)` is true.
-2. **Symmetric:** `a.equals(b)` ⇔ `b.equals(a)`.
-3. **Transitive:** `a.equals(b)` and `b.equals(c)` ⇒ `a.equals(c)`.
-4. **Consistent:** same result while the objects don't change.
-5. `a.equals(null)` is false.
-6. **If `a.equals(b)` then `a.hashCode() == b.hashCode()`.** (The reverse need not hold: different objects may collide.)
+## Real-life analogy
 
-## Correct implementation
-```java
-public final class Point {
-    private final int x, y;
-    public Point(int x, int y) { this.x = x; this.y = y; }
+Think of a college library. `hashCode()` tells you which rack number to walk to. `equals()` checks the exact book title and author on that rack.
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;                       // same reference
-        if (!(o instanceof Point p)) return false;        // type check (also handles null)
-        return x == p.x && y == p.y;                      // compare significant fields
-    }
+## Why it exists
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(x, y);                        // same fields as equals
-    }
-}
-```
-Or simply: `record Point(int x, int y) {}` generates both correctly. (IDE generation or Lombok `@EqualsAndHashCode` also work.)
+- **Without it:** Without **equals() & hashCode()**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** equals() decides whether two objects are logically equal.
 
-## What breaks if you override only equals
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Caller** → **bucket 5** (`add(p) with p=(1,2)`): A mutable point is stored in bucket 5.
+2. **Caller** (`p.setX(5)`): Then its field changes, so its hashCode changes.
+3. **hashCode()** → **bucket 0** (`new hash → bucket 0`): Contains(p) now looks in bucket 0…
+4. **bucket 0** → **Result** (`false`): …while the entry is stranded in bucket 5 forever.
+5. **Caller** → **hashCode()** (`hashCode()`): First the set computes the hash of the object you're looking for.
+6. **hashCode()** → **bucket 5** (`hash → bucket 5`): The hash (spread and masked by table size) selects ONE bucket.
+
+## Small example
+
 ```java
 Set<Point> set = new HashSet<>();
 set.add(new Point(1, 2));
 set.contains(new Point(1, 2));   // false! different hashCodes → different buckets, equals never even called
 set.add(new Point(1, 2));        // duplicate stored
 ```
-`HashMap.get` first jumps to the bucket by `hashCode`, then uses `equals` inside the bucket. Wrong hash → wrong bucket → "not found".
 
-## Mutable keys: the other trap
-```java
-Point p = new MutablePoint(1, 2);
-map.put(p, "A");
-p.setX(5);                 // hashCode changes
-map.get(p);                // null: the entry is stranded in the old bucket
-```
-Use **immutable** objects (String, Integer, records) as map keys.
+**Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Real project use
+
+In a **Swiggy-like food delivery app**, you use this inside the Order and Payment backend services to keep code fast, clean, and bug-free during dinner rush.
 
 ## Common mistakes
+
+- Skipping the basics of **equals() & hashCode()** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **equals() & hashCode()** locally.
+- Copying a snippet from the internet without checking how **equals() & hashCode()** behaves under real production load.
+
+## Interview corner
+
+<details><summary>Why must hashCode be overridden when equals is?</summary>
+Hash collections locate the bucket by hashCode before calling equals. Equal objects with different hashes land in different buckets, so lookups fail and duplicates appear.
+</details>
+
+<details><summary>Can two unequal objects have the same hashCode?</summary>
+Yes, that's a collision. HashMap handles it by comparing with equals inside the bucket; too many collisions only hurt performance.
+</details>
+
+<details><summary>What happens if a key's fields change after insertion into a HashMap?</summary>
+Its hashCode may change, so get() looks in the wrong bucket and the entry becomes unreachable (a leak).
+</details>
+
+<details><summary>How does a record implement equals/hashCode?</summary>
+Automatically, using all its components.
+</details>
+
+## Quick revision
+
+- **What it is:** equals() decides whether two objects are logically equal.
+- `equals()` → same as `==`: true only for the **same object**.
+- `hashCode()` → identity-based number (typically derived from the object's identity, not its fields).
+- DTOs and value objects (Money, Email, Coordinates) as records.
+- Deduplicating with `Set`, grouping with `Collectors.groupingBy` and caching with `Map` keys all rely on this contract.
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
 | Mistake | Effect |
 |---|---|
 | `public boolean equals(Point p)` (wrong parameter type) | Overloads instead of overriding; collections ignore it. Use `@Override` |
@@ -66,31 +83,4 @@ Use **immutable** objects (String, Integer, records) as map keys.
 | Including mutable or derived fields in hashCode | Keys get lost after mutation |
 | JPA entities using generated `id` in equals before it's assigned | Two new entities are "equal" (both null ids) or hash changes after persist. Use a business key or a stable UUID |
 
-## `==` vs `equals`
-| `==` | `equals()` |
-|---|---|
-| Primitives: value equality | Not for primitives |
-| Objects: **same reference?** | Objects: **same content?** (if overridden) |
-| `"a" == new String("a")` → false | `"a".equals(new String("a"))` → true |
-
-## Real-world view
-- DTOs and value objects (Money, Email, Coordinates) as records.
-- Deduplicating with `Set`, grouping with `Collectors.groupingBy` and caching with `Map` keys all rely on this contract.
-- `compareTo` should be consistent with `equals` for `TreeSet`/`TreeMap`.
-
-## Interview questions
-<details><summary>Why must hashCode be overridden when equals is?</summary>
-Hash collections locate the bucket by hashCode before calling equals. Equal objects with different hashes land in different buckets, so lookups fail and duplicates appear.
 </details>
-<details><summary>Can two unequal objects have the same hashCode?</summary>
-Yes, that's a collision. HashMap handles it by comparing with equals inside the bucket; too many collisions only hurt performance.
-</details>
-<details><summary>What happens if a key's fields change after insertion into a HashMap?</summary>
-Its hashCode may change, so get() looks in the wrong bucket and the entry becomes unreachable (a leak).
-</details>
-<details><summary>How does a record implement equals/hashCode?</summary>
-Automatically, using all its components.
-</details>
-
-## Quick recap
-Override both or neither · equal objects ⇒ equal hashes · use the same fields in both · keep keys immutable · `==` compares references, `equals` compares content · records do it for you.

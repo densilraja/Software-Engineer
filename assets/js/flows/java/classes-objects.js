@@ -1,40 +1,181 @@
 FLOWS["java/classes-objects"] = {
-  title: "new BankAccount(): from class blueprint to object on the heap",
-  groups: [
-    { label: "Stack (main thread)", x: 300, y: 30, w: 200, h: 470 },
-    { label: "Heap", x: 560, y: 30, w: 420, h: 470 }
-  ],
-  nodes: [
-    { id: "cls", label: "BankAccount.class", sub: "blueprint · Metaspace", icon: "📐", w: 180, x: 120, y: 110 },
-    { id: "code", label: "main()", sub: "your code", icon: "⌨️", x: 120, y: 300 },
-    { id: "gc", label: "Garbage Collector", sub: "frees unreachable", icon: "🧹", w: 170, x: 120, y: 450 },
-    { id: "a", label: "a", sub: "reference", icon: "🔗", w: 120, x: 400, y: 110 },
-    { id: "b", label: "b", sub: "reference", icon: "🔗", w: 120, x: 400, y: 250 },
-    { id: "c", label: "c", sub: "reference", icon: "🔗", w: 120, x: 400, y: 390 },
-    { id: "obj1", label: "BankAccount #1", sub: "AC-1 · balance 500", icon: "🏦", w: 190, x: 770, y: 140 },
-    { id: "obj2", label: "BankAccount #2", sub: "AC-2 · balance 900", icon: "🏦", w: 190, x: 770, y: 360 }
-  ],
-  scenarios: [
+  "title": "new BankAccount(): from class blueprint to object on the heap",
+  "groups": [
     {
-      name: "Create & share objects",
-      steps: [
-        { from: "code", to: "cls", label: "new BankAccount(…)", note: "The JVM loads the class once. It's the blueprint: field layout and method code.", code: "BankAccount a = new BankAccount(\"AC-1\", 500);" },
-        { from: "cls", to: "obj1", label: "allocate + defaults", note: "Memory for one object is allocated on the heap. Fields start at default values (null, 0.0)." },
-        { at: "obj1", label: "constructor runs", note: "The constructor sets accountNo = \"AC-1\" and balance = 500." },
-        { from: "obj1", to: "a", label: "reference", kind: "ok", note: "new returns a reference (think: address). The variable a on the stack stores it." },
-        { from: "cls", to: "obj2", label: "second object", note: "Another new creates a completely separate object with its own fields.", code: "BankAccount b = new BankAccount(\"AC-2\", 900);" },
-        { from: "obj2", to: "b", label: "reference", kind: "ok", note: "b points to object #2." },
-        { from: "a", to: "c", label: "c = a", kind: "warn", note: "Assignment copies the reference, not the object. a and c now point to the SAME object #1.", code: "BankAccount c = a;" },
-        { from: "c", to: "obj1", label: "c.deposit(100)", note: "Changing the object through c…" },
-        { at: "obj1", label: "balance = 600", note: "…is visible through a too, because there is only one object. This is the root of most 'why did my object change?' bugs." }
+      "label": "Stack (main thread)",
+      "x": 300,
+      "y": 30,
+      "w": 200,
+      "h": 470
+    },
+    {
+      "label": "Heap",
+      "x": 560,
+      "y": 30,
+      "w": 420,
+      "h": 470
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cls",
+      "label": "BankAccount.class",
+      "sub": "blueprint · Metaspace",
+      "icon": "📐",
+      "w": 180,
+      "x": 120,
+      "y": 110
+    },
+    {
+      "id": "code",
+      "label": "main()",
+      "sub": "your code",
+      "icon": "⌨️",
+      "x": 120,
+      "y": 300
+    },
+    {
+      "id": "gc",
+      "label": "Garbage Collector",
+      "sub": "frees unreachable",
+      "icon": "🧹",
+      "w": 170,
+      "x": 120,
+      "y": 450
+    },
+    {
+      "id": "a",
+      "label": "a",
+      "sub": "reference",
+      "icon": "🔗",
+      "w": 120,
+      "x": 400,
+      "y": 110
+    },
+    {
+      "id": "b",
+      "label": "b",
+      "sub": "reference",
+      "icon": "🔗",
+      "w": 120,
+      "x": 400,
+      "y": 250
+    },
+    {
+      "id": "c",
+      "label": "c",
+      "sub": "reference",
+      "icon": "🔗",
+      "w": 120,
+      "x": 400,
+      "y": 390
+    },
+    {
+      "id": "obj1",
+      "label": "BankAccount #1",
+      "sub": "AC-1 · balance 500",
+      "icon": "🏦",
+      "w": 190,
+      "x": 770,
+      "y": 140
+    },
+    {
+      "id": "obj2",
+      "label": "BankAccount #2",
+      "sub": "AC-2 · balance 900",
+      "icon": "🏦",
+      "w": 190,
+      "x": 770,
+      "y": 360
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Create & share objects",
+      "steps": [
+        {
+          "from": "code",
+          "to": "cls",
+          "label": "new BankAccount(…)",
+          "note": "The JVM loads the class once.",
+          "code": "BankAccount a = new BankAccount(\"AC-1\", 500);"
+        },
+        {
+          "from": "cls",
+          "to": "obj1",
+          "label": "allocate + defaults",
+          "note": "Memory for one object is allocated on the heap."
+        },
+        {
+          "at": "obj1",
+          "label": "constructor runs",
+          "note": "The constructor sets accountNo = \"AC-1\" and balance = 500."
+        },
+        {
+          "from": "obj1",
+          "to": "a",
+          "label": "reference",
+          "kind": "ok",
+          "note": "New returns a reference (think: address)."
+        },
+        {
+          "from": "cls",
+          "to": "obj2",
+          "label": "second object",
+          "note": "Another new creates a completely separate object with its own fields.",
+          "code": "BankAccount b = new BankAccount(\"AC-2\", 900);"
+        },
+        {
+          "from": "obj2",
+          "to": "b",
+          "label": "reference",
+          "kind": "ok",
+          "note": "B points to object #2."
+        },
+        {
+          "from": "a",
+          "to": "c",
+          "label": "c = a",
+          "kind": "warn",
+          "note": "Assignment copies the reference, not the object.",
+          "code": "BankAccount c = a;"
+        },
+        {
+          "from": "c",
+          "to": "obj1",
+          "label": "c.deposit(100)",
+          "note": "Changing the object through c…"
+        },
+        {
+          "at": "obj1",
+          "label": "balance = 600",
+          "note": "…is visible through a too, because there is only one object."
+        }
       ]
     },
     {
-      name: "Object becomes garbage",
-      steps: [
-        { at: "b", label: "b = null", note: "The only reference to object #2 is removed.", code: "b = null;" },
-        { from: "gc", to: "obj2", label: "unreachable → collect", kind: "err", note: "No reference from any GC root reaches object #2, so the garbage collector reclaims its memory. You never free memory manually in Java." },
-        { from: "a", to: "obj1", label: "still reachable", kind: "ok", note: "Object #1 survives because a and c still reference it." }
+      "name": "Object becomes garbage",
+      "steps": [
+        {
+          "at": "b",
+          "label": "b = null",
+          "note": "The only reference to object #2 is removed.",
+          "code": "b = null;"
+        },
+        {
+          "from": "gc",
+          "to": "obj2",
+          "label": "unreachable → collect",
+          "kind": "err",
+          "note": "No reference from any GC root reaches object #2, so the garbage collector reclaims its memory."
+        },
+        {
+          "from": "a",
+          "to": "obj1",
+          "label": "still reachable",
+          "kind": "ok",
+          "note": "Object #1 survives because a and c still reference it."
+        }
       ]
     }
   ]

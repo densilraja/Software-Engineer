@@ -1,125 +1,33 @@
 # Kubernetes
 
-> **Goal:** understand the architecture and the reconciliation loop, write manifests for a real service, and debug the common failures.
+> **Level:** Beginner · understand the architecture and the reconciliation loop, write manifests for a real service, and debug the common failures.
 
-## 1. Why Kubernetes
-Runs containers across a cluster of machines and keeps them in the **desired state** you declare: scheduling, self-healing, scaling, service discovery, rolling updates, config and secrets. You say *what* you want; controllers continuously make reality match.
+## In one line
 
-## 2. Architecture
-### Control plane
-| Component | Job |
-|---|---|
-| **kube-apiserver** | Front door for everything (kubectl, controllers, kubelets). Authn, authz (RBAC), admission, validation |
-| **etcd** | Consistent key-value store (Raft) holding all cluster state. Back it up! |
-| **kube-scheduler** | Assigns pending pods to nodes: filter (resources, taints, affinity) then score |
-| **kube-controller-manager** | Runs controllers (Deployment, ReplicaSet, Node, Job…) that reconcile desired vs actual state |
-| **cloud-controller-manager** | Integrates with the cloud (load balancers, volumes, nodes) |
+understand the architecture and the reconciliation loop, write manifests for a real service, and debug the common failures.
 
-### Worker node
-| Component | Job |
-|---|---|
-| **kubelet** | Agent that makes sure the pods assigned to its node are running and healthy |
-| **Container runtime** | containerd / CRI-O pulls images and runs containers |
-| **kube-proxy** | Programs iptables/IPVS rules so Service IPs load-balance to pod IPs (or replaced by Cilium eBPF) |
-| **CNI plugin** | Pod networking (Calico, Cilium, AWS VPC CNI) |
+## Real-life analogy
 
-Everything talks to the API server; components **watch** it for changes. That's the whole design.
+If Docker is a single shipping container, Kubernetes is the port captain and cranes. It loads containers onto ships, replaces any container that falls overboard, and adds more ships when Diwali orders surge.
 
-## 3. Core objects
-| Object | Purpose |
-|---|---|
-| **Pod** | Smallest unit: one or more containers sharing network (same IP) and volumes. Ephemeral |
-| **ReplicaSet** | Keeps N identical pods running |
-| **Deployment** | Manages ReplicaSets: rolling updates and rollbacks for stateless apps |
-| **StatefulSet** | Stable identity (`db-0`, `db-1`) and per-pod storage; databases, Kafka |
-| **DaemonSet** | One pod per node: log agents, node exporters, CNI |
-| **Job / CronJob** | Run to completion / on a schedule |
-| **Service** | Stable virtual IP + DNS name in front of pods selected by labels |
-| **Ingress** / Gateway API | HTTP routing (host/path), TLS from outside into Services |
-| **ConfigMap / Secret** | Configuration and sensitive data (Secrets are only base64 by default; enable encryption at rest or use an external secrets manager) |
-| **PersistentVolume / PVC / StorageClass** | Durable storage requested by pods and provisioned dynamically |
-| **Namespace** | Logical isolation, quotas, RBAC scope |
-| **HPA / VPA** | Scale replicas / resize requests automatically |
+## Why it exists
 
-### Service types
-`ClusterIP` (internal, default) · `NodePort` (port on every node) · `LoadBalancer` (cloud LB) · `ExternalName` (DNS alias). Headless service (`clusterIP: None`) gives per-pod DNS for StatefulSets.
+- **Without it:** Without **Kubernetes**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** understand the architecture and the reconciliation loop, write manifests for a real service, and debug the common failures.
 
-## 4. A real deployment
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: orders
-  labels: { app: orders }
-spec:
-  replicas: 3
-  selector:
-    matchLabels: { app: orders }
-  strategy:
-    type: RollingUpdate
-    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
-  template:
-    metadata:
-      labels: { app: orders }
-    spec:
-      containers:
-        - name: orders
-          image: ghcr.io/me/orders:4f2c1e
-          ports: [{ containerPort: 8080 }]
-          envFrom:
-            - configMapRef: { name: orders-config }
-            - secretRef: { name: orders-secrets }
-          resources:
-            requests: { cpu: "250m", memory: "512Mi" }   # used for scheduling
-            limits:   { memory: "768Mi" }                # exceed → OOMKilled
-          readinessProbe:                                 # gate traffic
-            httpGet: { path: /actuator/health/readiness, port: 8080 }
-            periodSeconds: 5
-          livenessProbe:                                  # restart if hung
-            httpGet: { path: /actuator/health/liveness, port: 8080 }
-            initialDelaySeconds: 30
----
-apiVersion: v1
-kind: Service
-metadata: { name: orders }
-spec:
-  selector: { app: orders }
-  ports: [{ port: 80, targetPort: 8080 }]
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata: { name: orders }
-spec:
-  ingressClassName: nginx
-  rules:
-    - host: api.example.com
-      http:
-        paths:
-          - path: /orders
-            pathType: Prefix
-            backend: { service: { name: orders, port: { number: 80 } } }
----
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: orders }
-spec:
-  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: orders }
-  minReplicas: 3
-  maxReplicas: 10
-  metrics:
-    - type: Resource
-      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
-```
+## How it works
 
-### Probes
-- **readiness:** is it ready for traffic? Failing removes the pod from Service endpoints.
-- **liveness:** is it alive? Failing restarts the container.
-- **startup:** gives slow-starting apps time before liveness kicks in.
+Follow along with the animation above—each numbered step matches one move in the diagram:
 
-### QoS classes
-`Guaranteed` (requests = limits), `Burstable`, `BestEffort` (no requests). Under memory pressure, BestEffort pods are evicted first.
+1. **kubectl** → **kube-apiserver** (`Deployment replicas: 2`): You declare the desired state.
+2. **kube-apiserver** → **etcd** (`persist`): Everything is stored in etcd, the only stateful control-plane component.
+3. **kube-apiserver** → **Controller mgr** (`watch: new Deployment`): Controllers watch the API server.
+4. **Controller mgr** → **kube-apiserver** (`create 2 Pods (unscheduled)`): Pods exist now but have no node yet.
+5. **kube-apiserver** → **Scheduler** (`watch: pending pods`): The scheduler filters nodes (resources, taints, affinity) then scores the rest.
+6. **Scheduler** → **kube-apiserver** (`bind pod → node-1`): It only writes the decision.
 
-## 5. kubectl essentials
+## Small example
+
 ```bash
 kubectl apply -f k8s/                    # declarative
 kubectl get pods -o wide -n prod
@@ -134,46 +42,56 @@ kubectl top pods
 kubectl get events --sort-by=.lastTimestamp
 ```
 
-## 6. Debugging common failures
-| Status | Typical cause | Check |
-|---|---|---|
-| `Pending` | No node has enough CPU/memory, taints, PVC not bound | `describe pod` events |
-| `ImagePullBackOff` | Wrong image/tag, missing registry credentials | image name, `imagePullSecrets` |
-| `CrashLoopBackOff` | App exits on start: bad config, missing env, failing liveness probe | `logs --previous` |
-| `OOMKilled` | Memory limit exceeded | raise limit or fix leak; JVM `MaxRAMPercentage` |
-| Running but no traffic | Readiness failing or Service selector/labels mismatch | `get endpoints orders` |
+**Expected output:** Prints the command output and exits with status code `0` (success).
 
-## 7. Scheduling controls
-`nodeSelector`, node **affinity/anti-affinity** (spread replicas across zones), **taints and tolerations** (dedicated nodes), `topologySpreadConstraints`, `PodDisruptionBudget` (keep N pods during node drains), priority classes.
+## Real project use
 
-## 8. Security
-RBAC (Role/ClusterRole + bindings, least privilege), ServiceAccounts per app, NetworkPolicies (default deny), Pod Security Standards (no root, no privileged), image scanning and signing, secrets from Vault/AWS Secrets Manager via External Secrets.
+When running **dozens of microservices** across many cloud servers, Kubernetes uses this to keep them healthy and scaled.
 
-## 9. Ecosystem
-**Helm** (packaged, templated charts) · **Kustomize** (overlays per environment) · **Argo CD / Flux** (GitOps) · **Istio/Linkerd** (service mesh) · **cert-manager** (TLS) · **Karpenter / Cluster Autoscaler** (add nodes) · **Prometheus + Grafana** (monitoring) · managed offerings: EKS, GKE, AKS.
+## Common mistakes
 
-## 10. Real-world workflow (matches the animation)
-`kubectl apply` → API server validates and stores the Deployment in etcd → Deployment controller creates a ReplicaSet → ReplicaSet creates pods → scheduler binds them to nodes → kubelet pulls images and starts containers → readiness passes → Service endpoints updated → Ingress routes user traffic to the Service, kube-proxy balances across pods. When a pod dies it's recreated; when CPU rises, HPA raises replicas; a new image triggers a rolling update that can be undone.
+- **startup:** gives slow-starting apps time before liveness kicks in.
+- Skipping the basics of **Kubernetes** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Kubernetes** locally.
 
-## 11. Interview questions
+## Interview corner
+
 <details><summary>Deployment vs StatefulSet?</summary>
 Deployment: interchangeable pods with random names, shared or no storage. StatefulSet: stable names, ordered start/stop, and a dedicated PersistentVolume per pod.
 </details>
+
 <details><summary>What happens when you delete a pod managed by a Deployment?</summary>
 The ReplicaSet controller notices fewer replicas than desired and creates a new pod, which the scheduler places on a node.
 </details>
+
 <details><summary>Requests vs limits?</summary>
 Requests are what the scheduler reserves and guarantees. Limits are the hard cap: CPU is throttled, memory over the limit gets the container OOMKilled.
 </details>
+
 <details><summary>Liveness vs readiness probe?</summary>
 Readiness decides if a pod receives traffic; liveness decides if the container should be restarted. Never make liveness depend on downstream services.
 </details>
+
 <details><summary>How does a Service find its pods?</summary>
 Through label selectors. The EndpointSlice controller tracks ready pods matching the selector and kube-proxy programs routing to them.
 </details>
-<details><summary>How do you do zero-downtime deploys?</summary>
-Rolling update with maxUnavailable 0, correct readiness probes, graceful shutdown (preStop + SIGTERM handling), a PodDisruptionBudget and backward-compatible DB changes.
-</details>
 
-## Resources
+## Quick revision
+
+- **What it is:** understand the architecture and the reconciliation loop, write manifests for a real service, and debug the common failures.
+- **readiness:** is it ready for traffic? Failing removes the pod from Service endpoints.
+- **liveness:** is it alive? Failing restarts the container.
+- **startup:** gives slow-starting apps time before liveness kicks in.
 - kubernetes.io/docs, *Kubernetes Up & Running*, killercoda.com labs, CKAD/CKA curricula
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
+| Component | Job |
+|---|---|
+| **kube-apiserver** | Front door for everything (kubectl, controllers, kubelets). Authn, authz (RBAC), admission, validation |
+| **etcd** | Consistent key-value store (Raft) holding all cluster state. Back it up! |
+| **kube-scheduler** | Assigns pending pods to nodes: filter (resources, taints, affinity) then score |
+| **kube-controller-manager** | Runs controllers (Deployment, ReplicaSet, Node, Job…) that reconcile desired vs actual state |
+| **cloud-controller-manager** | Integrates with the cloud (load balancers, volumes, nodes) |
+
+</details>

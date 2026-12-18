@@ -56,7 +56,7 @@ FLOWS["linux/reading-logs"] = {
           "from": "lg",
           "to": "rot",
           "label": "midnight",
-          "note": "logrotate renames and compresses yesterday's log."
+          "note": "Logrotate renames and compresses yesterday's log."
         },
         {
           "from": "rot",

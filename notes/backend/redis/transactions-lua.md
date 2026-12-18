@@ -1,38 +1,33 @@
 # Transactions, Pipelining & Lua
 
-> Redis runs commands one at a time, so each is atomic. For **groups** of commands you have: **MULTI/EXEC** (queued, run together), **WATCH** (optimistic locking), **pipelining** (fewer round trips, not atomic), and **Lua scripts / functions** (atomic logic on the server).
+> **Level:** Advanced · Redis runs commands one at a time, so each is atomic.
 
-## MULTI / EXEC
-```bash
-MULTI
-DECRBY stock:sku9 1
-LPUSH orders:new 1001
-EXEC          # both run back-to-back, nothing interleaves
-```
-- No rollback: if one command fails at run time (wrong type), others still apply.
-- You can't read a value and decide inside the transaction.
+## In one line
 
-## WATCH (check-and-set)
-```bash
-WATCH stock:sku9
-GET stock:sku9            # → 3 (client decides it's > 0)
-MULTI
-DECR stock:sku9
-EXEC                      # nil if stock:sku9 changed since WATCH → retry
-```
+Redis runs commands one at a time, so each is atomic.
 
-## Pipelining
-Send many commands without waiting for each reply → one round trip.
-```java
-List<Object> res = redisTemplate.executePipelined((RedisCallback<Object>) c -> {
-    for (long id : ids) c.stringCommands().get(("product:" + id).getBytes());
-    return null;
-});
-```
-Huge speed-up for bulk operations; other clients' commands can interleave.
+## Real-life analogy
 
-## Lua scripts
-Run read-decide-write logic atomically on the server:
+Think of Redis like a quick notepad on your desk—way faster than walking to the filing cabinet every single time.
+
+## Why it exists
+
+- **Without it:** Without **Transactions, Pipelining & Lua**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Redis runs commands one at a time, so each is atomic.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Client 1** → **Redis** (`WATCH stock; GET → 1`): Both clients read stock = 1.
+2. **Client 2** → **Redis** (`WATCH stock; GET → 1`): WATCH stock; GET → 1
+3. **Client 2** → **Redis** (`MULTI DECR EXEC → [0]`): Client 2 commits first.
+4. **Client 1** → **Redis** (`MULTI DECR EXEC → nil`): The watched key changed, so client 1's transaction is discarded.
+5. **Client 1** → **Redis** (`retry: GET → 0 → sold out`): No overselling.
+6. **Client 1** → **Redis** (`EVALSHA reserve 1 stock:sku9 1`): Send the whole read-check-write as one script.
+
+## Small example
+
 ```lua
 -- reserve stock: KEYS[1]=stock key, ARGV[1]=qty
 local s = tonumber(redis.call('GET', KEYS[1]) or '0')
@@ -41,13 +36,43 @@ if s >= tonumber(ARGV[1]) then
 end
 return -1
 ```
-```bash
-EVAL "<script>" 1 stock:sku9 2
-EVALSHA <sha1> 1 stock:sku9 2      # after SCRIPT LOAD
-```
-Redis 7 **Functions** (`FUNCTION LOAD`, `FCALL`) persist scripts as named libraries. Keep scripts short — they block the server while running. In Cluster, all keys must be in one slot.
 
-## Choosing
+**Expected output:** Runs cleanly and confirms the expected behaviour for Transactions, Pipelining & Lua.
+
+## Real project use
+
+In a **Swiggy or Flipkart app**, Redis sits in front of Postgres to serve trending menus, carts, and sessions in under a millisecond.
+
+## Common mistakes
+
+- No rollback: if one command fails at run time (wrong type), others still apply.
+- Skipping the basics of **Transactions, Pipelining & Lua** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Transactions, Pipelining & Lua** locally.
+
+## Interview corner
+
+<details><summary>Does MULTI/EXEC roll back?</summary>
+No. Syntax errors abort before EXEC, but runtime errors in one command don't undo the others.
+</details>
+
+<details><summary>Pipelining vs transaction?</summary>
+Pipelining batches network round trips without atomicity; MULTI/EXEC guarantees the queued commands run consecutively.
+</details>
+
+<details><summary>Explain Transactions, Pipelining & Lua in simple words.</summary>
+Redis runs commands one at a time, so each is atomic. Think of it like this: Think of Redis like a quick notepad on your desk—way faster than walking to the filing cabinet every single time.
+</details>
+
+## Quick revision
+
+- **What it is:** Redis runs commands one at a time, so each is atomic.
+- No rollback: if one command fails at run time (wrong type), others still apply.
+- You can't read a value and decide inside the transaction.
+- **Watch out:** No rollback: if one command fails at run time (wrong type), others still apply.
+- **In the animation:** starts with `WATCH stock; GET → 1` and finishes at `-1 (sold out)`.
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
 | Need | Use |
 |---|---|
 | Bulk speed | Pipelining |
@@ -55,9 +80,4 @@ Redis 7 **Functions** (`FUNCTION LOAD`, `FCALL`) persist scripts as named librar
 | Read then conditional write, rare conflicts | WATCH |
 | Conditional logic, atomic | Lua / Functions |
 
-## Interview questions
-<details><summary>Does MULTI/EXEC roll back?</summary>No. Syntax errors abort before EXEC, but runtime errors in one command don't undo the others.</details>
-<details><summary>Pipelining vs transaction?</summary>Pipelining batches network round trips without atomicity; MULTI/EXEC guarantees the queued commands run consecutively.</details>
-
-## Quick recap
-Pipelining = speed, MULTI/EXEC = grouped, WATCH = optimistic CAS, Lua = atomic conditional logic.
+</details>

@@ -1,8 +1,71 @@
 # Hashing vs Encryption
 
-> Hashing is one-way (passwords, integrity checks). Encryption is two-way with a key (storing SSNs, sending HTTPS). Encoding (Base64) is NOT security.
+> **Level:** Beginner · Hashing is one-way (passwords, integrity checks).
 
-## Comparison
+## In one line
+
+Hashing is one-way (passwords, integrity checks).
+
+## Real-life analogy
+
+Encryption is locking a letter in a box—with the right key, you can read it back. Hashing is grinding a spice into powder—you can check if another batch matches the same powder, but you can never turn it back into whole seeds.
+
+## Why it exists
+
+- **Without it:** Without **Hashing vs Encryption**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Hashing is one-way (passwords, integrity checks).
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Password** → **BCrypt + Salt** (`signup`): Random salt is generated and combined with the password.
+2. **BCrypt + Salt** → **$2a$12$...** (`store hash`): Even if the DB leaks, attackers cannot reverse the hash.
+3. **Result**: The workflow finishes cleanly and returns the updated state to the caller.
+
+## Small example
+
+```java
+PasswordEncoder enc = new BCryptPasswordEncoder(12);
+String hash = enc.encode("s3cr3t");          // includes random salt
+boolean ok = enc.matches("s3cr3t", hash);   // true
+```
+
+**Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
+
+## Real project use
+
+On **every production login, checkout, and admin endpoint**, this protects customer accounts, tokens, and money from attackers.
+
+## Common mistakes
+
+- Never use fast hashes (MD5, SHA-1, SHA-256) for passwords — GPUs can brute-force billions per second. Always use slow, salted Argon2 or BCrypt.
+- Passwords → slow salted hash (Argon2/BCrypt).
+- Skipping the basics of **Hashing vs Encryption** and jumping straight into advanced tuning before measuring.
+
+## Interview corner
+
+<details><summary>Why add a salt when hashing passwords?</summary>
+A unique random salt per user guarantees identical passwords produce completely different hashes, defeating precomputed rainbow tables.
+</details>
+
+<details><summary>Explain Hashing vs Encryption in simple words.</summary>
+Hashing is one-way (passwords, integrity checks). Think of it like this: Encryption is locking a letter in a box—with the right key, you can read it back.
+</details>
+
+<details><summary>When would you use Hashing vs Encryption in a real backend project?</summary>
+On every production login, checkout, and admin endpoint, this protects customer accounts, tokens, and money from attackers. Use it when the trade-off clearly beats a simpler approach.
+</details>
+
+## Quick revision
+
+- **What it is:** Hashing is one-way (passwords, integrity checks).
+- Passwords → slow salted hash (Argon2/BCrypt).
+- Secrets/PII you must read back → AES-256-GCM (symmetric).
+- Signatures & TLS key exchange → asymmetric (RSA/ECDSA).
+- Never use fast hashes (MD5, SHA-1, SHA-256) for passwords — GPUs can brute-force billions per second. Always use slow, salted Argon2 or BCrypt.
+
+<details><summary>Quick comparison table (extra reference)</summary>
 
 | Technique | Reversible? | Key? | Use case | Algorithms |
 |---|---|---|---|---|
@@ -11,26 +74,4 @@
 | **Symmetric** | Yes | Same secret key | Bulk data at rest / TLS data | AES-256-GCM |
 | **Asymmetric** | Yes | Public + Private | Key exchange, signatures | RSA, ECDSA, Ed25519 |
 
-## Runnable example
-
-```java
-PasswordEncoder enc = new BCryptPasswordEncoder(12);
-String hash = enc.encode("s3cr3t");          // includes random salt
-boolean ok = enc.matches("s3cr3t", hash);   // true
-```
-
-## Common pitfalls (watch out)
-
-- **Watch out:** Never use fast hashes (MD5, SHA-1, SHA-256) for passwords — GPUs can brute-force billions per second. Always use slow, salted Argon2 or BCrypt.
-
-## Interview questions
-
-<details><summary>Why add a salt when hashing passwords?</summary>
-A unique random salt per user guarantees identical passwords produce completely different hashes, defeating precomputed rainbow tables.
 </details>
-
-## Quick recap
-
-- Passwords → slow salted hash (Argon2/BCrypt).
-- Secrets/PII you must read back → AES-256-GCM (symmetric).
-- Signatures & TLS key exchange → asymmetric (RSA/ECDSA).

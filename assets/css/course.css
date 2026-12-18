@@ -1724,6 +1724,90 @@ a {
   }
 }
 
+/* Start Here Study Path Card */
+.start-path-card {
+  background: var(--surface);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.start-path-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  background: var(--surface-alt);
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+}
+.start-path-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.start-path-body {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.start-path-body.collapsed {
+  display: none;
+}
+.path-stage {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+}
+.path-stage-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 7px;
+}
+.path-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.path-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: 10.8px;
+  font-weight: 600;
+  border-radius: 99px;
+  border: 1px solid var(--border-dark);
+  background: var(--surface);
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.08s ease;
+}
+.path-pill:hover {
+  background: var(--sage-soft);
+  transform: translateY(-1px);
+}
+.path-pill.is-done {
+  background: var(--sage);
+  color: var(--sage-ink);
+}
+.path-pill.is-current {
+  background: var(--peach);
+  color: var(--peach-ink);
+  box-shadow: var(--shadow-sm);
+}
+
 /* Interactive Revision Checklist (inside Interview Prep) */
 .rev-wrap {
   margin-bottom: 22px;

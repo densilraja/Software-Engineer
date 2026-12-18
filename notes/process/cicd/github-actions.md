@@ -1,9 +1,35 @@
 # GitHub Actions
 
-> **GitHub Actions** runs workflows defined in YAML under `.github/workflows/`. Workflows are triggered by events, contain **jobs** that run on **runners**, and jobs contain **steps** (shell commands or reusable **actions**).
+> **Level:** Beginner · GitHub Actions runs workflows defined in YAML under .github/workflows/.
 
-## Anatomy
+## In one line
+
+GitHub Actions runs workflows defined in YAML under .github/workflows/.
+
+## Real-life analogy
+
+Think of CI/CD like an automated toll plaza and quality gate: every change gets checked the same way before reaching users.
+
+## Why it exists
+
+- **Without it:** Without **GitHub Actions**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** GitHub Actions runs workflows defined in YAML under .github/workflows/.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **push to main** → **Workflow ci.yml** (`trigger`): The push event matches on: push branches: [main].
+2. **Workflow ci.yml** → **test (java 17), test (java 21)** (`matrix → 2 parallel jobs`): Each job gets a fresh runner VM.
+3. **Maven cache** → **test (java 17)** (`restore dependencies`): Cache hit: builds skip downloading the internet.
+4. **test (java 21)** (`mvnw verify ✓`): Both versions pass.
+5. **test (java 17)** → **image job** (`needs satisfied`): The image job waits for all test jobs.
+6. **image job** → **GHCR** (`build & push :sha`): Uses GITHUB_TOKEN with packages: write only for this job.
+
+## Small example
+
 ```yaml
+# Minimal example: GitHub Actions
 name: ci
 on:
   push: { branches: [main] }
@@ -18,27 +44,44 @@ jobs:
       matrix: { java: [17, 21] }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: ${{ matrix.java }}, cache: maven }
-      - run: ./mvnw -B verify
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with: { name: surefire-${{ matrix.java }}, path: target/surefire-reports }
-
-  image:
-    needs: test
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions: { contents: read, packages: write, id-token: write }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: docker/login-action@v3
-        with: { registry: ghcr.io, username: ${{ github.actor }}, password: ${{ secrets.GITHUB_TOKEN }} }
-      - uses: docker/build-push-action@v6
-        with: { push: true, tags: ghcr.io/${{ github.repository }}:${{ github.sha }} }
 ```
 
-## Concepts
+**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+
+## Real project use
+
+Every time someone merges a PR on a **production app**, this builds, tests, and ships the new version without manual SSH uploads.
+
+## Common mistakes
+
+- Be careful with `pull_request_target` and untrusted input in `run:` (script injection).
+- Skipping the basics of **GitHub Actions** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **GitHub Actions** locally.
+
+## Interview corner
+
+<details><summary>How do jobs share data?</summary>
+Jobs run on separate runners, so they pass files via artifacts (or caches) and values via job outputs.
+</details>
+
+<details><summary>How do you deploy to AWS without storing access keys?</summary>
+Use GitHub's OIDC provider: the workflow requests an id-token and assumes an IAM role trusted for that repo/branch.
+</details>
+
+<details><summary>What does a matrix do?</summary>
+Runs the same job for each combination of values, e.g. multiple Java versions or OSes, in parallel.
+</details>
+
+## Quick revision
+
+- **What it is:** GitHub Actions runs workflows defined in YAML under .github/workflows/.
+- Workflow → jobs → steps; triggered by events.
+- needs, matrix, cache, artifacts, environments.
+- Least privilege, pinned actions, OIDC for cloud.
+- Least-privilege `permissions`; default token read-only.
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
 | Concept | Notes |
 |---|---|
 | Triggers (`on`) | push, pull_request, schedule (cron), workflow_dispatch (manual), release, tags |
@@ -52,21 +95,4 @@ jobs:
 | **OIDC** | `id-token: write` → short-lived cloud credentials (no stored AWS keys) |
 | Reusable workflows / composite actions | Share pipelines across repos |
 
-## Security tips
-- Least-privilege `permissions`; default token read-only.
-- Pin third-party actions to a commit SHA.
-- Be careful with `pull_request_target` and untrusted input in `run:` (script injection).
-- Use environments with approvals for production deploys.
-
-## This site's own pipeline
-`.github/workflows/pages.yml` validates every note and animation, then deploys to GitHub Pages with `actions/upload-pages-artifact` and `actions/deploy-pages`.
-
-## Interview questions
-<details><summary>How do jobs share data?</summary>Jobs run on separate runners, so they pass files via artifacts (or caches) and values via job outputs.</details>
-<details><summary>How do you deploy to AWS without storing access keys?</summary>Use GitHub's OIDC provider: the workflow requests an id-token and assumes an IAM role trusted for that repo/branch.</details>
-<details><summary>What does a matrix do?</summary>Runs the same job for each combination of values, e.g. multiple Java versions or OSes, in parallel.</details>
-
-## Quick recap
-- Workflow → jobs → steps; triggered by events.
-- needs, matrix, cache, artifacts, environments.
-- Least privilege, pinned actions, OIDC for cloud.
+</details>

@@ -1,41 +1,189 @@
 FLOWS["sdlc"] = {
-  title: "SDLC phases and an Agile (Scrum) sprint",
-  nodes: [
-    { id: "req", label: "Requirements", sub: "SRS · user stories", icon: "📋", x: 120, y: 90, w: 160 },
-    { id: "design", label: "Design", sub: "HLD · LLD", icon: "📐", x: 360, y: 90 },
-    { id: "dev", label: "Development", sub: "code · review", icon: "👩‍💻", x: 600, y: 90 },
-    { id: "test", label: "Testing", sub: "unit · QA · UAT", icon: "🧪", x: 850, y: 90 },
-    { id: "deploy", label: "Deployment", sub: "release", icon: "🚀", x: 850, y: 260 },
-    { id: "maint", label: "Maintenance", sub: "bugs · features", icon: "🛠️", x: 600, y: 260 },
-    { id: "backlog", label: "Product backlog", sub: "Product Owner", icon: "🗂️", x: 120, y: 430, w: 165 },
-    { id: "planning", label: "Sprint planning", sub: "sprint backlog", icon: "🗓️", x: 360, y: 430, w: 160 },
-    { id: "sprint", label: "Sprint (2 wks)", sub: "daily stand-up", icon: "🏃", x: 600, y: 430 },
-    { id: "review", label: "Review + Retro", sub: "demo · improve", icon: "🔍", x: 850, y: 430, w: 160 }
-  ],
-  scenarios: [
+  "title": "SDLC phases and an Agile (Scrum) sprint",
+  "nodes": [
     {
-      name: "Classic SDLC (Waterfall)",
-      steps: [
-        { at: "req", label: "gather & analyse", note: "Talk to stakeholders, write the SRS, check feasibility. Mistakes here are the most expensive to fix later." },
-        { from: "req", to: "design", label: "signed-off SRS", note: "In Waterfall each phase finishes before the next starts, with a sign-off gate." },
-        { from: "design", to: "dev", label: "architecture + LLD", note: "Architecture, data model, APIs and class design." },
-        { from: "dev", to: "test", label: "build", note: "Code is written, reviewed and handed to QA." },
-        { from: "test", to: "dev", label: "defects", kind: "err", note: "Bugs go back to development. Late feedback is Waterfall's main weakness." },
-        { from: "dev", to: "test", label: "fixed build", note: "Retest and regression test." },
-        { from: "test", to: "deploy", label: "UAT passed", kind: "ok", note: "The customer accepts and the release is deployed." },
-        { from: "deploy", to: "maint", label: "go-live", note: "Maintenance (corrective, adaptive, perfective) is usually the longest phase." }
+      "id": "req",
+      "label": "Requirements",
+      "sub": "SRS · user stories",
+      "icon": "📋",
+      "x": 120,
+      "y": 90,
+      "w": 160
+    },
+    {
+      "id": "design",
+      "label": "Design",
+      "sub": "HLD · LLD",
+      "icon": "📐",
+      "x": 360,
+      "y": 90
+    },
+    {
+      "id": "dev",
+      "label": "Development",
+      "sub": "code · review",
+      "icon": "👩‍💻",
+      "x": 600,
+      "y": 90
+    },
+    {
+      "id": "test",
+      "label": "Testing",
+      "sub": "unit · QA · UAT",
+      "icon": "🧪",
+      "x": 850,
+      "y": 90
+    },
+    {
+      "id": "deploy",
+      "label": "Deployment",
+      "sub": "release",
+      "icon": "🚀",
+      "x": 850,
+      "y": 260
+    },
+    {
+      "id": "maint",
+      "label": "Maintenance",
+      "sub": "bugs · features",
+      "icon": "🛠️",
+      "x": 600,
+      "y": 260
+    },
+    {
+      "id": "backlog",
+      "label": "Product backlog",
+      "sub": "Product Owner",
+      "icon": "🗂️",
+      "x": 120,
+      "y": 430,
+      "w": 165
+    },
+    {
+      "id": "planning",
+      "label": "Sprint planning",
+      "sub": "sprint backlog",
+      "icon": "🗓️",
+      "x": 360,
+      "y": 430,
+      "w": 160
+    },
+    {
+      "id": "sprint",
+      "label": "Sprint (2 wks)",
+      "sub": "daily stand-up",
+      "icon": "🏃",
+      "x": 600,
+      "y": 430
+    },
+    {
+      "id": "review",
+      "label": "Review + Retro",
+      "sub": "demo · improve",
+      "icon": "🔍",
+      "x": 850,
+      "y": 430,
+      "w": 160
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Classic SDLC (Waterfall)",
+      "steps": [
+        {
+          "at": "req",
+          "label": "gather & analyse",
+          "note": "Talk to stakeholders, write the SRS, check feasibility."
+        },
+        {
+          "from": "req",
+          "to": "design",
+          "label": "signed-off SRS",
+          "note": "In Waterfall each phase finishes before the next starts, with a sign-off gate."
+        },
+        {
+          "from": "design",
+          "to": "dev",
+          "label": "architecture + LLD",
+          "note": "Architecture, data model, APIs and class design."
+        },
+        {
+          "from": "dev",
+          "to": "test",
+          "label": "build",
+          "note": "Code is written, reviewed and handed to QA."
+        },
+        {
+          "from": "test",
+          "to": "dev",
+          "label": "defects",
+          "kind": "err",
+          "note": "Bugs go back to development."
+        },
+        {
+          "from": "dev",
+          "to": "test",
+          "label": "fixed build",
+          "note": "Retest and regression test."
+        },
+        {
+          "from": "test",
+          "to": "deploy",
+          "label": "UAT passed",
+          "kind": "ok",
+          "note": "The customer accepts and the release is deployed."
+        },
+        {
+          "from": "deploy",
+          "to": "maint",
+          "label": "go-live",
+          "note": "Maintenance (corrective, adaptive, perfective) is usually the longest phase."
+        }
       ]
     },
     {
-      name: "Scrum sprint",
-      steps: [
-        { at: "backlog", label: "prioritise stories", note: "The Product Owner orders the backlog by value. Stories follow INVEST and have acceptance criteria." },
-        { from: "backlog", to: "planning", label: "top stories", note: "Sprint planning: the team picks what it can finish, based on velocity, and sets a Sprint Goal." },
-        { from: "planning", to: "sprint", label: "sprint backlog", note: "The team self-organises. Design, coding and testing all happen inside the sprint." },
-        { at: "sprint", label: "daily stand-up", note: "15 minutes: progress toward the goal and blockers. The Scrum Master removes impediments." },
-        { from: "sprint", to: "review", label: "potentially shippable increment", note: "Sprint review demos working software to stakeholders and gathers feedback." },
-        { at: "review", label: "retrospective", note: "What went well, what to improve, and one concrete action for next sprint." },
-        { from: "review", to: "backlog", label: "feedback → new stories", kind: "ok", note: "Feedback flows back every 2 weeks instead of at the end of the project. That short loop is the whole point of Agile." }
+      "name": "Scrum sprint",
+      "steps": [
+        {
+          "at": "backlog",
+          "label": "prioritise stories",
+          "note": "The Product Owner orders the backlog by value."
+        },
+        {
+          "from": "backlog",
+          "to": "planning",
+          "label": "top stories",
+          "note": "Sprint planning: the team picks what it can finish, based on velocity, and sets a Sprint Goal."
+        },
+        {
+          "from": "planning",
+          "to": "sprint",
+          "label": "sprint backlog",
+          "note": "The team self-organises."
+        },
+        {
+          "at": "sprint",
+          "label": "daily stand-up",
+          "note": "15 minutes: progress toward the goal and blockers."
+        },
+        {
+          "from": "sprint",
+          "to": "review",
+          "label": "potentially shippable increment",
+          "note": "Sprint review demos working software to stakeholders and gathers feedback."
+        },
+        {
+          "at": "review",
+          "label": "retrospective",
+          "note": "What went well, what to improve, and one concrete action for next sprint."
+        },
+        {
+          "from": "review",
+          "to": "backlog",
+          "label": "feedback → new stories",
+          "kind": "ok",
+          "note": "Feedback flows back every 2 weeks instead of at the end of the project."
+        }
       ]
     }
   ]

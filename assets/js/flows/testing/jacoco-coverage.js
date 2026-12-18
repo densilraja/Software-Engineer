@@ -50,7 +50,7 @@ FLOWS["testing/jacoco-coverage"] = {
           "from": "ag",
           "to": "mvn",
           "label": "attach agent",
-          "note": "prepare-agent inserts lightweight probes into loaded classes."
+          "note": "Prepare-agent inserts lightweight probes into loaded classes."
         },
         {
           "from": "mvn",

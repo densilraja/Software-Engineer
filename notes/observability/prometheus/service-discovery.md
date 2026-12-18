@@ -1,31 +1,34 @@
 # Service Discovery & Relabeling
 
-> In Kubernetes and the cloud, targets come and go. **Service discovery** asks the platform for the current list of targets with metadata labels (`__meta_*`); **relabeling** filters and reshapes those labels before scraping.
+> **Level:** Intermediate · In Kubernetes and the cloud, targets come and go.
 
-## Kubernetes discovery
-```yaml
-- job_name: kubernetes-pods
-  kubernetes_sd_configs: [{ role: pod }]
-  relabel_configs:
-    # keep only pods annotated prometheus.io/scrape: "true"
-    - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
-      action: keep
-      regex: "true"
-    # use annotated path, default /metrics
-    - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
-      target_label: __metrics_path__
-      regex: (.+)
-    # copy useful metadata into real labels
-    - source_labels: [__meta_kubernetes_namespace]
-      target_label: namespace
-    - source_labels: [__meta_kubernetes_pod_label_app]
-      target_label: app
-```
-Roles: `node`, `pod`, `service`, `endpoints`/`endpointslice`, `ingress`.
+## In one line
 
-## Prometheus Operator
-In practice on Kubernetes you install **kube-prometheus-stack** and declare targets with CRDs:
+In Kubernetes and the cloud, targets come and go.
+
+## Real-life analogy
+
+Think of Prometheus like a security guard recording the temperature of every room on a clipboard every 15 seconds.
+
+## Why it exists
+
+- **Without it:** Without **Service Discovery & Relabeling**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** In Kubernetes and the cloud, targets come and go.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **kubernetes_sd** → **K8s API** (`watch pods`): Prometheus watches the API server.
+2. **kubernetes_sd** → **relabel_configs** (`target + __meta_kubernetes_*`): Each pod arrives with namespace, labels and annotations as meta labels.
+3. **relabel_configs** → **orders pod** (`keep (annotation true) → namespace, app labels`): Matching targets are kept; meta labels become real labels.
+4. **relabel_configs** → **redis pod** (`drop`): Non-matching targets are never scraped.
+5. **ServiceMonitor** → **kubernetes_sd** (`Operator generates config`): With kube-prometheus-stack, a ServiceMonitor CRD produces this config for you.
+
+## Small example
+
 ```yaml
+# Minimal example: Service Discovery & Relabeling
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata: { name: orders, labels: { release: kube-prometheus-stack } }
@@ -33,12 +36,43 @@ spec:
   selector: { matchLabels: { app: orders } }
   endpoints: [{ port: http, path: /actuator/prometheus, interval: 15s }]
 ```
-The operator generates the scrape config. `PodMonitor` for pods without a Service, `PrometheusRule` for alerts.
 
-## Other SD mechanisms
-`ec2_sd_configs` (filter by tags), `consul_sd_configs`, `file_sd_configs` (JSON files written by your tooling), `dns_sd_configs`.
+**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
 
-## Relabeling actions
+## Real project use
+
+On a **live production cluster**, Prometheus watches request rate, errors, and latency so your team knows about a slowdown before Twitter does.
+
+## Common mistakes
+
+- Skipping the basics of **Service Discovery & Relabeling** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Service Discovery & Relabeling** locally.
+- Copying a snippet from the internet without checking how **Service Discovery & Relabeling** behaves under real production load.
+
+## Interview corner
+
+<details><summary>How does Prometheus find pods to scrape?</summary>
+kubernetes_sd_configs watches the API server for pods/endpoints; relabel rules keep the annotated ones and turn metadata into labels. With the Operator, ServiceMonitors declare this.
+</details>
+
+<details><summary>relabel_configs vs metric_relabel_configs?</summary>
+The first rewrites/filters targets before scraping; the second rewrites/drops individual series after scraping, before storage.
+</details>
+
+<details><summary>Explain Service Discovery & Relabeling in simple words.</summary>
+In Kubernetes and the cloud, targets come and go. Think of it like this: Think of Prometheus like a security guard recording the temperature of every room on a clipboard every 15 seconds.
+</details>
+
+## Quick revision
+
+- **What it is:** In Kubernetes and the cloud, targets come and go.
+- job_name: kubernetes-pods
+- **Watch out:** Skipping the basics of Service Discovery & Relabeling and jumping straight into advanced tuning before measuring.
+- **In the animation:** starts with `watch pods` and finishes at `Operator generates config`.
+- **Remember the analogy:** Think of Prometheus like a security guard recording the temperature of every room on a clipboard every 15 seconds.
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
 | Action | Effect |
 |---|---|
 | `keep` / `drop` | Filter targets by regex |
@@ -47,11 +81,4 @@ The operator generates the scrape config. `PodMonitor` for pods without a Servic
 | `labeldrop` / `labelkeep` | Remove labels |
 | `hashmod` | Shard targets across Prometheus servers |
 
-`relabel_configs` act on **targets before scraping**; `metric_relabel_configs` act on **scraped series** (e.g. drop a noisy high-cardinality metric).
-
-## Interview questions
-<details><summary>How does Prometheus find pods to scrape?</summary>kubernetes_sd_configs watches the API server for pods/endpoints; relabel rules keep the annotated ones and turn metadata into labels. With the Operator, ServiceMonitors declare this.</details>
-<details><summary>relabel_configs vs metric_relabel_configs?</summary>The first rewrites/filters targets before scraping; the second rewrites/drops individual series after scraping, before storage.</details>
-
-## Quick recap
-SD lists targets with __meta labels; relabeling keeps, drops and renames. On Kubernetes, use ServiceMonitors via the Prometheus Operator.
+</details>

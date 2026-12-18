@@ -77,7 +77,7 @@ FLOWS["security/jwt"] = {
           "to": "c",
           "label": "new JWT + RT",
           "kind": "ok",
-          "note": "Client retries the original API request seamlessly."
+          "note": "Client retries the original API request smoothly."
         }
       ]
     }

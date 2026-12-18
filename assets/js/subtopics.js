@@ -1,393 +1,2048 @@
-// Subtopics per topic. Each one has its own notes (notes/<category>/<topic>/<id>.md)
-// and its own animation (assets/js/flows/<topic>/<id>.js registering FLOWS["<topic>/<id>"]).
+// Subtopics per topic, ordered easy -> hard (Beginner, Intermediate, Advanced).
+// Each has notes (notes/<category>/<topic>/<id>.md) and animation (assets/js/flows/<topic>/<id>.js).
 window.SUBTOPICS = {
-  java: [
-    { id: "classes-objects", title: "Classes & Objects", summary: "Blueprints, instances, references and the heap" },
-    { id: "constructors", title: "Constructors", summary: "Default, parameterised, chaining, initialisation order" },
-    { id: "encapsulation", title: "Encapsulation & Access Modifiers", summary: "private, default, protected, public; getters and invariants" },
-    { id: "inheritance", title: "Inheritance", summary: "extends, types of inheritance, IS-A, constructor chaining" },
-    { id: "polymorphism", title: "Polymorphism", summary: "Compile-time vs runtime polymorphism, upcasting, dynamic dispatch" },
-    { id: "overloading", title: "Method Overloading", summary: "Same name, different parameters; how the compiler picks" },
-    { id: "overriding", title: "Method Overriding", summary: "Runtime dispatch, rules, @Override, covariant returns" },
-    { id: "abstraction", title: "Abstraction: Abstract Classes & Interfaces", summary: "What vs how; default methods; when to use which" },
-    { id: "composition", title: "Association, Aggregation & Composition", summary: "HAS-A relationships and composition over inheritance" },
-    { id: "static-final", title: "static & final", summary: "Class-level members, static blocks, constants, immutability" },
-    { id: "this-super", title: "this & super", summary: "Current object, parent access, constructor calls" },
-    { id: "shallow-deep-copy", title: "Shallow Copy vs Deep Copy", summary: "clone(), copy constructors and shared references" },
-    { id: "equals-hashcode", title: "equals() & hashCode()", summary: "The contract and why HashMap depends on it" },
-    { id: "strings", title: "Strings & the String Pool", summary: "Immutability, interning, StringBuilder" },
-    { id: "wrappers", title: "Wrapper Classes & Autoboxing", summary: "Integer cache, unboxing NPEs, == pitfalls" },
-    { id: "exceptions", title: "Exception Handling", summary: "Checked vs unchecked, try-with-resources, custom exceptions" },
-    { id: "generics", title: "Generics", summary: "Type safety, bounded types, wildcards, type erasure" },
-    { id: "collections", title: "Collections Framework", summary: "List, Set, Queue, Map and choosing the right one" },
-    { id: "hashmap-internals", title: "HashMap Internals", summary: "Hashing, buckets, collisions, treeify, resize" },
-    { id: "lambdas-streams", title: "Lambdas & Streams", summary: "Functional interfaces, stream pipeline, collectors" },
-    { id: "multithreading", title: "Threads & Multithreading", summary: "Creating threads, life cycle, join, sleep" },
-    { id: "synchronization", title: "Synchronization, volatile & Locks", summary: "Race conditions, monitors, visibility, deadlock" },
-    { id: "executors", title: "Executors & CompletableFuture", summary: "Thread pools, futures, async pipelines, virtual threads" },
-    { id: "concurrent-collections", title: "Concurrent Collections", summary: "ConcurrentHashMap, CopyOnWriteArrayList and BlockingQueue for producer-consumer." },
-    { id: "coordination-utilities", title: "CountDownLatch, CyclicBarrier, Semaphore & ThreadLocal", summary: "Coordinate threads: wait for N tasks, meet at a barrier, limit concurrency, per-thread state." },
-    { id: "virtual-threads", title: "Virtual Threads (Java 21)", summary: "Millions of cheap threads for blocking I/O: how they mount on carriers and when they pin." },
-    { id: "jvm-architecture", title: "JVM Architecture & Class Loading", summary: "Class loaders, runtime areas, execution engine, JIT" },
-    { id: "garbage-collection", title: "Memory & Garbage Collection", summary: "Heap generations, GC roots, collectors, leaks" },
-    { id: "modern-java", title: "Java 8 → 21 Features", summary: "Records, sealed types, pattern matching, virtual threads" },
-    { id: "commands", title: "Java Commands & JDK Tools", summary: "javac, java, jar, jshell, javap and the troubleshooting tools jps, jcmd, jstack, jmap, jstat, JFR." }
+  "java": [
+    {
+      "id": "classes-objects",
+      "title": "Classes & Objects",
+      "summary": "Blueprints, instances, references and the heap",
+      "level": "Beginner"
+    },
+    {
+      "id": "constructors",
+      "title": "Constructors",
+      "summary": "Default, parameterised, chaining, initialisation order",
+      "level": "Beginner"
+    },
+    {
+      "id": "encapsulation",
+      "title": "Encapsulation & Access Modifiers",
+      "summary": "private, default, protected, public; getters and invariants",
+      "level": "Beginner"
+    },
+    {
+      "id": "inheritance",
+      "title": "Inheritance",
+      "summary": "extends, types of inheritance, IS-A, constructor chaining",
+      "level": "Beginner"
+    },
+    {
+      "id": "polymorphism",
+      "title": "Polymorphism",
+      "summary": "Compile-time vs runtime polymorphism, upcasting, dynamic dispatch",
+      "level": "Beginner"
+    },
+    {
+      "id": "overloading",
+      "title": "Method Overloading",
+      "summary": "Same name, different parameters; how the compiler picks",
+      "level": "Beginner"
+    },
+    {
+      "id": "overriding",
+      "title": "Method Overriding",
+      "summary": "Runtime dispatch, rules, @Override, covariant returns",
+      "level": "Beginner"
+    },
+    {
+      "id": "abstraction",
+      "title": "Abstraction: Abstract Classes & Interfaces",
+      "summary": "What vs how; default methods; when to use which",
+      "level": "Beginner"
+    },
+    {
+      "id": "composition",
+      "title": "Association, Aggregation & Composition",
+      "summary": "HAS-A relationships and composition over inheritance",
+      "level": "Beginner"
+    },
+    {
+      "id": "static-final",
+      "title": "static & final",
+      "summary": "Class-level members, static blocks, constants, immutability",
+      "level": "Beginner"
+    },
+    {
+      "id": "this-super",
+      "title": "this & super",
+      "summary": "Current object, parent access, constructor calls",
+      "level": "Beginner"
+    },
+    {
+      "id": "strings",
+      "title": "Strings & the String Pool",
+      "summary": "Immutability, interning, StringBuilder",
+      "level": "Beginner"
+    },
+    {
+      "id": "wrappers",
+      "title": "Wrapper Classes & Autoboxing",
+      "summary": "Integer cache, unboxing NPEs, == pitfalls",
+      "level": "Beginner"
+    },
+    {
+      "id": "exceptions",
+      "title": "Exception Handling",
+      "summary": "Checked vs unchecked, try-with-resources, custom exceptions",
+      "level": "Beginner"
+    },
+    {
+      "id": "collections",
+      "title": "Collections Framework",
+      "summary": "List, Set, Queue, Map and choosing the right one",
+      "level": "Beginner"
+    },
+    {
+      "id": "shallow-deep-copy",
+      "title": "Shallow Copy vs Deep Copy",
+      "summary": "clone(), copy constructors and shared references",
+      "level": "Intermediate"
+    },
+    {
+      "id": "equals-hashcode",
+      "title": "equals() & hashCode()",
+      "summary": "The contract and why HashMap depends on it",
+      "level": "Intermediate"
+    },
+    {
+      "id": "generics",
+      "title": "Generics",
+      "summary": "Type safety, bounded types, wildcards, type erasure",
+      "level": "Intermediate"
+    },
+    {
+      "id": "hashmap-internals",
+      "title": "HashMap Internals",
+      "summary": "Hashing, buckets, collisions, treeify, resize",
+      "level": "Intermediate"
+    },
+    {
+      "id": "lambdas-streams",
+      "title": "Lambdas & Streams",
+      "summary": "Functional interfaces, stream pipeline, collectors",
+      "level": "Intermediate"
+    },
+    {
+      "id": "multithreading",
+      "title": "Threads & Multithreading",
+      "summary": "Creating threads, life cycle, join, sleep",
+      "level": "Intermediate"
+    },
+    {
+      "id": "synchronization",
+      "title": "Synchronization, volatile & Locks",
+      "summary": "Race conditions, monitors, visibility, deadlock",
+      "level": "Intermediate"
+    },
+    {
+      "id": "executors",
+      "title": "Executors & CompletableFuture",
+      "summary": "Thread pools, futures, async pipelines, virtual threads",
+      "level": "Intermediate"
+    },
+    {
+      "id": "modern-java",
+      "title": "Java 8 → 21 Features",
+      "summary": "Records, sealed types, pattern matching, virtual threads",
+      "level": "Intermediate"
+    },
+    {
+      "id": "concurrent-collections",
+      "title": "Concurrent Collections",
+      "summary": "ConcurrentHashMap, CopyOnWriteArrayList and BlockingQueue for producer-consumer.",
+      "level": "Advanced"
+    },
+    {
+      "id": "coordination-utilities",
+      "title": "CountDownLatch, CyclicBarrier, Semaphore & ThreadLocal",
+      "summary": "Coordinate threads: wait for N tasks, meet at a barrier, limit concurrency, per-thread state.",
+      "level": "Advanced"
+    },
+    {
+      "id": "virtual-threads",
+      "title": "Virtual Threads (Java 21)",
+      "summary": "Millions of cheap threads for blocking I/O: how they mount on carriers and when they pin.",
+      "level": "Advanced"
+    },
+    {
+      "id": "jvm-architecture",
+      "title": "JVM Architecture & Class Loading",
+      "summary": "Class loaders, runtime areas, execution engine, JIT",
+      "level": "Advanced"
+    },
+    {
+      "id": "garbage-collection",
+      "title": "Memory & Garbage Collection",
+      "summary": "Heap generations, GC roots, collectors, leaks",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "Java Commands & JDK Tools",
+      "summary": "javac, java, jar, jshell, javap and the troubleshooting tools jps, jcmd, jstack, jmap, jstat, JFR.",
+      "level": "Beginner"
+    }
   ],
-  aws: [
-    { id: "global-infra", title: "Regions, AZs & Shared Responsibility", summary: "Global infrastructure and who secures what" },
-    { id: "iam", title: "IAM", summary: "Users, groups, roles, policies and least privilege" },
-    { id: "ec2", title: "EC2", summary: "Instances, AMIs, types, pricing, user data, key pairs" },
-    { id: "ebs-efs", title: "EBS, EFS & Instance Store", summary: "Block, file and ephemeral storage for EC2" },
-    { id: "s3", title: "S3", summary: "Buckets, objects, storage classes, versioning, security" },
-    { id: "vpc", title: "VPC, Subnets, IGW & NAT", summary: "Your private network in AWS" },
-    { id: "security-groups-nacl", title: "Security Groups vs NACLs", summary: "Stateful vs stateless firewalls" },
-    { id: "elb", title: "Elastic Load Balancing (ALB / NLB)", summary: "Listeners, target groups, health checks, routing" },
-    { id: "auto-scaling", title: "Auto Scaling Groups", summary: "Launch templates, scaling policies, self-healing" },
-    { id: "rds-aurora", title: "RDS & Aurora", summary: "Managed SQL, Multi-AZ, read replicas, backups" },
-    { id: "dynamodb", title: "DynamoDB", summary: "Serverless NoSQL: keys, capacity, GSIs, streams" },
-    { id: "route53", title: "Route 53", summary: "DNS, record types, routing policies, health checks" },
-    { id: "cloudfront", title: "CloudFront", summary: "CDN, edge caching, origins, OAC, invalidations" },
-    { id: "lambda", title: "Lambda", summary: "Serverless functions, triggers, cold starts, limits" },
-    { id: "api-gateway", title: "API Gateway", summary: "Managed APIs: REST/HTTP, auth, throttling, stages" },
-    { id: "sqs-sns", title: "SQS, SNS & EventBridge", summary: "Queues, pub/sub fan-out and event buses" },
-    { id: "containers", title: "ECS, EKS, Fargate & ECR", summary: "Running containers on AWS" },
-    { id: "cloudwatch", title: "CloudWatch & CloudTrail", summary: "Metrics, logs, alarms and API auditing" },
-    { id: "commands", title: "AWS CLI Cheat Sheet", summary: "Profiles, output/query, and the most used commands for EC2, S3, IAM, RDS, ECS, Lambda, CloudWatch and SSM." }
+  "aws": [
+    {
+      "id": "global-infra",
+      "title": "Regions, AZs & Shared Responsibility",
+      "summary": "Global infrastructure and who secures what",
+      "level": "Beginner"
+    },
+    {
+      "id": "iam",
+      "title": "IAM",
+      "summary": "Users, groups, roles, policies and least privilege",
+      "level": "Beginner"
+    },
+    {
+      "id": "ec2",
+      "title": "EC2",
+      "summary": "Instances, AMIs, types, pricing, user data, key pairs",
+      "level": "Beginner"
+    },
+    {
+      "id": "s3",
+      "title": "S3",
+      "summary": "Buckets, objects, storage classes, versioning, security",
+      "level": "Beginner"
+    },
+    {
+      "id": "vpc",
+      "title": "VPC, Subnets, IGW & NAT",
+      "summary": "Your private network in AWS",
+      "level": "Beginner"
+    },
+    {
+      "id": "rds-aurora",
+      "title": "RDS & Aurora",
+      "summary": "Managed SQL, Multi-AZ, read replicas, backups",
+      "level": "Beginner"
+    },
+    {
+      "id": "ebs-efs",
+      "title": "EBS, EFS & Instance Store",
+      "summary": "Block, file and ephemeral storage for EC2",
+      "level": "Intermediate"
+    },
+    {
+      "id": "elb",
+      "title": "Elastic Load Balancing (ALB / NLB)",
+      "summary": "Listeners, target groups, health checks, routing",
+      "level": "Intermediate"
+    },
+    {
+      "id": "auto-scaling",
+      "title": "Auto Scaling Groups",
+      "summary": "Launch templates, scaling policies, self-healing",
+      "level": "Intermediate"
+    },
+    {
+      "id": "dynamodb",
+      "title": "DynamoDB",
+      "summary": "Serverless NoSQL: keys, capacity, GSIs, streams",
+      "level": "Intermediate"
+    },
+    {
+      "id": "route53",
+      "title": "Route 53",
+      "summary": "DNS, record types, routing policies, health checks",
+      "level": "Intermediate"
+    },
+    {
+      "id": "cloudfront",
+      "title": "CloudFront",
+      "summary": "CDN, edge caching, origins, OAC, invalidations",
+      "level": "Intermediate"
+    },
+    {
+      "id": "lambda",
+      "title": "Lambda",
+      "summary": "Serverless functions, triggers, cold starts, limits",
+      "level": "Intermediate"
+    },
+    {
+      "id": "api-gateway",
+      "title": "API Gateway",
+      "summary": "Managed APIs: REST/HTTP, auth, throttling, stages",
+      "level": "Intermediate"
+    },
+    {
+      "id": "sqs-sns",
+      "title": "SQS, SNS & EventBridge",
+      "summary": "Queues, pub/sub fan-out and event buses",
+      "level": "Intermediate"
+    },
+    {
+      "id": "containers",
+      "title": "ECS, EKS, Fargate & ECR",
+      "summary": "Running containers on AWS",
+      "level": "Intermediate"
+    },
+    {
+      "id": "cloudwatch",
+      "title": "CloudWatch & CloudTrail",
+      "summary": "Metrics, logs, alarms and API auditing",
+      "level": "Intermediate"
+    },
+    {
+      "id": "security-groups-nacl",
+      "title": "Security Groups vs NACLs",
+      "summary": "Stateful vs stateless firewalls",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "AWS CLI Cheat Sheet",
+      "summary": "Profiles, output/query, and the most used commands for EC2, S3, IAM, RDS, ECS, Lambda, CloudWatch and SSM.",
+      "level": "Beginner"
+    }
   ],
-  maven: [
-    { id: "pom-basics", title: "POM & Project Structure", summary: "Coordinates (groupId, artifactId, version), standard folders, packaging and the effective POM." },
-    { id: "lifecycle", title: "Build Lifecycle, Phases & Goals", summary: "validate \u2192 compile \u2192 test \u2192 package \u2192 verify \u2192 install \u2192 deploy, and how plugins bind to phases." },
-    { id: "dependencies", title: "Dependencies & Scopes", summary: "compile/provided/runtime/test scopes, transitive deps, conflicts, exclusions and BOMs." },
-    { id: "plugins", title: "Plugins", summary: "Compiler, Surefire/Failsafe, Spring Boot, Shade, JaCoCo and how to configure them." },
-    { id: "multi-module", title: "Multi-Module Projects", summary: "Parent POM, modules, dependencyManagement and building one module with -pl -am." },
-    { id: "profiles-properties", title: "Profiles & Properties", summary: "Per-environment builds with profiles, properties, resource filtering and settings.xml." },
-    { id: "repositories", title: "Repositories & Publishing", summary: "Local ~/.m2, Maven Central, Nexus/Artifactory/GitHub Packages, SNAPSHOT vs release, deploy." },
-    { id: "commands", title: "Maven Commands Cheat Sheet", summary: "Every everyday mvn command: build, test, run, skip, debug dependencies, release and the wrapper." }
+  "maven": [
+    {
+      "id": "pom-basics",
+      "title": "POM & Project Structure",
+      "summary": "Coordinates (groupId, artifactId, version), standard folders, packaging and the effective POM.",
+      "level": "Beginner"
+    },
+    {
+      "id": "lifecycle",
+      "title": "Build Lifecycle, Phases & Goals",
+      "summary": "validate → compile → test → package → verify → install → deploy, and how plugins bind to phases.",
+      "level": "Beginner"
+    },
+    {
+      "id": "dependencies",
+      "title": "Dependencies & Scopes",
+      "summary": "compile/provided/runtime/test scopes, transitive deps, conflicts, exclusions and BOMs.",
+      "level": "Beginner"
+    },
+    {
+      "id": "profiles-properties",
+      "title": "Profiles & Properties",
+      "summary": "Per-environment builds with profiles, properties, resource filtering and settings.xml.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "repositories",
+      "title": "Repositories & Publishing",
+      "summary": "Local ~/.m2, Maven Central, Nexus/Artifactory/GitHub Packages, SNAPSHOT vs release, deploy.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "plugins",
+      "title": "Plugins",
+      "summary": "Compiler, Surefire/Failsafe, Spring Boot, Shade, JaCoCo and how to configure them.",
+      "level": "Advanced"
+    },
+    {
+      "id": "multi-module",
+      "title": "Multi-Module Projects",
+      "summary": "Parent POM, modules, dependencyManagement and building one module with -pl -am.",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "Maven Commands Cheat Sheet",
+      "summary": "Every everyday mvn command: build, test, run, skip, debug dependencies, release and the wrapper.",
+      "level": "Beginner"
+    }
   ],
   "spring-boot": [
-    { id: "ioc-di", title: "IoC & Dependency Injection", summary: "Beans, the container and constructor injection" },
-    { id: "bean-lifecycle", title: "Bean Scopes & Lifecycle", summary: "Singleton vs prototype, @PostConstruct, BeanPostProcessor" },
-    { id: "auto-configuration", title: "Auto-configuration & Starters", summary: "How @SpringBootApplication wires everything" },
-    { id: "rest-controllers", title: "REST Controllers", summary: "DispatcherServlet, @RestController, request mapping" },
-    { id: "validation-exceptions", title: "Validation & Error Handling", summary: "@Valid, @ControllerAdvice, ProblemDetail" },
-    { id: "spring-data-jpa", title: "Spring Data JPA", summary: "Repositories, entities, N+1 and fetch strategies" },
-    { id: "hikaricp", title: "Connection Pooling & HikariCP", summary: "Why pools exist, how HikariCP lends connections, pool sizing and timeouts." },
-    { id: "optimistic-pessimistic-locking", title: "Optimistic vs Pessimistic Locking", summary: "@Version for lost-update detection vs SELECT … FOR UPDATE with @Lock." },
-    { id: "transactions", title: "@Transactional", summary: "Proxies, propagation, isolation and rollback rules" },
-    { id: "security-jwt", title: "Spring Security & JWT", summary: "Filter chain, authentication and stateless tokens" },
-    { id: "profiles-config", title: "Profiles & Configuration", summary: "application.yml, @ConfigurationProperties, profiles" },
-    { id: "aop", title: "Spring AOP", summary: "Aspects, pointcuts and proxies" },
-    { id: "actuator", title: "Actuator & Observability", summary: "Health, metrics and Micrometer" },
-    { id: "testing", title: "Testing Spring Boot", summary: "@WebMvcTest, @DataJpaTest, Testcontainers" },
-    { id: "commands", title: "Spring Boot Commands Cheat Sheet", summary: "Create, run, configure, package, containerize and inspect a Spring Boot app from the command line." }
+    {
+      "id": "ioc-di",
+      "title": "IoC & Dependency Injection",
+      "summary": "Beans, the container and constructor injection",
+      "level": "Beginner"
+    },
+    {
+      "id": "rest-controllers",
+      "title": "REST Controllers",
+      "summary": "DispatcherServlet, @RestController, request mapping",
+      "level": "Beginner"
+    },
+    {
+      "id": "validation-exceptions",
+      "title": "Validation & Error Handling",
+      "summary": "@Valid, @ControllerAdvice, ProblemDetail",
+      "level": "Beginner"
+    },
+    {
+      "id": "profiles-config",
+      "title": "Profiles & Configuration",
+      "summary": "application.yml, @ConfigurationProperties, profiles",
+      "level": "Beginner"
+    },
+    {
+      "id": "actuator",
+      "title": "Actuator & Observability",
+      "summary": "Health, metrics and Micrometer",
+      "level": "Beginner"
+    },
+    {
+      "id": "bean-lifecycle",
+      "title": "Bean Scopes & Lifecycle",
+      "summary": "Singleton vs prototype, @PostConstruct, BeanPostProcessor",
+      "level": "Intermediate"
+    },
+    {
+      "id": "auto-configuration",
+      "title": "Auto-configuration & Starters",
+      "summary": "How @SpringBootApplication wires everything",
+      "level": "Intermediate"
+    },
+    {
+      "id": "spring-data-jpa",
+      "title": "Spring Data JPA",
+      "summary": "Repositories, entities, N+1 and fetch strategies",
+      "level": "Intermediate"
+    },
+    {
+      "id": "hikaricp",
+      "title": "Connection Pooling & HikariCP",
+      "summary": "Why pools exist, how HikariCP lends connections, pool sizing and timeouts.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "transactions",
+      "title": "@Transactional",
+      "summary": "Proxies, propagation, isolation and rollback rules",
+      "level": "Intermediate"
+    },
+    {
+      "id": "security-jwt",
+      "title": "Spring Security & JWT",
+      "summary": "Filter chain, authentication and stateless tokens",
+      "level": "Intermediate"
+    },
+    {
+      "id": "testing",
+      "title": "Testing Spring Boot",
+      "summary": "@WebMvcTest, @DataJpaTest, Testcontainers",
+      "level": "Intermediate"
+    },
+    {
+      "id": "optimistic-pessimistic-locking",
+      "title": "Optimistic vs Pessimistic Locking",
+      "summary": "@Version for lost-update detection vs SELECT … FOR UPDATE with @Lock.",
+      "level": "Advanced"
+    },
+    {
+      "id": "aop",
+      "title": "Spring AOP",
+      "summary": "Aspects, pointcuts and proxies",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "Spring Boot Commands Cheat Sheet",
+      "summary": "Create, run, configure, package, containerize and inspect a Spring Boot app from the command line.",
+      "level": "Beginner"
+    }
   ],
-  os: [
-    { id: "processes-threads", title: "Processes & Threads", summary: "PCB, process states, fork/exec, user vs kernel threads" },
-    { id: "cpu-scheduling", title: "CPU Scheduling", summary: "FCFS, SJF, Round Robin, priority and MLFQ" },
-    { id: "context-switching", title: "Context Switching", summary: "Saving and restoring CPU state, and its cost" },
-    { id: "system-calls", title: "System Calls & Kernel Mode", summary: "User mode, kernel mode and the syscall path" },
-    { id: "synchronization", title: "Synchronization", summary: "Race conditions, mutexes, semaphores, monitors" },
-    { id: "deadlocks", title: "Deadlocks", summary: "Coffman conditions, prevention, avoidance (Banker's), detection" },
-    { id: "memory-management", title: "Memory Management", summary: "Address spaces, contiguous allocation, fragmentation" },
-    { id: "paging-virtual-memory", title: "Paging & Virtual Memory", summary: "Page tables, TLB, page faults and demand paging" },
-    { id: "page-replacement", title: "Page Replacement", summary: "FIFO, LRU, Optimal, Clock and thrashing" },
-    { id: "file-systems", title: "File Systems", summary: "Inodes, directories, allocation and journaling" },
-    { id: "io-interrupts", title: "I/O, Interrupts & DMA", summary: "Polling vs interrupts, DMA and I/O models" },
-    { id: "commands", title: "Linux Commands for Engineers", summary: "Processes, memory, CPU, disk, files, permissions, services, logs and the tools that map to OS concepts." }
+  "os": [
+    {
+      "id": "processes-threads",
+      "title": "Processes & Threads",
+      "summary": "PCB, process states, fork/exec, user vs kernel threads",
+      "level": "Beginner"
+    },
+    {
+      "id": "cpu-scheduling",
+      "title": "CPU Scheduling",
+      "summary": "FCFS, SJF, Round Robin, priority and MLFQ",
+      "level": "Beginner"
+    },
+    {
+      "id": "memory-management",
+      "title": "Memory Management",
+      "summary": "Address spaces, contiguous allocation, fragmentation",
+      "level": "Beginner"
+    },
+    {
+      "id": "context-switching",
+      "title": "Context Switching",
+      "summary": "Saving and restoring CPU state, and its cost",
+      "level": "Intermediate"
+    },
+    {
+      "id": "system-calls",
+      "title": "System Calls & Kernel Mode",
+      "summary": "User mode, kernel mode and the syscall path",
+      "level": "Intermediate"
+    },
+    {
+      "id": "synchronization",
+      "title": "Synchronization",
+      "summary": "Race conditions, mutexes, semaphores, monitors",
+      "level": "Intermediate"
+    },
+    {
+      "id": "paging-virtual-memory",
+      "title": "Paging & Virtual Memory",
+      "summary": "Page tables, TLB, page faults and demand paging",
+      "level": "Intermediate"
+    },
+    {
+      "id": "file-systems",
+      "title": "File Systems",
+      "summary": "Inodes, directories, allocation and journaling",
+      "level": "Intermediate"
+    },
+    {
+      "id": "io-interrupts",
+      "title": "I/O, Interrupts & DMA",
+      "summary": "Polling vs interrupts, DMA and I/O models",
+      "level": "Intermediate"
+    },
+    {
+      "id": "deadlocks",
+      "title": "Deadlocks",
+      "summary": "Coffman conditions, prevention, avoidance (Banker's), detection",
+      "level": "Advanced"
+    },
+    {
+      "id": "page-replacement",
+      "title": "Page Replacement",
+      "summary": "FIFO, LRU, Optimal, Clock and thrashing",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "Linux Commands for Engineers",
+      "summary": "Processes, memory, CPU, disk, files, permissions, services, logs and the tools that map to OS concepts.",
+      "level": "Beginner"
+    }
   ],
-  cn: [
-    { id: "osi-tcpip", title: "OSI & TCP/IP Models", summary: "Layers, encapsulation and what each layer does" },
-    { id: "ip-subnetting", title: "IP Addressing & Subnetting", summary: "IPv4, CIDR, private ranges, subnet math, IPv6" },
-    { id: "arp-dhcp-nat", title: "ARP, DHCP & NAT", summary: "How a machine gets an IP, finds MACs and reaches the internet" },
-    { id: "tcp-handshake", title: "TCP Handshake & Teardown", summary: "3-way handshake, sequence numbers, 4-way close, TIME_WAIT" },
-    { id: "tcp-vs-udp", title: "TCP vs UDP", summary: "Reliability, ordering, and when to use each" },
-    { id: "flow-congestion", title: "Flow & Congestion Control", summary: "Sliding window, slow start, AIMD, retransmission" },
-    { id: "dns", title: "DNS", summary: "Recursive resolution, record types and caching" },
-    { id: "http", title: "HTTP/1.1, HTTP/2 & HTTP/3", summary: "Methods, status codes, multiplexing, QUIC" },
-    { id: "https-tls", title: "HTTPS & TLS", summary: "TLS 1.3 handshake, certificates and the chain of trust" },
-    { id: "websockets-polling", title: "WebSockets, SSE & Polling", summary: "Real-time communication options" },
-    { id: "proxies-load-balancers", title: "Proxies & Load Balancers", summary: "Forward vs reverse proxy, L4 vs L7, algorithms" },
-    { id: "commands", title: "Networking Commands", summary: "ping, traceroute, dig, curl, ss/netstat, nc, tcpdump, openssl and how to debug a connection step by step." }
+  "cn": [
+    {
+      "id": "osi-tcpip",
+      "title": "OSI & TCP/IP Models",
+      "summary": "Layers, encapsulation and what each layer does",
+      "level": "Beginner"
+    },
+    {
+      "id": "ip-subnetting",
+      "title": "IP Addressing & Subnetting",
+      "summary": "IPv4, CIDR, private ranges, subnet math, IPv6",
+      "level": "Beginner"
+    },
+    {
+      "id": "tcp-vs-udp",
+      "title": "TCP vs UDP",
+      "summary": "Reliability, ordering, and when to use each",
+      "level": "Beginner"
+    },
+    {
+      "id": "dns",
+      "title": "DNS",
+      "summary": "Recursive resolution, record types and caching",
+      "level": "Beginner"
+    },
+    {
+      "id": "http",
+      "title": "HTTP/1.1, HTTP/2 & HTTP/3",
+      "summary": "Methods, status codes, multiplexing, QUIC",
+      "level": "Beginner"
+    },
+    {
+      "id": "https-tls",
+      "title": "HTTPS & TLS",
+      "summary": "TLS 1.3 handshake, certificates and the chain of trust",
+      "level": "Beginner"
+    },
+    {
+      "id": "arp-dhcp-nat",
+      "title": "ARP, DHCP & NAT",
+      "summary": "How a machine gets an IP, finds MACs and reaches the internet",
+      "level": "Intermediate"
+    },
+    {
+      "id": "tcp-handshake",
+      "title": "TCP Handshake & Teardown",
+      "summary": "3-way handshake, sequence numbers, 4-way close, TIME_WAIT",
+      "level": "Intermediate"
+    },
+    {
+      "id": "websockets-polling",
+      "title": "WebSockets, SSE & Polling",
+      "summary": "Real-time communication options",
+      "level": "Intermediate"
+    },
+    {
+      "id": "proxies-load-balancers",
+      "title": "Proxies & Load Balancers",
+      "summary": "Forward vs reverse proxy, L4 vs L7, algorithms",
+      "level": "Intermediate"
+    },
+    {
+      "id": "flow-congestion",
+      "title": "Flow & Congestion Control",
+      "summary": "Sliding window, slow start, AIMD, retransmission",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "Networking Commands",
+      "summary": "ping, traceroute, dig, curl, ss/netstat, nc, tcpdump, openssl and how to debug a connection step by step.",
+      "level": "Beginner"
+    }
   ],
-  dbms: [
-    { id: "er-modelling", title: "ER Modelling & Keys", summary: "Entities, relationships, cardinality, primary/foreign keys" },
-    { id: "sql-commands", title: "SQL Commands: DDL, DML, DCL, TCL", summary: "CREATE/ALTER, INSERT/UPDATE/DELETE, GRANT, COMMIT/ROLLBACK and logical query order." },
-    { id: "keys-constraints", title: "Keys & Constraints", summary: "Primary, foreign, unique, composite and surrogate keys; NOT NULL, CHECK, ON DELETE CASCADE." },
-    { id: "normalization", title: "Normalization", summary: "1NF, 2NF, 3NF, BCNF and when to denormalize" },
-    { id: "sql-joins", title: "SQL & Joins", summary: "SELECT anatomy, inner/outer joins, GROUP BY, window functions" },
-    { id: "group-by-subqueries-ctes", title: "GROUP BY, Subqueries & CTEs", summary: "Aggregates, HAVING, correlated subqueries, EXISTS vs IN and recursive CTEs." },
-    { id: "window-functions", title: "Window Functions", summary: "ROW_NUMBER, RANK, DENSE_RANK, LAG/LEAD and running totals with OVER (PARTITION BY …)." },
-    { id: "sql-interview-queries", title: "SQL Interview Queries & Client Commands", summary: "30 classic queries (Nth salary, duplicates, top-N per group, gaps, pivots…) plus psql and mysql client commands." },
-    { id: "views", title: "Views & Materialized Views", summary: "Saved queries, updatable views, security views and refreshed materialized results." },
-    { id: "sequences-identity", title: "Sequences & Identity Columns", summary: "Generating IDs: sequences, IDENTITY/AUTO_INCREMENT, caching gaps and JPA strategies." },
-    { id: "stored-procedures-plsql", title: "Stored Procedures, Functions & PL/SQL", summary: "Server-side logic with variables, IF/LOOP, exceptions; procedures vs functions." },
-    { id: "triggers-cursors", title: "Triggers & Cursors", summary: "Row/statement triggers for audit and validation; cursors to loop over result sets." },
-    { id: "indexing", title: "Indexing & B+ Trees", summary: "How indexes work, composite indexes, covering indexes" },
-    { id: "transactions-acid", title: "Transactions & ACID", summary: "Atomicity, consistency, isolation, durability and WAL" },
-    { id: "isolation-levels", title: "Isolation Levels", summary: "Dirty reads, non-repeatable reads, phantoms, anomalies" },
-    { id: "concurrency-control", title: "Locking & MVCC", summary: "2PL, row locks, optimistic locking and MVCC snapshots" },
-    { id: "query-optimization", title: "Query Optimization", summary: "EXPLAIN plans, scans vs seeks, join algorithms" },
-    { id: "replication", title: "Replication", summary: "Primary-replica, sync vs async, replication lag" },
-    { id: "sharding-partitioning", title: "Partitioning & Sharding", summary: "Range/hash partitioning, shard keys, resharding" },
-    { id: "nosql-cap", title: "NoSQL & CAP", summary: "Document, key-value, column, graph stores; CAP and PACELC" }
+  "dbms": [
+    {
+      "id": "er-modelling",
+      "title": "ER Modelling & Keys",
+      "summary": "Entities, relationships, cardinality, primary/foreign keys",
+      "level": "Beginner"
+    },
+    {
+      "id": "sql-commands",
+      "title": "SQL Commands: DDL, DML, DCL, TCL",
+      "summary": "CREATE/ALTER, INSERT/UPDATE/DELETE, GRANT, COMMIT/ROLLBACK and logical query order.",
+      "level": "Beginner"
+    },
+    {
+      "id": "keys-constraints",
+      "title": "Keys & Constraints",
+      "summary": "Primary, foreign, unique, composite and surrogate keys; NOT NULL, CHECK, ON DELETE CASCADE.",
+      "level": "Beginner"
+    },
+    {
+      "id": "normalization",
+      "title": "Normalization",
+      "summary": "1NF, 2NF, 3NF, BCNF and when to denormalize",
+      "level": "Beginner"
+    },
+    {
+      "id": "sql-joins",
+      "title": "SQL & Joins",
+      "summary": "SELECT anatomy, inner/outer joins, GROUP BY, window functions",
+      "level": "Beginner"
+    },
+    {
+      "id": "group-by-subqueries-ctes",
+      "title": "GROUP BY, Subqueries & CTEs",
+      "summary": "Aggregates, HAVING, correlated subqueries, EXISTS vs IN and recursive CTEs.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "views",
+      "title": "Views & Materialized Views",
+      "summary": "Saved queries, updatable views, security views and refreshed materialized results.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "sequences-identity",
+      "title": "Sequences & Identity Columns",
+      "summary": "Generating IDs: sequences, IDENTITY/AUTO_INCREMENT, caching gaps and JPA strategies.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "indexing",
+      "title": "Indexing & B+ Trees",
+      "summary": "How indexes work, composite indexes, covering indexes",
+      "level": "Intermediate"
+    },
+    {
+      "id": "transactions-acid",
+      "title": "Transactions & ACID",
+      "summary": "Atomicity, consistency, isolation, durability and WAL",
+      "level": "Intermediate"
+    },
+    {
+      "id": "replication",
+      "title": "Replication",
+      "summary": "Primary-replica, sync vs async, replication lag",
+      "level": "Intermediate"
+    },
+    {
+      "id": "nosql-cap",
+      "title": "NoSQL & CAP",
+      "summary": "Document, key-value, column, graph stores; CAP and PACELC",
+      "level": "Intermediate"
+    },
+    {
+      "id": "window-functions",
+      "title": "Window Functions",
+      "summary": "ROW_NUMBER, RANK, DENSE_RANK, LAG/LEAD and running totals with OVER (PARTITION BY …).",
+      "level": "Advanced"
+    },
+    {
+      "id": "sql-interview-queries",
+      "title": "SQL Interview Queries & Client Commands",
+      "summary": "30 classic queries (Nth salary, duplicates, top-N per group, gaps, pivots…) plus psql and mysql client commands.",
+      "level": "Advanced"
+    },
+    {
+      "id": "stored-procedures-plsql",
+      "title": "Stored Procedures, Functions & PL/SQL",
+      "summary": "Server-side logic with variables, IF/LOOP, exceptions; procedures vs functions.",
+      "level": "Advanced"
+    },
+    {
+      "id": "triggers-cursors",
+      "title": "Triggers & Cursors",
+      "summary": "Row/statement triggers for audit and validation; cursors to loop over result sets.",
+      "level": "Advanced"
+    },
+    {
+      "id": "isolation-levels",
+      "title": "Isolation Levels",
+      "summary": "Dirty reads, non-repeatable reads, phantoms, anomalies",
+      "level": "Advanced"
+    },
+    {
+      "id": "concurrency-control",
+      "title": "Locking & MVCC",
+      "summary": "2PL, row locks, optimistic locking and MVCC snapshots",
+      "level": "Advanced"
+    },
+    {
+      "id": "query-optimization",
+      "title": "Query Optimization",
+      "summary": "EXPLAIN plans, scans vs seeks, join algorithms",
+      "level": "Advanced"
+    },
+    {
+      "id": "sharding-partitioning",
+      "title": "Partitioning & Sharding",
+      "summary": "Range/hash partitioning, shard keys, resharding",
+      "level": "Advanced"
+    }
   ],
-  lld: [
-    { id: "srp", title: "Single Responsibility (S)", summary: "One reason to change per class" },
-    { id: "ocp", title: "Open/Closed (O)", summary: "Extend behaviour without editing existing code" },
-    { id: "lsp", title: "Liskov Substitution (L)", summary: "Subtypes must honour the parent's contract" },
-    { id: "isp", title: "Interface Segregation (I)", summary: "Small, focused interfaces" },
-    { id: "dip", title: "Dependency Inversion (D)", summary: "Depend on abstractions, not concretions" },
-    { id: "singleton", title: "Singleton", summary: "One instance, thread-safe creation" },
-    { id: "factory", title: "Factory & Abstract Factory", summary: "Centralise object creation" },
-    { id: "builder", title: "Builder", summary: "Readable construction of complex objects" },
-    { id: "adapter", title: "Adapter", summary: "Make incompatible interfaces work together" },
-    { id: "decorator", title: "Decorator", summary: "Add behaviour by wrapping" },
-    { id: "proxy", title: "Proxy", summary: "Control access: lazy, caching, remote, security" },
-    { id: "observer", title: "Observer", summary: "Publish changes to subscribers" },
-    { id: "strategy", title: "Strategy", summary: "Swap algorithms at runtime" },
-    { id: "command", title: "Command", summary: "Requests as objects: queue, log, undo" },
-    { id: "state", title: "State", summary: "Behaviour changes with internal state" },
-    { id: "chain-of-responsibility", title: "Chain of Responsibility", summary: "Pass a request along handlers" },
-    { id: "parking-lot", title: "Case Study: Parking Lot", summary: "Putting SOLID and patterns together" }
+  "lld": [
+    {
+      "id": "srp",
+      "title": "Single Responsibility (S)",
+      "summary": "One reason to change per class",
+      "level": "Beginner"
+    },
+    {
+      "id": "ocp",
+      "title": "Open/Closed (O)",
+      "summary": "Extend behaviour without editing existing code",
+      "level": "Beginner"
+    },
+    {
+      "id": "lsp",
+      "title": "Liskov Substitution (L)",
+      "summary": "Subtypes must honour the parent's contract",
+      "level": "Beginner"
+    },
+    {
+      "id": "isp",
+      "title": "Interface Segregation (I)",
+      "summary": "Small, focused interfaces",
+      "level": "Beginner"
+    },
+    {
+      "id": "dip",
+      "title": "Dependency Inversion (D)",
+      "summary": "Depend on abstractions, not concretions",
+      "level": "Beginner"
+    },
+    {
+      "id": "singleton",
+      "title": "Singleton",
+      "summary": "One instance, thread-safe creation",
+      "level": "Beginner"
+    },
+    {
+      "id": "factory",
+      "title": "Factory & Abstract Factory",
+      "summary": "Centralise object creation",
+      "level": "Beginner"
+    },
+    {
+      "id": "builder",
+      "title": "Builder",
+      "summary": "Readable construction of complex objects",
+      "level": "Beginner"
+    },
+    {
+      "id": "adapter",
+      "title": "Adapter",
+      "summary": "Make incompatible interfaces work together",
+      "level": "Intermediate"
+    },
+    {
+      "id": "decorator",
+      "title": "Decorator",
+      "summary": "Add behaviour by wrapping",
+      "level": "Intermediate"
+    },
+    {
+      "id": "proxy",
+      "title": "Proxy",
+      "summary": "Control access: lazy, caching, remote, security",
+      "level": "Intermediate"
+    },
+    {
+      "id": "observer",
+      "title": "Observer",
+      "summary": "Publish changes to subscribers",
+      "level": "Intermediate"
+    },
+    {
+      "id": "strategy",
+      "title": "Strategy",
+      "summary": "Swap algorithms at runtime",
+      "level": "Intermediate"
+    },
+    {
+      "id": "command",
+      "title": "Command",
+      "summary": "Requests as objects: queue, log, undo",
+      "level": "Intermediate"
+    },
+    {
+      "id": "state",
+      "title": "State",
+      "summary": "Behaviour changes with internal state",
+      "level": "Intermediate"
+    },
+    {
+      "id": "chain-of-responsibility",
+      "title": "Chain of Responsibility",
+      "summary": "Pass a request along handlers",
+      "level": "Intermediate"
+    },
+    {
+      "id": "parking-lot",
+      "title": "Case Study: Parking Lot",
+      "summary": "Putting SOLID and patterns together",
+      "level": "Advanced"
+    }
   ],
-  hld: [
-    { id: "scalability", title: "Scalability Basics", summary: "Vertical vs horizontal scaling, stateless services, latency numbers" },
-    { id: "load-balancing", title: "Load Balancing", summary: "Where LBs sit, algorithms, health checks, global balancing" },
-    { id: "caching", title: "Caching Strategies", summary: "Cache-aside, write-through, write-back, invalidation, stampedes" },
-    { id: "db-scaling", title: "Database Scaling", summary: "Replicas, partitioning, sharding, choosing SQL vs NoSQL" },
-    { id: "consistent-hashing", title: "Consistent Hashing", summary: "Hash ring, virtual nodes, minimal remapping" },
-    { id: "consistency-models", title: "CAP & Consistency Models", summary: "Strong, eventual, causal; quorums in practice" },
-    { id: "message-queues", title: "Message Queues & Async", summary: "Decoupling, buffering, delivery guarantees, idempotency" },
-    { id: "id-generation", title: "Unique ID Generation", summary: "UUID, Snowflake, database sequences, ULID" },
-    { id: "url-shortener", title: "Design: URL Shortener", summary: "Capacity estimates, encoding, caching, redirects" },
-    { id: "chat-system", title: "Design: Chat System", summary: "WebSockets, presence, fan-out, storage" },
-    { id: "news-feed", title: "Design: News Feed", summary: "Fan-out on write vs read, ranking, celebrities" }
+  "hld": [
+    {
+      "id": "scalability",
+      "title": "Scalability Basics",
+      "summary": "Vertical vs horizontal scaling, stateless services, latency numbers",
+      "level": "Beginner"
+    },
+    {
+      "id": "load-balancing",
+      "title": "Load Balancing",
+      "summary": "Where LBs sit, algorithms, health checks, global balancing",
+      "level": "Beginner"
+    },
+    {
+      "id": "caching",
+      "title": "Caching Strategies",
+      "summary": "Cache-aside, write-through, write-back, invalidation, stampedes",
+      "level": "Intermediate"
+    },
+    {
+      "id": "db-scaling",
+      "title": "Database Scaling",
+      "summary": "Replicas, partitioning, sharding, choosing SQL vs NoSQL",
+      "level": "Intermediate"
+    },
+    {
+      "id": "message-queues",
+      "title": "Message Queues & Async",
+      "summary": "Decoupling, buffering, delivery guarantees, idempotency",
+      "level": "Intermediate"
+    },
+    {
+      "id": "id-generation",
+      "title": "Unique ID Generation",
+      "summary": "UUID, Snowflake, database sequences, ULID",
+      "level": "Intermediate"
+    },
+    {
+      "id": "consistent-hashing",
+      "title": "Consistent Hashing",
+      "summary": "Hash ring, virtual nodes, minimal remapping",
+      "level": "Advanced"
+    },
+    {
+      "id": "consistency-models",
+      "title": "CAP & Consistency Models",
+      "summary": "Strong, eventual, causal; quorums in practice",
+      "level": "Advanced"
+    },
+    {
+      "id": "url-shortener",
+      "title": "Design: URL Shortener",
+      "summary": "Capacity estimates, encoding, caching, redirects",
+      "level": "Advanced"
+    },
+    {
+      "id": "chat-system",
+      "title": "Design: Chat System",
+      "summary": "WebSockets, presence, fan-out, storage",
+      "level": "Advanced"
+    },
+    {
+      "id": "news-feed",
+      "title": "Design: News Feed",
+      "summary": "Fan-out on write vs read, ranking, celebrities",
+      "level": "Advanced"
+    }
   ],
-  microservices: [
-    { id: "decomposition", title: "Decomposition & Bounded Contexts", summary: "Splitting a monolith by business capability" },
-    { id: "communication", title: "Sync vs Async Communication", summary: "REST, gRPC and events between services" },
-    { id: "api-gateway", title: "API Gateway & BFF", summary: "Single entry point, routing, auth, aggregation" },
-    { id: "service-discovery", title: "Service Discovery", summary: "Registries, client vs server-side discovery, DNS" },
-    { id: "resilience", title: "Circuit Breaker, Retry & Timeout", summary: "Resilience4j patterns to stop cascading failures" },
-    { id: "saga", title: "Saga Pattern", summary: "Distributed transactions with compensations" },
-    { id: "outbox-cdc", title: "Transactional Outbox & CDC", summary: "Reliable event publishing without dual writes" },
-    { id: "cqrs-event-sourcing", title: "CQRS & Event Sourcing", summary: "Separate read models and events as the source of truth" },
-    { id: "distributed-tracing", title: "Distributed Tracing", summary: "Trace ids, spans and OpenTelemetry" },
-    { id: "config-secrets", title: "Configuration & Secrets", summary: "Externalized config, Config Server, Vault" },
-    { id: "service-mesh", title: "Service Mesh", summary: "Sidecars, mTLS, traffic shifting with Istio/Linkerd" }
+  "microservices": [
+    {
+      "id": "decomposition",
+      "title": "Decomposition & Bounded Contexts",
+      "summary": "Splitting a monolith by business capability",
+      "level": "Beginner"
+    },
+    {
+      "id": "communication",
+      "title": "Sync vs Async Communication",
+      "summary": "REST, gRPC and events between services",
+      "level": "Intermediate"
+    },
+    {
+      "id": "api-gateway",
+      "title": "API Gateway & BFF",
+      "summary": "Single entry point, routing, auth, aggregation",
+      "level": "Intermediate"
+    },
+    {
+      "id": "service-discovery",
+      "title": "Service Discovery",
+      "summary": "Registries, client vs server-side discovery, DNS",
+      "level": "Intermediate"
+    },
+    {
+      "id": "resilience",
+      "title": "Circuit Breaker, Retry & Timeout",
+      "summary": "Resilience4j patterns to stop cascading failures",
+      "level": "Intermediate"
+    },
+    {
+      "id": "config-secrets",
+      "title": "Configuration & Secrets",
+      "summary": "Externalized config, Config Server, Vault",
+      "level": "Intermediate"
+    },
+    {
+      "id": "saga",
+      "title": "Saga Pattern",
+      "summary": "Distributed transactions with compensations",
+      "level": "Advanced"
+    },
+    {
+      "id": "outbox-cdc",
+      "title": "Transactional Outbox & CDC",
+      "summary": "Reliable event publishing without dual writes",
+      "level": "Advanced"
+    },
+    {
+      "id": "cqrs-event-sourcing",
+      "title": "CQRS & Event Sourcing",
+      "summary": "Separate read models and events as the source of truth",
+      "level": "Advanced"
+    },
+    {
+      "id": "distributed-tracing",
+      "title": "Distributed Tracing",
+      "summary": "Trace ids, spans and OpenTelemetry",
+      "level": "Advanced"
+    },
+    {
+      "id": "service-mesh",
+      "title": "Service Mesh",
+      "summary": "Sidecars, mTLS, traffic shifting with Istio/Linkerd",
+      "level": "Advanced"
+    }
   ],
-  sdlc: [
-    { id: "phases", title: "SDLC Phases", summary: "Requirements, design, build, test, deploy, maintain" },
-    { id: "waterfall-vmodel", title: "Waterfall & V-Model", summary: "Sequential models and when they still fit" },
-    { id: "agile-scrum", title: "Agile & Scrum", summary: "Sprints, roles, ceremonies and artifacts" },
-    { id: "kanban", title: "Kanban", summary: "Flow, WIP limits, lead and cycle time" },
-    { id: "requirements-estimation", title: "Requirements & Estimation", summary: "User stories, acceptance criteria, story points" },
-    { id: "testing-pyramid", title: "Testing Levels & Pyramid", summary: "Unit, integration, E2E, and the testing pyramid" },
-    { id: "code-review", title: "Code Review & Quality", summary: "Pull request reviews, static analysis, definition of done" },
-    { id: "release-management", title: "Release & Incident Management", summary: "Versioning, release trains, incidents and postmortems" }
+  "sdlc": [
+    {
+      "id": "phases",
+      "title": "SDLC Phases",
+      "summary": "Requirements, design, build, test, deploy, maintain",
+      "level": "Beginner"
+    },
+    {
+      "id": "waterfall-vmodel",
+      "title": "Waterfall & V-Model",
+      "summary": "Sequential models and when they still fit",
+      "level": "Beginner"
+    },
+    {
+      "id": "agile-scrum",
+      "title": "Agile & Scrum",
+      "summary": "Sprints, roles, ceremonies and artifacts",
+      "level": "Beginner"
+    },
+    {
+      "id": "kanban",
+      "title": "Kanban",
+      "summary": "Flow, WIP limits, lead and cycle time",
+      "level": "Beginner"
+    },
+    {
+      "id": "requirements-estimation",
+      "title": "Requirements & Estimation",
+      "summary": "User stories, acceptance criteria, story points",
+      "level": "Beginner"
+    },
+    {
+      "id": "testing-pyramid",
+      "title": "Testing Levels & Pyramid",
+      "summary": "Unit, integration, E2E, and the testing pyramid",
+      "level": "Beginner"
+    },
+    {
+      "id": "code-review",
+      "title": "Code Review & Quality",
+      "summary": "Pull request reviews, static analysis, definition of done",
+      "level": "Beginner"
+    },
+    {
+      "id": "release-management",
+      "title": "Release & Incident Management",
+      "summary": "Versioning, release trains, incidents and postmortems",
+      "level": "Intermediate"
+    }
   ],
-  git: [
-    { id: "internals", title: "How Git Works Inside", summary: "Blobs, trees, commits, refs and the three areas" },
-    { id: "branching", title: "Branches & HEAD", summary: "Creating, switching and what a branch really is" },
-    { id: "merge-vs-rebase", title: "Merge vs Rebase", summary: "Fast-forward, merge commits, rebasing and the golden rule" },
-    { id: "conflicts", title: "Resolving Conflicts", summary: "Why conflicts happen and how to fix them" },
-    { id: "undoing", title: "Undoing Changes", summary: "restore, reset, revert, reflog" },
-    { id: "stash-cherry-pick", title: "Stash, Cherry-pick & Bisect", summary: "Handy tools for everyday problems" },
-    { id: "remotes", title: "Remotes: fetch, pull, push", summary: "origin, tracking branches and force-push safety" },
-    { id: "workflows", title: "Branching Strategies", summary: "GitHub Flow, Git Flow, trunk-based development" },
-    { id: "pull-requests", title: "Pull Requests & Hooks", summary: "PR flow, branch protection, hooks, tags and releases" },
-    { id: "commands", title: "Git Commands Cheat Sheet", summary: "Setup, daily workflow, branching, history, undo, stash, tags and remotes in one page." },
-    { id: "github", title: "GitHub & GitHub CLI", summary: "Fork, clone, PRs, reviews, issues, releases, Actions and secrets with the gh CLI." }
+  "git": [
+    {
+      "id": "branching",
+      "title": "Branches & HEAD",
+      "summary": "Creating, switching and what a branch really is",
+      "level": "Beginner"
+    },
+    {
+      "id": "merge-vs-rebase",
+      "title": "Merge vs Rebase",
+      "summary": "Fast-forward, merge commits, rebasing and the golden rule",
+      "level": "Beginner"
+    },
+    {
+      "id": "conflicts",
+      "title": "Resolving Conflicts",
+      "summary": "Why conflicts happen and how to fix them",
+      "level": "Beginner"
+    },
+    {
+      "id": "undoing",
+      "title": "Undoing Changes",
+      "summary": "restore, reset, revert, reflog",
+      "level": "Beginner"
+    },
+    {
+      "id": "remotes",
+      "title": "Remotes: fetch, pull, push",
+      "summary": "origin, tracking branches and force-push safety",
+      "level": "Beginner"
+    },
+    {
+      "id": "workflows",
+      "title": "Branching Strategies",
+      "summary": "GitHub Flow, Git Flow, trunk-based development",
+      "level": "Beginner"
+    },
+    {
+      "id": "github",
+      "title": "GitHub & GitHub CLI",
+      "summary": "Fork, clone, PRs, reviews, issues, releases, Actions and secrets with the gh CLI.",
+      "level": "Beginner"
+    },
+    {
+      "id": "internals",
+      "title": "How Git Works Inside",
+      "summary": "Blobs, trees, commits, refs and the three areas",
+      "level": "Intermediate"
+    },
+    {
+      "id": "stash-cherry-pick",
+      "title": "Stash, Cherry-pick & Bisect",
+      "summary": "Handy tools for everyday problems",
+      "level": "Intermediate"
+    },
+    {
+      "id": "pull-requests",
+      "title": "Pull Requests & Hooks",
+      "summary": "PR flow, branch protection, hooks, tags and releases",
+      "level": "Intermediate"
+    },
+    {
+      "id": "commands",
+      "title": "Git Commands Cheat Sheet",
+      "summary": "Setup, daily workflow, branching, history, undo, stash, tags and remotes in one page.",
+      "level": "Beginner"
+    }
   ],
-  cicd: [
-    { id: "pipeline-stages", title: "Pipeline Stages", summary: "CI vs continuous delivery vs deployment, stage by stage" },
-    { id: "github-actions", title: "GitHub Actions", summary: "Workflows, jobs, runners, secrets, caching, matrices" },
-    { id: "jenkins", title: "Jenkins", summary: "Controller/agents, Jenkinsfile, shared libraries" },
-    { id: "artifacts", title: "Artifacts & Versioning", summary: "Build once, registries, immutable tags, promotion" },
-    { id: "quality-gates", title: "Quality & Security Gates", summary: "Tests, coverage, SAST, dependency and image scanning" },
-    { id: "rolling-recreate", title: "Rolling & Recreate Deploys", summary: "Replacing instances gradually, maxSurge/maxUnavailable" },
-    { id: "blue-green", title: "Blue-Green Deployment", summary: "Two environments, instant switch and rollback" },
-    { id: "canary", title: "Canary Releases & Feature Flags", summary: "Gradual exposure with automated analysis" },
-    { id: "gitops", title: "GitOps with Argo CD", summary: "Git as the source of truth, pull-based deploys" },
-    { id: "commands", title: "CI/CD Commands & Config", summary: "GitHub Actions workflows and gh run, Jenkins pipeline and CLI, act for local runs, Argo CD CLI." }
+  "cicd": [
+    {
+      "id": "pipeline-stages",
+      "title": "Pipeline Stages",
+      "summary": "CI vs continuous delivery vs deployment, stage by stage",
+      "level": "Beginner"
+    },
+    {
+      "id": "github-actions",
+      "title": "GitHub Actions",
+      "summary": "Workflows, jobs, runners, secrets, caching, matrices",
+      "level": "Beginner"
+    },
+    {
+      "id": "jenkins",
+      "title": "Jenkins",
+      "summary": "Controller/agents, Jenkinsfile, shared libraries",
+      "level": "Intermediate"
+    },
+    {
+      "id": "artifacts",
+      "title": "Artifacts & Versioning",
+      "summary": "Build once, registries, immutable tags, promotion",
+      "level": "Intermediate"
+    },
+    {
+      "id": "quality-gates",
+      "title": "Quality & Security Gates",
+      "summary": "Tests, coverage, SAST, dependency and image scanning",
+      "level": "Intermediate"
+    },
+    {
+      "id": "rolling-recreate",
+      "title": "Rolling & Recreate Deploys",
+      "summary": "Replacing instances gradually, maxSurge/maxUnavailable",
+      "level": "Intermediate"
+    },
+    {
+      "id": "blue-green",
+      "title": "Blue-Green Deployment",
+      "summary": "Two environments, instant switch and rollback",
+      "level": "Advanced"
+    },
+    {
+      "id": "canary",
+      "title": "Canary Releases & Feature Flags",
+      "summary": "Gradual exposure with automated analysis",
+      "level": "Advanced"
+    },
+    {
+      "id": "gitops",
+      "title": "GitOps with Argo CD",
+      "summary": "Git as the source of truth, pull-based deploys",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "CI/CD Commands & Config",
+      "summary": "GitHub Actions workflows and gh run, Jenkins pipeline and CLI, act for local runs, Argo CD CLI.",
+      "level": "Beginner"
+    }
   ],
-  docker: [
-    { id: "containers-vs-vms", title: "Containers vs VMs", summary: "Namespaces, cgroups and why containers are light" },
-    { id: "images-layers", title: "Images & Layers", summary: "Union filesystem, layer caching, tags and digests" },
-    { id: "dockerfile", title: "Writing a Dockerfile", summary: "Instructions, build context, best practices" },
-    { id: "multi-stage", title: "Multi-stage Builds", summary: "Small, secure images for Java apps" },
-    { id: "container-lifecycle", title: "Container Lifecycle", summary: "run, stop, exec, logs, restart policies, signals" },
-    { id: "networking", title: "Docker Networking", summary: "bridge, host, overlay, port publishing, DNS" },
-    { id: "volumes", title: "Volumes & Storage", summary: "Bind mounts, named volumes, tmpfs" },
-    { id: "compose", title: "Docker Compose", summary: "Multi-container apps for local development" },
-    { id: "security", title: "Container Security", summary: "Non-root users, scanning, secrets, minimal images" },
-    { id: "commands", title: "Docker Commands Cheat Sheet", summary: "Every everyday Docker and Compose command in one place: images, containers, logs, exec, networks, volumes, cleanup." }
+  "docker": [
+    {
+      "id": "containers-vs-vms",
+      "title": "Containers vs VMs",
+      "summary": "Namespaces, cgroups and why containers are light",
+      "level": "Beginner"
+    },
+    {
+      "id": "images-layers",
+      "title": "Images & Layers",
+      "summary": "Union filesystem, layer caching, tags and digests",
+      "level": "Beginner"
+    },
+    {
+      "id": "dockerfile",
+      "title": "Writing a Dockerfile",
+      "summary": "Instructions, build context, best practices",
+      "level": "Beginner"
+    },
+    {
+      "id": "container-lifecycle",
+      "title": "Container Lifecycle",
+      "summary": "run, stop, exec, logs, restart policies, signals",
+      "level": "Beginner"
+    },
+    {
+      "id": "compose",
+      "title": "Docker Compose",
+      "summary": "Multi-container apps for local development",
+      "level": "Beginner"
+    },
+    {
+      "id": "networking",
+      "title": "Docker Networking",
+      "summary": "bridge, host, overlay, port publishing, DNS",
+      "level": "Intermediate"
+    },
+    {
+      "id": "volumes",
+      "title": "Volumes & Storage",
+      "summary": "Bind mounts, named volumes, tmpfs",
+      "level": "Intermediate"
+    },
+    {
+      "id": "multi-stage",
+      "title": "Multi-stage Builds",
+      "summary": "Small, secure images for Java apps",
+      "level": "Advanced"
+    },
+    {
+      "id": "security",
+      "title": "Container Security",
+      "summary": "Non-root users, scanning, secrets, minimal images",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "Docker Commands Cheat Sheet",
+      "summary": "Every everyday Docker and Compose command in one place: images, containers, logs, exec, networks, volumes, cleanup.",
+      "level": "Beginner"
+    }
   ],
-  kubernetes: [
-    { id: "architecture", title: "Cluster Architecture", summary: "Control plane (API server, etcd, scheduler, controllers) and worker nodes (kubelet, kube-proxy, runtime)." },
-    { id: "pods", title: "Pods", summary: "Smallest deployable unit: one or more containers sharing network and storage; init and sidecar containers." },
-    { id: "deployments", title: "Deployments & ReplicaSets", summary: "Declarative replicas, rolling updates, rollbacks and the reconciliation loop." },
-    { id: "services", title: "Services", summary: "Stable virtual IP and DNS for a changing set of pods: ClusterIP, NodePort, LoadBalancer, headless." },
-    { id: "ingress", title: "Ingress & Gateway API", summary: "HTTP routing by host and path into services, TLS termination, ingress controllers." },
-    { id: "configmaps-secrets", title: "ConfigMaps & Secrets", summary: "Inject configuration and credentials as env vars or mounted files." },
-    { id: "storage", title: "Volumes, PV & PVC", summary: "PersistentVolumeClaims, StorageClasses and dynamic provisioning." },
-    { id: "scheduling", title: "Scheduling", summary: "Requests/limits, node selectors, affinity, taints and tolerations." },
-    { id: "autoscaling", title: "Autoscaling (HPA, VPA, Cluster Autoscaler)", summary: "Scale pods on metrics and nodes on pending pods." },
-    { id: "probes", title: "Health Probes", summary: "Liveness, readiness and startup probes and how they affect traffic and restarts." },
-    { id: "statefulsets", title: "StatefulSets, DaemonSets & Jobs", summary: "Stable identity workloads, per-node agents, batch and cron jobs." },
-    { id: "rbac", title: "RBAC & Security", summary: "ServiceAccounts, Roles, RoleBindings, NetworkPolicies and pod security." },
-    { id: "helm", title: "Helm", summary: "Package manager for Kubernetes: charts, values, releases, upgrades and rollbacks." },
-    { id: "commands", title: "kubectl Commands Cheat Sheet", summary: "Contexts, get/describe, apply, logs, exec, port-forward, rollout, scale, debug and Helm commands." }
+  "kubernetes": [
+    {
+      "id": "architecture",
+      "title": "Cluster Architecture",
+      "summary": "Control plane (API server, etcd, scheduler, controllers) and worker nodes (kubelet, kube-proxy, runtime).",
+      "level": "Beginner"
+    },
+    {
+      "id": "pods",
+      "title": "Pods",
+      "summary": "Smallest deployable unit: one or more containers sharing network and storage; init and sidecar containers.",
+      "level": "Beginner"
+    },
+    {
+      "id": "deployments",
+      "title": "Deployments & ReplicaSets",
+      "summary": "Declarative replicas, rolling updates, rollbacks and the reconciliation loop.",
+      "level": "Beginner"
+    },
+    {
+      "id": "services",
+      "title": "Services",
+      "summary": "Stable virtual IP and DNS for a changing set of pods: ClusterIP, NodePort, LoadBalancer, headless.",
+      "level": "Beginner"
+    },
+    {
+      "id": "ingress",
+      "title": "Ingress & Gateway API",
+      "summary": "HTTP routing by host and path into services, TLS termination, ingress controllers.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "configmaps-secrets",
+      "title": "ConfigMaps & Secrets",
+      "summary": "Inject configuration and credentials as env vars or mounted files.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "storage",
+      "title": "Volumes, PV & PVC",
+      "summary": "PersistentVolumeClaims, StorageClasses and dynamic provisioning.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "scheduling",
+      "title": "Scheduling",
+      "summary": "Requests/limits, node selectors, affinity, taints and tolerations.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "probes",
+      "title": "Health Probes",
+      "summary": "Liveness, readiness and startup probes and how they affect traffic and restarts.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "helm",
+      "title": "Helm",
+      "summary": "Package manager for Kubernetes: charts, values, releases, upgrades and rollbacks.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "autoscaling",
+      "title": "Autoscaling (HPA, VPA, Cluster Autoscaler)",
+      "summary": "Scale pods on metrics and nodes on pending pods.",
+      "level": "Advanced"
+    },
+    {
+      "id": "statefulsets",
+      "title": "StatefulSets, DaemonSets & Jobs",
+      "summary": "Stable identity workloads, per-node agents, batch and cron jobs.",
+      "level": "Advanced"
+    },
+    {
+      "id": "rbac",
+      "title": "RBAC & Security",
+      "summary": "ServiceAccounts, Roles, RoleBindings, NetworkPolicies and pod security.",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "kubectl Commands Cheat Sheet",
+      "summary": "Contexts, get/describe, apply, logs, exec, port-forward, rollout, scale, debug and Helm commands.",
+      "level": "Beginner"
+    }
   ],
-  terraform: [
-    { id: "workflow", title: "Core Workflow", summary: "init → fmt/validate → plan → apply → destroy, and what each step really does." },
-    { id: "providers-resources", title: "Providers & Resources", summary: "HCL blocks, providers, resources, data sources and the dependency graph." },
-    { id: "state", title: "State & Remote Backends", summary: "What state is, S3 + DynamoDB locking, and why you never edit it by hand." },
-    { id: "variables-outputs", title: "Variables, Locals & Outputs", summary: "Inputs, tfvars, validation, locals, outputs, count and for_each." },
-    { id: "modules", title: "Modules", summary: "Reusable building blocks, module sources, versioning and composition." },
-    { id: "environments", title: "Workspaces & Environments", summary: "Managing dev/stage/prod: workspaces vs separate directories and state." },
-    { id: "import-drift", title: "Import, Drift & Refactoring", summary: "Bring existing infra under Terraform, detect drift, moved/removed blocks." },
-    { id: "terraform-cicd", title: "Terraform in CI/CD", summary: "Plan on PR, apply on merge, policy checks and OIDC credentials." },
-    { id: "commands", title: "Terraform Commands Cheat Sheet", summary: "init, plan, apply, destroy, state, import, workspace, output, fmt, validate and debugging." }
+  "terraform": [
+    {
+      "id": "workflow",
+      "title": "Core Workflow",
+      "summary": "init → fmt/validate → plan → apply → destroy, and what each step really does.",
+      "level": "Beginner"
+    },
+    {
+      "id": "providers-resources",
+      "title": "Providers & Resources",
+      "summary": "HCL blocks, providers, resources, data sources and the dependency graph.",
+      "level": "Beginner"
+    },
+    {
+      "id": "variables-outputs",
+      "title": "Variables, Locals & Outputs",
+      "summary": "Inputs, tfvars, validation, locals, outputs, count and for_each.",
+      "level": "Beginner"
+    },
+    {
+      "id": "state",
+      "title": "State & Remote Backends",
+      "summary": "What state is, S3 + DynamoDB locking, and why you never edit it by hand.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "modules",
+      "title": "Modules",
+      "summary": "Reusable building blocks, module sources, versioning and composition.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "environments",
+      "title": "Workspaces & Environments",
+      "summary": "Managing dev/stage/prod: workspaces vs separate directories and state.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "import-drift",
+      "title": "Import, Drift & Refactoring",
+      "summary": "Bring existing infra under Terraform, detect drift, moved/removed blocks.",
+      "level": "Advanced"
+    },
+    {
+      "id": "terraform-cicd",
+      "title": "Terraform in CI/CD",
+      "summary": "Plan on PR, apply on merge, policy checks and OIDC credentials.",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "Terraform Commands Cheat Sheet",
+      "summary": "init, plan, apply, destroy, state, import, workspace, output, fmt, validate and debugging.",
+      "level": "Beginner"
+    }
   ],
-  ansible: [
-    { id: "architecture-inventory", title: "Architecture & Inventory", summary: "Agentless push over SSH, control node, managed hosts, static and dynamic inventory, groups." },
-    { id: "ad-hoc-modules", title: "Ad-hoc Commands & Modules", summary: "One-off commands and core modules; idempotency and changed/ok results." },
-    { id: "playbooks", title: "Playbooks", summary: "Plays, tasks, become, check mode and how a playbook runs host by host." },
-    { id: "variables-facts", title: "Variables & Facts", summary: "Variable precedence, group_vars/host_vars, gathered facts, register and conditionals." },
-    { id: "handlers", title: "Handlers & Loops", summary: "Notify handlers only on change, loops, and error handling with block/rescue." },
-    { id: "templates", title: "Jinja2 Templates", summary: "Render config files from variables and facts." },
-    { id: "roles", title: "Roles & Galaxy", summary: "Reusable role structure, dependencies, collections and Galaxy." },
-    { id: "vault", title: "Ansible Vault & Secrets", summary: "Encrypting secrets in Git and integrating external secret stores." },
-    { id: "commands", title: "Ansible Commands Cheat Sheet", summary: "ansible ad-hoc, ansible-playbook flags, inventory, galaxy, vault, lint and debugging." }
+  "ansible": [
+    {
+      "id": "architecture-inventory",
+      "title": "Architecture & Inventory",
+      "summary": "Agentless push over SSH, control node, managed hosts, static and dynamic inventory, groups.",
+      "level": "Beginner"
+    },
+    {
+      "id": "ad-hoc-modules",
+      "title": "Ad-hoc Commands & Modules",
+      "summary": "One-off commands and core modules; idempotency and changed/ok results.",
+      "level": "Beginner"
+    },
+    {
+      "id": "playbooks",
+      "title": "Playbooks",
+      "summary": "Plays, tasks, become, check mode and how a playbook runs host by host.",
+      "level": "Beginner"
+    },
+    {
+      "id": "variables-facts",
+      "title": "Variables & Facts",
+      "summary": "Variable precedence, group_vars/host_vars, gathered facts, register and conditionals.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "handlers",
+      "title": "Handlers & Loops",
+      "summary": "Notify handlers only on change, loops, and error handling with block/rescue.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "templates",
+      "title": "Jinja2 Templates",
+      "summary": "Render config files from variables and facts.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "roles",
+      "title": "Roles & Galaxy",
+      "summary": "Reusable role structure, dependencies, collections and Galaxy.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "vault",
+      "title": "Ansible Vault & Secrets",
+      "summary": "Encrypting secrets in Git and integrating external secret stores.",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "Ansible Commands Cheat Sheet",
+      "summary": "ansible ad-hoc, ansible-playbook flags, inventory, galaxy, vault, lint and debugging.",
+      "level": "Beginner"
+    }
   ],
-  redis: [
-    { id: "data-structures", title: "Data Structures", summary: "Strings, lists, hashes, sets, sorted sets, bitmaps, HyperLogLog, streams and when to use each." },
-    { id: "caching-patterns", title: "Caching Patterns", summary: "Cache-aside, read/write-through, write-behind, TTLs, stampede and invalidation." },
-    { id: "eviction", title: "Expiry & Eviction", summary: "How keys expire, maxmemory policies (LRU/LFU) and memory sizing." },
-    { id: "persistence", title: "Persistence (RDB & AOF)", summary: "Snapshots vs append-only file, fsync trade-offs and recovery." },
-    { id: "pub-sub-streams", title: "Pub/Sub & Streams", summary: "Fire-and-forget messaging vs durable streams with consumer groups." },
-    { id: "distributed-locks", title: "Distributed Locks", summary: "SET NX PX locks, safe release with Lua, Redlock and fencing tokens." },
-    { id: "replication-sentinel", title: "Replication & Sentinel", summary: "Primary/replica async replication and automatic failover with Sentinel." },
-    { id: "cluster", title: "Redis Cluster", summary: "16384 hash slots, sharding, MOVED redirects and hash tags." },
-    { id: "transactions-lua", title: "Transactions, Pipelining & Lua", summary: "MULTI/EXEC, WATCH optimistic locking, pipelining and atomic Lua scripts." },
-    { id: "commands", title: "redis-cli Commands Cheat Sheet", summary: "Connect, keys, strings, hashes, lists, sets, sorted sets, TTL, monitoring and admin commands." }
+  "redis": [
+    {
+      "id": "data-structures",
+      "title": "Data Structures",
+      "summary": "Strings, lists, hashes, sets, sorted sets, bitmaps, HyperLogLog, streams and when to use each.",
+      "level": "Beginner"
+    },
+    {
+      "id": "caching-patterns",
+      "title": "Caching Patterns",
+      "summary": "Cache-aside, read/write-through, write-behind, TTLs, stampede and invalidation.",
+      "level": "Beginner"
+    },
+    {
+      "id": "eviction",
+      "title": "Expiry & Eviction",
+      "summary": "How keys expire, maxmemory policies (LRU/LFU) and memory sizing.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "persistence",
+      "title": "Persistence (RDB & AOF)",
+      "summary": "Snapshots vs append-only file, fsync trade-offs and recovery.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "pub-sub-streams",
+      "title": "Pub/Sub & Streams",
+      "summary": "Fire-and-forget messaging vs durable streams with consumer groups.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "replication-sentinel",
+      "title": "Replication & Sentinel",
+      "summary": "Primary/replica async replication and automatic failover with Sentinel.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "distributed-locks",
+      "title": "Distributed Locks",
+      "summary": "SET NX PX locks, safe release with Lua, Redlock and fencing tokens.",
+      "level": "Advanced"
+    },
+    {
+      "id": "cluster",
+      "title": "Redis Cluster",
+      "summary": "16384 hash slots, sharding, MOVED redirects and hash tags.",
+      "level": "Advanced"
+    },
+    {
+      "id": "transactions-lua",
+      "title": "Transactions, Pipelining & Lua",
+      "summary": "MULTI/EXEC, WATCH optimistic locking, pipelining and atomic Lua scripts.",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "redis-cli Commands Cheat Sheet",
+      "summary": "Connect, keys, strings, hashes, lists, sets, sorted sets, TTL, monitoring and admin commands.",
+      "level": "Beginner"
+    }
   ],
-  kafka: [
-    { id: "architecture", title: "Architecture", summary: "Brokers, topics, partitions, KRaft controllers and how clients find leaders." },
-    { id: "topics-partitions", title: "Topics & Partitions", summary: "Partitioning by key, ordering guarantees and choosing partition counts." },
-    { id: "producers", title: "Producers", summary: "Batching, acks, retries, idempotence and the partitioner." },
-    { id: "consumer-groups", title: "Consumer Groups & Rebalancing", summary: "How partitions are shared among consumers and what a rebalance does." },
-    { id: "offsets", title: "Offsets & Commits", summary: "Committed offsets, auto vs manual commit, lag and replay." },
-    { id: "replication-isr", title: "Replication & ISR", summary: "Leaders, followers, in-sync replicas, min.insync.replicas and failover." },
-    { id: "delivery-semantics", title: "Delivery Semantics", summary: "At-most-once, at-least-once, exactly-once with idempotence and transactions." },
-    { id: "retention-compaction", title: "Retention & Log Compaction", summary: "Segments, time/size retention and keeping the latest value per key." },
-    { id: "kafka-streams", title: "Kafka Streams", summary: "Stream processing: KStream, KTable, joins, windows and state stores." },
-    { id: "kafka-connect", title: "Kafka Connect & CDC", summary: "Source/sink connectors, Debezium change data capture and schema registry." },
-    { id: "commands", title: "Kafka CLI Commands Cheat Sheet", summary: "Topics, console producer/consumer, consumer groups and offset resets, configs and a local Docker setup." }
+  "kafka": [
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "summary": "Brokers, topics, partitions, KRaft controllers and how clients find leaders.",
+      "level": "Beginner"
+    },
+    {
+      "id": "topics-partitions",
+      "title": "Topics & Partitions",
+      "summary": "Partitioning by key, ordering guarantees and choosing partition counts.",
+      "level": "Beginner"
+    },
+    {
+      "id": "producers",
+      "title": "Producers",
+      "summary": "Batching, acks, retries, idempotence and the partitioner.",
+      "level": "Beginner"
+    },
+    {
+      "id": "consumer-groups",
+      "title": "Consumer Groups & Rebalancing",
+      "summary": "How partitions are shared among consumers and what a rebalance does.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "offsets",
+      "title": "Offsets & Commits",
+      "summary": "Committed offsets, auto vs manual commit, lag and replay.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "retention-compaction",
+      "title": "Retention & Log Compaction",
+      "summary": "Segments, time/size retention and keeping the latest value per key.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "replication-isr",
+      "title": "Replication & ISR",
+      "summary": "Leaders, followers, in-sync replicas, min.insync.replicas and failover.",
+      "level": "Advanced"
+    },
+    {
+      "id": "delivery-semantics",
+      "title": "Delivery Semantics",
+      "summary": "At-most-once, at-least-once, exactly-once with idempotence and transactions.",
+      "level": "Advanced"
+    },
+    {
+      "id": "kafka-streams",
+      "title": "Kafka Streams",
+      "summary": "Stream processing: KStream, KTable, joins, windows and state stores.",
+      "level": "Advanced"
+    },
+    {
+      "id": "kafka-connect",
+      "title": "Kafka Connect & CDC",
+      "summary": "Source/sink connectors, Debezium change data capture and schema registry.",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "Kafka CLI Commands Cheat Sheet",
+      "summary": "Topics, console producer/consumer, consumer groups and offset resets, configs and a local Docker setup.",
+      "level": "Beginner"
+    }
   ],
   "rate-limiting": [
-    { id: "token-bucket", title: "Token Bucket", summary: "Tokens refill at a fixed rate; requests spend tokens. Allows bursts up to bucket size." },
-    { id: "leaky-bucket", title: "Leaky Bucket", summary: "Requests queue and drain at a constant rate, smoothing bursts." },
-    { id: "fixed-window", title: "Fixed Window Counter", summary: "Count requests per clock window; simple but bursty at window edges." },
-    { id: "sliding-window-log", title: "Sliding Window Log", summary: "Store timestamps of each request for an exact rolling limit." },
-    { id: "sliding-window-counter", title: "Sliding Window Counter", summary: "Weighted blend of current and previous window: accurate and cheap." },
-    { id: "distributed", title: "Distributed Rate Limiting", summary: "Shared limits across many servers with Redis and Lua, gateways and trade-offs." },
-    { id: "client-handling", title: "Responses, Headers & Client Handling", summary: "HTTP 429, Retry-After, RateLimit headers, backoff with jitter and quotas." },
-    { id: "commands", title: "Testing Rate Limits", summary: "Commands to hit, measure and verify a rate limiter: curl loops, hey, k6, and checking Redis keys." }
+    {
+      "id": "token-bucket",
+      "title": "Token Bucket",
+      "summary": "Tokens refill at a fixed rate; requests spend tokens. Allows bursts up to bucket size.",
+      "level": "Beginner"
+    },
+    {
+      "id": "leaky-bucket",
+      "title": "Leaky Bucket",
+      "summary": "Requests queue and drain at a constant rate, smoothing bursts.",
+      "level": "Beginner"
+    },
+    {
+      "id": "fixed-window",
+      "title": "Fixed Window Counter",
+      "summary": "Count requests per clock window; simple but bursty at window edges.",
+      "level": "Beginner"
+    },
+    {
+      "id": "sliding-window-log",
+      "title": "Sliding Window Log",
+      "summary": "Store timestamps of each request for an exact rolling limit.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "sliding-window-counter",
+      "title": "Sliding Window Counter",
+      "summary": "Weighted blend of current and previous window: accurate and cheap.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "client-handling",
+      "title": "Responses, Headers & Client Handling",
+      "summary": "HTTP 429, Retry-After, RateLimit headers, backoff with jitter and quotas.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "distributed",
+      "title": "Distributed Rate Limiting",
+      "summary": "Shared limits across many servers with Redis and Lua, gateways and trade-offs.",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "Testing Rate Limits",
+      "summary": "Commands to hit, measure and verify a rate limiter: curl loops, hey, k6, and checking Redis keys.",
+      "level": "Beginner"
+    }
   ],
-  prometheus: [
-    { id: "architecture", title: "Architecture & Pull Model", summary: "Scraping /metrics, TSDB, service discovery and why Prometheus pulls." },
-    { id: "metric-types", title: "Metric Types & Labels", summary: "Counters, gauges, histograms, summaries, label design and cardinality." },
-    { id: "promql", title: "PromQL", summary: "Selectors, rate(), aggregation, histogram_quantile and common queries." },
-    { id: "exporters", title: "Exporters & Instrumentation", summary: "node_exporter, blackbox, app client libraries and the Pushgateway." },
-    { id: "service-discovery", title: "Service Discovery & Relabeling", summary: "Finding targets in Kubernetes and the cloud; relabel_configs." },
-    { id: "alerting", title: "Alerting & Alertmanager", summary: "Alert rules, pending/firing, grouping, inhibition, silences and routing." },
-    { id: "recording-rules", title: "Recording Rules & Scaling", summary: "Precomputed queries, federation, remote write, Thanos/Mimir." },
-    { id: "spring-micrometer", title: "Spring Boot + Micrometer", summary: "Expose JVM and HTTP metrics, custom metrics and SLO dashboards." },
-    { id: "commands", title: "Prometheus Commands & API Cheat Sheet", summary: "Run Prometheus, promtool checks, HTTP API queries, reload, TSDB and amtool." }
+  "prometheus": [
+    {
+      "id": "architecture",
+      "title": "Architecture & Pull Model",
+      "summary": "Scraping /metrics, TSDB, service discovery and why Prometheus pulls.",
+      "level": "Beginner"
+    },
+    {
+      "id": "metric-types",
+      "title": "Metric Types & Labels",
+      "summary": "Counters, gauges, histograms, summaries, label design and cardinality.",
+      "level": "Beginner"
+    },
+    {
+      "id": "promql",
+      "title": "PromQL",
+      "summary": "Selectors, rate(), aggregation, histogram_quantile and common queries.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "exporters",
+      "title": "Exporters & Instrumentation",
+      "summary": "node_exporter, blackbox, app client libraries and the Pushgateway.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "service-discovery",
+      "title": "Service Discovery & Relabeling",
+      "summary": "Finding targets in Kubernetes and the cloud; relabel_configs.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "alerting",
+      "title": "Alerting & Alertmanager",
+      "summary": "Alert rules, pending/firing, grouping, inhibition, silences and routing.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "spring-micrometer",
+      "title": "Spring Boot + Micrometer",
+      "summary": "Expose JVM and HTTP metrics, custom metrics and SLO dashboards.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "recording-rules",
+      "title": "Recording Rules & Scaling",
+      "summary": "Precomputed queries, federation, remote write, Thanos/Mimir.",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "Prometheus Commands & API Cheat Sheet",
+      "summary": "Run Prometheus, promtool checks, HTTP API queries, reload, TSDB and amtool.",
+      "level": "Beginner"
+    }
   ],
-  grafana: [
-    { id: "data-sources", title: "Data Sources & Architecture", summary: "How Grafana queries Prometheus, Loki, Tempo, CloudWatch and SQL without storing data." },
-    { id: "dashboards-panels", title: "Dashboards & Panels", summary: "Panel types, queries, transformations, thresholds and dashboard design (RED/USE)." },
-    { id: "variables", title: "Variables & Templating", summary: "Dropdowns for environment, service and pod that make one dashboard serve all." },
-    { id: "alerting", title: "Grafana Alerting", summary: "Alert rules, contact points, notification policies and silences in Grafana." },
-    { id: "loki-logs", title: "Logs with Loki", summary: "Label-indexed log aggregation, Promtail/Alloy and LogQL." },
-    { id: "tempo-traces", title: "Traces with Tempo", summary: "Distributed traces, OpenTelemetry, and jumping between metrics, logs and traces." },
-    { id: "provisioning", title: "Provisioning & Dashboards as Code", summary: "Data sources and dashboards from files, Terraform and Git workflows." },
-    { id: "commands", title: "Grafana Commands & API Cheat Sheet", summary: "Run Grafana, grafana-cli plugins, HTTP API for dashboards and data sources, logcli for Loki." }
+  "grafana": [
+    {
+      "id": "data-sources",
+      "title": "Data Sources & Architecture",
+      "summary": "How Grafana queries Prometheus, Loki, Tempo, CloudWatch and SQL without storing data.",
+      "level": "Beginner"
+    },
+    {
+      "id": "dashboards-panels",
+      "title": "Dashboards & Panels",
+      "summary": "Panel types, queries, transformations, thresholds and dashboard design (RED/USE).",
+      "level": "Beginner"
+    },
+    {
+      "id": "variables",
+      "title": "Variables & Templating",
+      "summary": "Dropdowns for environment, service and pod that make one dashboard serve all.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "alerting",
+      "title": "Grafana Alerting",
+      "summary": "Alert rules, contact points, notification policies and silences in Grafana.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "loki-logs",
+      "title": "Logs with Loki",
+      "summary": "Label-indexed log aggregation, Promtail/Alloy and LogQL.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "provisioning",
+      "title": "Provisioning & Dashboards as Code",
+      "summary": "Data sources and dashboards from files, Terraform and Git workflows.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "tempo-traces",
+      "title": "Traces with Tempo",
+      "summary": "Distributed traces, OpenTelemetry, and jumping between metrics, logs and traces.",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "Grafana Commands & API Cheat Sheet",
+      "summary": "Run Grafana, grafana-cli plugins, HTTP API for dashboards and data sources, logcli for Loki.",
+      "level": "Beginner"
+    }
   ],
-  testing: [
-    { id: "test-pyramid", title: "Test Pyramid", summary: "Balancing fast unit tests, focused integration tests and sparse E2E suites." },
-    { id: "unit-integration-e2e", title: "Unit vs Integration vs E2E", summary: "Scope, speed, flakiness, dependencies and when to write each type." },
-    { id: "junit5", title: "JUnit 5 (Annotations & Parameterized)", summary: "Lifecycle hooks, assertions, nested tests, @DisplayName and @ParameterizedTest." },
-    { id: "mockito", title: "Mockito (Mock, Spy & Verify)", summary: "Stubbing dependencies, @Mock vs @Spy, verify(), ArgumentCaptor and BDDMockito." },
-    { id: "spring-boot-testing", title: "Spring Boot Testing & MockMvc", summary: "@SpringBootTest, @WebMvcTest, @DataJpaTest, @MockitoBean and MockMvc slices." },
-    { id: "testcontainers", title: "Testcontainers", summary: "Throwaway real Docker containers (Postgres, Redis, Kafka) in integration tests." },
-    { id: "tdd", title: "Test-Driven Development (TDD)", summary: "Red-Green-Refactor loop, writing minimal code and designing testable APIs." },
-    { id: "jacoco-coverage", title: "Code Coverage with JaCoCo", summary: "Line vs branch coverage, Maven plugin setup, HTML reports and CI gates." },
-    { id: "commands", title: "Testing Commands Cheat Sheet", summary: "mvn test, single test/method filters, Surefire vs Failsafe, debug and coverage flags." }
+  "testing": [
+    {
+      "id": "test-pyramid",
+      "title": "Test Pyramid",
+      "summary": "Balancing fast unit tests, focused integration tests and sparse E2E suites.",
+      "level": "Beginner"
+    },
+    {
+      "id": "unit-integration-e2e",
+      "title": "Unit vs Integration vs E2E",
+      "summary": "Scope, speed, flakiness, dependencies and when to write each type.",
+      "level": "Beginner"
+    },
+    {
+      "id": "junit5",
+      "title": "JUnit 5 (Annotations & Parameterized)",
+      "summary": "Lifecycle hooks, assertions, nested tests, @DisplayName and @ParameterizedTest.",
+      "level": "Beginner"
+    },
+    {
+      "id": "tdd",
+      "title": "Test-Driven Development (TDD)",
+      "summary": "Red-Green-Refactor loop, writing minimal code and designing testable APIs.",
+      "level": "Beginner"
+    },
+    {
+      "id": "mockito",
+      "title": "Mockito (Mock, Spy & Verify)",
+      "summary": "Stubbing dependencies, @Mock vs @Spy, verify(), ArgumentCaptor and BDDMockito.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "spring-boot-testing",
+      "title": "Spring Boot Testing & MockMvc",
+      "summary": "@SpringBootTest, @WebMvcTest, @DataJpaTest, @MockitoBean and MockMvc slices.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "testcontainers",
+      "title": "Testcontainers",
+      "summary": "Throwaway real Docker containers (Postgres, Redis, Kafka) in integration tests.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "jacoco-coverage",
+      "title": "Code Coverage with JaCoCo",
+      "summary": "Line vs branch coverage, Maven plugin setup, HTML reports and CI gates.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "commands",
+      "title": "Testing Commands Cheat Sheet",
+      "summary": "mvn test, single test/method filters, Surefire vs Failsafe, debug and coverage flags.",
+      "level": "Beginner"
+    }
   ],
-  security: [
-    { id: "authn-vs-authz", title: "Authentication vs Authorization", summary: "Verifying identity (401) vs checking permissions (403); RBAC and ABAC." },
-    { id: "sessions-vs-tokens", title: "Sessions vs Tokens", summary: "Stateful server-side sessions in Redis vs stateless signed bearer tokens." },
-    { id: "jwt", title: "JWT (Structure, Signing & Refresh)", summary: "Header, payload, signature, HS256 vs RS256, short-lived access tokens and refresh rotation." },
-    { id: "oauth2-oidc", title: "OAuth2 & OpenID Connect", summary: "Authorization Code + PKCE, Client Credentials, ID tokens vs access tokens." },
-    { id: "spring-security", title: "Spring Security & JWT Setup", summary: "SecurityFilterChain, UserDetailsService, BCrypt, @PreAuthorize and JWT filter." },
-    { id: "owasp-top-10", title: "OWASP Top 10 & Fixes", summary: "SQL injection, XSS, CSRF, broken access control, SSRF and concrete defenses." },
-    { id: "hashing-vs-encryption", title: "Hashing vs Encryption", summary: "One-way salted hashing (BCrypt/Argon2) vs symmetric (AES) and asymmetric (RSA) encryption." },
-    { id: "https-tls", title: "HTTPS & TLS Handshake", summary: "Certificates, chain of trust, TLS 1.3 1-RTT handshake and symmetric session keys." },
-    { id: "cors", title: "CORS", summary: "Same-Origin Policy, Access-Control-Allow-* headers, preflight OPTIONS and credentials." },
-    { id: "secrets-management", title: "Secrets Management", summary: "Environment variables, Vault, AWS Secrets Manager, rotation and keeping secrets out of Git." }
+  "security": [
+    {
+      "id": "authn-vs-authz",
+      "title": "Authentication vs Authorization",
+      "summary": "Verifying identity (401) vs checking permissions (403); RBAC and ABAC.",
+      "level": "Beginner"
+    },
+    {
+      "id": "sessions-vs-tokens",
+      "title": "Sessions vs Tokens",
+      "summary": "Stateful server-side sessions in Redis vs stateless signed bearer tokens.",
+      "level": "Beginner"
+    },
+    {
+      "id": "hashing-vs-encryption",
+      "title": "Hashing vs Encryption",
+      "summary": "One-way salted hashing (BCrypt/Argon2) vs symmetric (AES) and asymmetric (RSA) encryption.",
+      "level": "Beginner"
+    },
+    {
+      "id": "https-tls",
+      "title": "HTTPS & TLS Handshake",
+      "summary": "Certificates, chain of trust, TLS 1.3 1-RTT handshake and symmetric session keys.",
+      "level": "Beginner"
+    },
+    {
+      "id": "cors",
+      "title": "CORS",
+      "summary": "Same-Origin Policy, Access-Control-Allow-* headers, preflight OPTIONS and credentials.",
+      "level": "Beginner"
+    },
+    {
+      "id": "jwt",
+      "title": "JWT (Structure, Signing & Refresh)",
+      "summary": "Header, payload, signature, HS256 vs RS256, short-lived access tokens and refresh rotation.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "spring-security",
+      "title": "Spring Security & JWT Setup",
+      "summary": "SecurityFilterChain, UserDetailsService, BCrypt, @PreAuthorize and JWT filter.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "oauth2-oidc",
+      "title": "OAuth2 & OpenID Connect",
+      "summary": "Authorization Code + PKCE, Client Credentials, ID tokens vs access tokens.",
+      "level": "Advanced"
+    },
+    {
+      "id": "owasp-top-10",
+      "title": "OWASP Top 10 & Fixes",
+      "summary": "SQL injection, XSS, CSRF, broken access control, SSRF and concrete defenses.",
+      "level": "Advanced"
+    },
+    {
+      "id": "secrets-management",
+      "title": "Secrets Management",
+      "summary": "Environment variables, Vault, AWS Secrets Manager, rotation and keeping secrets out of Git.",
+      "level": "Advanced"
+    }
   ],
   "api-design": [
-    { id: "rest-principles", title: "REST Principles & Naming", summary: "Resources as plural nouns, statelessness, uniform interface, nesting and HATEOAS." },
-    { id: "http-methods-status", title: "HTTP Methods & Status Codes", summary: "GET, POST, PUT, PATCH, DELETE; safe vs idempotent; 2xx, 3xx, 4xx and 5xx semantics." },
-    { id: "idempotency", title: "Idempotency & Keys", summary: "Preventing duplicate payments/orders on retries with Idempotency-Key headers." },
-    { id: "pagination", title: "Pagination (Offset vs Cursor)", summary: "LIMIT/OFFSET drift vs fast, consistent keyset/cursor pagination." },
-    { id: "filtering-sorting", title: "Filtering & Sorting", summary: "Query parameters, operators, multi-field sorting, sparse fieldsets and indexing." },
-    { id: "versioning", title: "API Versioning", summary: "URI (/v1), header, query param and content negotiation; backward compatibility." },
-    { id: "error-responses", title: "Error Response Format", summary: "Consistent RFC 9457 / 7807 ProblemDetail payloads with correlation IDs and field errors." },
-    { id: "openapi-swagger", title: "OpenAPI & Swagger", summary: "Contract-first specs, springdoc-openapi, interactive docs and client SDK generation." },
-    { id: "graphql", title: "GraphQL Basics", summary: "Schema, queries, mutations, resolvers, over/under-fetching and the N+1 DataLoader fix." },
-    { id: "grpc-protobuf", title: "gRPC & Protobuf Basics", summary: "Binary framing over HTTP/2, .proto schemas, unary/streaming RPCs and deadlines." },
-    { id: "rest-graphql-grpc", title: "REST vs GraphQL vs gRPC", summary: "Comparing payload size, caching, typing, browser support and ideal use cases." },
-    { id: "api-gateway", title: "API Gateway", summary: "Single entry point for routing, auth, rate limiting, TLS termination and BFFs." }
+    {
+      "id": "rest-principles",
+      "title": "REST Principles & Naming",
+      "summary": "Resources as plural nouns, statelessness, uniform interface, nesting and HATEOAS.",
+      "level": "Beginner"
+    },
+    {
+      "id": "http-methods-status",
+      "title": "HTTP Methods & Status Codes",
+      "summary": "GET, POST, PUT, PATCH, DELETE; safe vs idempotent; 2xx, 3xx, 4xx and 5xx semantics.",
+      "level": "Beginner"
+    },
+    {
+      "id": "pagination",
+      "title": "Pagination (Offset vs Cursor)",
+      "summary": "LIMIT/OFFSET drift vs fast, consistent keyset/cursor pagination.",
+      "level": "Beginner"
+    },
+    {
+      "id": "filtering-sorting",
+      "title": "Filtering & Sorting",
+      "summary": "Query parameters, operators, multi-field sorting, sparse fieldsets and indexing.",
+      "level": "Beginner"
+    },
+    {
+      "id": "versioning",
+      "title": "API Versioning",
+      "summary": "URI (/v1), header, query param and content negotiation; backward compatibility.",
+      "level": "Beginner"
+    },
+    {
+      "id": "error-responses",
+      "title": "Error Response Format",
+      "summary": "Consistent RFC 9457 / 7807 ProblemDetail payloads with correlation IDs and field errors.",
+      "level": "Beginner"
+    },
+    {
+      "id": "openapi-swagger",
+      "title": "OpenAPI & Swagger",
+      "summary": "Contract-first specs, springdoc-openapi, interactive docs and client SDK generation.",
+      "level": "Beginner"
+    },
+    {
+      "id": "idempotency",
+      "title": "Idempotency & Keys",
+      "summary": "Preventing duplicate payments/orders on retries with Idempotency-Key headers.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "graphql",
+      "title": "GraphQL Basics",
+      "summary": "Schema, queries, mutations, resolvers, over/under-fetching and the N+1 DataLoader fix.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "api-gateway",
+      "title": "API Gateway",
+      "summary": "Single entry point for routing, auth, rate limiting, TLS termination and BFFs.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "grpc-protobuf",
+      "title": "gRPC & Protobuf Basics",
+      "summary": "Binary framing over HTTP/2, .proto schemas, unary/streaming RPCs and deadlines.",
+      "level": "Advanced"
+    },
+    {
+      "id": "rest-graphql-grpc",
+      "title": "REST vs GraphQL vs gRPC",
+      "summary": "Comparing payload size, caching, typing, browser support and ideal use cases.",
+      "level": "Advanced"
+    }
   ],
-  nosql: [
-    { id: "sql-vs-nosql-cap", title: "SQL vs NoSQL & CAP Theorem", summary: "Schema, joins, ACID vs BASE, CAP during partitions and PACELC." },
-    { id: "mongodb", title: "MongoDB & Spring Data", summary: "BSON documents, CRUD, compound indexes, aggregation pipelines and embedding vs referencing." },
-    { id: "cassandra", title: "Cassandra & Data Modeling", summary: "Partition keys, clustering columns, query-first modeling, LSM trees and tunable consistency." },
-    { id: "store-types", title: "NoSQL Store Types", summary: "Key-value, document, wide-column and graph stores side by side." },
-    { id: "when-to-pick", title: "Choosing the Right Database", summary: "Decision framework matching access patterns, scale, consistency and team familiarity." }
+  "nosql": [
+    {
+      "id": "sql-vs-nosql-cap",
+      "title": "SQL vs NoSQL & CAP Theorem",
+      "summary": "Schema, joins, ACID vs BASE, CAP during partitions and PACELC.",
+      "level": "Beginner"
+    },
+    {
+      "id": "store-types",
+      "title": "NoSQL Store Types",
+      "summary": "Key-value, document, wide-column and graph stores side by side.",
+      "level": "Beginner"
+    },
+    {
+      "id": "when-to-pick",
+      "title": "Choosing the Right Database",
+      "summary": "Decision framework matching access patterns, scale, consistency and team familiarity.",
+      "level": "Beginner"
+    },
+    {
+      "id": "mongodb",
+      "title": "MongoDB & Spring Data",
+      "summary": "BSON documents, CRUD, compound indexes, aggregation pipelines and embedding vs referencing.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "cassandra",
+      "title": "Cassandra & Data Modeling",
+      "summary": "Partition keys, clustering columns, query-first modeling, LSM trees and tunable consistency.",
+      "level": "Advanced"
+    }
   ],
-  linux: [
-    { id: "filesystem-navigation", title: "File System & Navigation", summary: "FHS layout (/, /etc, /var, /opt, /proc), pwd, ls, cd, cp, mv, rm and symlinks." },
-    { id: "text-commands", title: "File & Text Commands", summary: "Piping grep, find, awk, sed, sort, uniq, cut, head, tail and xargs." },
-    { id: "permissions-ownership", title: "Permissions & Ownership", summary: "rwx bits, octal chmod (755/644/600), chown, umask, sudo and SUID." },
-    { id: "processes-signals", title: "Processes & Signals", summary: "ps, top/htop, lsof, SIGTERM vs SIGKILL, kill, jobs, bg/fg and nohup." },
-    { id: "networking-commands", title: "Networking Commands", summary: "curl, ss/netstat, ping, dig, traceroute, nc, ip addr and testing ports." },
-    { id: "package-management", title: "Package Management", summary: "apt, dnf/yum, apk, updating repos, installing pinned versions and cleanup." },
-    { id: "systemd-services", title: "systemd Services", summary: "Writing unit files, systemctl start/enable/status/restart and journalctl." },
-    { id: "cron-jobs", title: "Cron Jobs & Scheduling", summary: "Crontab syntax (min hour dom mon dow), crontab -e, logging output and pitfalls." },
-    { id: "ssh-scp", title: "SSH & SCP", summary: "Key-based login, ssh-keygen, ~/.ssh/config, scp, rsync and port forwarding." },
-    { id: "bash-scripting", title: "Bash Scripting Basics", summary: "Shebang, set -euo pipefail, variables, quoting, conditionals, loops and functions." },
-    { id: "reading-logs", title: "Reading & Inspecting Logs", summary: "/var/log, tail -f, less, zgrep, journalctl filters and logrotate." }
+  "linux": [
+    {
+      "id": "filesystem-navigation",
+      "title": "File System & Navigation",
+      "summary": "FHS layout (/, /etc, /var, /opt, /proc), pwd, ls, cd, cp, mv, rm and symlinks.",
+      "level": "Beginner"
+    },
+    {
+      "id": "text-commands",
+      "title": "File & Text Commands",
+      "summary": "Piping grep, find, awk, sed, sort, uniq, cut, head, tail and xargs.",
+      "level": "Beginner"
+    },
+    {
+      "id": "permissions-ownership",
+      "title": "Permissions & Ownership",
+      "summary": "rwx bits, octal chmod (755/644/600), chown, umask, sudo and SUID.",
+      "level": "Beginner"
+    },
+    {
+      "id": "processes-signals",
+      "title": "Processes & Signals",
+      "summary": "ps, top/htop, lsof, SIGTERM vs SIGKILL, kill, jobs, bg/fg and nohup.",
+      "level": "Beginner"
+    },
+    {
+      "id": "networking-commands",
+      "title": "Networking Commands",
+      "summary": "curl, ss/netstat, ping, dig, traceroute, nc, ip addr and testing ports.",
+      "level": "Beginner"
+    },
+    {
+      "id": "package-management",
+      "title": "Package Management",
+      "summary": "apt, dnf/yum, apk, updating repos, installing pinned versions and cleanup.",
+      "level": "Beginner"
+    },
+    {
+      "id": "reading-logs",
+      "title": "Reading & Inspecting Logs",
+      "summary": "/var/log, tail -f, less, zgrep, journalctl filters and logrotate.",
+      "level": "Beginner"
+    },
+    {
+      "id": "systemd-services",
+      "title": "systemd Services",
+      "summary": "Writing unit files, systemctl start/enable/status/restart and journalctl.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "cron-jobs",
+      "title": "Cron Jobs & Scheduling",
+      "summary": "Crontab syntax (min hour dom mon dow), crontab -e, logging output and pitfalls.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "ssh-scp",
+      "title": "SSH & SCP",
+      "summary": "Key-based login, ssh-keygen, ~/.ssh/config, scp, rsync and port forwarding.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "bash-scripting",
+      "title": "Bash Scripting Basics",
+      "summary": "Shebang, set -euo pipefail, variables, quoting, conditionals, loops and functions.",
+      "level": "Intermediate"
+    }
   ],
-  logging: [
-    { id: "three-pillars", title: "Three Pillars of Observability", summary: "How logs, metrics and distributed traces complement each other during incidents." },
-    { id: "structured-logging", title: "Structured Logging (SLF4J & MDC)", summary: "JSON logs with Logback/Logstash encoder and propagating traceId via MDC." },
-    { id: "log-levels", title: "Log Levels & Best Practices", summary: "TRACE, DEBUG, INFO, WARN, ERROR; what to log, PII scrubbing and sampling." },
-    { id: "elk-efk", title: "ELK / EFK Stack", summary: "Elasticsearch, Logstash/Fluentd/Fluent Bit, Kibana and indexing lifecycle." },
-    { id: "distributed-tracing", title: "Distributed Tracing (OTel)", summary: "OpenTelemetry SDK/Collector, trace & span IDs, W3C traceparent, Jaeger and Zipkin." },
-    { id: "actuator-micrometer", title: "Spring Boot Actuator & Micrometer", summary: "/actuator/health, /prometheus, counters/timers/gauges and linking to Prometheus." },
-    { id: "alerting-sli-slo-sla", title: "Alerting & SLI / SLO / SLA", summary: "SLI vs SLO vs SLA, error budgets, burn-rate alerts and avoiding alert fatigue." }
+  "logging": [
+    {
+      "id": "three-pillars",
+      "title": "Three Pillars of Observability",
+      "summary": "How logs, metrics and distributed traces complement each other during incidents.",
+      "level": "Beginner"
+    },
+    {
+      "id": "log-levels",
+      "title": "Log Levels & Best Practices",
+      "summary": "TRACE, DEBUG, INFO, WARN, ERROR; what to log, PII scrubbing and sampling.",
+      "level": "Beginner"
+    },
+    {
+      "id": "structured-logging",
+      "title": "Structured Logging (SLF4J & MDC)",
+      "summary": "JSON logs with Logback/Logstash encoder and propagating traceId via MDC.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "elk-efk",
+      "title": "ELK / EFK Stack",
+      "summary": "Elasticsearch, Logstash/Fluentd/Fluent Bit, Kibana and indexing lifecycle.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "actuator-micrometer",
+      "title": "Spring Boot Actuator & Micrometer",
+      "summary": "/actuator/health, /prometheus, counters/timers/gauges and linking to Prometheus.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "distributed-tracing",
+      "title": "Distributed Tracing (OTel)",
+      "summary": "OpenTelemetry SDK/Collector, trace & span IDs, W3C traceparent, Jaeger and Zipkin.",
+      "level": "Advanced"
+    },
+    {
+      "id": "alerting-sli-slo-sla",
+      "title": "Alerting & SLI / SLO / SLA",
+      "summary": "SLI vs SLO vs SLA, error budgets, burn-rate alerts and avoiding alert fatigue.",
+      "level": "Advanced"
+    }
   ],
   "interview-prep": [
-    { id: "behavioral-star", title: "Behavioral Questions & STAR", summary: "Situation, Task, Action, Result framework with concrete engineering sample answers." },
-    { id: "intro-project-templates", title: "Intro & Project Templates", summary: "60-second 'Tell me about yourself' script and deep-dive project walkthroughs." },
-    { id: "lld-hld-approach", title: "Approaching LLD & HLD Rounds", summary: "Time-boxed 45-minute checklists for object-oriented and distributed system rounds." },
-    { id: "revision-cheatsheets", title: "One-Page Revision Cheatsheets", summary: "Compact one-screen revision summary for every single topic in this site." },
-    { id: "revision-checklist", title: "Revision Checklist Tracker", summary: "Interactive checklist tracking every revised topic and lesson, saved in localStorage." }
+    {
+      "id": "behavioral-star",
+      "title": "Behavioral Questions & STAR",
+      "summary": "Situation, Task, Action, Result framework with concrete engineering sample answers.",
+      "level": "Beginner"
+    },
+    {
+      "id": "intro-project-templates",
+      "title": "Intro & Project Templates",
+      "summary": "60-second 'Tell me about yourself' script and deep-dive project walkthroughs.",
+      "level": "Beginner"
+    },
+    {
+      "id": "revision-cheatsheets",
+      "title": "One-Page Revision Cheatsheets",
+      "summary": "Compact one-screen revision summary for every single topic in this site.",
+      "level": "Beginner"
+    },
+    {
+      "id": "lld-hld-approach",
+      "title": "Approaching LLD & HLD Rounds",
+      "summary": "Time-boxed 45-minute checklists for object-oriented and distributed system rounds.",
+      "level": "Advanced"
+    },
+    {
+      "id": "revision-checklist",
+      "title": "Revision Checklist Tracker",
+      "summary": "Interactive checklist tracking every revised topic and lesson, saved in localStorage.",
+      "level": "Beginner"
+    }
   ]
 };

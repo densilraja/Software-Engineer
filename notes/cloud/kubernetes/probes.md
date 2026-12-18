@@ -1,8 +1,33 @@
 # Health Probes
 
-> kubelet checks each container with up to three probes. **Liveness** failing → restart the container. **Readiness** failing → remove from Service endpoints (no traffic). **Startup** → hold off the other probes until a slow app has started.
+> **Level:** Intermediate · kubelet checks each container with up to three probes.
 
-## Example (Spring Boot)
+## In one line
+
+kubelet checks each container with up to three probes.
+
+## Real-life analogy
+
+Think of a pilot's pre-flight check—or a quick 'Are you awake?' tap on a friend's shoulder before handing them an urgent call.
+
+## Why it exists
+
+- **Without it:** Without **Health Probes**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** kubelet checks each container with up to three probes.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **kubelet** → **startupProbe** (`every 5s, up to 30×`): Until startup succeeds, liveness/readiness are paused, so a slow JVM isn't killed.
+2. **startupProbe** → **orders container** (`200 OK at 40s`): Startup succeeded.
+3. **kubelet** → **readinessProbe** (`now check readiness`): Now check readiness
+4. **readinessProbe** → **Service endpoints** (`add pod to endpoints`): Only now does the pod receive traffic.
+5. **readinessProbe** → **orders container** (`/readiness → 503`): The DB pool is down, so readiness fails.
+6. **readinessProbe** → **Service endpoints** (`remove from endpoints`): Traffic stops going to this pod.
+
+## Small example
+
 ```yaml
 containers:
   - name: app
@@ -19,25 +44,47 @@ containers:
       periodSeconds: 5
       failureThreshold: 2
 ```
-Probe kinds: `httpGet` (2xx/3xx = success), `tcpSocket`, `exec` (exit 0), `grpc`.
 
-## What each one does
+**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+
+## Real project use
+
+When running **dozens of microservices** across many cloud servers, Kubernetes uses this to keep them healthy and scaled.
+
+## Common mistakes
+
+- Use a startup probe instead of a huge `initialDelaySeconds` on liveness.
+- Readiness also gates rolling updates: a new version that never becomes ready doesn't replace the old one.
+- During shutdown, readiness should fail fast so traffic drains (Spring Boot does this on SIGTERM).
+
+## Interview corner
+
+<details><summary>Liveness vs readiness?</summary>
+Liveness failure restarts the container; readiness failure only removes it from load balancing. Liveness = "am I broken?", readiness = "should I get traffic?".
+</details>
+
+<details><summary>Why can a bad liveness probe cause an outage?</summary>
+If it checks a shared dependency or times out under load, all pods fail at once and get restarted together, removing all capacity.
+</details>
+
+<details><summary>Explain Health Probes in simple words.</summary>
+kubelet checks each container with up to three probes. Think of it like this: Think of a pilot's pre-flight check—or a quick 'Are you awake?' tap on a friend's shoulder before handing them an urgent call.
+</details>
+
+## Quick revision
+
+- **What it is:** kubelet checks each container with up to three probes.
+- **Readiness** may check critical dependencies (DB pool), so a pod that can't serve drops out.
+- **Liveness** should check only the process itself. If liveness checks the DB and the DB goes down, *every* pod restarts in a loop — a self-inflicted outage.
+- Use a startup probe instead of a huge `initialDelaySeconds` on liveness.
+- Readiness also gates rolling updates: a new version that never becomes ready doesn't replace the old one.
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
 | Probe | On failure | Question it answers |
 |---|---|---|
 | Startup | Kill & restart if never succeeds | Has the app finished booting? |
 | Liveness | Restart container | Is the process stuck/deadlocked? |
 | Readiness | Stop sending traffic (no restart) | Can it serve requests right now? |
 
-## Good practice
-- **Readiness** may check critical dependencies (DB pool), so a pod that can't serve drops out.
-- **Liveness** should check only the process itself. If liveness checks the DB and the DB goes down, *every* pod restarts in a loop — a self-inflicted outage.
-- Use a startup probe instead of a huge `initialDelaySeconds` on liveness.
-- Readiness also gates rolling updates: a new version that never becomes ready doesn't replace the old one.
-- During shutdown, readiness should fail fast so traffic drains (Spring Boot does this on SIGTERM).
-
-## Interview questions
-<details><summary>Liveness vs readiness?</summary>Liveness failure restarts the container; readiness failure only removes it from load balancing. Liveness = "am I broken?", readiness = "should I get traffic?".</details>
-<details><summary>Why can a bad liveness probe cause an outage?</summary>If it checks a shared dependency or times out under load, all pods fail at once and get restarted together, removing all capacity.</details>
-
-## Quick recap
-Startup protects slow boots, liveness restarts stuck processes, readiness controls traffic. Keep liveness shallow.
+</details>

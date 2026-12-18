@@ -1,22 +1,33 @@
-# Rolling & Recreate Deployments
+# Rolling & Recreate Deploys
 
-> **Recreate** stops all old instances and then starts new ones (simple, but downtime). **Rolling update** replaces instances a few at a time while the service keeps serving, the default in Kubernetes and ECS.
+> **Level:** Intermediate · Recreate stops all old instances and then starts new ones (simple, but downtime).
 
-## Recreate
-```text
-v1 v1 v1  →  (all stopped)  →  v2 v2 v2
-```
-Use when versions can't run side by side (incompatible schema migration, singleton jobs) and brief downtime is acceptable.
+## In one line
 
-## Rolling update
-```text
-v1 v1 v1 v1
-v2 v1 v1 v1   ← new pod ready (readiness probe) → old pod drained
-v2 v2 v1 v1
-v2 v2 v2 v1
-v2 v2 v2 v2
-```
-Kubernetes:
+Recreate stops all old instances and then starts new ones (simple, but downtime).
+
+## Real-life analogy
+
+Think of it like opening a brand-new flyover next to the old road. First you send 5% of cars across to check for potholes; once it looks safe, you move everyone over.
+
+## Why it exists
+
+- **Without it:** Without **Rolling & Recreate Deploys**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Recreate stops all old instances and then starts new ones (simple, but downtime).
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Deployment** → **pod v2 #1** (`create 1 surge pod (4 total)`): MaxSurge 1 lets one extra pod exist; maxUnavailable 0 keeps all 3 old ones serving.
+2. **Service / LB** → **pod v2 #1** (`readiness probe passes → add`): Traffic reaches v2 only once it's ready.
+3. **Deployment** → **pod v1 #1** (`terminate v1 #1 (graceful)`): SIGTERM → stop accepting, finish in-flight requests.
+4. **Deployment** → **pod v2 #2** (`next surge pod`): Repeat one at a time.
+5. **Deployment** → **pod v1 #2** (`terminate v1 #2`): Old and new versions serve together: changes must be backward compatible.
+6. **Deployment** → **pod v2 #3** (`last v2 pod`): Final step.
+
+## Small example
+
 ```yaml
 spec:
   replicas: 4
@@ -27,21 +38,43 @@ spec:
       maxUnavailable: 0    # never below 4 ready pods
   minReadySeconds: 10
 ```
-```bash
-kubectl rollout status deploy/orders
-kubectl rollout undo deploy/orders      # back to previous ReplicaSet
-```
 
-## Requirements for zero downtime
+**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
+
+## Real project use
+
+Every time someone merges a PR on a **production app**, this builds, tests, and ships the new version without manual SSH uploads.
+
+## Common mistakes
+
+- Skipping the basics of **Rolling & Recreate Deploys** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Rolling & Recreate Deploys** locally.
+- Copying a snippet from the internet without checking how **Rolling & Recreate Deploys** behaves under real production load.
+
+## Interview corner
+
+<details><summary>What do maxSurge and maxUnavailable control?</summary>
+How many extra pods may be created above the desired count and how many may be unavailable during a rolling update.
+</details>
+
+<details><summary>Why must changes be backward compatible during a rolling update?</summary>
+Old and new versions serve traffic and share the database at the same time.
+</details>
+
+<details><summary>What is expand/contract?</summary>
+A migration approach: first add new structures compatible with old code, migrate, then remove old structures in a later release.
+</details>
+
+## Quick revision
+
+- **What it is:** Recreate stops all old instances and then starts new ones (simple, but downtime).
+- Recreate = downtime; rolling = gradual replacement.
+- Readiness probes + graceful shutdown + compatible changes.
+- Tune maxSurge/maxUnavailable; rollout undo to roll back.
 - **Readiness probes**: only ready pods receive traffic.
-- **Graceful shutdown**: handle SIGTERM, finish in-flight requests (`server.shutdown=graceful`), preStop sleep so LBs deregister first.
-- **Backward-compatible changes**: v1 and v2 run together, so APIs, messages and DB schema must work with both → **expand/contract** migrations:
-  1. Expand: add new column (nullable), deploy code writing both.
-  2. Migrate data.
-  3. Contract: remove old column after all instances use the new one.
-- Enough capacity for surge pods.
 
-## Comparison
+<details><summary>Quick comparison table (extra reference)</summary>
+
 | Strategy | Downtime | Extra capacity | Rollback speed | Mixed versions |
 |---|---|---|---|---|
 | Recreate | Yes | None | Slow (redeploy) | No |
@@ -49,12 +82,4 @@ kubectl rollout undo deploy/orders      # back to previous ReplicaSet
 | Blue-green | No | 2× | Instant | No (switch at once) |
 | Canary | No | Small | Fast | Yes, controlled % |
 
-## Interview questions
-<details><summary>What do maxSurge and maxUnavailable control?</summary>How many extra pods may be created above the desired count and how many may be unavailable during a rolling update.</details>
-<details><summary>Why must changes be backward compatible during a rolling update?</summary>Old and new versions serve traffic and share the database at the same time.</details>
-<details><summary>What is expand/contract?</summary>A migration approach: first add new structures compatible with old code, migrate, then remove old structures in a later release.</details>
-
-## Quick recap
-- Recreate = downtime; rolling = gradual replacement.
-- Readiness probes + graceful shutdown + compatible changes.
-- Tune maxSurge/maxUnavailable; rollout undo to roll back.
+</details>

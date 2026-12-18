@@ -1,15 +1,33 @@
 # Pipeline Stages
 
-> A **CI/CD pipeline** automates the path from a commit to running software. **Continuous Integration** builds and tests every change; **Continuous Delivery** keeps every change releasable (deploy by a button); **Continuous Deployment** releases every green change automatically.
+> **Level:** Beginner · A CI/CD pipeline automates the path from a commit to running software.
 
-## CI vs CD vs CD
-| Practice | Automates up to | Human step |
-|---|---|---|
-| Continuous Integration | Build + test on every push/PR | Merge, release |
-| Continuous Delivery | Deployable artifact + staging deploy | Approve production deploy |
-| Continuous Deployment | Production deploy | None (monitoring + rollback automated) |
+## In one line
 
-## Typical stages
+A CI/CD pipeline automates the path from a commit to running software.
+
+## Real-life analogy
+
+Think of it like opening a brand-new flyover next to the old road. First you send 5% of cars across to check for potholes; once it looks safe, you move everyone over.
+
+## Why it exists
+
+- **Without it:** Without **Pipeline Stages**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** A CI/CD pipeline automates the path from a commit to running software.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **git push** → **Build** (`trigger`): Every push runs the pipeline.
+2. **Build** → **Unit + static** (`compiled`): Cheapest checks first for fast feedback.
+3. **Unit + static** → **Package** (`green`): Build the artifact once, tagged with the commit SHA.
+4. **Package** → **Deploy staging** (`promote image`): The same image goes to staging…
+5. **Deploy staging** → **Approval gate** (`smoke tests pass`): Continuous delivery waits for a click; continuous deployment skips this gate.
+6. **Approval gate** → **Deploy prod** (`approved`): …and then to production.
+
+## Small example
+
 ```text
 1. Trigger        push / PR / tag / schedule
 2. Checkout       source + dependencies (cached)
@@ -25,23 +43,46 @@
 12. Verify        health checks, SLO-based analysis, auto-rollback
 ```
 
-## Principles
+**Expected output:** Runs cleanly and confirms the expected behaviour for Pipeline Stages.
+
+## Real project use
+
+Every time someone merges a PR on a **production app**, this builds, tests, and ships the new version without manual SSH uploads.
+
+## Common mistakes
+
 - **Fast feedback**: fail early; cheapest checks first; parallelise.
-- **Build once, deploy many**: same artifact promoted through environments.
-- Pipelines as code (YAML/Jenkinsfile) in the repo, reviewed like code.
-- Reproducible builds: pinned versions, lockfiles, hermetic environments.
-- Keep main green; fix or revert broken builds immediately.
 - Secrets from the CI secret store or OIDC to the cloud, never in code.
+- Stages from fast to slow; one artifact promoted.
 
-## DORA metrics
-Deployment frequency, lead time for changes, change failure rate, time to restore. Good pipelines improve all four.
+## Interview corner
 
-## Interview questions
-<details><summary>Continuous delivery vs continuous deployment?</summary>Delivery keeps every change ready to release with a manual go decision; deployment releases every passing change automatically.</details>
-<details><summary>What does "build once, deploy many" mean?</summary>Build the artifact a single time and promote that exact artifact through test, staging and production, changing only configuration.</details>
-<details><summary>How do you speed up a slow pipeline?</summary>Cache dependencies, parallelise jobs, run cheap tests first, split test suites, use incremental builds and only run what changed.</details>
+<details><summary>Continuous delivery vs continuous deployment?</summary>
+Delivery keeps every change ready to release with a manual go decision; deployment releases every passing change automatically.
+</details>
 
-## Quick recap
+<details><summary>What does "build once, deploy many" mean?</summary>
+Build the artifact a single time and promote that exact artifact through test, staging and production, changing only configuration.
+</details>
+
+<details><summary>How do you speed up a slow pipeline?</summary>
+Cache dependencies, parallelise jobs, run cheap tests first, split test suites, use incremental builds and only run what changed.
+</details>
+
+## Quick revision
+
+- **What it is:** A CI/CD pipeline automates the path from a commit to running software.
 - CI: build + test every change; CD: always releasable / auto-released.
 - Stages from fast to slow; one artifact promoted.
 - Measure with DORA metrics.
+- **Fast feedback**: fail early; cheapest checks first; parallelise.
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
+| Practice | Automates up to | Human step |
+|---|---|---|
+| Continuous Integration | Build + test on every push/PR | Merge, release |
+| Continuous Delivery | Deployable artifact + staging deploy | Approve production deploy |
+| Continuous Deployment | Production deploy | None (monitoring + rollback automated) |
+
+</details>

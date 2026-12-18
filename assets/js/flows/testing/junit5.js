@@ -72,7 +72,7 @@ FLOWS["testing/junit5"] = {
           "at": "t",
           "label": "assertEquals",
           "kind": "ok",
-          "note": "The test executes its assertion. Even if it fails, cleanup still runs."
+          "note": "The test executes its assertion."
         },
         {
           "from": "t",

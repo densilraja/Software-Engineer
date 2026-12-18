@@ -1,15 +1,33 @@
 # Provisioning & Dashboards as Code
 
-> Click-built dashboards drift and get lost. **Provisioning** loads data sources, dashboards and alert rules from **files** at startup; **Terraform**, **Grafonnet/Jsonnet** or the **Grafana Operator** let you manage them in Git with review and CI.
+> **Level:** Intermediate · Click-built dashboards drift and get lost.
 
-## File provisioning
-```
-/etc/grafana/provisioning/
-  datasources/prometheus.yaml
-  dashboards/provider.yaml
-  alerting/rules.yaml
-/var/lib/grafana/dashboards/orders.json
-```
+## In one line
+
+Click-built dashboards drift and get lost.
+
+## Real-life analogy
+
+Think of Grafana like the live scoreboard at a cricket stadium—pulling live numbers from the scorers and showing them clearly on one screen.
+
+## Why it exists
+
+- **Without it:** Without **Provisioning & Dashboards as Code**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Click-built dashboards drift and get lost.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Git repo** → **ConfigMap** (`Argo CD syncs ConfigMap`): In kube-prometheus-stack, dashboards can ship as ConfigMaps.
+2. **ConfigMap** → **Grafana prod** (`sidecar loads it`): A sidecar watches labelled ConfigMaps and provisions them.
+3. **Grafana prod** (`UI edit blocked → no drift`): AllowUiUpdates: false keeps Git the source of truth.
+4. **Engineer** → **Git repo** (`commit dashboard JSON`): Dashboards live in Git like code.
+5. **Git repo** → **Pull request** (`open PR`): Reviewers see the diff; CI validates JSON and runs plan.
+6. **Pull request** → **CI** (`merge`): Merge
+
+## Small example
+
 ```yaml
 # dashboards/provider.yaml
 apiVersion: 1
@@ -20,38 +38,37 @@ providers:
     allowUiUpdates: false
     options: { path: /var/lib/grafana/dashboards, foldersFromFilesStructure: true }
 ```
-In Kubernetes (kube-prometheus-stack), a ConfigMap labelled `grafana_dashboard: "1"` is picked up by a sidecar automatically.
 
-## Terraform
-```hcl
-provider "grafana" {
-  url  = "https://grafana.example.com"
-  auth = var.grafana_token
-}
-resource "grafana_folder" "services" { title = "Services" }
+**Expected output:** Config is loaded when the service/tool starts—no error means the syntax is valid.
 
-resource "grafana_dashboard" "orders" {
-  folder      = grafana_folder.services.id
-  config_json = file("${path.module}/dashboards/orders.json")
-}
+## Real project use
 
-resource "grafana_contact_point" "oncall" {
-  name = "orders-oncall"
-  slack { url = var.slack_webhook }
-}
-```
+Every **on-call engineer's war room** keeps Grafana open to watch live checkout health, latency, and error budgets.
 
-## Generating dashboards
+## Common mistakes
+
+- Skipping the basics of **Provisioning & Dashboards as Code** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Provisioning & Dashboards as Code** locally.
+- Copying a snippet from the internet without checking how **Provisioning & Dashboards as Code** behaves under real production load.
+
+## Interview corner
+
+<details><summary>Why manage dashboards as code?</summary>
+Version history, review, reproducibility across environments, recovery after loss, and consistent dashboards for all services.
+</details>
+
+<details><summary>Explain Provisioning & Dashboards as Code in simple words.</summary>
+Click-built dashboards drift and get lost. Think of it like this: Think of Grafana like the live scoreboard at a cricket stadium—pulling live numbers from the scorers and showing them clearly on one screen.
+</details>
+
+<details><summary>When would you use Provisioning & Dashboards as Code in a real backend project?</summary>
+Every on-call engineer's war room keeps Grafana open to watch live checkout health, latency, and error budgets. Use it when the trade-off clearly beats a simpler approach.
+</details>
+
+## Quick revision
+
+- **What it is:** Click-built dashboards drift and get lost.
 - **Grafonnet** (Jsonnet library) or Grafana Foundation SDK (Go/TS/Python) to generate consistent dashboards for every service.
 - Dashboard JSON exported from the UI is fine to start, then templatize with variables.
-
-## Workflow
-1. Edit dashboard in a dev Grafana, export JSON (or change code).
-2. Commit → PR review → CI validates JSON / runs `terraform plan`.
-3. Merge → applied to prod Grafana. UI edits blocked (`allowUiUpdates: false`) to avoid drift.
-
-## Interview questions
-<details><summary>Why manage dashboards as code?</summary>Version history, review, reproducibility across environments, recovery after loss, and consistent dashboards for all services.</details>
-
-## Quick recap
-Provisioning files, sidecar ConfigMaps, Terraform provider or Grafonnet — all keep Grafana config in Git and reviewed.
+- **Watch out:** Skipping the basics of Provisioning & Dashboards as Code and jumping straight into advanced tuning before…
+- **In the animation:** starts with `Argo CD syncs ConfigMap` and finishes at `grafana_dashboard resource`.

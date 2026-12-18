@@ -263,12 +263,13 @@
     $("#breadcrumb").textContent = `${meta.moduleNum}. ${meta.moduleTitle}  /  Lesson ${meta.lessonNum} of ${meta.lessonTotal}`;
     $("#lesson-title").textContent = meta.title;
     $("#lesson-hook").textContent = meta.hook;
+    const levelTone = meta.level === "Advanced" ? "rose" : meta.level === "Intermediate" ? "peach" : "sage";
     $("#badge-row").innerHTML = `
       <span class="pill pill-peach">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         ${escapeHtml(meta.duration)}
       </span>
-      <span class="pill pill-sage">
+      <span class="pill pill-${levelTone}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         ${escapeHtml(meta.level)}
       </span>
@@ -909,6 +910,67 @@
     $$("#cheatsheets-grid .catalog-card").forEach((c) => {
       c.addEventListener("click", () => openLesson(c.dataset.lesson, 0, true));
     });
+  }
+
+  // =========================================================================
+  // Start Here: Recommended Study Path
+  // =========================================================================
+  const STUDY_STAGES = [
+    { label: "1. Core Java & Testing", ids: ["java", "spring-boot", "maven", "testing"] },
+    { label: "2. CS & Databases", ids: ["dbms", "nosql", "os", "cn"] },
+    { label: "3. Daily Tools & Process", ids: ["git", "linux", "sdlc", "cicd"] },
+    { label: "4. Design & APIs", ids: ["lld", "api-design", "hld", "microservices"] },
+    { label: "5. Cloud, Scale & Security", ids: ["docker", "aws", "redis", "kafka", "rate-limiting", "security", "kubernetes", "terraform", "ansible"] },
+    { label: "6. Observe & Interview", ids: ["logging", "prometheus", "grafana", "interview-prep"] }
+  ];
+
+  function renderStartPath() {
+    const body = $("#start-path-body");
+    if (!body) return;
+    const modMap = Object.fromEntries(DATA.modules.map((m) => [m.id, m]));
+    let num = 1;
+    body.innerHTML = STUDY_STAGES.map((st) => `
+      <div class="path-stage">
+        <div class="path-stage-label">${escapeHtml(st.label)}</div>
+        <div class="path-pills">
+          ${st.ids.map((id) => {
+            const mod = modMap[id];
+            if (!mod) return "";
+            const isCur = state.lessonId && (state.lessonId === id || state.lessonId.startsWith(id + "/"));
+            const isDone = mod.lessonIds.every((lid) => state.done.has(lid));
+            return `<button class="path-pill${isDone ? " is-done" : ""}${isCur ? " is-current" : ""}" data-path-topic="${id}">${isDone ? "✓" : num++ + "."} ${escapeHtml(mod.title)}</button>`;
+          }).join("")}
+        </div>
+      </div>
+    `).join("");
+    body.querySelectorAll("[data-path-topic]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openLesson(btn.dataset.pathTopic, 0, true);
+        renderStartPath();
+      });
+    });
+  }
+
+  let pathOpen = localStorage.getItem("se-path-open") === "true";
+  function syncStartPathToggle() {
+    const body = $("#start-path-body");
+    const btn = $("#start-path-toggle");
+    const lbl = $("#start-path-label");
+    if (!body || !btn || !lbl) return;
+    body.classList.toggle("collapsed", !pathOpen);
+    btn.setAttribute("aria-expanded", String(pathOpen));
+    lbl.textContent = pathOpen ? "Hide ▲" : "Show path ▼";
+  }
+  const spToggle = $("#start-path-toggle");
+  if (spToggle) {
+    spToggle.addEventListener("click", () => {
+      pathOpen = !pathOpen;
+      try { localStorage.setItem("se-path-open", String(pathOpen)); } catch {}
+      if (pathOpen) renderStartPath();
+      syncStartPathToggle();
+    });
+    if (pathOpen) renderStartPath();
+    syncStartPathToggle();
   }
 
   // =========================================================================

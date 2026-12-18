@@ -1,8 +1,33 @@
 # Spring Boot Commands Cheat Sheet
 
-> Create, run, configure, test, package and inspect a Spring Boot application from the terminal.
+> **Level:** Beginner · Create, run, configure, test, package and inspect a Spring Boot application from the terminal.
 
-## Create a project
+## In one line
+
+Create, run, configure, test, package and inspect a Spring Boot application from the terminal.
+
+## Real-life analogy
+
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+
+## Why it exists
+
+- **Without it:** Without **Spring Boot Commands Cheat Sheet**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Create, run, configure, test, package and inspect a Spring Boot application from the terminal.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **start.spring.io** → **./mvnw spring-boot:run** (`unzip & run`): Generate a project with the dependencies you need and start it from source.
+2. **./mvnw spring-boot:run** → **app.jar** (`./mvnw clean package`): Build the executable jar.
+3. **app.jar** → **Running app** (`java -jar app.jar --spring.profiles.active=prod`): Same jar, configured per environment by args/env vars.
+4. **app.jar** → **OCI image** (`./mvnw spring-boot:build-image`): Or build a container image with buildpacks.
+5. **OCI image** → **Running app** (`docker run -e SPRING_PROFILES_ACTIVE=prod`): Docker run -e SPRING_PROFILES_ACTIVE=prod
+6. **/actuator** → **Running app** (`curl /actuator/health, POST /actuator/loggers`): Inspect and tune the running app (change log level live).
+
+## Small example
+
 ```bash
 # Spring Initializr from the command line
 curl https://start.spring.io/starter.zip \
@@ -13,7 +38,42 @@ curl https://start.spring.io/starter.zip \
 curl https://start.spring.io/dependencies | jq '.dependencies | keys'   # available dependency ids
 ```
 
-## Run
+**Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Real project use
+
+In a **Flipkart-like e-commerce backend**, this runs inside the product, cart, or checkout microservice serving thousands of shoppers.
+
+## Common mistakes
+
+- Skipping the basics of **Spring Boot Commands Cheat Sheet** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Spring Boot Commands Cheat Sheet** locally.
+- Copying a snippet from the internet without checking how **Spring Boot Commands Cheat Sheet** behaves under real production load.
+
+## Interview corner
+
+<details><summary>How do you change configuration without rebuilding?</summary>
+Externalized config: command-line args, environment variables (SPRING_DATASOURCE_URL), profile-specific files or a config server/Kubernetes ConfigMap. The same jar runs everywhere.
+</details>
+
+<details><summary>How do you find out why a bean wasn't auto-configured?</summary>
+Run with --debug or call /actuator/conditions to see the conditions evaluation report (positive and negative matches).
+</details>
+
+<details><summary>Explain Spring Boot Commands Cheat Sheet in simple words.</summary>
+Create, run, configure, test, package and inspect a Spring Boot application from the terminal. Think of it like this: Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two…
+</details>
+
+## Quick revision
+
+- **What it is:** Create, run, configure, test, package and inspect a Spring Boot application from the terminal.
+- **Watch out:** Skipping the basics of Spring Boot Commands Cheat Sheet and jumping straight into advanced tuning before measuring.
+- **In the animation:** starts with `unzip & run` and finishes at `curl /actuator/health, POST /actuator/loggers`.
+- **Remember the analogy:** Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every…
+- Practice **Spring Boot Commands Cheat Sheet** once with a small snippet before moving to the next lesson.
+
+## Full command reference
+
 ```bash
 ./mvnw spring-boot:run                                         # Maven
 ./gradlew bootRun                                              # Gradle
@@ -24,9 +84,7 @@ java -jar app.jar --spring.profiles.active=prod --server.port=8081
 SPRING_PROFILES_ACTIVE=prod SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/orders java -jar app.jar
 java -jar app.jar --debug                                      # auto-configuration report
 ```
-Config precedence (high → low, simplified): command-line args → `SPRING_APPLICATION_JSON` → OS env vars → `application-{profile}.yml` → `application.yml` → defaults.
 
-## Test
 ```bash
 ./mvnw test
 ./mvnw test -Dtest=OrderControllerTest
@@ -34,7 +92,6 @@ Config precedence (high → low, simplified): command-line args → `SPRING_APPL
 ./mvnw spring-boot:test-run                    # run app with test classpath (TestcontainersConfiguration)
 ```
 
-## Package & containerize
 ```bash
 ./mvnw clean package -DskipTests               # fat jar in target/
 ./mvnw spring-boot:build-image -Dspring-boot.build-image.imageName=orders:1.0   # OCI image, no Dockerfile
@@ -43,7 +100,6 @@ java -Djarmode=tools -jar app.jar extract --layers --launcher   # layered jar fo
 ./mvnw -Pnative native:compile                 # GraalVM native executable
 ```
 
-## Actuator (inspect a running app)
 ```bash
 curl -s localhost:8080/actuator | jq                         # available endpoints
 curl -s localhost:8080/actuator/health | jq
@@ -61,25 +117,15 @@ curl -s localhost:8080/actuator/threaddump > threads.json
 curl -s localhost:8080/actuator/heapdump -o heap.hprof
 curl -s localhost:8080/actuator/prometheus | head
 ```
-Expose them: `management.endpoints.web.exposure.include=health,info,metrics,prometheus,loggers` (protect sensitive ones).
 
-## Database migrations (Flyway)
 ```bash
 # src/main/resources/db/migration/V1__create_orders.sql runs automatically on startup
 ./mvnw flyway:info -Dflyway.url=jdbc:postgresql://localhost:5432/orders -Dflyway.user=app -Dflyway.password=dev
 ./mvnw flyway:migrate
 ```
 
-## Call your API
 ```bash
 curl -i localhost:8080/api/orders/1001
 curl -X POST localhost:8080/api/orders -H 'Content-Type: application/json' -d '{"sku":"sku-9","qty":2}'
 http POST :8080/api/orders sku=sku-9 qty:=2          # HTTPie
 ```
-
-## Interview questions
-<details><summary>How do you change configuration without rebuilding?</summary>Externalized config: command-line args, environment variables (SPRING_DATASOURCE_URL), profile-specific files or a config server/Kubernetes ConfigMap. The same jar runs everywhere.</details>
-<details><summary>How do you find out why a bean wasn't auto-configured?</summary>Run with --debug or call /actuator/conditions to see the conditions evaluation report (positive and negative matches).</details>
-
-## Quick recap
-start.spring.io → spring-boot:run → test/verify → package or build-image → java -jar with profiles/env → inspect with Actuator.

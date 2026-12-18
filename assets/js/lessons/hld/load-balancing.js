@@ -168,7 +168,7 @@ window.LESSONS["hld/load-balancing"] = {
       shortTitle: "Health check",
       title: "Automatic failover when a node dies",
       tag: "PROBLEM",
-      explanation: "App 2 crashes with an OutOfMemoryError. The LB pings `GET /health` every 5 seconds. After 2 consecutive failures, App 2 is ejected from the pool and all traffic flows seamlessly to App 1 and App 3.",
+      explanation: "App 2 crashes with an OutOfMemoryError. The LB pings `GET /health` every 5 seconds. After 2 consecutive failures, App 2 is ejected from the pool and all traffic flows smoothly to App 1 and App 3.",
       watchOut: "Make sure `/health` checks actual readiness (e.g. DB pool reachable), not just returning `200 OK` blindly — otherwise a broken node stays in rotation.",
       whatChanged: ["App 2 marked UNHEALTHY and removed from pool", "App 1 & App 3 absorb remaining load (74%)", "Zero user-visible errors after failover"],
       metrics: [

@@ -1,55 +1,82 @@
 # Requirements & Estimation
 
-> Good software starts with clear **requirements**: what users need, written so the team can build and test it. **Estimation** then sizes the work so it can be planned and prioritised.
+> **Level:** Beginner · Good software starts with clear requirements: what users need, written so the team can build and test it.
 
-## Functional vs non-functional
-| Functional | Non-functional (quality attributes) |
-|---|---|
-| "User can reset password via email OTP" | OTP email arrives within 30 s |
-| "Admin can export orders as CSV" | Export of 100k rows < 10 s |
-| What the system does | How well: performance, security, availability, usability, compliance |
+## In one line
 
-## User stories
-```text
-As a <role>, I want <capability>, so that <benefit>.
-As a returning customer, I want to save my UPI ID, so that checkout is faster.
-```
-**INVEST**: Independent, Negotiable, Valuable, Estimable, Small, Testable.
+Good software starts with clear requirements: what users need, written so the team can build and test it.
 
-### Acceptance criteria (Given/When/Then)
+## Real-life analogy
+
+Think of SDLC like a railway timetable for building software—everyone knows what stage we are in and what comes next.
+
+## Why it exists
+
+- **Without it:** Without **Requirements & Estimation**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Good software starts with clear requirements: what users need, written so the team can build and test it.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Stakeholder idea** → **Epic** (`shape the problem`): Ask who, why and how success is measured.
+2. **Epic** → **User story** (`split (INVEST)`): Slice into small, valuable, testable stories.
+3. **User story** → **Acceptance criteria** (`add acceptance criteria`): Concrete, testable examples remove ambiguity.
+4. **Acceptance criteria** → **Planning poker** (`estimate together`): Everyone reveals a card at once.
+5. **Planning poker** (`votes: 3, 5, 13`): Big spread: someone sees risk others don't (the payment provider's tokenisation API).
+6. **Planning poker** → **Spike** (`unknown → spike`): Timebox research instead of guessing.
+
+## Small example
+
 ```gherkin
+// Minimal example: Requirements & Estimation
 Scenario: Pay with saved UPI ID
   Given I have a saved UPI ID "densil@upi"
   When I choose "Pay with saved UPI" at checkout
   Then a collect request is sent to "densil@upi"
   And the order is confirmed when the payment succeeds
 ```
-These become automated acceptance tests (BDD with Cucumber).
 
-## Splitting big stories (epics)
-By workflow step, by data variation (UPI vs card), by business rule, happy path first then edge cases, by platform. Avoid splitting by layer ("backend story", "frontend story").
+**Expected output:** Runs cleanly and confirms the expected behaviour for Requirements & Estimation.
 
-## Estimation techniques
-| Technique | How |
-|---|---|
-| **Story points** (Fibonacci 1,2,3,5,8,13) | Relative size: effort + complexity + uncertainty |
-| **Planning poker** | Everyone reveals at once; discuss outliers; re-vote |
-| T-shirt sizes | XS–XL for roadmap-level sizing |
-| Time-based (hours/days) | Useful for small, well-known tasks |
-| **Three-point (PERT)** | (Optimistic + 4×Most likely + Pessimistic) / 6 |
-| #NoEstimates | Count items, rely on throughput and small slicing |
+## Real project use
 
-Example PERT: O=2, M=4, P=12 days → (2 + 16 + 12)/6 = **5 days**.
+Every two-week sprint on a **real product team** uses this to turn a PM's idea into a tested feature in production.
 
-## Why estimates go wrong
-Hidden requirements, integration surprises, ignoring testing/review/deploy time, anchoring on one opinion, pressure to commit. Mitigate with spikes (timeboxed research), smaller stories, and ranges instead of single numbers.
+## Common mistakes
 
-## Interview questions
-<details><summary>Why use story points instead of hours?</summary>Relative sizing is faster and more consistent across people; velocity converts points to time for planning without pretending to precise hours.</details>
-<details><summary>What makes a good acceptance criterion?</summary>Specific, testable, written from the user's view (Given/When/Then), covering key rules and edge cases.</details>
-<details><summary>What is a spike?</summary>A timeboxed investigation to reduce uncertainty before estimating or building something.</details>
+- Skipping the basics of **Requirements & Estimation** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Requirements & Estimation** locally.
+- Copying a snippet from the internet without checking how **Requirements & Estimation** behaves under real production load.
 
-## Quick recap
+## Interview corner
+
+<details><summary>Why use story points instead of hours?</summary>
+Relative sizing is faster and more consistent across people; velocity converts points to time for planning without pretending to precise hours.
+</details>
+
+<details><summary>What makes a good acceptance criterion?</summary>
+Specific, testable, written from the user's view (Given/When/Then), covering key rules and edge cases.
+</details>
+
+<details><summary>What is a spike?</summary>
+A timeboxed investigation to reduce uncertainty before estimating or building something.
+</details>
+
+## Quick revision
+
+- **What it is:** Good software starts with clear requirements: what users need, written so the team can build and test it.
 - Capture functional and non-functional needs.
 - User stories + INVEST + Given/When/Then.
 - Estimate relatively (points, poker), use ranges and spikes.
+- **Watch out:** Skipping the basics of Requirements & Estimation and jumping straight into advanced tuning before measuring.
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
+| Functional | Non-functional (quality attributes) |
+|---|---|
+| "User can reset password via email OTP" | OTP email arrives within 30 s |
+| "Admin can export orders as CSV" | Export of 100k rows < 10 s |
+| What the system does | How well: performance, security, availability, usability, compliance |
+
+</details>

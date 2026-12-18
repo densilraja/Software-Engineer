@@ -1,18 +1,33 @@
 # Container Lifecycle
 
-> Containers move through **created → running → paused → stopped (exited) → removed**. Knowing the commands, exit codes, signals and restart policies is essential for debugging.
+> **Level:** Beginner · Containers move through created → running → paused → stopped (exited) → removed.
 
-## States and commands
-```text
-docker create ─► created ─► docker start ─► running ─► docker stop ─► exited ─► docker rm ─► removed
-                                    │  ▲                     docker kill (SIGKILL)
-                         docker pause │ docker unpause
-                                      ▼
-                                   paused
-docker run = create + start
-```
+## In one line
 
-## Everyday commands
+Containers move through created → running → paused → stopped (exited) → removed.
+
+## Real-life analogy
+
+Think of Docker like a sealed tiffin box—your app and everything it needs travel together so it tastes the same on every machine.
+
+## Why it exists
+
+- **Without it:** Without **Container Lifecycle**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Containers move through created → running → paused → stopped (exited) → removed.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **created** → **running** (`docker start`): Docker run = create + start.
+2. **logs / exec** → **running** (`docker logs -f / exec -it sh`): Read stdout/stderr or open a shell inside.
+3. **running** → **paused** (`docker pause`): Processes frozen via cgroups; unpause resumes.
+4. **running** → **exited** (`docker stop → SIGTERM → exit 143/0`): The app shuts down gracefully within the timeout.
+5. **exited** → **removed** (`docker rm`): The writable layer is deleted: use volumes for data.
+6. **running** (`heap grows past --memory 512m`): The cgroup memory limit is reached.
+
+## Small example
+
 ```bash
 docker run -d --name orders -p 8080:8080 -e SPRING_PROFILES_ACTIVE=dev orders:1.4.2
 docker ps -a                        # running + stopped
@@ -25,7 +40,42 @@ docker rm -f orders
 docker run --rm -it alpine sh       # throwaway container
 ```
 
-## Exit codes
+**Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Real project use
+
+Every **backend microservice** is packed into a Docker image so it runs identically on a developer's laptop, CI runner, and production server.
+
+## Common mistakes
+
+- Skipping the basics of **Container Lifecycle** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Container Lifecycle** locally.
+- Copying a snippet from the internet without checking how **Container Lifecycle** behaves under real production load.
+
+## Interview corner
+
+<details><summary>What does exit code 137 mean?</summary>
+The process was killed with SIGKILL, commonly by the OOM killer due to a memory limit or after a stop timeout.
+</details>
+
+<details><summary>docker stop vs docker kill?</summary>
+stop sends SIGTERM and waits (default 10 s) before SIGKILL; kill sends SIGKILL (or a chosen signal) immediately.
+</details>
+
+<details><summary>How do you debug a container that exits immediately?</summary>
+Check docker logs and docker inspect (exit code, OOMKilled), run it interactively with a shell entrypoint override, and verify the command and env.
+</details>
+
+## Quick revision
+
+- **What it is:** Containers move through created → running → paused → stopped (exited) → removed.
+- created → running → exited → removed (paused optional).
+- logs, exec, inspect, stats for debugging; 137 = SIGKILL/OOM.
+- Handle SIGTERM; choose restart policies; keep containers stateless.
+- **Watch out:** Skipping the basics of Container Lifecycle and jumping straight into advanced tuning before measuring.
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
 | Code | Meaning |
 |---|---|
 | 0 | Clean exit |
@@ -33,29 +83,5 @@ docker run --rm -it alpine sh       # throwaway container
 | 137 | Killed by SIGKILL (128+9): often **OOM killed** or stop timeout |
 | 143 | Terminated by SIGTERM (128+15) |
 | 125/126/127 | Docker error / not executable / command not found |
-`docker inspect -f '{{.State.OOMKilled}}' orders` confirms OOM.
 
-## Restart policies
-| Policy | Behaviour |
-|---|---|
-| `no` (default) | Never restart |
-| `on-failure[:5]` | Restart on non-zero exit, max retries |
-| `always` | Always, including daemon restart |
-| `unless-stopped` | Like always, unless you stopped it manually |
-(In Kubernetes, the kubelet handles restarts instead.)
-
-## PID 1 and signals
-The app must handle SIGTERM for graceful shutdown; PID 1 also has to reap zombie children. Use exec-form ENTRYPOINT, or `docker run --init` (tini) for apps that spawn subprocesses.
-
-## Ephemeral by design
-Containers are cattle, not pets: anything written inside the container's writable layer is lost on removal. Store data in volumes or external services; configure via env vars.
-
-## Interview questions
-<details><summary>What does exit code 137 mean?</summary>The process was killed with SIGKILL, commonly by the OOM killer due to a memory limit or after a stop timeout.</details>
-<details><summary>docker stop vs docker kill?</summary>stop sends SIGTERM and waits (default 10 s) before SIGKILL; kill sends SIGKILL (or a chosen signal) immediately.</details>
-<details><summary>How do you debug a container that exits immediately?</summary>Check docker logs and docker inspect (exit code, OOMKilled), run it interactively with a shell entrypoint override, and verify the command and env.</details>
-
-## Quick recap
-- created → running → exited → removed (paused optional).
-- logs, exec, inspect, stats for debugging; 137 = SIGKILL/OOM.
-- Handle SIGTERM; choose restart policies; keep containers stateless.
+</details>

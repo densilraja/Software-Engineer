@@ -1,8 +1,71 @@
 # Security
 
-> Security is defense in depth: prove who the caller is (AuthN), check what they can do (AuthZ), encrypt data in transit and at rest, prevent OWASP vulnerabilities, and never leak secrets.
+> **Level:** Beginner · Security is defense in depth: prove who the caller is (AuthN), check what they can do (AuthZ), encrypt data in transit and at rest, prevent OWASP vulnerabilities, and never…
 
-## Core building blocks
+## In one line
+
+Security is defense in depth: prove who the caller is (AuthN), check what they can do (AuthZ), encrypt data in transit and at rest, prevent OWASP vulnerabilities, and never…
+
+## Real-life analogy
+
+Application security is like locking your house: a main gate guard (WAF), a locked door (AuthN), room keys (AuthZ), and a safe inside for jewellery (encryption).
+
+## Why it exists
+
+- **Without it:** Without **Security**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Security is defense in depth: prove who the caller is (AuthN), check what they can do (AuthZ), encrypt data in transit and at rest, prevent OWASP vulnerabilities, and never…
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Client** → **TLS / WAF** (`HTTPS + Bearer`): TLS encrypts the payload and headers in transit; WAF blocks obvious probes.
+2. **TLS / WAF** → **Auth Filter** (`verify token`): SecurityFilterChain verifies the JWT signature, expiry and required role.
+3. **Auth Filter** → **API Service** (`ROLE_USER OK`): Only authorized requests reach controller business logic.
+4. **API Service** → **Database** (`prepared stmt`): Parameterized queries prevent SQL injection using a least-privilege DB account.
+
+## Small example
+
+```bash
+# Inspect TLS version & security headers on any endpoint
+curl -sI https://example.com | grep -iE "strict-transport|content-security|x-frame|x-content"
+```
+
+**Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Real project use
+
+On **every production login, checkout, and admin endpoint**, this protects customer accounts, tokens, and money from attackers.
+
+## Common mistakes
+
+- Never roll your own cryptography, JWT parser, or password hashing algorithm — always rely on battle-tested libraries.
+- Hash passwords with BCrypt/Argon2 (never MD5/SHA-256).
+- Skipping the basics of **Security** and jumping straight into advanced tuning before measuring.
+
+## Interview corner
+
+<details><summary>What is defense in depth?</summary>
+Layering independent security controls (TLS, firewall, auth, input validation, least-privilege DB user, audit logging) so if one layer fails, the next still protects the system.
+</details>
+
+<details><summary>What is the principle of least privilege?</summary>
+Grant every user, service and token only the minimum permissions strictly required to perform its task.
+</details>
+
+<details><summary>Explain Security in simple words.</summary>
+Security is defense in depth: prove who the caller is (AuthN), check what they can do (AuthZ), encrypt data in transit and at rest, prevent OWASP vulnerabilities, and never… Think of it like this: Application security is like locking your house: a main gate guard (WAF), a locked door (AuthN), room keys (AuthZ), and a safe inside for jewellery…
+</details>
+
+## Quick revision
+
+- **What it is:** Security is defense in depth: prove who the caller is (AuthN), check what they can do (AuthZ), encrypt data in transit and at rest, prevent OWASP vulnerabilities, and never…
+- 401 Unauthorized = not authenticated; 403 Forbidden = authenticated but lacks permission.
+- Hash passwords with BCrypt/Argon2 (never MD5/SHA-256).
+- Use short-lived access tokens + rotated refresh tokens; keep secrets out of Git.
+- Never roll your own cryptography, JWT parser, or password hashing algorithm — always rely on battle-tested libraries.
+
+<details><summary>Quick comparison table (extra reference)</summary>
 
 | Layer | What it solves | Key tech |
 |---|---|---|
@@ -13,30 +76,4 @@
 | Application | Injection & flaws | Parameterized SQL, output encoding, input validation |
 | Secrets | Credential leaks | Vault, AWS Secrets Manager, rotation |
 
-## Runnable example
-
-```bash
-# Inspect TLS version & security headers on any endpoint
-curl -sI https://example.com | grep -iE "strict-transport|content-security|x-frame|x-content"
-```
-
-## Common pitfalls (watch out)
-
-- **Watch out:** Never roll your own cryptography, JWT parser, or password hashing algorithm — always rely on battle-tested libraries.
-- **Watch out:** Client-side validation is for UX only; always enforce authentication, authorization and validation on the server.
-
-## Interview questions
-
-<details><summary>What is defense in depth?</summary>
-Layering independent security controls (TLS, firewall, auth, input validation, least-privilege DB user, audit logging) so if one layer fails, the next still protects the system.
 </details>
-
-<details><summary>What is the principle of least privilege?</summary>
-Grant every user, service and token only the minimum permissions strictly required to perform its task.
-</details>
-
-## Quick recap
-
-- 401 Unauthorized = not authenticated; 403 Forbidden = authenticated but lacks permission.
-- Hash passwords with BCrypt/Argon2 (never MD5/SHA-256).
-- Use short-lived access tokens + rotated refresh tokens; keep secrets out of Git.

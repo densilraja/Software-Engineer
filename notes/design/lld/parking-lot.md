@@ -1,15 +1,33 @@
 # Case Study: Parking Lot
 
-> A classic LLD interview: design a parking lot system. The goal is to show requirement gathering, clean classes, SOLID, and the right patterns, not to write every line.
+> **Level:** Advanced · A classic LLD interview: design a parking lot system.
 
-## 1. Clarify requirements
-- Multiple **floors**, each with spots of types **BIKE, CAR, LARGE** (bus/truck), plus EV charging spots.
-- Vehicles get a **ticket** at the entry gate; pay at exit by **hourly rate** per vehicle type.
-- Show free spots per floor/type on a display board.
-- Multiple entry/exit gates operating concurrently.
-- Out of scope (say so): reservations, valet, license plate recognition.
+## In one line
 
-## 2. Core entities
+A classic LLD interview: design a parking lot system.
+
+## Real-life analogy
+
+Think of LLD like drawing a neat room plan before buying furniture, so you can swap a sofa later without breaking a wall.
+
+## Why it exists
+
+- **Without it:** Without **Case Study: Parking Lot**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** A classic LLD interview: design a parking lot system.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Car KA-01-1234** → **EntryGate** (`arrives`): The vehicle type determines which spot types fit.
+2. **EntryGate** → **ParkingLot** (`park(car)`): The gate asks the lot to park the vehicle.
+3. **ParkingLot** → **SpotAllocationStrategy** (`find(CAR)`): Allocation rules are a pluggable strategy.
+4. **SpotAllocationStrategy** → **Spot F1-C07** (`F1-C07 free`): The spot is claimed atomically so two gates can't take it.
+5. **Spot F1-C07** → **DisplayBoard** (`CAR free: 41 → 40`): Observers update the display board.
+6. **ParkingLot** → **Ticket #T88** (`issue ticket`): Ticket records vehicle, spot and entry time.
+
+## Small example
+
 ```text
 ParkingLot (singleton per site) ── floors: List<Floor>
 Floor ── spots: Map<SpotType, List<Spot>>, DisplayBoard
@@ -22,40 +40,42 @@ PricingStrategy (interface) → HourlyPricing, WeekendPricing
 Payment { ticket, amount, method, status }
 ```
 
-## 3. Key code
-```java
-enum SpotType { BIKE, CAR, LARGE }
+**Expected output:** Runs cleanly and confirms the expected behaviour for Case Study: Parking Lot.
 
-interface SpotAllocationStrategy { Optional<Spot> find(List<Floor> floors, VehicleType t); }
+## Real project use
 
-class ParkingLot {
-  private final List<Floor> floors;
-  private final SpotAllocationStrategy allocator;
-  private final PricingStrategy pricing;
+In a **real feature PR** (like adding a new payment partner or coupon rule), this lets you add code cleanly without rewriting old classes.
 
-  public synchronized Ticket park(Vehicle v) {               // or per-floor locks / CAS on spot
-    Spot spot = allocator.find(floors, v.type()).orElseThrow(LotFullException::new);
-    spot.assign(v);
-    return Ticket.issue(v, spot, Instant.now());
-  }
-  public Receipt exit(Ticket t, PaymentMethod method) {
-    Money due = pricing.price(t, Instant.now());
-    method.pay(due);                                         // strategy for UPI/card/cash
-    t.spot().release();
-    return t.close(due);
-  }
-}
+## Common mistakes
 
-class HourlyPricing implements PricingStrategy {
-  private final Map<VehicleType, Money> perHour = Map.of(BIKE, inr(20), CAR, inr(50), LARGE, inr(100));
-  public Money price(Ticket t, Instant exit) {
-    long hours = Math.max(1, (long) Math.ceil(Duration.between(t.entryTime(), exit).toMinutes() / 60.0));
-    return perHour.get(t.vehicle().type()).times(hours);
-  }
-}
-```
+- Skipping the basics of **Case Study: Parking Lot** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Case Study: Parking Lot** locally.
+- Copying a snippet from the internet without checking how **Case Study: Parking Lot** behaves under real production load.
 
-## 4. Patterns and principles used
+## Interview corner
+
+<details><summary>Explain Case Study: Parking Lot in simple words.</summary>
+A classic LLD interview: design a parking lot system. Think of it like this: Think of LLD like drawing a neat room plan before buying furniture, so you can swap a sofa later without breaking a wall.
+</details>
+
+<details><summary>When would you use Case Study: Parking Lot in a real backend project?</summary>
+In a real feature PR (like adding a new payment partner or coupon rule), this lets you add code cleanly without rewriting old classes. Use it when the trade-off clearly beats a simpler approach.
+</details>
+
+<details><summary>What is one common mistake teams make with Case Study: Parking Lot?</summary>
+Skipping the basics of Case Study: Parking Lot and jumping straight into advanced tuning before measuring. Always test the happy path and the failure path before shipping.
+</details>
+
+## Quick revision
+
+- **What it is:** A classic LLD interview: design a parking lot system.
+- Requirements → entities → relationships → core flows.
+- Strategy for allocation/pricing, Observer for boards, State for tickets.
+- Handle concurrent gates safely.
+- Multiple **floors**, each with spots of types **BIKE, CAR, LARGE** (bus/truck), plus EV charging spots.
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
 | Need | Choice |
 |---|---|
 | Different allocation rules | **Strategy** (SpotAllocationStrategy) |
@@ -66,16 +86,4 @@ class HourlyPricing implements PricingStrategy {
 | Ticket lifecycle ACTIVE → PAID → CLOSED | **State** / enum |
 | Extensible vehicle types | OCP via new subclasses + config |
 
-## 5. Concurrency
-Two gates must not assign the same spot: lock per spot type/floor, `AtomicBoolean` compare-and-set on `spot.occupied`, or a DB row update `WHERE occupied = false`.
-
-## 6. Extensions to discuss
-EV charging spots, reservations, monthly passes, sensors updating occupancy, persistence schema (tickets, spots, payments), scaling to many lots (a service per site + central reporting).
-
-## Interview tips
-Ask questions first, list entities, draw the class diagram, code the core flows (park, exit, pricing), then talk about concurrency and extensibility.
-
-## Quick recap
-- Requirements → entities → relationships → core flows.
-- Strategy for allocation/pricing, Observer for boards, State for tickets.
-- Handle concurrent gates safely.
+</details>

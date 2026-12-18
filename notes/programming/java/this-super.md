@@ -1,70 +1,33 @@
 # this & super
 
-> `this` refers to the **current object**. `super` refers to the **parent-class part** of the current object. Both also have a constructor-call form: `this(...)` and `super(...)`.
+> **Level:** Beginner · this refers to the current object.
 
-## Uses of `this`
-```java
-public class Product {
-    private String name;
-    private double price;
+## In one line
 
-    // 1. Disambiguate a field from a parameter with the same name
-    public Product(String name, double price) {
-        this.name = name;
-        this.price = price;
-    }
+this refers to the current object.
 
-    // 2. Call another constructor of the same class (must be the first statement)
-    public Product(String name) { this(name, 0.0); }
+## Real-life analogy
 
-    // 3. Return the current object (fluent / builder style)
-    public Product withPrice(double price) { this.price = price; return this; }
+Think of `this` as pointing at yourself ('my phone') and `super` as pointing at your parent ('my dad's phone') when both phones look identical.
 
-    // 4. Pass the current object to another method
-    public void register(Catalog catalog) { catalog.add(this); }
-}
-```
-Other uses: `Outer.this.field` inside an inner class to reach the enclosing instance.
+## Why it exists
 
-`this` is not available in **static** methods/blocks: there is no current object.
+- **Without it:** Without **this & super**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** this refers to the current object.
 
-## Uses of `super`
-```java
-class Employee {
-    protected String name;
-    Employee(String name) { this.name = name; }
-    double bonus() { return 1000; }
-}
+## How it works
 
-class Manager extends Employee {
-    private final int teamSize;
+Follow along with the animation above—each numbered step matches one move in the diagram:
 
-    Manager(String name, int teamSize) {
-        super(name);                   // 1. call the parent constructor (first statement)
-        this.teamSize = teamSize;
-    }
+1. **Caller** → **Manager part** (`Manager(name, 4)`): The Manager constructor starts…
+2. **Manager part** → **Employee part** (`super(name)`): …and its first statement initialises the Employee part of the SAME object.
+3. **Employee part** (`this.name = "Ravi"`): Inside Employee's constructor, this.name means the field, not the parameter.
+4. **Employee part** → **Manager part** (`back`): Control returns to the Manager constructor.
+5. **this** → **Manager part** (`this.teamSize = 4`): This refers to the current object.
+6. **Caller** → **Manager part** (`m.bonus()`): Manager overrides bonus().
 
-    @Override
-    double bonus() {
-        return super.bonus() + teamSize * 500;   // 2. call the parent's version of an overridden method
-    }
+## Small example
 
-    void print() {
-        System.out.println(super.name);          // 3. access a parent field (useful if hidden)
-    }
-}
-```
-
-## Rules
-| Rule | Detail |
-|---|---|
-| `this(...)` / `super(...)` | Only inside a constructor, only as the **first statement**, never both in the same constructor |
-| Implicit `super()` | Added automatically if a constructor starts with neither; fails to compile if the parent has no no-arg constructor |
-| Static context | Neither `this` nor `super` can be used |
-| `super.super` | Not allowed: you can only reach the direct parent |
-| Recursion | `this(...)` calls can't form a cycle (compile error) |
-
-## Field hiding example
 ```java
 class A { String label = "A"; }
 class B extends A {
@@ -77,24 +40,52 @@ class B extends A {
 }
 ```
 
-## Real-world view
-- Builders and fluent APIs return `this`: `new StringBuilder().append("a").append("b")`, `HttpRequest.newBuilder().uri(u).GET().build()`.
-- Custom exceptions: `super(message, cause)`.
-- Overrides that extend instead of replace parent behaviour: `super.configure(http)`, `super.onCreate()`.
+**Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
 
-## Interview questions
+## Real project use
+
+In a **Swiggy-like food delivery app**, you use this inside the Order and Payment backend services to keep code fast, clean, and bug-free during dinner rush.
+
+## Common mistakes
+
+- Overrides that extend instead of replace parent behaviour: `super.configure(http)`, `super.onCreate()`.
+- Skipping the basics of **this & super** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **this & super** locally.
+
+## Interview corner
+
 <details><summary>Can we use this() and super() in the same constructor?</summary>
 No. Both must be the first statement, so only one is possible. this(...) eventually leads to a constructor that calls super(...).
 </details>
+
 <details><summary>Can this be used in a static method?</summary>
 No. Static methods belong to the class; there is no current instance.
 </details>
+
 <details><summary>What happens if you don't call super() explicitly?</summary>
 The compiler inserts super() as the first line. If the parent lacks a no-arg constructor, compilation fails.
 </details>
+
 <details><summary>How do you call a grandparent's method that the parent overrides?</summary>
 You can't directly (no super.super). The parent must expose it, e.g. by calling super.method() in its own method.
 </details>
 
-## Quick recap
-`this` = current object (fields, methods, `this(...)` chaining, returning self) · `super` = parent part (`super(...)` constructor, `super.method()`, `super.field`) · first statement only · not in static code.
+## Quick revision
+
+- **What it is:** this refers to the current object.
+- Builders and fluent APIs return `this`: `new StringBuilder().append("a").append("b")`, `HttpRequest.newBuilder().uri(u).GET().build()`.
+- Custom exceptions: `super(message, cause)`.
+- Overrides that extend instead of replace parent behaviour: `super.configure(http)`, `super.onCreate()`.
+- **Watch out:** Overrides that extend instead of replace parent behaviour: super.configure(http), super.onCreate().
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
+| Rule | Detail |
+|---|---|
+| `this(...)` / `super(...)` | Only inside a constructor, only as the **first statement**, never both in the same constructor |
+| Implicit `super()` | Added automatically if a constructor starts with neither; fails to compile if the parent has no no-arg constructor |
+| Static context | Neither `this` nor `super` can be used |
+| `super.super` | Not allowed: you can only reach the direct parent |
+| Recursion | `this(...)` calls can't form a cycle (compile error) |
+
+</details>

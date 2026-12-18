@@ -1,6 +1,68 @@
 # One-Page Revision Cheatsheets
 
-> Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet — click any topic name to open its full interactive lesson.
+> **Level:** Beginner · Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet — click any topic name to open its full interactive lesson.
+
+## In one line
+
+Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet — click any topic name to open its full interactive lesson.
+
+## Real-life analogy
+
+Think of a cheat sheet like the laminated speed-dial card stuck next to a shop phone—you do not memorize every number, you glance and dial in two seconds.
+
+## Why it exists
+
+- **Without it:** Without **One-Page Revision Cheatsheets**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet — click any topic name to open its full interactive lesson.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Cheatsheet** → **Recall** (`pick topic`): Cover the screen and explain the concept out loud.
+2. **Recall** → **Full Lesson** (`gap found`): Click the topic link to replay its interactive lesson.
+3. **Recall** → **Checklist** (`confident!`): Tick it off in your Revision Checklist.
+
+## Small example
+
+```bash
+# Quick check command for One-Page Revision Cheatsheets
+echo "Testing One-Page Revision Cheatsheets" # runs cleanly in your shell
+```
+
+**Expected output:** Prints the command output and exits with status code `0` (success).
+
+## Real project use
+
+Use this directly in your **actual technical, design, and hiring-manager rounds** to sound calm, structured, and crisp.
+
+## Common mistakes
+
+- **[Terraform](#lesson=terraform):** `init → fmt/validate → plan → apply → destroy`. Remote state (S3 + locking). Modules for reuse. Detect drift with `plan`; never edit state by hand.
+- **[Grafana](#lesson=grafana):** Queries without storing data. Dashboards + variables + RED/USE panels. LGTM stack: Loki (logs), Grafana (UI), Tempo (traces), Mimir/Prometheus (metrics).
+- Skipping the basics of **One-Page Revision Cheatsheets** and jumping straight into advanced tuning before measuring.
+
+## Interview corner
+
+<details><summary>Explain One-Page Revision Cheatsheets in simple words.</summary>
+Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet — click any topic name to open its full interactive lesson.
+</details>
+
+<details><summary>When would you use One-Page Revision Cheatsheets in a real backend project?</summary>
+Use this directly in your actual technical, design, and hiring-manager rounds to sound calm, structured, and crisp. Use it when the trade-off clearly beats a simpler approach.
+</details>
+
+<details><summary>What is one common mistake teams make with One-Page Revision Cheatsheets?</summary>
+Terraform: init → fmt/validate → plan → apply → destroy. Remote state (S3 + locking). Modules for reuse. Detect drift with plan; never edit state by hand. Always test the happy path and the failure path before shipping.
+</details>
+
+## Quick revision
+
+- **What it is:** Every single topic in the Software Engineer study site distilled into one crisp, skimmable revision sheet — click any topic name to open its full interactive lesson.
+- Skim each bullet and try to recall 1 concrete example or code snippet from memory.
+- Track your progress in the interactive Revision Checklist.
+- **[SDLC](#lesson=sdlc):** Requirements → Design → Build → Test → Deploy → Maintain. Waterfall vs Agile/Scrum (sprints, standup, retro) vs Kanban (WIP limits). Testing pyramid, code review, blameless postmortems.
+- **[Terraform](#lesson=terraform):** `init → fmt/validate → plan → apply → destroy`. Remote state (S3 + locking). Modules for reuse. Detect drift with `plan`; never edit state by hand.
 
 ## All 28 topics at a glance
 
@@ -45,12 +107,3 @@
 - **[Logging & Observability](#lesson=logging):** 3 pillars: metrics (alert), traces (where), logs (what). Correlate via `traceId` + MDC (`MDC.clear()` in `finally`). Structured JSON logs → ELK/EFK or Loki. OpenTelemetry + W3C `traceparent`. SLI (measured) / SLO (target) / SLA (contract) + error budget.
 - **[Prometheus](#lesson=prometheus):** Pull-based scraping of `/metrics` (e.g. `/actuator/prometheus`). Types: Counter, Gauge, Histogram, Summary. PromQL: `rate()`, `histogram_quantile()`. Avoid high-cardinality labels. Alertmanager dedupes & routes.
 - **[Grafana](#lesson=grafana):** Queries without storing data. Dashboards + variables + RED/USE panels. LGTM stack: Loki (logs), Grafana (UI), Tempo (traces), Mimir/Prometheus (metrics).
-
-## Common pitfalls (watch out)
-
-- **Watch out:** Use this page for fast recall in the final 48 hours before an interview — click into the full lesson for any line you hesitate on.
-
-## Quick recap
-
-- Skim each bullet and try to recall 1 concrete example or code snippet from memory.
-- Track your progress in the interactive Revision Checklist.

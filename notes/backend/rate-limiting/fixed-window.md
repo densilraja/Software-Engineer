@@ -1,17 +1,35 @@
 # Fixed Window Counter
 
-> Split time into fixed windows (e.g. each minute) and keep a **counter per client per window**. Allow while `count ≤ limit`. Easiest to build — one `INCR` in Redis — but allows up to **2× the limit** around window boundaries.
+> **Level:** Beginner · Split time into fixed windows (e.g.
 
-## Algorithm
-```
-window = floor(now / 60s)
-key = "rl:" + clientId + ":" + window
-count = INCR key; if count == 1: EXPIRE key 60
-allow if count <= limit
-```
+## In one line
 
-## Redis + Spring example
+Split time into fixed windows (e.g.
+
+## Real-life analogy
+
+Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and answer in seconds.
+
+## Why it exists
+
+- **Without it:** Without **Fixed Window Counter**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Split time into fixed windows (e.g.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Client** → **API server** (`GET /api`): GET /api
+2. **API server** → **rl:K:12:00** (`INCR rl:K:12:00 → 37`): One counter per client per minute, with a TTL.
+3. **rl:K:12:00** → **API server** (`37 ≤ 100 → allow`): 37 ≤ 100 → allow
+4. **Client** → **rl:K:12:00** (`100 requests at 12:00:59`): All within the 12:00 window — allowed.
+5. **Client** → **rl:K:12:01** (`100 requests at 12:01:00`): New window, counter starts at 0 — allowed again.
+6. **rl:K:12:01** → **Allowed** (`200 requests in 2 seconds`): Twice the intended rate.
+
+## Small example
+
 ```java
+// Minimal example: Fixed Window Counter
 public boolean allow(String clientId) {
     long window = Instant.now().getEpochSecond() / 60;
     String key = "rl:" + clientId + ":" + window;
@@ -20,27 +38,47 @@ public boolean allow(String clientId) {
     return count != null && count <= 100;
 }
 ```
-(Run INCR + EXPIRE in a Lua script or MULTI so a crash between them can't leave a key without TTL.)
 
-## The boundary problem
-Limit 100/min:
-```
-12:00:59  → 100 requests (window 12:00, allowed)
-12:01:00  → 100 requests (window 12:01, counter reset, allowed)
-= 200 requests in ~1 second
-```
+**Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
 
-## Pros / cons
+## Real project use
+
+On a **login OTP or search endpoint**, this stops bots from spamming 10,000 requests a second and racking up your SMS bill.
+
+## Common mistakes
+
+- Skipping the basics of **Fixed Window Counter** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Fixed Window Counter** locally.
+- Copying a snippet from the internet without checking how **Fixed Window Counter** behaves under real production load.
+
+## Interview corner
+
+<details><summary>What's the weakness of fixed window?</summary>
+Requests clustered at the end of one window and the start of the next can reach double the limit within a short interval.
+</details>
+
+<details><summary>Explain Fixed Window Counter in simple words.</summary>
+Split time into fixed windows (e.g. Think of it like this: Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every folder, they use sorted cards and…
+</details>
+
+<details><summary>When would you use Fixed Window Counter in a real backend project?</summary>
+On a login OTP or search endpoint, this stops bots from spamming 10,000 requests a second and racking up your SMS bill. Use it when the trade-off clearly beats a simpler approach.
+</details>
+
+## Quick revision
+
+- **What it is:** Split time into fixed windows (e.g.
+- **Watch out:** Skipping the basics of Fixed Window Counter and jumping straight into advanced tuning before measuring.
+- **In the animation:** starts with `GET /api` and finishes at `200 requests in 2 seconds`.
+- **Remember the analogy:** Think of it like asking a sharp librarian for 'the top 3 students in Physics from 2025'—instead of reading every…
+- Practice **Fixed Window Counter** once with a small snippet before moving to the next lesson.
+
+<details><summary>Quick comparison table (extra reference)</summary>
+
 | ✅ | ❌ |
 |---|---|
 | Tiny state (one counter) | Burst of 2× at edges |
 | One atomic Redis op | Everyone's window resets at the same moment → thundering herd |
 | Easy to explain quotas ("1000 per day") | Coarse |
 
-Good enough for **daily/monthly quotas** and low-stakes limits.
-
-## Interview questions
-<details><summary>What's the weakness of fixed window?</summary>Requests clustered at the end of one window and the start of the next can reach double the limit within a short interval.</details>
-
-## Quick recap
-One counter per window with TTL. Simple and cheap, but edges allow 2× bursts.
+</details>

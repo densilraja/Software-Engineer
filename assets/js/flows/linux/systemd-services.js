@@ -41,7 +41,7 @@ FLOWS["linux/systemd-services"] = {
           "to": "app",
           "label": "start",
           "kind": "ok",
-          "note": "systemd launches the app as appuser."
+          "note": "Systemd launches the app as appuser."
         },
         {
           "at": "app",
@@ -54,7 +54,7 @@ FLOWS["linux/systemd-services"] = {
           "to": "app",
           "label": "restart after 5s",
           "kind": "ok",
-          "note": "systemd restarts it automatically and logs stdout to journald."
+          "note": "Systemd restarts it automatically and logs stdout to journald."
         }
       ]
     }

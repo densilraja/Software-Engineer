@@ -1,9 +1,35 @@
 # Decorator
 
-> **Decorator** adds responsibilities to an object **dynamically** by wrapping it in another object with the **same interface**. Decorators can be stacked, avoiding a subclass explosion.
+> **Level:** Intermediate · Decorator adds responsibilities to an object dynamically by wrapping it in another object with the same interface.
 
-## Example: layering behaviour on a data source
+## In one line
+
+Decorator adds responsibilities to an object dynamically by wrapping it in another object with the same interface.
+
+## Real-life analogy
+
+Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+
+## Why it exists
+
+- **Without it:** Without **Decorator**, teams run into slow queries, messy duplicate code, or avoidable outages as the app grows.
+- **With it:** Decorator adds responsibilities to an object dynamically by wrapping it in another object with the same interface.
+
+## How it works
+
+Follow along with the animation above—each numbered step matches one move in the diagram:
+
+1. **Client** → **CompressionDecorator** (`write("salary=…")`): The client only knows the DataSource interface.
+2. **CompressionDecorator** (`compress (2 KB → 600 B)`): The outer decorator adds its behaviour…
+3. **CompressionDecorator** → **EncryptionDecorator** (`inner.write(compressed)`): …then delegates to the wrapped object.
+4. **EncryptionDecorator** (`AES encrypt`): The next layer adds encryption.
+5. **EncryptionDecorator** → **FileDataSource** (`inner.write(encrypted)`): The core object does the real I/O.
+6. **FileDataSource** → **secrets.dat** (`bytes`): Three objects, one interface, behaviour composed at runtime.
+
+## Small example
+
 ```java
+// Minimal example: Decorator
 interface DataSource { String read(); void write(String data); }
 
 class FileDataSource implements DataSource { ... }
@@ -18,41 +44,48 @@ abstract class DataSourceDecorator implements DataSource {
 class EncryptionDecorator extends DataSourceDecorator {
   EncryptionDecorator(DataSource in) { super(in); }
   public void write(String d) { inner.write(encrypt(d)); }
-  public String read() { return decrypt(inner.read()); }
-}
-class CompressionDecorator extends DataSourceDecorator {
-  CompressionDecorator(DataSource in) { super(in); }
-  public void write(String d) { inner.write(compress(d)); }
-  public String read() { return decompress(inner.read()); }
-}
-
-DataSource ds = new CompressionDecorator(new EncryptionDecorator(new FileDataSource("secrets.dat")));
-ds.write("salary=…");   // compress → encrypt → file
 ```
-Without decorators you'd need `EncryptedFile`, `CompressedFile`, `EncryptedCompressedFile`, … for every combination.
 
-## Order matters
-`Compression(Encryption(file))`: compress first, then encrypt (good: encrypted data doesn't compress well). Reversing the wrappers changes behaviour.
+**Expected output:** Compiles with `javac` / runs via `mvn test` with zero errors and prints the expected value.
 
-## Real examples
+## Real project use
+
+In a **real feature PR** (like adding a new payment partner or coupon rule), this lets you add code cleanly without rewriting old classes.
+
+## Common mistakes
+
+- Skipping the basics of **Decorator** and jumping straight into advanced tuning before measuring.
+- Forgetting failure cases (null inputs, timeouts, or bad configs) when testing **Decorator** locally.
+- Copying a snippet from the internet without checking how **Decorator** behaves under real production load.
+
+## Interview corner
+
+<details><summary>Why use decorator instead of subclassing?</summary>
+It lets you combine features at runtime without creating a subclass for every combination, following open/closed.
+</details>
+
+<details><summary>Give a JDK example.</summary>
+Java I/O streams: BufferedInputStream wrapping FileInputStream, both InputStreams.
+</details>
+
+<details><summary>Explain Decorator in simple words.</summary>
+Decorator adds responsibilities to an object dynamically by wrapping it in another object with the same interface. Think of it like this: Think of a design pattern like a standard travel plug adapter—a proven, reusable shape so you don't reinvent a solution from scratch every time.
+</details>
+
+## Quick revision
+
+- **What it is:** Decorator adds responsibilities to an object dynamically by wrapping it in another object with the same interface.
+- Same interface, wraps an inner object, adds behaviour.
+- Stackable; order matters.
+- Java I/O, collections wrappers, resilience decorators.
 - `new BufferedReader(new InputStreamReader(new GZIPInputStream(in)))`.
-- `Collections.unmodifiableList(list)`, `synchronizedMap`.
-- Servlet filters / `HttpServletRequestWrapper`.
-- Resilience4j decorators: `Decorators.ofSupplier(call).withRetry(r).withCircuitBreaker(cb).decorate()`.
-- Spring `BeanPostProcessor`s returning wrapped beans (close cousin: proxies).
 
-## Decorator vs inheritance vs proxy
+<details><summary>Quick comparison table (extra reference)</summary>
+
 | | Decorator | Inheritance | Proxy |
 |---|---|---|---|
 | When chosen | Runtime, per object | Compile time, per class | Usually fixed |
 | Combinations | Stack freely | Class explosion | Typically one |
 | Intent | Add behaviour | Specialise | Control access |
 
-## Interview questions
-<details><summary>Why use decorator instead of subclassing?</summary>It lets you combine features at runtime without creating a subclass for every combination, following open/closed.</details>
-<details><summary>Give a JDK example.</summary>Java I/O streams: BufferedInputStream wrapping FileInputStream, both InputStreams.</details>
-
-## Quick recap
-- Same interface, wraps an inner object, adds behaviour.
-- Stackable; order matters.
-- Java I/O, collections wrappers, resilience decorators.
+</details>

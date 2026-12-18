@@ -67,7 +67,7 @@ FLOWS["api-design/versioning"] = {
           "to": "v1",
           "label": "serve + Sunset",
           "kind": "warn",
-          "note": "v1 works while warning about deprecation."
+          "note": "V1 works while warning about deprecation."
         },
         {
           "from": "c2",
