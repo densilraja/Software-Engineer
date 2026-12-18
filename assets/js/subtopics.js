@@ -51,7 +51,8 @@ window.SUBTOPICS = {
     { id: "api-gateway", title: "API Gateway", summary: "Managed APIs: REST/HTTP, auth, throttling, stages" },
     { id: "sqs-sns", title: "SQS, SNS & EventBridge", summary: "Queues, pub/sub fan-out and event buses" },
     { id: "containers", title: "ECS, EKS, Fargate & ECR", summary: "Running containers on AWS" },
-    { id: "cloudwatch", title: "CloudWatch & CloudTrail", summary: "Metrics, logs, alarms and API auditing" }
+    { id: "cloudwatch", title: "CloudWatch & CloudTrail", summary: "Metrics, logs, alarms and API auditing" },
+    { id: "commands", title: "AWS CLI Cheat Sheet", summary: "Profiles, output/query, and the most used commands for EC2, S3, IAM, RDS, ECS, Lambda, CloudWatch and SSM." }
   ],
   maven: [
     { id: "pom-basics", title: "POM & Project Structure", summary: "Coordinates (groupId, artifactId, version), standard folders, packaging and the effective POM." },
@@ -91,7 +92,8 @@ window.SUBTOPICS = {
     { id: "paging-virtual-memory", title: "Paging & Virtual Memory", summary: "Page tables, TLB, page faults and demand paging" },
     { id: "page-replacement", title: "Page Replacement", summary: "FIFO, LRU, Optimal, Clock and thrashing" },
     { id: "file-systems", title: "File Systems", summary: "Inodes, directories, allocation and journaling" },
-    { id: "io-interrupts", title: "I/O, Interrupts & DMA", summary: "Polling vs interrupts, DMA and I/O models" }
+    { id: "io-interrupts", title: "I/O, Interrupts & DMA", summary: "Polling vs interrupts, DMA and I/O models" },
+    { id: "commands", title: "Linux Commands for Engineers", summary: "Processes, memory, CPU, disk, files, permissions, services, logs and the tools that map to OS concepts." }
   ],
   cn: [
     { id: "osi-tcpip", title: "OSI & TCP/IP Models", summary: "Layers, encapsulation and what each layer does" },
@@ -104,7 +106,8 @@ window.SUBTOPICS = {
     { id: "http", title: "HTTP/1.1, HTTP/2 & HTTP/3", summary: "Methods, status codes, multiplexing, QUIC" },
     { id: "https-tls", title: "HTTPS & TLS", summary: "TLS 1.3 handshake, certificates and the chain of trust" },
     { id: "websockets-polling", title: "WebSockets, SSE & Polling", summary: "Real-time communication options" },
-    { id: "proxies-load-balancers", title: "Proxies & Load Balancers", summary: "Forward vs reverse proxy, L4 vs L7, algorithms" }
+    { id: "proxies-load-balancers", title: "Proxies & Load Balancers", summary: "Forward vs reverse proxy, L4 vs L7, algorithms" },
+    { id: "commands", title: "Networking Commands", summary: "ping, traceroute, dig, curl, ss/netstat, nc, tcpdump, openssl and how to debug a connection step by step." }
   ],
   dbms: [
     { id: "er-modelling", title: "ER Modelling & Keys", summary: "Entities, relationships, cardinality, primary/foreign keys" },
@@ -205,7 +208,8 @@ window.SUBTOPICS = {
     { id: "rolling-recreate", title: "Rolling & Recreate Deploys", summary: "Replacing instances gradually, maxSurge/maxUnavailable" },
     { id: "blue-green", title: "Blue-Green Deployment", summary: "Two environments, instant switch and rollback" },
     { id: "canary", title: "Canary Releases & Feature Flags", summary: "Gradual exposure with automated analysis" },
-    { id: "gitops", title: "GitOps with Argo CD", summary: "Git as the source of truth, pull-based deploys" }
+    { id: "gitops", title: "GitOps with Argo CD", summary: "Git as the source of truth, pull-based deploys" },
+    { id: "commands", title: "CI/CD Commands & Config", summary: "GitHub Actions workflows and gh run, Jenkins pipeline and CLI, act for local runs, Argo CD CLI." }
   ],
   docker: [
     { id: "containers-vs-vms", title: "Containers vs VMs", summary: "Namespaces, cgroups and why containers are light" },
@@ -232,7 +236,8 @@ window.SUBTOPICS = {
     { id: "probes", title: "Health Probes", summary: "Liveness, readiness and startup probes and how they affect traffic and restarts." },
     { id: "statefulsets", title: "StatefulSets, DaemonSets & Jobs", summary: "Stable identity workloads, per-node agents, batch and cron jobs." },
     { id: "rbac", title: "RBAC & Security", summary: "ServiceAccounts, Roles, RoleBindings, NetworkPolicies and pod security." },
-    { id: "helm", title: "Helm", summary: "Package manager for Kubernetes: charts, values, releases, upgrades and rollbacks." }
+    { id: "helm", title: "Helm", summary: "Package manager for Kubernetes: charts, values, releases, upgrades and rollbacks." },
+    { id: "commands", title: "kubectl Commands Cheat Sheet", summary: "Contexts, get/describe, apply, logs, exec, port-forward, rollout, scale, debug and Helm commands." }
   ],
   terraform: [
     { id: "workflow", title: "Core Workflow", summary: "init → fmt/validate → plan → apply → destroy, and what each step really does." },
@@ -242,7 +247,8 @@ window.SUBTOPICS = {
     { id: "modules", title: "Modules", summary: "Reusable building blocks, module sources, versioning and composition." },
     { id: "environments", title: "Workspaces & Environments", summary: "Managing dev/stage/prod: workspaces vs separate directories and state." },
     { id: "import-drift", title: "Import, Drift & Refactoring", summary: "Bring existing infra under Terraform, detect drift, moved/removed blocks." },
-    { id: "terraform-cicd", title: "Terraform in CI/CD", summary: "Plan on PR, apply on merge, policy checks and OIDC credentials." }
+    { id: "terraform-cicd", title: "Terraform in CI/CD", summary: "Plan on PR, apply on merge, policy checks and OIDC credentials." },
+    { id: "commands", title: "Terraform Commands Cheat Sheet", summary: "init, plan, apply, destroy, state, import, workspace, output, fmt, validate and debugging." }
   ],
   ansible: [
     { id: "architecture-inventory", title: "Architecture & Inventory", summary: "Agentless push over SSH, control node, managed hosts, static and dynamic inventory, groups." },
@@ -252,7 +258,8 @@ window.SUBTOPICS = {
     { id: "handlers", title: "Handlers & Loops", summary: "Notify handlers only on change, loops, and error handling with block/rescue." },
     { id: "templates", title: "Jinja2 Templates", summary: "Render config files from variables and facts." },
     { id: "roles", title: "Roles & Galaxy", summary: "Reusable role structure, dependencies, collections and Galaxy." },
-    { id: "vault", title: "Ansible Vault & Secrets", summary: "Encrypting secrets in Git and integrating external secret stores." }
+    { id: "vault", title: "Ansible Vault & Secrets", summary: "Encrypting secrets in Git and integrating external secret stores." },
+    { id: "commands", title: "Ansible Commands Cheat Sheet", summary: "ansible ad-hoc, ansible-playbook flags, inventory, galaxy, vault, lint and debugging." }
   ],
   redis: [
     { id: "data-structures", title: "Data Structures", summary: "Strings, lists, hashes, sets, sorted sets, bitmaps, HyperLogLog, streams and when to use each." },
@@ -263,7 +270,8 @@ window.SUBTOPICS = {
     { id: "distributed-locks", title: "Distributed Locks", summary: "SET NX PX locks, safe release with Lua, Redlock and fencing tokens." },
     { id: "replication-sentinel", title: "Replication & Sentinel", summary: "Primary/replica async replication and automatic failover with Sentinel." },
     { id: "cluster", title: "Redis Cluster", summary: "16384 hash slots, sharding, MOVED redirects and hash tags." },
-    { id: "transactions-lua", title: "Transactions, Pipelining & Lua", summary: "MULTI/EXEC, WATCH optimistic locking, pipelining and atomic Lua scripts." }
+    { id: "transactions-lua", title: "Transactions, Pipelining & Lua", summary: "MULTI/EXEC, WATCH optimistic locking, pipelining and atomic Lua scripts." },
+    { id: "commands", title: "redis-cli Commands Cheat Sheet", summary: "Connect, keys, strings, hashes, lists, sets, sorted sets, TTL, monitoring and admin commands." }
   ],
   kafka: [
     { id: "architecture", title: "Architecture", summary: "Brokers, topics, partitions, KRaft controllers and how clients find leaders." },
@@ -275,7 +283,8 @@ window.SUBTOPICS = {
     { id: "delivery-semantics", title: "Delivery Semantics", summary: "At-most-once, at-least-once, exactly-once with idempotence and transactions." },
     { id: "retention-compaction", title: "Retention & Log Compaction", summary: "Segments, time/size retention and keeping the latest value per key." },
     { id: "kafka-streams", title: "Kafka Streams", summary: "Stream processing: KStream, KTable, joins, windows and state stores." },
-    { id: "kafka-connect", title: "Kafka Connect & CDC", summary: "Source/sink connectors, Debezium change data capture and schema registry." }
+    { id: "kafka-connect", title: "Kafka Connect & CDC", summary: "Source/sink connectors, Debezium change data capture and schema registry." },
+    { id: "commands", title: "Kafka CLI Commands Cheat Sheet", summary: "Topics, console producer/consumer, consumer groups and offset resets, configs and a local Docker setup." }
   ],
   "rate-limiting": [
     { id: "token-bucket", title: "Token Bucket", summary: "Tokens refill at a fixed rate; requests spend tokens. Allows bursts up to bucket size." },
@@ -284,7 +293,8 @@ window.SUBTOPICS = {
     { id: "sliding-window-log", title: "Sliding Window Log", summary: "Store timestamps of each request for an exact rolling limit." },
     { id: "sliding-window-counter", title: "Sliding Window Counter", summary: "Weighted blend of current and previous window: accurate and cheap." },
     { id: "distributed", title: "Distributed Rate Limiting", summary: "Shared limits across many servers with Redis and Lua, gateways and trade-offs." },
-    { id: "client-handling", title: "Responses, Headers & Client Handling", summary: "HTTP 429, Retry-After, RateLimit headers, backoff with jitter and quotas." }
+    { id: "client-handling", title: "Responses, Headers & Client Handling", summary: "HTTP 429, Retry-After, RateLimit headers, backoff with jitter and quotas." },
+    { id: "commands", title: "Testing Rate Limits", summary: "Commands to hit, measure and verify a rate limiter: curl loops, hey, k6, and checking Redis keys." }
   ],
   prometheus: [
     { id: "architecture", title: "Architecture & Pull Model", summary: "Scraping /metrics, TSDB, service discovery and why Prometheus pulls." },
@@ -294,7 +304,8 @@ window.SUBTOPICS = {
     { id: "service-discovery", title: "Service Discovery & Relabeling", summary: "Finding targets in Kubernetes and the cloud; relabel_configs." },
     { id: "alerting", title: "Alerting & Alertmanager", summary: "Alert rules, pending/firing, grouping, inhibition, silences and routing." },
     { id: "recording-rules", title: "Recording Rules & Scaling", summary: "Precomputed queries, federation, remote write, Thanos/Mimir." },
-    { id: "spring-micrometer", title: "Spring Boot + Micrometer", summary: "Expose JVM and HTTP metrics, custom metrics and SLO dashboards." }
+    { id: "spring-micrometer", title: "Spring Boot + Micrometer", summary: "Expose JVM and HTTP metrics, custom metrics and SLO dashboards." },
+    { id: "commands", title: "Prometheus Commands & API Cheat Sheet", summary: "Run Prometheus, promtool checks, HTTP API queries, reload, TSDB and amtool." }
   ],
   grafana: [
     { id: "data-sources", title: "Data Sources & Architecture", summary: "How Grafana queries Prometheus, Loki, Tempo, CloudWatch and SQL without storing data." },
@@ -303,6 +314,7 @@ window.SUBTOPICS = {
     { id: "alerting", title: "Grafana Alerting", summary: "Alert rules, contact points, notification policies and silences in Grafana." },
     { id: "loki-logs", title: "Logs with Loki", summary: "Label-indexed log aggregation, Promtail/Alloy and LogQL." },
     { id: "tempo-traces", title: "Traces with Tempo", summary: "Distributed traces, OpenTelemetry, and jumping between metrics, logs and traces." },
-    { id: "provisioning", title: "Provisioning & Dashboards as Code", summary: "Data sources and dashboards from files, Terraform and Git workflows." }
+    { id: "provisioning", title: "Provisioning & Dashboards as Code", summary: "Data sources and dashboards from files, Terraform and Git workflows." },
+    { id: "commands", title: "Grafana Commands & API Cheat Sheet", summary: "Run Grafana, grafana-cli plugins, HTTP API for dashboards and data sources, logcli for Loki." }
   ]
 };
