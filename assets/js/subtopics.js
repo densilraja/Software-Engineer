@@ -2787,5 +2787,65 @@ window.SUBTOPICS = {
       "level": "Beginner",
       "lc": 496
     }
+  ],
+  "dsa-binary-search": [
+    {
+      "id": "binary-search",
+      "title": "Binary Search",
+      "summary": "Classic lo/hi/mid search on a sorted array",
+      "level": "Beginner",
+      "lc": 704
+    },
+    {
+      "id": "search-2d-matrix",
+      "title": "Search a 2D Matrix",
+      "summary": "Treat the matrix as one sorted array of m·n elements",
+      "level": "Intermediate",
+      "lc": 74
+    },
+    {
+      "id": "koko-eating-bananas",
+      "title": "Koko Eating Bananas",
+      "summary": "Binary search the eating speed with an hours check",
+      "level": "Intermediate",
+      "lc": 875
+    },
+    {
+      "id": "find-min-rotated",
+      "title": "Find Minimum in Rotated Sorted Array",
+      "summary": "Compare mid with hi to find which half holds the drop",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 153
+    },
+    {
+      "id": "search-rotated",
+      "title": "Search in Rotated Sorted Array",
+      "summary": "One half is always sorted; check if target is inside it",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 33
+    },
+    {
+      "id": "time-based-key-value",
+      "title": "Time Based Key-Value Store",
+      "summary": "Per key, binary search the latest timestamp <= t (or use TreeMap.floorEntry)",
+      "level": "Intermediate",
+      "lc": 981
+    },
+    {
+      "id": "median-two-sorted",
+      "title": "Median of Two Sorted Arrays",
+      "summary": "Binary search a partition of the smaller array",
+      "level": "Advanced",
+      "lc": 4
+    },
+    {
+      "id": "first-last-position",
+      "title": "Find First and Last Position of Element",
+      "summary": "Two lower-bound searches: for target and for target + 1",
+      "level": "Intermediate",
+      "lc": 34
+    }
   ]
 };
