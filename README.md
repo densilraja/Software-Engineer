@@ -10,7 +10,7 @@ Every topic page has two parts:
 
 Progress ("mark as done"), search across all notes and a light/dark theme are built in.
 
-**331 subtopic pages (360 lessons total across 29 topics).** Every topic is split into focused subtopics, and **each subtopic has its own notes, animated workflow, runnable code/commands, interview Q&As and revision cheatsheet**. Open a topic in the interactive 3-column course UI (`index.html#lesson=java/overriding`) or via legacy links (`topic.html?t=java&s=overriding`).
+**375 subtopic pages (408 lessons total across 33 topics).** Every topic is split into focused subtopics, and **each subtopic has its own notes, animated workflow, runnable code/commands, interview Q&As and revision cheatsheet**. Open a topic in the interactive 3-column course UI (`index.html#lesson=java/overriding`) or via legacy links (`topic.html?t=java&s=overriding`).
 
 **Hands-on everywhere:** runnable Java and Spring Boot code, Docker/Git/GitHub/Maven commands, SQL practice queries (plus 30 interview queries), AWS console + CLI creation steps for every service, and a `commands` cheat-sheet page for every tool topic (kubectl/helm, terraform, ansible, redis-cli, kafka CLI, promtool, Grafana API, AWS CLI, Linux, networking, CI/CD).
 
@@ -18,12 +18,12 @@ Progress ("mark as done"), search across all notes and a light/dark theme are bu
 
 | Category | Topics |
 |---|---|
-| ☕ Core Programming | [Java](notes/programming/java.md) · [Spring Boot](notes/programming/spring-boot.md) · [Maven](notes/programming/maven.md) ⭐ · [Testing](notes/programming/testing.md) |
+| ☕ Core Programming | [Java](notes/programming/java.md) · [Spring Boot](notes/programming/spring-boot.md) · [Hibernate & JPA](notes/programming/jpa-hibernate.md) · [Spring Cloud](notes/programming/spring-cloud.md) · [Maven](notes/programming/maven.md) ⭐ · [Testing](notes/programming/testing.md) |
 | 🧠 CS Fundamentals | [DBMS & SQL](notes/fundamentals/dbms.md) ⭐ · [NoSQL](notes/fundamentals/nosql.md) · [Operating Systems](notes/fundamentals/os.md) · [Computer Networks](notes/fundamentals/cn.md) |
 | 🏗️ System Design | [Low-Level Design](notes/design/lld.md) · [High-Level Design](notes/design/hld.md) · [API Design](notes/design/api-design.md) · [Microservices](notes/design/microservices.md) ⭐ |
 | 🔁 Engineering Process | [SDLC](notes/process/sdlc.md) · [Git](notes/process/git.md) ⭐ · [CI/CD](notes/process/cicd.md) |
 | ☁️ Cloud & DevOps | [Linux & Shell](notes/cloud/linux.md) · [AWS](notes/cloud/aws.md) · [Docker](notes/cloud/docker.md) ⭐ · [Kubernetes](notes/cloud/kubernetes.md) · [Terraform](notes/cloud/terraform.md) · [Ansible](notes/cloud/ansible.md) |
-| ⚡ Advanced Backend | [Redis](notes/backend/redis.md) · [Apache Kafka](notes/backend/kafka.md) · [Rate Limiting](notes/backend/rate-limiting.md) · [Security](notes/backend/security.md) |
+| ⚡ Advanced Backend | [Redis](notes/backend/redis.md) · [Apache Kafka](notes/backend/kafka.md) · [RabbitMQ](notes/backend/rabbitmq.md) · [Elasticsearch](notes/backend/elasticsearch.md) · [Rate Limiting](notes/backend/rate-limiting.md) · [Security](notes/backend/security.md) |
 | 📈 Observability | [Logging & Observability](notes/observability/logging.md) · [Prometheus](notes/observability/prometheus.md) · [Grafana](notes/observability/grafana.md) |
 | 🎯 Interview Prep | [Interview Prep](notes/interview/interview-prep.md) (STAR, templates, LLD/HLD guide, one-page cheatsheets, revision checklist) |
 
@@ -32,16 +32,17 @@ Progress ("mark as done"), search across all notes and a light/dark theme are bu
 ### Subtopics per topic
 | Topic | Pages | Topic | Pages | Topic | Pages |
 |---|---|---|---|---|---|
-| Java | 30 | AWS | 19 | LLD | 17 |
+| Java | 30 | AWS | 19 | LLD (all 23 GoF patterns) | 30 |
 | Kubernetes | 14 | Spring Boot | 15 | OS | 12 |
-| CN | 12 | DBMS & SQL | 20 | HLD | 11 |
+| CN | 12 | DBMS & SQL | 20 | HLD (6 full case studies) | 14 |
 | Microservices | 11 | Kafka | 11 | Git | 11 |
 | CI/CD | 10 | Docker | 10 | Redis | 10 |
-| SDLC | 8 | Terraform | 9 | Ansible | 9 |
+| SDLC | 11 | Terraform | 9 | Ansible | 9 |
 | Prometheus | 9 | Rate Limiting | 8 | Grafana | 8 |
 | Maven | 8 | API Design | 12 | Linux & Shell | 11 |
 | Security | 10 | Testing | 9 | Logging & Obs. | 7 |
-| NoSQL | 5 | Interview Prep | 5 | | |
+| NoSQL | 5 | Interview Prep | 5 | Hibernate & JPA | 7 |
+| Spring Cloud | 6 | RabbitMQ | 6 | Elasticsearch | 6 |
 
 The full list with one-line summaries lives in [`assets/js/subtopics.js`](assets/js/subtopics.js); every subtopic's notes are readable on GitHub under `notes/<category>/<topic>/`.
 
@@ -77,7 +78,7 @@ The full list with one-line summaries lives in [`assets/js/subtopics.js`](assets
 - **Code synced to the animation**: the line that matches the current step is highlighted.
 - **Predict the next step** prompts mid-lesson and a **quiz** after each lesson.
 - **Review tab**: flashcards with spaced repetition (built from each lesson's quick revision) and a timed **interview mode**.
-- **Progress tab**: streak, 12-week activity, topics done and weak areas from your quiz, card and interview results.
+- **Progress tab**: streak, 365-day activity heatmap, topics done and weak areas from your quiz, card and interview results.
 
 Progress is stored in the browser (localStorage). Rebuild lesson data and flashcards after editing notes with `node scripts/build-lessons.js`.
 
