@@ -3083,5 +3083,57 @@ window.SUBTOPICS = {
       "blind75": true,
       "lc": 212
     }
+  ],
+  "dsa-heap": [
+    {
+      "id": "kth-largest-stream",
+      "title": "Kth Largest Element in a Stream",
+      "summary": "Min-heap of size k; its top is the answer",
+      "level": "Beginner",
+      "lc": 703
+    },
+    {
+      "id": "last-stone-weight",
+      "title": "Last Stone Weight",
+      "summary": "Max-heap: smash the two heaviest, push back the difference",
+      "level": "Beginner",
+      "lc": 1046
+    },
+    {
+      "id": "k-closest-points",
+      "title": "K Closest Points to Origin",
+      "summary": "Max-heap of size k by squared distance",
+      "level": "Intermediate",
+      "lc": 973
+    },
+    {
+      "id": "kth-largest-element",
+      "title": "Kth Largest Element in an Array",
+      "summary": "Size-k min-heap, or quickselect for O(n) average",
+      "level": "Intermediate",
+      "lc": 215
+    },
+    {
+      "id": "task-scheduler",
+      "title": "Task Scheduler",
+      "summary": "Formula from the most frequent task, or a max-heap with a cooldown queue",
+      "level": "Intermediate",
+      "lc": 621
+    },
+    {
+      "id": "design-twitter",
+      "title": "Design Twitter",
+      "summary": "Per-user tweet lists merged with a heap for the 10 most recent",
+      "level": "Intermediate",
+      "lc": 355
+    },
+    {
+      "id": "median-data-stream",
+      "title": "Find Median from Data Stream",
+      "summary": "Max-heap for the lower half, min-heap for the upper half",
+      "level": "Advanced",
+      "blind75": true,
+      "lc": 295
+    }
   ]
 };
