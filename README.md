@@ -10,7 +10,7 @@ Every topic page has two parts:
 
 Progress ("mark as done"), search across all notes and a light/dark theme are built in.
 
-**233 subtopic pages.** Every topic is split into focused subtopics (Java → overloading, overriding, each OOP pillar, shallow vs deep copy…; AWS → EC2, S3, RDS, VPC, ALB, Auto Scaling…), and **each subtopic has its own notes and its own animation**. Open a topic, then pick a subtopic from its list (`topic.html?t=java&s=overriding`).
+**246 subtopic pages.** Every topic is split into focused subtopics (Java → overloading, overriding, each OOP pillar, shallow vs deep copy…; AWS → EC2, S3, RDS, VPC, ALB, Auto Scaling…), and **each subtopic has its own notes and its own animation**. Open a topic, then pick a subtopic from its list (`topic.html?t=java&s=overriding`).
 
 ## 📚 Topics
 
@@ -29,9 +29,9 @@ Progress ("mark as done"), search across all notes and a light/dark theme are bu
 ### Subtopics per topic
 | Topic | Pages | Topic | Pages | Topic | Pages |
 |---|---|---|---|---|---|
-| Java | 26 | AWS | 18 | LLD | 17 |
-| Kubernetes | 13 | Spring Boot | 12 | OS | 11 |
-| CN | 11 | DBMS | 11 | HLD | 11 |
+| Java | 29 | AWS | 18 | LLD | 17 |
+| Kubernetes | 13 | Spring Boot | 14 | OS | 11 |
+| CN | 11 | DBMS & SQL | 19 | HLD | 11 |
 | Microservices | 11 | Kafka | 10 | Git | 9 |
 | CI/CD | 9 | Docker | 9 | Redis | 9 |
 | SDLC | 8 | Terraform | 8 | Ansible | 8 |
