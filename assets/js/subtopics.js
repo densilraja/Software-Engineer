@@ -2634,5 +2634,60 @@ window.SUBTOPICS = {
       "level": "Advanced",
       "lc": 42
     }
+  ],
+  "dsa-sliding-window": [
+    {
+      "id": "best-time-stock",
+      "title": "Best Time to Buy and Sell Stock",
+      "summary": "Track the cheapest day so far and the best profit selling today",
+      "level": "Beginner",
+      "blind75": true,
+      "lc": 121
+    },
+    {
+      "id": "longest-substring-no-repeat",
+      "title": "Longest Substring Without Repeating Characters",
+      "summary": "Grow right; when a char repeats, jump left past its last index",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 3
+    },
+    {
+      "id": "longest-repeating-replacement",
+      "title": "Longest Repeating Character Replacement",
+      "summary": "Window is valid while length - maxCount <= k",
+      "level": "Intermediate",
+      "blind75": true,
+      "lc": 424
+    },
+    {
+      "id": "permutation-in-string",
+      "title": "Permutation in String",
+      "summary": "Fixed window of size |s1| with matching letter counts",
+      "level": "Intermediate",
+      "lc": 567
+    },
+    {
+      "id": "minimum-window-substring",
+      "title": "Minimum Window Substring",
+      "summary": "Grow until all needed chars are covered, then shrink to the smallest valid window",
+      "level": "Advanced",
+      "blind75": true,
+      "lc": 76
+    },
+    {
+      "id": "sliding-window-maximum",
+      "title": "Sliding Window Maximum",
+      "summary": "Monotonic deque keeps candidate maximums in decreasing order",
+      "level": "Advanced",
+      "lc": 239
+    },
+    {
+      "id": "max-consecutive-ones-iii",
+      "title": "Max Consecutive Ones III",
+      "summary": "Longest window with at most k zeros",
+      "level": "Intermediate",
+      "lc": 1004
+    }
   ]
 };
