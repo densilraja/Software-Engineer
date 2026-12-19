@@ -33,7 +33,8 @@ java -XX:MaxRAMPercentage=75.0 \
      -jar order-api.jar
 
 # For ultra-low p99 latency (<1ms pauses) on Java 21+:
-java -XX:MaxRAMPercentage=75.0 -XX:+UseZGC -XX:+ZGenerational -jar order-api.jar
+# Java 21: add -XX:+ZGenerational. From Java 23 ZGC is generational by default and the flag is obsolete.
+java -XX:MaxRAMPercentage=75.0 -XX:+UseZGC -jar order-api.jar
 ```
 
 **Expected output:** Logs concise lines like `Pause Young (Normal) 142M->28M(512M) 6.4ms` so you can verify pause duration and allocation rate.

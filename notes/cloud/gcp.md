@@ -21,14 +21,14 @@ Each numbered step below matches one move in the animation above.
 
 1. **gcloud / CI** → **Artifact Registry** (`push image`): Image pushed to GCP Artifact Registry.
 2. **Artifact Registry** → **Cloud Run** (`gcloud run deploy`): Cloud Run starts container with managed TLS URL.
-3. **Cloud Run** → **Cloud SQL** (`private SQL`): Connects cleanly to Cloud SQL Postgres via Workload Identity.
+3. **Cloud Run** → **Cloud SQL** (`private SQL`): Connects to Cloud SQL Postgres as its own service account through the Cloud SQL connector (no passwords in code).
 
 ## Small example
 
 ```bash
 gcloud auth login
 gcloud config set project foodapp-prod
-gcloud run deploy order-api --image gcr.io/foodapp-prod/order-api:1.0 --region asia-south1
+gcloud run deploy order-api --image asia-south1-docker.pkg.dev/foodapp-prod/apps/order-api:1.0 --region asia-south1
 ```
 
 **Expected output:** Deploys your container to Mumbai (`asia-south1`) with automatic HTTPS and scale-to-zero in ~30 seconds.
@@ -63,4 +63,4 @@ The core resource container in GCP — every VM, bucket, DB, IAM binding, and bi
 - **Global VPC:** One GCP VPC spans all regions; subnets are regional.
 - **Cloud Run:** Serverless containers with auto-HTTPS and scale-to-zero.
 - **GKE:** Google's managed Kubernetes (Standard or hands-off Autopilot).
-- **Workload Identity:** Keyless IAM for GKE pods and GitHub Actions (GCP's IRSA/OIDC).
+- **Workload Identity:** Keyless IAM for GKE pods (Workload Identity) and for GitHub Actions (Workload Identity Federation), like IRSA/OIDC on AWS.

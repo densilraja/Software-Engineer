@@ -28,10 +28,14 @@ Each numbered step below matches one move in the animation above.
 ```sql
 -- src/main/resources/db/migration/V2__add_coupon_code.sql
 ALTER TABLE orders ADD COLUMN coupon_code VARCHAR(32);
+
+-- src/main/resources/db/migration/V3__index_coupon_code.sql
+-- Own file: CONCURRENTLY can't run inside a transaction, and Flyway refuses
+-- to mix transactional and non-transactional statements in one migration.
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_orders_coupon ON orders (coupon_code);
 ```
 
-**Expected output:** On startup, Flyway runs `V2__add_coupon_code.sql` once, stores its SHA checksum in `flyway_schema_history`, and skips it on future restarts.
+**Expected output:** On startup, Flyway runs `V2` and then `V3` once each, stores its SHA checksum in `flyway_schema_history`, and skips it on future restarts.
 
 ## Hands-on: more code and commands
 

@@ -71,7 +71,7 @@ FLOWS["gcp"] = {
           "to": "sq",
           "label": "private SQL",
           "kind": "ok",
-          "note": "Connects cleanly to Cloud SQL Postgres via Workload Identity.",
+          "note": "Connects cleanly to Cloud SQL Postgres as its own service account through the Cloud SQL connector (no passwords in code).",
           "vars": {
             "Status": "Live"
           }

@@ -49,7 +49,7 @@ Our Ansible baseline role configures `ufw`, `fail2ban`, `PasswordAuthentication 
 ## Interview corner
 
 <details><summary>Why does Docker's `-p 5432:5432` expose a port even when `ufw` denies 5432?</summary>
-Docker inserts its own `DOCKER` rules directly into `iptables`/`nftables` before UFW's input chain. Always bind private ports to `127.0.0.1:5432:5432` or rely on cloud Security Groups.
+Docker adds its own NAT and `DOCKER` rules to `iptables`. Traffic to a published port is redirected to the container and goes through the FORWARD chain, so UFW's INPUT rules never see it. Always bind private ports to `127.0.0.1:5432:5432` or rely on cloud Security Groups.
 </details>
 
 <details><summary>What 3 lines harden `/etc/ssh/sshd_config` the most?</summary>
