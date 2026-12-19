@@ -42,20 +42,29 @@ FLOWS["nosql/sql-vs-nosql-cap"] = {
           "from": "c",
           "to": "n1",
           "label": "write x=2",
-          "note": "Link between Node 1 and Node 2 is severed."
+          "note": "Link between Node 1 and Node 2 is severed.",
+          "vars": {
+            "Node_1": "x 2"
+          }
         },
         {
           "from": "n1",
           "to": "n2",
           "label": "sync failed!",
           "kind": "err",
-          "note": "Node 1 cannot replicate x=2 to Node 2."
+          "note": "Node 1 cannot replicate x=2 to Node 2.",
+          "vars": {
+            "Node_2": "x 1 (not synced)"
+          }
         },
         {
           "at": "n2",
           "label": "reject read (503)",
           "kind": "err",
-          "note": "CP refuses stale reads to protect consistency."
+          "note": "CP refuses stale reads to protect consistency.",
+          "vars": {
+            "Result": "503"
+          }
         }
       ]
     },
@@ -66,7 +75,10 @@ FLOWS["nosql/sql-vs-nosql-cap"] = {
           "at": "n2",
           "label": "return stale x=1",
           "kind": "warn",
-          "note": "AP stays available and serves x=1 until the partition heals."
+          "note": "AP stays available and serves x=1 until the partition heals.",
+          "vars": {
+            "Result": "x 1 (stale)"
+          }
         }
       ]
     }

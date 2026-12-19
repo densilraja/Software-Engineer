@@ -19,12 +19,20 @@ Think of a database like a well-indexed bank register: fast to search, safe when
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Trigger**
+
 1. **HR app** → **employee** (`UPDATE salary 80k → 95k`): The app only updates the employee.
 2. **employee** → **trg_salary_audit** (`fires automatically`): The database runs the trigger for each changed row, in the same transaction.
 3. **trg_salary_audit** → **salary_audit** (`INSERT (42, 80k, 95k, user, now)`): Audit happens no matter which client made the change.
 4. **trg_salary_audit** (`trigger error → whole UPDATE fails`): Keep triggers small and documented, since they're hidden logic.
+
+**Cursor**
+
 5. **Cursor c_overdue** → **invoice rows** (`OPEN: run query`): The cursor holds a pointer into the result set.
 6. **invoice rows** → **Cursor c_overdue** (`FETCH row 1`): FETCH row 1
+7. **Cursor c_overdue** → **reminder** (`INSERT reminder`): Process one row…
+8. **invoice rows** → **Cursor c_overdue** (`FETCH row 2 … until %NOTFOUND`): …then the next: slow for big sets.
+9. **invoice rows** → **reminder** (`set-based INSERT … SELECT`): One statement does all rows at once.
 
 ## Small example
 

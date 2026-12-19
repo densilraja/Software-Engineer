@@ -76,7 +76,10 @@ FLOWS["dbms/keys-constraints"] = {
           "to": "ok",
           "label": "insert ok",
           "kind": "ok",
-          "note": "Insert ok"
+          "note": "Insert ok",
+          "vars": {
+            "Orders": "1 saved"
+          }
         },
         {
           "from": "app",
@@ -89,7 +92,10 @@ FLOWS["dbms/keys-constraints"] = {
           "to": "err",
           "label": "FK violation",
           "kind": "err",
-          "note": "No orphan orders: referential integrity."
+          "note": "No orphan orders: referential integrity.",
+          "vars": {
+            "Result": "FK violation"
+          }
         },
         {
           "from": "app",
@@ -102,7 +108,10 @@ FLOWS["dbms/keys-constraints"] = {
           "to": "err",
           "label": "UNIQUE violation",
           "kind": "err",
-          "note": "Reliable even when two requests race."
+          "note": "Reliable even when two requests race.",
+          "vars": {
+            "Result": "UNIQUE violation"
+          }
         },
         {
           "from": "app",
@@ -115,7 +124,10 @@ FLOWS["dbms/keys-constraints"] = {
           "to": "err",
           "label": "CHECK violation",
           "kind": "err",
-          "note": "CHECK violation"
+          "note": "CHECK violation",
+          "vars": {
+            "Result": "CHECK violation"
+          }
         }
       ]
     },
@@ -133,7 +145,10 @@ FLOWS["dbms/keys-constraints"] = {
           "to": "item",
           "label": "cascade: delete its lines",
           "kind": "warn",
-          "note": "Children are removed automatically."
+          "note": "Children are removed automatically.",
+          "vars": {
+            "Lines_deleted": "2"
+          }
         },
         {
           "from": "app",
@@ -146,7 +161,10 @@ FLOWS["dbms/keys-constraints"] = {
           "to": "err",
           "label": "restricted: orders exist",
           "kind": "err",
-          "note": "You must deal with the orders first."
+          "note": "You must deal with the orders first.",
+          "vars": {
+            "Result": "blocked, orders exist"
+          }
         }
       ]
     }

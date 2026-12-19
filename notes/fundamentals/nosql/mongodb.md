@@ -18,7 +18,6 @@ MongoDB is like a hospital patient folder. One folder holds the patient's detail
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **orders** → **$match** (`IXSCAN`): Put $match FIRST so MongoDB uses an index and shrinks the stream early.
 2. **$match** → **$group** (`200k paid docs`): Groups matching documents by userId and sums totals.
 3. **$group** → **$sort** (`top spenders`): Returns sorted summary documents.

@@ -1,5 +1,5 @@
 FLOWS["dbms/er-modelling"] = {
-  "title": "From ER diagram to tables, and a foreign key at work",
+  "title": "Food app tables: customers, orders, order items, dishes",
   "nodes": [
     {
       "id": "cust",
@@ -63,19 +63,28 @@ FLOWS["dbms/er-modelling"] = {
           "from": "cust",
           "to": "orders",
           "label": "1 : N (places)",
-          "note": "One customer has many orders, so the FK lives on orders."
+          "note": "One customer has many orders, so the FK lives on orders.",
+          "vars": {
+            "Ravi_orders": "many"
+          }
         },
         {
           "from": "orders",
           "to": "items",
           "label": "1 : N",
-          "note": "An order has many lines."
+          "note": "An order has many lines.",
+          "vars": {
+            "Order_48213_lines": "2"
+          }
         },
         {
           "from": "prod",
           "to": "items",
           "label": "1 : N",
-          "note": "A product appears in many lines."
+          "note": "A product appears in many lines.",
+          "vars": {
+            "Biryani_in_lines": "many"
+          }
         },
         {
           "at": "items",
@@ -105,7 +114,10 @@ FLOWS["dbms/er-modelling"] = {
           "to": "app",
           "label": "ERROR: violates foreign key",
           "kind": "err",
-          "note": "Orphan data is rejected."
+          "note": "Orphan data is rejected.",
+          "vars": {
+            "Result": "rejected (no customer 999)"
+          }
         },
         {
           "from": "app",
@@ -118,7 +130,10 @@ FLOWS["dbms/er-modelling"] = {
           "to": "app",
           "label": "ERROR: unique violation",
           "kind": "err",
-          "note": "The alternate key (UNIQUE) enforces business rules in the database."
+          "note": "The alternate key (UNIQUE) enforces business rules in the database.",
+          "vars": {
+            "Result": "rejected (email taken)"
+          }
         },
         {
           "from": "app",
@@ -131,7 +146,10 @@ FLOWS["dbms/er-modelling"] = {
           "to": "items",
           "label": "cascade delete lines",
           "kind": "ok",
-          "note": "Dependent (weak entity) rows go too."
+          "note": "Dependent (weak entity) rows go too.",
+          "vars": {
+            "Lines_deleted": "with order 7"
+          }
         }
       ]
     }

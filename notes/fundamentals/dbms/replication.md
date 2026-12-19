@@ -19,12 +19,22 @@ Replication is like a restaurant franchise keeping a master recipe book (primary
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **App** → **Primary** (`UPDATE name = 'Densil R'`): Writes always go to the primary.
+**Lag**
+
+1. **App** → **Primary** (`UPDATE address = 'Flat 12B'`): Writes always go to the primary.
 2. **Primary** → **App** (`COMMIT ok`): Async: the commit doesn't wait for replicas.
 3. **Primary** → **Replica 1** (`WAL stream`): Changes are shipped continuously.
 4. **App** → **Replica 2** (`SELECT name (read replica)`): The profile page reads from a replica.
 5. **Replica 2** → **App** (`old name`): Replica 2 is 3 s behind: the user doesn't see their own write.
 6. **App** (`route own reads to primary for 5 s`): Read-your-writes fix.
+
+**Failover**
+
+7. **Primary** (`crash`): The primary disappears.
+8. **Failover manager** → **Primary** (`health checks fail`): A quorum agrees it's down.
+9. **Failover manager** → **Replica 1** (`promote (least lag)`): Writes not yet replicated (async) may be lost.
+10. **Failover manager** → **Writer endpoint** (`point writer → replica 1`): Clients reconnect to the new primary.
+11. **Replica 1** → **Replica 2** (`replicate from new primary`): The old primary is fenced so it can't return as a second primary (split brain).
 
 ## Small example
 

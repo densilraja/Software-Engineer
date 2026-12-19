@@ -69,7 +69,10 @@ FLOWS["dbms/triggers-cursors"] = {
           "from": "app",
           "to": "emp",
           "label": "UPDATE salary 80k → 95k",
-          "note": "The app only updates the employee."
+          "note": "The app only updates the employee.",
+          "vars": {
+            "Salary": "95k"
+          }
         },
         {
           "from": "emp",
@@ -82,13 +85,19 @@ FLOWS["dbms/triggers-cursors"] = {
           "to": "audit",
           "label": "INSERT (42, 80k, 95k, user, now)",
           "kind": "ok",
-          "note": "Audit happens no matter which client made the change."
+          "note": "Audit happens no matter which client made the change.",
+          "vars": {
+            "Audit_rows": "1"
+          }
         },
         {
           "at": "trg",
           "label": "trigger error → whole UPDATE fails",
           "kind": "warn",
-          "note": "Keep triggers small and documented, since they're hidden logic."
+          "note": "Keep triggers small and documented, since they're hidden logic.",
+          "vars": {
+            "Result": "whole UPDATE fails"
+          }
         }
       ]
     },
@@ -111,21 +120,30 @@ FLOWS["dbms/triggers-cursors"] = {
           "from": "cur",
           "to": "rem",
           "label": "INSERT reminder",
-          "note": "Process one row…"
+          "note": "Process one row…",
+          "vars": {
+            "Reminders": "1"
+          }
         },
         {
           "from": "inv",
           "to": "cur",
           "label": "FETCH row 2 … until %NOTFOUND",
           "kind": "warn",
-          "note": "…then the next: slow for big sets."
+          "note": "…then the next: slow for big sets.",
+          "vars": {
+            "Reminders": "many (slow)"
+          }
         },
         {
           "from": "inv",
           "to": "rem",
           "label": "set-based INSERT … SELECT",
           "kind": "ok",
-          "note": "One statement does all rows at once."
+          "note": "One statement does all rows at once.",
+          "vars": {
+            "Statements": "1"
+          }
         }
       ]
     }

@@ -19,12 +19,23 @@ ACID is the promise of an ATM withdrawal. If the power dies halfway through coun
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Bank app** → **DB engine** (`BEGIN; debit #1 −500`): Changes are made in memory (buffer pool).
+**Commit**
+
+1. **Wallet service** → **DB engine** (`BEGIN; debit #1 −500`): Changes are made in memory (buffer pool).
 2. **DB engine** → **WAL** (`log: #1 balance 1500→1000`): Each change is described in the write-ahead log first.
-3. **Bank app** → **DB engine** (`credit #2 +500`): Second update.
+3. **Wallet service** → **DB engine** (`credit #2 +500`): Second update.
 4. **DB engine** → **WAL** (`log: #2 200→700, COMMIT`): The commit record is appended.
 5. **WAL** → **Disk (fsync)** (`fsync`): Only the sequential log must reach disk before replying: fast and durable.
-6. **DB engine** → **Bank app** (`COMMIT ok`): Data pages are written lazily later (checkpoint).
+6. **DB engine** → **Wallet service** (`COMMIT ok`): Data pages are written lazily later (checkpoint).
+7. **DB engine** → **Data pages** (`checkpoint flush`): Dirty pages go to disk in the background.
+
+**Crash mid-transfer**
+
+8. **Wallet service** → **DB engine** (`debit #1 −500`): First update logged.
+9. **DB engine** (`💥 power loss before COMMIT`): The credit never happened.
+10. **Disk (fsync)** → **DB engine** (`restart: read WAL`): Recovery scans the log.
+11. **WAL** (`no COMMIT record for tx`): The transaction is incomplete.
+12. **DB engine** → **Data pages** (`undo debit`): Atomicity: account #1 is back to 1500.
 
 ## Small example
 

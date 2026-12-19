@@ -19,12 +19,19 @@ A database index is the alphabetical index at the back of a textbook. Instead of
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**No index**
+
 1. **Query** → **Planner** (`plan?`): Without an index the only option is a sequential scan.
 2. **Planner** → **Table (heap)** (`Seq Scan`): Read all 120,000 pages and test every row.
 3. **Table (heap)** (`~2 s, heavy I/O`): Fine for small tables, terrible for hot queries on big ones.
+
+**B+ tree index**
+
 4. **Query** → **Planner** (`idx_orders_customer exists`): The planner estimates few matching rows: an index scan is cheaper.
 5. **Planner** → **Root page** (`42 < 50 → go left`): Root page is almost always cached in memory.
 6. **Root page** → **Internal page** (`30 ≤ 42 < 45`): One page read per level.
+7. **Internal page** → **Leaf page** (`find key 42`): Leaves hold keys and row pointers, linked for range scans.
+8. **Leaf page** → **Table (heap)** (`fetch page 812`): About 4 page reads instead of 120,000.
 
 ## Small example
 

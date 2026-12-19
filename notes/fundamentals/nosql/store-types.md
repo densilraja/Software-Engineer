@@ -18,7 +18,6 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Query Pattern** → **Key-Value** (`lookup by ID`): Session / cache → Redis or DynamoDB.
 2. **Query Pattern** → **Document** (`varying fields`): Catalog / CMS → MongoDB.
 3. **Query Pattern** → **Wide-Column** (`100k writes/s`): Chat / IoT → Cassandra.

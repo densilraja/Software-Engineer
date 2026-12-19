@@ -19,9 +19,14 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Top per group**
+
 1. **employee** → **RANK() OVER** (`rank salaries inside each dept`): Window functions keep every row and add a rank.
 2. **RANK() OVER** → **Outer WHERE r = 1** (`wrap in subquery`): You can't filter a window function in the same WHERE, so wrap it.
 3. **Outer WHERE r = 1** → **ENG: Asha 900** (`r = 1`): One top earner per department (ties included with RANK).
+
+**Delete duplicates**
+
 4. **customer** → **GROUP BY email** (`HAVING COUNT(*) > 1`): First find which emails repeat.
 5. **GROUP BY email** → **DELETE id NOT IN (…)** (`keep MIN(id) per email`): Keep MIN(id) per email
 6. **DELETE id NOT IN (…)** → **unique emails** (`duplicates removed`): Then add a UNIQUE constraint so it can't happen again.

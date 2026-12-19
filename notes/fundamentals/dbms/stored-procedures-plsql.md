@@ -19,12 +19,21 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Success**
+
 1. **Java app** → **transfer_funds** (`CALL transfer_funds(1, 2, 500)`): One network call starts the whole operation.
 2. **transfer_funds** → **account 1** (`SELECT … FOR UPDATE; check balance`): Logic runs inside the database, next to the data.
 3. **transfer_funds** → **account 1** (`balance − 500`): Balance − 500
 4. **transfer_funds** → **account 2** (`balance + 500`): Balance + 500
 5. **transfer_funds** → **ledger** (`INSERT ledger row`): INSERT ledger row
 6. **transfer_funds** → **Java app** (`COMMIT; p_status = 'OK'`): OUT parameter returns the result.
+
+**Exception**
+
+7. **Java app** → **transfer_funds** (`CALL transfer_funds(2, 1, 9000)`): CALL transfer_funds(2, 1, 9000)
+8. **transfer_funds** → **account 2** (`balance 300 < 9000`): RAISE insufficient_funds.
+9. **transfer_funds** (`EXCEPTION WHEN insufficient_funds → ROLLBACK`): The handler undoes any partial work.
+10. **transfer_funds** → **Java app** (`p_status = 'INSUFFICIENT_FUNDS'`): The app gets a clean business error.
 
 ## Small example
 

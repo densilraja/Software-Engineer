@@ -19,12 +19,20 @@ Sharding is like splitting one massive 10-lakh voter register into ten smaller b
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Single-shard query**
+
 1. **Order service** → **Shard router** (`orders of customer 4217`): The query includes the shard key.
 2. **Shard router** (`hash(4217) % 3 = 1`): The router computes the shard deterministically.
 3. **Shard router** → **Shard 1** (`SELECT … WHERE customer_id=4217`): Only one shard is touched: fast and scalable.
 4. **Shard 1** → **Order service** (`rows`): Orders and order items are co-located by customer_id.
+
+**Scatter-gather**
+
 5. **Order service** → **Shard router** (`top 10 orders today (no shard key)`): The query can't be routed to a single shard.
-6. **Shard router** → **Shard 0, Shard 1, Shard 2** (`fan out`): Every shard must be queried.
+6. **Shard router** → **Shard 0**, **Shard 1**, **Shard 2** (`fan out`): Every shard must be queried.
+7. **Shard 0** → **Merge** (`local top 10`): Each shard returns its partial result.
+8. **Shard 2** → **Merge** (`local top 10`): The slowest shard decides latency.
+9. **Merge** → **Order service** (`global top 10`): Works, but costs N queries.
 
 ## Small example
 

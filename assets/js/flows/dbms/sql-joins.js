@@ -94,7 +94,10 @@ FLOWS["dbms/sql-joins"] = {
           "from": "where",
           "to": "group",
           "label": "placed_at ≥ 2026",
-          "note": "WHERE removes individual rows."
+          "note": "WHERE removes individual rows.",
+          "vars": {
+            "Rows": "orders this year"
+          }
         },
         {
           "from": "group",
@@ -106,7 +109,10 @@ FLOWS["dbms/sql-joins"] = {
           "from": "having",
           "to": "select",
           "label": "COUNT > 1 only",
-          "note": "HAVING filters whole groups."
+          "note": "HAVING filters whole groups.",
+          "vars": {
+            "Kept": "customers with 2+ orders"
+          }
         },
         {
           "from": "select",
@@ -131,7 +137,10 @@ FLOWS["dbms/sql-joins"] = {
           "to": "result",
           "label": "Asha 2, Ravi 1",
           "kind": "warn",
-          "note": "Meena has no orders, so she disappears."
+          "note": "Meena has no orders, so she disappears.",
+          "vars": {
+            "Result": "Asha 2, Ravi 1"
+          }
         },
         {
           "from": "cust",
@@ -144,7 +153,10 @@ FLOWS["dbms/sql-joins"] = {
           "to": "result",
           "label": "Asha 2, Ravi 1, Meena 0",
           "kind": "ok",
-          "note": "COUNT(o.id) counts non-NULL values, so Meena gets 0."
+          "note": "COUNT(o.id) counts non-NULL values, so Meena gets 0.",
+          "vars": {
+            "Result": "Asha 2, Ravi 1, Meena 0"
+          }
         }
       ]
     }

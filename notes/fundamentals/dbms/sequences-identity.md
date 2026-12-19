@@ -19,12 +19,18 @@ Think of a database like a well-indexed bank register: fast to search, safe when
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Gaps**
+
 1. **Tx A** → **order_seq** (`nextval → 1001`): Each call gets a unique number with no locking of the table.
 2. **Tx B** → **order_seq** (`nextval → 1002`): Concurrent transactions never collide.
 3. **Tx A** (`ROLLBACK`): Tx A fails.
 4. **order_seq** (`1001 is NOT returned`): Sequence values are never rolled back, so there's a gap.
 5. **Tx B** → **orders** (`INSERT id 1002, COMMIT`): IDs are unique and increasing, not consecutive.
+
+**JPA allocation**
+
 6. **Hibernate** → **order_seq** (`nextval (INCREMENT BY 50)`): One round trip reserves a block of 50 IDs.
+7. **Hibernate** → **orders** (`batch INSERT 50 rows with ids`): IDs are known before insert, so JDBC batching works.
 
 ## Small example
 

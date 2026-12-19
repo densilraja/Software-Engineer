@@ -1,5 +1,5 @@
 FLOWS["dbms/query-optimization"] = {
-  "title": "Planner choices before and after adding an index",
+  "title": "\"Orders in the last 7 days\" is slow: plan before and after an index",
   "nodes": [
     {
       "id": "sql",
@@ -73,20 +73,29 @@ FLOWS["dbms/query-optimization"] = {
           "from": "stats",
           "to": "planner",
           "label": "est. 0.5% rows match",
-          "note": "Statistics estimate selectivity of placed_at > now()-7d."
+          "note": "Statistics estimate selectivity of placed_at > now()-7d.",
+          "vars": {
+            "Estimate": "0.5% rows"
+          }
         },
         {
           "from": "planner",
           "to": "seq",
           "label": "only option: Seq Scan",
           "kind": "warn",
-          "note": "No index on placed_at."
+          "note": "No index on placed_at.",
+          "vars": {
+            "Plan": "Seq Scan"
+          }
         },
         {
           "at": "seq",
           "label": "actual 1.8 s",
           "kind": "err",
-          "note": "EXPLAIN ANALYZE shows most time in the Seq Scan node."
+          "note": "EXPLAIN ANALYZE shows most time in the Seq Scan node.",
+          "vars": {
+            "Time": "1.8s"
+          }
         }
       ]
     },
@@ -96,13 +105,19 @@ FLOWS["dbms/query-optimization"] = {
         {
           "at": "idx",
           "label": "CREATE INDEX CONCURRENTLY ON orders(placed_at)",
-          "note": "Built without blocking writes."
+          "note": "Built without blocking writes.",
+          "vars": {
+            "Index": "building (writes still ok)"
+          }
         },
         {
           "from": "stats",
           "to": "planner",
           "label": "ANALYZE: fresh stats",
-          "note": "Accurate estimates matter as much as the index."
+          "note": "Accurate estimates matter as much as the index.",
+          "vars": {
+            "Stats": "fresh"
+          }
         },
         {
           "from": "planner",
@@ -115,13 +130,19 @@ FLOWS["dbms/query-optimization"] = {
           "to": "idx",
           "label": "cost 180 → chosen",
           "kind": "ok",
-          "note": "The cheapest estimated plan wins."
+          "note": "The cheapest estimated plan wins.",
+          "vars": {
+            "Plan": "Index Scan (cost 180)"
+          }
         },
         {
           "at": "idx",
           "label": "actual 4 ms",
           "kind": "ok",
-          "note": "Re-run EXPLAIN ANALYZE to confirm estimated ≈ actual rows."
+          "note": "Re-run EXPLAIN ANALYZE to confirm estimated ≈ actual rows.",
+          "vars": {
+            "Time": "4 ms"
+          }
         }
       ]
     }

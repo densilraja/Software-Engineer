@@ -1,5 +1,5 @@
 FLOWS["dbms/views"] = {
-  "title": "View runs the query each time; materialized view serves a stored snapshot",
+  "title": "Restaurant dashboard: a view vs a materialized view",
   "nodes": [
     {
       "id": "user",
@@ -66,7 +66,10 @@ FLOWS["dbms/views"] = {
           "to": "user",
           "label": "always current rows",
           "kind": "ok",
-          "note": "Fresh data, but no faster than the underlying query."
+          "note": "Fresh data, but no faster than the underlying query.",
+          "vars": {
+            "Data": "live"
+          }
         }
       ]
     },
@@ -77,7 +80,10 @@ FLOWS["dbms/views"] = {
           "from": "job",
           "to": "mv",
           "label": "REFRESH MATERIALIZED VIEW CONCURRENTLY",
-          "note": "The heavy aggregate is computed and stored."
+          "note": "The heavy aggregate is computed and stored.",
+          "vars": {
+            "Stored": "today's totals at 8:00 PM"
+          }
         },
         {
           "from": "mv",
@@ -90,13 +96,19 @@ FLOWS["dbms/views"] = {
           "to": "mv",
           "label": "dashboard query",
           "kind": "ok",
-          "note": "Reads hit the small stored result: milliseconds."
+          "note": "Reads hit the small stored result: milliseconds.",
+          "vars": {
+            "Query_time": "5 ms"
+          }
         },
         {
           "at": "mv",
           "label": "stale until next refresh",
           "kind": "warn",
-          "note": "Orders placed since the last refresh aren't included yet."
+          "note": "Orders placed since the last refresh aren't included yet.",
+          "vars": {
+            "Missing": "orders after 8:00 PM"
+          }
         }
       ]
     }

@@ -19,12 +19,18 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**View**
+
 1. **Analyst** → **View** (`SELECT * FROM active_customer_orders`): Looks like a table.
 2. **View** → **Base tables** (`expands to the join query`): The optimizer merges the view's SQL into yours.
 3. **Base tables** → **Analyst** (`always current rows`): Fresh data, but no faster than the underlying query.
+
+**Materialized view**
+
 4. **Refresh job** → **Materialized view** (`REFRESH MATERIALIZED VIEW CONCURRENTLY`): The heavy aggregate is computed and stored.
 5. **Materialized view** → **Base tables** (`scan once per refresh`): Scan once per refresh
 6. **Analyst** → **Materialized view** (`dashboard query`): Reads hit the small stored result: milliseconds.
+7. **Materialized view** (`stale until next refresh`): Orders placed since the last refresh aren't included yet.
 
 ## Small example
 

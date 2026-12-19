@@ -1,5 +1,5 @@
 FLOWS["dbms/replication"] = {
-  "title": "Async replication, a stale read, and failover",
+  "title": "Ravi changes his delivery address: replica lag and failover",
   "nodes": [
     {
       "id": "app",
@@ -59,15 +59,21 @@ FLOWS["dbms/replication"] = {
         {
           "from": "app",
           "to": "primary",
-          "label": "UPDATE name = 'Densil R'",
-          "note": "Writes always go to the primary."
+          "label": "UPDATE address = 'Flat 12B'",
+          "note": "Writes always go to the primary.",
+          "vars": {
+            "Primary": "Flat 12B"
+          }
         },
         {
           "from": "primary",
           "to": "app",
           "label": "COMMIT ok",
           "kind": "ok",
-          "note": "Async: the commit doesn't wait for replicas."
+          "note": "Async: the commit doesn't wait for replicas.",
+          "vars": {
+            "Committed": "yes"
+          }
         },
         {
           "from": "primary",
@@ -79,20 +85,29 @@ FLOWS["dbms/replication"] = {
           "from": "app",
           "to": "r2",
           "label": "SELECT name (read replica)",
-          "note": "The profile page reads from a replica."
+          "note": "The profile page reads from a replica.",
+          "vars": {
+            "Read_from": "Replica 2"
+          }
         },
         {
           "from": "r2",
           "to": "app",
           "label": "old name",
           "kind": "err",
-          "note": "Replica 2 is 3 s behind: the user doesn't see their own write."
+          "note": "Replica 2 is 3 s behind: the user doesn't see their own write.",
+          "vars": {
+            "Ravi_sees": "old address (3s lag)"
+          }
         },
         {
           "at": "app",
           "label": "route own reads to primary for 5 s",
           "kind": "ok",
-          "note": "Read-your-writes fix."
+          "note": "Read-your-writes fix.",
+          "vars": {
+            "Fix": "his reads go to primary for 5s"
+          }
         }
       ]
     },
@@ -103,7 +118,10 @@ FLOWS["dbms/replication"] = {
           "at": "primary",
           "label": "crash",
           "kind": "err",
-          "note": "The primary disappears."
+          "note": "The primary disappears.",
+          "vars": {
+            "Primary": "down"
+          }
         },
         {
           "from": "orch",
@@ -116,13 +134,19 @@ FLOWS["dbms/replication"] = {
           "to": "r1",
           "label": "promote (least lag)",
           "kind": "warn",
-          "note": "Writes not yet replicated (async) may be lost."
+          "note": "Writes not yet replicated (async) may be lost.",
+          "vars": {
+            "New_primary": "Replica 1"
+          }
         },
         {
           "from": "orch",
           "to": "dns",
           "label": "point writer → replica 1",
-          "note": "Clients reconnect to the new primary."
+          "note": "Clients reconnect to the new primary.",
+          "vars": {
+            "Writer_endpoint": "Replica 1"
+          }
         },
         {
           "from": "r1",

@@ -1,5 +1,5 @@
 FLOWS["dbms/concurrency-control"] = {
-  "title": "MVCC readers vs a writer, and optimistic locking",
+  "title": "Kitchen updates Biryani stock while the menu is being read",
   "nodes": [
     {
       "id": "reader",
@@ -64,33 +64,48 @@ FLOWS["dbms/concurrency-control"] = {
           "from": "writer",
           "to": "v2",
           "label": "UPDATE creates new version",
-          "note": "The old version is kept; the row gets an exclusive lock."
+          "note": "The old version is kept; the row gets an exclusive lock.",
+          "vars": {
+            "New_version": "stock 9 (not committed)"
+          }
         },
         {
           "from": "reader",
           "to": "v1",
           "label": "SELECT → 10",
           "kind": "ok",
-          "note": "The reader's snapshot predates T205, so it reads v1 without waiting."
+          "note": "The reader's snapshot predates T205, so it reads v1 without waiting.",
+          "vars": {
+            "Reader_sees": "stock 10 (old version)"
+          }
         },
         {
           "from": "writer2",
           "to": "v2",
           "label": "UPDATE same row → waits",
           "kind": "warn",
-          "note": "Writers on the same row still conflict: T-write2 waits for the lock."
+          "note": "Writers on the same row still conflict: T-write2 waits for the lock.",
+          "vars": {
+            "Writer_2": "waiting"
+          }
         },
         {
           "at": "writer",
           "label": "COMMIT",
           "kind": "ok",
-          "note": "New snapshots now see v2."
+          "note": "New snapshots now see v2.",
+          "vars": {
+            "New_readers_see": "9"
+          }
         },
         {
           "from": "vacuum",
           "to": "v1",
           "label": "no snapshot needs v1",
-          "note": "Old versions are cleaned up later."
+          "note": "Old versions are cleaned up later.",
+          "vars": {
+            "Old_version": "removed"
+          }
         }
       ]
     },
@@ -101,33 +116,49 @@ FLOWS["dbms/concurrency-control"] = {
           "from": "writer",
           "to": "v1",
           "label": "read stock 10, version 3",
-          "note": "Two admins open the same product."
+          "note": "Two admins open the same product.",
+          "vars": {
+            "Admin_1": "stock 10, v3"
+          }
         },
         {
           "from": "writer2",
           "to": "v1",
           "label": "read stock 10, version 3",
-          "note": "No locks are held while they edit."
+          "note": "No locks are held while they edit.",
+          "vars": {
+            "Admin_2": "stock 10, v3"
+          }
         },
         {
           "from": "writer",
           "to": "v2",
           "label": "UPDATE … WHERE version=3 → 1 row",
           "kind": "ok",
-          "note": "First save wins and bumps version to 4."
+          "note": "First save wins and bumps version to 4.",
+          "vars": {
+            "Saved": "Admin 1",
+            "Version": "4"
+          }
         },
         {
           "from": "writer2",
           "to": "v2",
           "label": "UPDATE … WHERE version=3 → 0 rows",
           "kind": "err",
-          "note": "The version changed: OptimisticLockException."
+          "note": "The version changed: OptimisticLockException.",
+          "vars": {
+            "Admin_2": "0 rows updated"
+          }
         },
         {
           "at": "writer2",
           "label": "reload and retry",
           "kind": "ok",
-          "note": "No lost update, and nobody blocked anyone."
+          "note": "No lost update, and nobody blocked anyone.",
+          "vars": {
+            "Admin_2": "reloads, sees v4"
+          }
         }
       ]
     }

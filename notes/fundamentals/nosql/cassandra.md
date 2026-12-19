@@ -18,9 +18,8 @@ Cassandra is like a giant row of diary notebooks arranged by date. You always wr
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Client** → **Coordinator** (`INSERT (QUORUM)`): Any node can act as coordinator; it hashes the partition key.
-2. **Coordinator** → **CommitLog, Memtable** (`append + RAM`): Sequential CommitLog write + Memtable update, acked immediately!
+2. **Coordinator** → **CommitLog**, **Memtable** (`append + RAM`): Sequential CommitLog write + Memtable update, acked immediately!
 3. **Memtable** → **SSTable** (`async flush`): Later, Memtable flushes to sorted, immutable SSTables.
 
 ## Small example

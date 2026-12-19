@@ -19,12 +19,21 @@ Think of a lock like the latch on a train washroom door. Only one person enters 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**MVCC**
+
 1. **T-write (205)** → **Version v2** (`UPDATE creates new version`): The old version is kept; the row gets an exclusive lock.
 2. **T-read** → **Version v1** (`SELECT → 10`): The reader's snapshot predates T205, so it reads v1 without waiting.
 3. **T-write2** → **Version v2** (`UPDATE same row → waits`): Writers on the same row still conflict: T-write2 waits for the lock.
 4. **T-write (205)** (`COMMIT`): New snapshots now see v2.
 5. **VACUUM** → **Version v1** (`no snapshot needs v1`): Old versions are cleaned up later.
+
+**Optimistic lock**
+
 6. **T-write (205)** → **Version v1** (`read stock 10, version 3`): Two admins open the same product.
+7. **T-write2** → **Version v1** (`read stock 10, version 3`): No locks are held while they edit.
+8. **T-write (205)** → **Version v2** (`UPDATE … WHERE version=3 → 1 row`): First save wins and bumps version to 4.
+9. **T-write2** → **Version v2** (`UPDATE … WHERE version=3 → 0 rows`): The version changed: OptimisticLockException.
+10. **T-write2** (`reload and retry`): No lost update, and nobody blocked anyone.
 
 ## Small example
 

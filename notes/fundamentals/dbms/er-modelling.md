@@ -19,12 +19,22 @@ Think of a database like a well-indexed bank register: fast to search, safe when
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Relationships**
+
 1. **customers** → **orders** (`1 : N (places)`): One customer has many orders, so the FK lives on orders.
 2. **orders** → **order_items** (`1 : N`): An order has many lines.
 3. **products** → **order_items** (`1 : N`): A product appears in many lines.
 4. **order_items** (`M : N via junction table`): Orders ⇄ products is many-to-many, resolved by order_items.
+
+**Integrity**
+
 5. **App** → **orders** (`INSERT customer_id = 999`): No customer 999 exists.
 6. **orders** → **Constraint check** (`FK check`): The database verifies the referenced row.
+7. **Constraint check** → **App** (`ERROR: violates foreign key`): Orphan data is rejected.
+8. **App** → **customers** (`INSERT duplicate email`): Another account with the same email.
+9. **Constraint check** → **App** (`ERROR: unique violation`): The alternate key (UNIQUE) enforces business rules in the database.
+10. **App** → **orders** (`DELETE order 7`): ON DELETE CASCADE on order_items.
+11. **orders** → **order_items** (`cascade delete lines`): Dependent (weak entity) rows go too.
 
 ## Small example
 

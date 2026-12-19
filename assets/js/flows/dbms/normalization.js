@@ -64,13 +64,19 @@ FLOWS["dbms/normalization"] = {
           "from": "flat",
           "to": "prod",
           "label": "2NF: product name/price depend on product_id only",
-          "note": "Partial dependency on the composite key (order_id, product_id) is removed."
+          "note": "Partial dependency on the composite key (order_id, product_id) is removed.",
+          "vars": {
+            "Dishes": "stored once"
+          }
         },
         {
           "from": "flat",
           "to": "cust",
           "label": "3NF: city depends on customer, not order",
-          "note": "Transitive dependency order → customer → city is removed."
+          "note": "Transitive dependency order → customer → city is removed.",
+          "vars": {
+            "Customers": "stored once"
+          }
         },
         {
           "from": "flat",
@@ -89,7 +95,10 @@ FLOWS["dbms/normalization"] = {
           "to": "cust",
           "label": "UPDATE 1 row",
           "kind": "ok",
-          "note": "Each fact is stored once, so updates can't contradict each other."
+          "note": "Each fact is stored once, so updates can't contradict each other.",
+          "vars": {
+            "Rows_to_change": "1"
+          }
         },
         {
           "from": "items",
@@ -106,13 +115,19 @@ FLOWS["dbms/normalization"] = {
           "from": "anom",
           "to": "flat",
           "label": "UPDATE city for Asha",
-          "note": "The city is repeated in every row of every order Asha placed."
+          "note": "The city is repeated in every row of every order Asha placed.",
+          "vars": {
+            "Rows_with_city": "3"
+          }
         },
         {
           "at": "flat",
           "label": "3 rows to change, 1 missed",
           "kind": "err",
-          "note": "Now the table says Asha lives in two cities."
+          "note": "Now the table says Asha lives in two cities.",
+          "vars": {
+            "Cities_for_Asha": "2 (bug)"
+          }
         }
       ]
     }

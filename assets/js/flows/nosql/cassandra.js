@@ -1,5 +1,5 @@
 FLOWS["nosql/cassandra"] = {
-  "title": "Cassandra write path (LSM tree)",
+  "title": "Saving a rider's GPS ping every 4 seconds",
   "nodes": [
     {
       "id": "c",
@@ -61,7 +61,10 @@ FLOWS["nosql/cassandra"] = {
           "from": "c",
           "to": "co",
           "label": "INSERT (QUORUM)",
-          "note": "Any node can act as coordinator; it hashes the partition key."
+          "note": "Any node can act as coordinator; it hashes the partition key.",
+          "vars": {
+            "Ping": "rider 77 at 12.97, 77.59"
+          }
         },
         {
           "from": "co",
@@ -71,13 +74,19 @@ FLOWS["nosql/cassandra"] = {
           ],
           "label": "append + RAM",
           "kind": "ok",
-          "note": "Sequential CommitLog write + Memtable update, acked immediately!"
+          "note": "Sequential CommitLog write + Memtable update, acked immediately!",
+          "vars": {
+            "Acked": "in 2 ms"
+          }
         },
         {
           "from": "mt",
           "to": "ss",
           "label": "async flush",
-          "note": "Later, Memtable flushes to sorted, immutable SSTables."
+          "note": "Later, Memtable flushes to sorted, immutable SSTables.",
+          "vars": {
+            "SSTable": "written later"
+          }
         }
       ]
     }

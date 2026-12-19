@@ -19,12 +19,18 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Rank**
+
 1. **employee** → **Partition: ENG** (`PARTITION BY dept`): Rows are split into windows per department.
-2. **employee** → **Partition: OPS**: Step 2
+2. **employee** → **Partition: OPS** (`PARTITION BY dept`): The OPS department gets its own window too.
 3. **Partition: ENG** → **RANK / DENSE_RANK** (`ORDER BY salary DESC`): Inside each window the rows are ordered and ranked.
 4. **RANK / DENSE_RANK** (`ties: RANK skips (4), DENSE_RANK doesn't (3)`): ROW_NUMBER would give 1,2,3,4.
 5. **RANK / DENSE_RANK** → **Top 3 per dept** (`outer query filters r ≤ 3`): Window functions run after WHERE, so filter them in an outer query.
+
+**LAG & running total**
+
 6. **Partition: OPS** → **LAG / running SUM** (`LAG(salary) OVER (ORDER BY hired)`): Each row can see the previous row's value…
+7. **LAG / running SUM** (`SUM(amount) OVER (ORDER BY day)`): …or a cumulative total, all without GROUP BY.
 
 ## Small example
 

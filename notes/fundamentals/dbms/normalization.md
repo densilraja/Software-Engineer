@@ -19,12 +19,19 @@ Normalization is like keeping your friend's address in ONE contact card instead 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Decompose**
+
 1. **order_flat** → **products** (`2NF: product name/price depend on product_id only`): Partial dependency on the composite key (order_id, product_id) is removed.
 2. **order_flat** → **customers** (`3NF: city depends on customer, not order`): Transitive dependency order → customer → city is removed.
 3. **order_flat** → **orders** (`order facts`): Orders keep only the customer reference.
 4. **order_flat** → **order_items** (`line facts: qty`): What depends on the whole key stays together.
 5. **Update anomaly** → **customers** (`UPDATE 1 row`): Each fact is stored once, so updates can't contradict each other.
 6. **order_items** → **products** (`join when needed`): Reads need joins; denormalize selectively if a hot query suffers.
+
+**Problem**
+
+7. **Update anomaly** → **order_flat** (`UPDATE city for Asha`): The city is repeated in every row of every order Asha placed.
+8. **order_flat** (`3 rows to change, 1 missed`): Now the table says Asha lives in two cities.
 
 ## Small example
 

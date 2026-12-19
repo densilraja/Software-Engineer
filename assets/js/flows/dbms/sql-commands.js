@@ -77,19 +77,28 @@ FLOWS["dbms/sql-commands"] = {
           "from": "engine",
           "to": "cat",
           "label": "store definition",
-          "note": "The table definition lives in the system catalog."
+          "note": "The table definition lives in the system catalog.",
+          "vars": {
+            "Table": "customer"
+          }
         },
         {
           "from": "dev",
           "to": "acl",
           "label": "DCL: GRANT SELECT, INSERT TO orders_app",
-          "note": "DCL controls who may do what."
+          "note": "DCL controls who may do what.",
+          "vars": {
+            "orders_app": "SELECT, INSERT"
+          }
         },
         {
           "from": "app",
           "to": "engine",
           "label": "TCL: BEGIN; DML: INSERT …",
-          "note": "DML changes rows inside a transaction."
+          "note": "DML changes rows inside a transaction.",
+          "vars": {
+            "Tx": "open"
+          }
         },
         {
           "from": "engine",
@@ -102,14 +111,20 @@ FLOWS["dbms/sql-commands"] = {
           "from": "engine",
           "to": "tbl",
           "label": "write row",
-          "note": "Write row"
+          "note": "Write row",
+          "vars": {
+            "Row": "Ravi added"
+          }
         },
         {
           "from": "app",
           "to": "wal",
           "label": "TCL: COMMIT",
           "kind": "ok",
-          "note": "COMMIT makes the change durable and visible."
+          "note": "COMMIT makes the change durable and visible.",
+          "vars": {
+            "Committed": "yes"
+          }
         }
       ]
     },

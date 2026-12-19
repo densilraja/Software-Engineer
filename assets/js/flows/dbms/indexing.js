@@ -1,5 +1,5 @@
 FLOWS["dbms/indexing"] = {
-  "title": "Full table scan vs a B+ tree index lookup",
+  "title": "Showing Ravi's orders: full scan vs index",
   "nodes": [
     {
       "id": "q",
@@ -70,13 +70,19 @@ FLOWS["dbms/indexing"] = {
           "to": "heap",
           "label": "Seq Scan",
           "kind": "warn",
-          "note": "Read all 120,000 pages and test every row."
+          "note": "Read all 120,000 pages and test every row.",
+          "vars": {
+            "Pages_read": "120,000"
+          }
         },
         {
           "at": "heap",
           "label": "~2 s, heavy I/O",
           "kind": "err",
-          "note": "Fine for small tables, terrible for hot queries on big ones."
+          "note": "Fine for small tables, terrible for hot queries on big ones.",
+          "vars": {
+            "Time": "about 2s"
+          }
         }
       ]
     },
@@ -87,7 +93,10 @@ FLOWS["dbms/indexing"] = {
           "from": "q",
           "to": "plan",
           "label": "idx_orders_customer exists",
-          "note": "The planner estimates few matching rows: an index scan is cheaper."
+          "note": "The planner estimates few matching rows: an index scan is cheaper.",
+          "vars": {
+            "Plan": "index scan"
+          }
         },
         {
           "from": "plan",
@@ -105,14 +114,21 @@ FLOWS["dbms/indexing"] = {
           "from": "inner",
           "to": "leaf",
           "label": "find key 42",
-          "note": "Leaves hold keys and row pointers, linked for range scans."
+          "note": "Leaves hold keys and row pointers, linked for range scans.",
+          "vars": {
+            "Found": "customer 42 (Ravi)"
+          }
         },
         {
           "from": "leaf",
           "to": "heap",
           "label": "fetch page 812",
           "kind": "ok",
-          "note": "About 4 page reads instead of 120,000."
+          "note": "About 4 page reads instead of 120,000.",
+          "vars": {
+            "Pages_read": "4",
+            "Time": "1 ms"
+          }
         }
       ]
     }

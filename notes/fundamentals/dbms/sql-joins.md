@@ -19,12 +19,20 @@ A `JOIN` is like placing two register books side by side, one listing student na
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Logical order**
+
 1. **FROM + JOIN** → **WHERE** (`joined rows`): Tables are combined first.
 2. **WHERE** → **GROUP BY** (`placed_at ≥ 2026`): WHERE removes individual rows.
 3. **GROUP BY** → **HAVING** (`groups`): Rows are bucketed per customer and aggregates computed.
 4. **HAVING** → **SELECT** (`COUNT > 1 only`): HAVING filters whole groups.
 5. **SELECT** → **ORDER BY / LIMIT** (`project columns`): Then sort and limit.
+
+**INNER vs LEFT**
+
 6. **customers** → **orders** (`INNER JOIN on customer_id`): Only customers with at least one order match.
+7. **orders** → **Result** (`Asha 2, Ravi 1`): Meena has no orders, so she disappears.
+8. **customers** → **orders** (`LEFT JOIN`): Keep every left row; fill right side with NULL when there's no match.
+9. **orders** → **Result** (`Asha 2, Ravi 1, Meena 0`): COUNT(o.id) counts non-NULL values, so Meena gets 0.
 
 ## Small example
 

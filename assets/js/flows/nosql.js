@@ -1,5 +1,5 @@
 FLOWS["nosql"] = {
-  "title": "Polyglot persistence in production",
+  "title": "The food app uses four databases, each for one job",
   "nodes": [
     {
       "id": "api",
@@ -63,26 +63,38 @@ FLOWS["nosql"] = {
           "from": "api",
           "to": "pg",
           "label": "ACID checkout",
-          "note": "Financial transactions live in PostgreSQL."
+          "note": "Financial transactions live in PostgreSQL.",
+          "vars": {
+            "Orders_payments": "PostgreSQL"
+          }
         },
         {
           "from": "api",
           "to": "mg",
           "label": "flexible catalog",
-          "note": "Products with varying attributes live in MongoDB."
+          "note": "Products with varying attributes live in MongoDB.",
+          "vars": {
+            "Menu_items": "MongoDB"
+          }
         },
         {
           "from": "api",
           "to": "cs",
           "label": "high-write events",
-          "note": "Massive append-only logs live in Cassandra."
+          "note": "Massive append-only logs live in Cassandra.",
+          "vars": {
+            "Rider_GPS_pings": "Cassandra"
+          }
         },
         {
           "from": "api",
           "to": "rd",
           "label": "sub-ms cache",
           "kind": "ok",
-          "note": "Hot reads and sessions stay in Redis."
+          "note": "Hot reads and sessions stay in Redis.",
+          "vars": {
+            "Sessions_cart": "Redis"
+          }
         }
       ]
     }

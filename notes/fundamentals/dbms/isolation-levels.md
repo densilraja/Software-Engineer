@@ -19,12 +19,20 @@ Isolation levels are like curtains between hospital beds. More curtain means mor
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Read Committed**
+
 1. **T1 (report)** → **acc #1** (`SELECT → 1000`): T1 reads the committed value.
 2. **T2 (payment)** → **Uncommitted 500** (`UPDATE → 500 (not committed)`): T2 changes the row.
 3. **T1 (report)** → **acc #1** (`SELECT → 1000`): No dirty read: T1 can't see uncommitted data.
 4. **T2 (payment)** → **acc #1** (`COMMIT`): T2's change becomes visible.
 5. **T1 (report)** → **acc #1** (`SELECT → 500`): Non-repeatable read: the same row changed inside T1.
+
+**Repeatable Read**
+
 6. **T1 (report)** → **T1 snapshot** (`first read: snapshot`): T1 gets one snapshot for the whole transaction (MVCC).
+7. **T2 (payment)** → **acc #1** (`UPDATE 500; COMMIT`): T2 commits a new row version.
+8. **T1 (report)** → **T1 snapshot** (`SELECT → 1000`): T1 keeps seeing its snapshot: a consistent report.
+9. **T1 (report)** → **acc #1** (`UPDATE same row?`): If T1 tries to update the row T2 changed, PostgreSQL raises a serialization failure and T1 must retry.
 
 ## Small example
 

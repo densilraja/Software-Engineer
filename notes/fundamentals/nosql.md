@@ -18,7 +18,6 @@ SQL is like a neat Excel sheet where every row has the same columns. NoSQL is li
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **App Services** → **Postgres** (`ACID checkout`): Financial transactions live in PostgreSQL.
 2. **App Services** → **MongoDB** (`flexible catalog`): Products with varying attributes live in MongoDB.
 3. **App Services** → **Cassandra** (`high-write events`): Massive append-only logs live in Cassandra.

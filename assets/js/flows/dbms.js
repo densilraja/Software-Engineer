@@ -1,5 +1,5 @@
 FLOWS["dbms"] = {
-  "title": "How a database executes a query and commits a transaction",
+  "title": "How the food app's database finds Ravi and saves his wallet payment",
   "nodes": [
     {
       "id": "app",
@@ -83,7 +83,10 @@ FLOWS["dbms"] = {
           "from": "app",
           "to": "parser",
           "label": "SELECT * FROM users WHERE email=?",
-          "note": "A prepared statement arrives."
+          "note": "A prepared statement arrives.",
+          "vars": {
+            "Query": "find user by email"
+          }
         },
         {
           "from": "parser",
@@ -94,7 +97,10 @@ FLOWS["dbms"] = {
         {
           "at": "optimizer",
           "label": "Index Scan cost=8 vs Seq Scan cost=1840",
-          "note": "The cost-based optimizer uses table statistics."
+          "note": "The cost-based optimizer uses table statistics.",
+          "vars": {
+            "Plan": "Index Scan (cost 8, not 1840)"
+          }
         },
         {
           "from": "optimizer",
@@ -106,7 +112,10 @@ FLOWS["dbms"] = {
           "from": "executor",
           "to": "index",
           "label": "search 'a@x.com'",
-          "note": "B+ tree lookup: root → internal → leaf in O(log n), usually 3–4 page reads for millions of rows."
+          "note": "B+ tree lookup: root → internal → leaf in O(log n), usually 3–4 page reads for millions of rows.",
+          "vars": {
+            "Index_levels": "3 pages"
+          }
         },
         {
           "from": "index",
@@ -119,7 +128,10 @@ FLOWS["dbms"] = {
           "to": "buffer",
           "label": "load page",
           "slow": true,
-          "note": "On a miss the page is read from disk and cached (LRU-ish eviction)."
+          "note": "On a miss the page is read from disk and cached (LRU-ish eviction).",
+          "vars": {
+            "Buffer_pool": "page 9131 cached"
+          }
         },
         {
           "from": "buffer",
@@ -133,7 +145,10 @@ FLOWS["dbms"] = {
           "to": "app",
           "label": "1 row",
           "kind": "ok",
-          "note": "Result set is returned."
+          "note": "Result set is returned.",
+          "vars": {
+            "Rows": "1 (Ravi)"
+          }
         }
       ]
     },
@@ -144,13 +159,19 @@ FLOWS["dbms"] = {
           "from": "app",
           "to": "lock",
           "label": "BEGIN; UPDATE accounts…",
-          "note": "A transaction starts."
+          "note": "A transaction starts.",
+          "vars": {
+            "Tx": "open: wallet -₹598"
+          }
         },
         {
           "from": "lock",
           "to": "buffer",
           "label": "modify page",
-          "note": "The change is made to the page in memory only, which makes it a dirty page."
+          "note": "The change is made to the page in memory only, which makes it a dirty page.",
+          "vars": {
+            "Page": "changed in memory"
+          }
         },
         {
           "from": "buffer",
@@ -162,21 +183,30 @@ FLOWS["dbms"] = {
           "from": "app",
           "to": "wal",
           "label": "COMMIT",
-          "note": "On commit, the WAL is fsync'ed."
+          "note": "On commit, the WAL is fsync'ed.",
+          "vars": {
+            "WAL": "fsynced"
+          }
         },
         {
           "from": "wal",
           "to": "app",
           "label": "committed",
           "kind": "ok",
-          "note": "The client gets success even though the data file has not been updated yet."
+          "note": "The client gets success even though the data file has not been updated yet.",
+          "vars": {
+            "Ravi_sees": "payment done"
+          }
         },
         {
           "from": "buffer",
           "to": "disk",
           "label": "checkpoint flush",
           "slow": true,
-          "note": "Later a checkpoint writes dirty pages in the background."
+          "note": "Later a checkpoint writes dirty pages in the background.",
+          "vars": {
+            "Data_file": "updated later"
+          }
         }
       ]
     }

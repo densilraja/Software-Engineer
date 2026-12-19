@@ -19,12 +19,24 @@ Think of a database like a well-indexed bank register: fast to search, safe when
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Integrity checks**
+
 1. **Any client** → **orders** (`INSERT order for customer 7`): The FK requires customer 7 to exist.
 2. **orders** → **customer** (`lookup PK 7 → found`): Lookup PK 7 → found
 3. **orders** → **Accepted** (`insert ok`): Insert ok
 4. **Any client** → **orders** (`INSERT order for customer 999`): INSERT order for customer 999
 5. **orders** → **Rejected** (`FK violation`): No orphan orders: referential integrity.
 6. **Any client** → **customer** (`INSERT duplicate email`): INSERT duplicate email
+7. **customer** → **Rejected** (`UNIQUE violation`): Reliable even when two requests race.
+8. **Any client** → **orders** (`amount = -50`): Amount = -50
+9. **orders** → **Rejected** (`CHECK violation`): CHECK violation
+
+**Delete actions**
+
+10. **Any client** → **orders** (`DELETE order 1001`): Order_item has ON DELETE CASCADE.
+11. **orders** → **order_item** (`cascade: delete its lines`): Children are removed automatically.
+12. **Any client** → **customer** (`DELETE customer 7`): Orders uses ON DELETE RESTRICT.
+13. **customer** → **Rejected** (`restricted: orders exist`): You must deal with the orders first.
 
 ## Small example
 

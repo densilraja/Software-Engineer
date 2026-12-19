@@ -52,20 +52,29 @@ FLOWS["nosql/when-to-pick"] = {
           "from": "start",
           "to": "acid",
           "label": "check patterns",
-          "note": "Check read/write ratio, consistency, joins and growth."
+          "note": "Check read/write ratio, consistency, joins and growth.",
+          "vars": {
+            "Service": "new payouts service"
+          }
         },
         {
           "from": "acid",
           "to": "pg",
           "label": "Yes (90%)",
           "kind": "ok",
-          "note": "PostgreSQL covers most applications cleanly."
+          "note": "PostgreSQL covers most applications cleanly.",
+          "vars": {
+            "Pick": "PostgreSQL"
+          }
         },
         {
           "from": "acid",
           "to": "no",
           "label": "Massive scale",
-          "note": "Choose Redis, MongoDB, Cassandra or Neo4j to match the bottleneck."
+          "note": "Choose Redis, MongoDB, Cassandra or Neo4j to match the bottleneck.",
+          "vars": {
+            "Pick": "NoSQL for the bottleneck"
+          }
         }
       ]
     }

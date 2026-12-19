@@ -48,13 +48,19 @@ FLOWS["dbms/sequences-identity"] = {
           "from": "t1",
           "to": "seq",
           "label": "nextval → 1001",
-          "note": "Each call gets a unique number with no locking of the table."
+          "note": "Each call gets a unique number with no locking of the table.",
+          "vars": {
+            "A_got": "1001"
+          }
         },
         {
           "from": "t2",
           "to": "seq",
           "label": "nextval → 1002",
-          "note": "Concurrent transactions never collide."
+          "note": "Concurrent transactions never collide.",
+          "vars": {
+            "B_got": "1002"
+          }
         },
         {
           "at": "t1",
@@ -66,14 +72,20 @@ FLOWS["dbms/sequences-identity"] = {
           "at": "seq",
           "label": "1001 is NOT returned",
           "kind": "warn",
-          "note": "Sequence values are never rolled back, so there's a gap."
+          "note": "Sequence values are never rolled back, so there's a gap.",
+          "vars": {
+            "Gap": "1001"
+          }
         },
         {
           "from": "t2",
           "to": "tbl",
           "label": "INSERT id 1002, COMMIT",
           "kind": "ok",
-          "note": "IDs are unique and increasing, not consecutive."
+          "note": "IDs are unique and increasing, not consecutive.",
+          "vars": {
+            "Saved": "order 1002"
+          }
         }
       ]
     },
@@ -84,14 +96,20 @@ FLOWS["dbms/sequences-identity"] = {
           "from": "hib",
           "to": "seq",
           "label": "nextval (INCREMENT BY 50)",
-          "note": "One round trip reserves a block of 50 IDs."
+          "note": "One round trip reserves a block of 50 IDs.",
+          "vars": {
+            "Reserved": "ids 1051 to 1100"
+          }
         },
         {
           "from": "hib",
           "to": "tbl",
           "label": "batch INSERT 50 rows with ids",
           "kind": "ok",
-          "note": "IDs are known before insert, so JDBC batching works."
+          "note": "IDs are known before insert, so JDBC batching works.",
+          "vars": {
+            "Inserted": "50 rows, 1 batch"
+          }
         }
       ]
     }

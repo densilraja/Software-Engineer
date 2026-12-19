@@ -19,9 +19,14 @@ Imagine two railway ticket counters whose phone line breaks (Partition). Either 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Partition (CP)**
+
 1. **Client** → **Node 1** (`write x=2`): Link between Node 1 and Node 2 is severed.
 2. **Node 1** → **Node 2** (`sync failed!`): Node 1 cannot replicate x=2 to Node 2.
 3. **Node 2** (`reject read (503)`): CP refuses stale reads to protect consistency.
+
+**Partition (AP)**
+
 4. **Node 2** (`return stale x=1`): AP stays available and serves x=1 until the partition heals.
 
 ## Small example

@@ -19,12 +19,26 @@ A database is like a bank's master ledger, except ten thousand clerks can search
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**SELECT with an index**
+
 1. **Application** → **Parser** (`SELECT * FROM users WHERE email=?`): A prepared statement arrives.
 2. **Parser** → **Optimizer** (`query tree`): Syntax and names are checked, then the tree is handed to the planner.
 3. **Optimizer** (`Index Scan cost=8 vs Seq Scan cost=1840`): The cost-based optimizer uses table statistics.
 4. **Optimizer** → **Executor** (`plan`): The executor runs the chosen plan.
 5. **Executor** → **B+ tree index** (`search 'a@x.com'`): B+ tree lookup: root → internal → leaf in O(log n), usually 3–4 page reads for millions of rows.
 6. **B+ tree index** → **Buffer pool** (`page 9131?`): Pages are read through the buffer pool.
+7. **Data files** → **Buffer pool** (`load page`): On a miss the page is read from disk and cached (LRU-ish eviction).
+8. **Buffer pool** → **Executor** (`row`): The leaf entry points to the row (heap TID in Postgres, primary key in InnoDB).
+9. **Executor** → **Application** (`1 row`): Result set is returned.
+
+**UPDATE + COMMIT**
+
+10. **Application** → **Lock / MVCC** (`BEGIN; UPDATE accounts…`): A transaction starts.
+11. **Lock / MVCC** → **Buffer pool** (`modify page`): The change is made to the page in memory only, which makes it a dirty page.
+12. **Buffer pool** → **WAL / redo log** (`redo record`): Write-ahead logging: the log record describing the change must hit disk before the data page does.
+13. **Application** → **WAL / redo log** (`COMMIT`): On commit, the WAL is fsync'ed.
+14. **WAL / redo log** → **Application** (`committed`): The client gets success even though the data file has not been updated yet.
+15. **Buffer pool** → **Data files** (`checkpoint flush`): Later a checkpoint writes dirty pages in the background.
 
 ## Small example
 

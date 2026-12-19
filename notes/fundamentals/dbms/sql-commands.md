@@ -19,12 +19,21 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Families**
+
 1. **DBA / migration** → **SQL engine** (`DDL: CREATE TABLE customer`): DDL defines structure.
 2. **SQL engine** → **Catalog** (`store definition`): The table definition lives in the system catalog.
 3. **DBA / migration** → **Privileges** (`DCL: GRANT SELECT, INSERT TO orders_app`): DCL controls who may do what.
 4. **orders app** → **SQL engine** (`TCL: BEGIN; DML: INSERT …`): DML changes rows inside a transaction.
 5. **SQL engine** → **Privileges** (`check privilege`): The INSERT is allowed for orders_app.
 6. **SQL engine** → **customer table** (`write row`): Write row
+7. **orders app** → **Transaction log** (`TCL: COMMIT`): COMMIT makes the change durable and visible.
+
+**SELECT order**
+
+8. **orders app** → **SQL engine** (`SELECT … WHERE … GROUP BY … ORDER BY`): Written in one order…
+9. **SQL engine** (`FROM → WHERE → GROUP BY → HAVING`): …evaluated in another: rows first, then groups.
+10. **SQL engine** (`SELECT → DISTINCT → ORDER BY → LIMIT`): So SELECT aliases work in ORDER BY but not in WHERE.
 
 ## Small example
 

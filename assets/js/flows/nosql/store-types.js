@@ -60,26 +60,38 @@ FLOWS["nosql/store-types"] = {
           "from": "q",
           "to": "kv",
           "label": "lookup by ID",
-          "note": "Session / cache → Redis or DynamoDB."
+          "note": "Session / cache → Redis or DynamoDB.",
+          "vars": {
+            "Session": "Redis"
+          }
         },
         {
           "from": "q",
           "to": "doc",
           "label": "varying fields",
-          "note": "Catalog / CMS → MongoDB."
+          "note": "Catalog / CMS → MongoDB.",
+          "vars": {
+            "Menu": "MongoDB"
+          }
         },
         {
           "from": "q",
           "to": "col",
           "label": "100k writes/s",
-          "note": "Chat / IoT → Cassandra."
+          "note": "Chat / IoT → Cassandra.",
+          "vars": {
+            "GPS_pings": "Cassandra"
+          }
         },
         {
           "from": "q",
           "to": "gr",
           "label": "fraud ring",
           "kind": "ok",
-          "note": "Multi-hop graph → Neo4j."
+          "note": "Multi-hop graph → Neo4j.",
+          "vars": {
+            "Fraud_ring": "Neo4j"
+          }
         }
       ]
     }

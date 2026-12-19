@@ -19,12 +19,27 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Normal**
+
 1. **Client (Mumbai)** → **Node A** (`write x = 2`): Both nodes hold x = 1 initially.
 2. **Node A** → **Network link** (`replicate`): The change travels to the other node.
 3. **Network link** → **Node B** (`x = 2`): Replicas agree.
 4. **Client (Singapore)** → **Node B** (`read → 2`): Without partitions you get both C and A (PACELC: then trade latency vs consistency).
+
+**CP during partition**
+
 5. **Network link** (`partition`): A and B can't talk.
 6. **Client (Mumbai)** → **Node A** (`write x = 3`): A has the majority/leader side.
+7. **Client (Singapore)** → **Node B** (`read x`): B can't confirm it has the latest value.
+8. **Node B** → **Client (Singapore)** (`error / timeout`): CP: sacrifice availability on the minority side to never return stale data (etcd, ZooKeeper).
+
+**AP during partition**
+
+9. **Network link** (`partition`): Same split.
+10. **Client (Mumbai)** → **Node A** (`write x = 3`): Accepted locally.
+11. **Client (Singapore)** → **Node B** (`read x`): B answers with what it has.
+12. **Node B** → **Client (Singapore)** (`x = 2 (stale)`): AP: always respond, maybe stale (Cassandra, DynamoDB eventual reads).
+13. **Network link** → **Node B** (`heal → x = 3`): After the partition heals, replicas converge (eventual consistency).
 
 ## Small example
 

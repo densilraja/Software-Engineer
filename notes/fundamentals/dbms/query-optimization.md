@@ -19,12 +19,21 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Slow plan**
+
 1. **SQL** → **Parser / rewriter** (`parse`): SQL becomes a query tree; views are expanded.
 2. **Parser / rewriter** → **Planner** (`possible plans`): The planner enumerates access methods and join orders.
 3. **Statistics** → **Planner** (`est. 0.5% rows match`): Statistics estimate selectivity of placed_at > now()-7d.
 4. **Planner** → **Seq Scan plan** (`only option: Seq Scan`): No index on placed_at.
 5. **Seq Scan plan** (`actual 1.8 s`): EXPLAIN ANALYZE shows most time in the Seq Scan node.
+
+**After index**
+
 6. **Index Scan plan** (`CREATE INDEX CONCURRENTLY ON orders(placed_at)`): Built without blocking writes.
+7. **Statistics** → **Planner** (`ANALYZE: fresh stats`): Accurate estimates matter as much as the index.
+8. **Planner** → **Seq Scan plan** (`cost 52000`): Still considered…
+9. **Planner** → **Index Scan plan** (`cost 180 → chosen`): The cheapest estimated plan wins.
+10. **Index Scan plan** (`actual 4 ms`): Re-run EXPLAIN ANALYZE to confirm estimated ≈ actual rows.
 
 ## Small example
 

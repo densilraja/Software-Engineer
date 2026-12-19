@@ -1,5 +1,5 @@
 FLOWS["dbms/nosql-cap"] = {
-  "title": "A network partition: CP refuses, AP answers stale",
+  "title": "Restaurant open or closed: a network split between Mumbai and Singapore",
   "nodes": [
     {
       "id": "client1",
@@ -53,7 +53,10 @@ FLOWS["dbms/nosql-cap"] = {
           "from": "client1",
           "to": "n1",
           "label": "write x = 2",
-          "note": "Both nodes hold x = 1 initially."
+          "note": "Both nodes hold x = 1 initially.",
+          "vars": {
+            "Node_A": "open (2)"
+          }
         },
         {
           "from": "n1",
@@ -66,14 +69,20 @@ FLOWS["dbms/nosql-cap"] = {
           "to": "n2",
           "label": "x = 2",
           "kind": "ok",
-          "note": "Replicas agree."
+          "note": "Replicas agree.",
+          "vars": {
+            "Node_B": "open (2)"
+          }
         },
         {
           "from": "client2",
           "to": "n2",
           "label": "read → 2",
           "kind": "ok",
-          "note": "Without partitions you get both C and A (PACELC: then trade latency vs consistency)."
+          "note": "Without partitions you get both C and A (PACELC: then trade latency vs consistency).",
+          "vars": {
+            "Read": "2"
+          }
         }
       ]
     },
@@ -84,13 +93,19 @@ FLOWS["dbms/nosql-cap"] = {
           "at": "link",
           "label": "partition",
           "kind": "err",
-          "note": "A and B can't talk."
+          "note": "A and B can't talk.",
+          "vars": {
+            "Link": "down"
+          }
         },
         {
           "from": "client1",
           "to": "n1",
           "label": "write x = 3",
-          "note": "A has the majority/leader side."
+          "note": "A has the majority/leader side.",
+          "vars": {
+            "Node_A": "3"
+          }
         },
         {
           "from": "client2",
@@ -103,7 +118,10 @@ FLOWS["dbms/nosql-cap"] = {
           "to": "client2",
           "label": "error / timeout",
           "kind": "warn",
-          "note": "CP: sacrifice availability on the minority side to never return stale data (etcd, ZooKeeper)."
+          "note": "CP: sacrifice availability on the minority side to never return stale data (etcd, ZooKeeper).",
+          "vars": {
+            "Result": "error, never stale"
+          }
         }
       ]
     },
@@ -121,7 +139,10 @@ FLOWS["dbms/nosql-cap"] = {
           "to": "n1",
           "label": "write x = 3",
           "kind": "ok",
-          "note": "Accepted locally."
+          "note": "Accepted locally.",
+          "vars": {
+            "Node_A": "3"
+          }
         },
         {
           "from": "client2",
@@ -134,14 +155,20 @@ FLOWS["dbms/nosql-cap"] = {
           "to": "client2",
           "label": "x = 2 (stale)",
           "kind": "warn",
-          "note": "AP: always respond, maybe stale (Cassandra, DynamoDB eventual reads)."
+          "note": "AP: always respond, maybe stale (Cassandra, DynamoDB eventual reads).",
+          "vars": {
+            "Result": "2 (stale)"
+          }
         },
         {
           "from": "link",
           "to": "n2",
           "label": "heal → x = 3",
           "kind": "ok",
-          "note": "After the partition heals, replicas converge (eventual consistency)."
+          "note": "After the partition heals, replicas converge (eventual consistency).",
+          "vars": {
+            "Node_B": "3 (healed)"
+          }
         }
       ]
     }

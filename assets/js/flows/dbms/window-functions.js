@@ -63,13 +63,19 @@ FLOWS["dbms/window-functions"] = {
           "from": "tbl",
           "to": "eng",
           "label": "PARTITION BY dept",
-          "note": "Rows are split into windows per department."
+          "note": "Rows are split into windows per department.",
+          "vars": {
+            "Windows": "ENG"
+          }
         },
         {
           "from": "tbl",
           "to": "ops",
-          "label": "",
-          "note": "Step 2"
+          "label": "PARTITION BY dept",
+          "note": "The OPS department gets its own window too.",
+          "vars": {
+            "Windows": "ENG, OPS"
+          }
         },
         {
           "from": "eng",
@@ -82,14 +88,21 @@ FLOWS["dbms/window-functions"] = {
           "at": "rank",
           "label": "ties: RANK skips (4), DENSE_RANK doesn't (3)",
           "kind": "warn",
-          "note": "ROW_NUMBER would give 1,2,3,4."
+          "note": "ROW_NUMBER would give 1,2,3,4.",
+          "vars": {
+            "RANK": "1,2,2,4",
+            "DENSE": "1,2,2,3"
+          }
         },
         {
           "from": "rank",
           "to": "top",
           "label": "outer query filters r ≤ 3",
           "kind": "ok",
-          "note": "Window functions run after WHERE, so filter them in an outer query."
+          "note": "Window functions run after WHERE, so filter them in an outer query.",
+          "vars": {
+            "Result": "top 3 per dept"
+          }
         }
       ]
     },
@@ -100,13 +113,19 @@ FLOWS["dbms/window-functions"] = {
           "from": "ops",
           "to": "lag",
           "label": "LAG(salary) OVER (ORDER BY hired)",
-          "note": "Each row can see the previous row's value…"
+          "note": "Each row can see the previous row's value…",
+          "vars": {
+            "Sees": "previous salary"
+          }
         },
         {
           "at": "lag",
           "label": "SUM(amount) OVER (ORDER BY day)",
           "kind": "ok",
-          "note": "…or a cumulative total, all without GROUP BY."
+          "note": "…or a cumulative total, all without GROUP BY.",
+          "vars": {
+            "Running_total": "cumulative"
+          }
         }
       ]
     }

@@ -64,21 +64,30 @@ FLOWS["dbms/sharding-partitioning"] = {
         {
           "at": "router",
           "label": "hash(4217) % 3 = 1",
-          "note": "The router computes the shard deterministically."
+          "note": "The router computes the shard deterministically.",
+          "vars": {
+            "Shard": "1"
+          }
         },
         {
           "from": "router",
           "to": "s1",
           "label": "SELECT … WHERE customer_id=4217",
           "kind": "ok",
-          "note": "Only one shard is touched: fast and scalable."
+          "note": "Only one shard is touched: fast and scalable.",
+          "vars": {
+            "Shards_touched": "1"
+          }
         },
         {
           "from": "s1",
           "to": "app",
           "label": "rows",
           "kind": "ok",
-          "note": "Orders and order items are co-located by customer_id."
+          "note": "Orders and order items are co-located by customer_id.",
+          "vars": {
+            "Orders": "Ravi's 27 orders"
+          }
         }
       ]
     },
@@ -100,7 +109,10 @@ FLOWS["dbms/sharding-partitioning"] = {
             "s2"
           ],
           "label": "fan out",
-          "note": "Every shard must be queried."
+          "note": "Every shard must be queried.",
+          "vars": {
+            "Shards_touched": "3"
+          }
         },
         {
           "from": "s0",
@@ -112,14 +124,20 @@ FLOWS["dbms/sharding-partitioning"] = {
           "from": "s2",
           "to": "merge",
           "label": "local top 10",
-          "note": "The slowest shard decides latency."
+          "note": "The slowest shard decides latency.",
+          "vars": {
+            "Slowest": "shard 2"
+          }
         },
         {
           "from": "merge",
           "to": "app",
           "label": "global top 10",
           "kind": "ok",
-          "note": "Works, but costs N queries."
+          "note": "Works, but costs N queries.",
+          "vars": {
+            "Result": "top 10 orders today"
+          }
         }
       ]
     }

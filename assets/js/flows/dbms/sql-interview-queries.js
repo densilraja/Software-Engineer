@@ -78,7 +78,10 @@ FLOWS["dbms/sql-interview-queries"] = {
           "to": "win",
           "label": "rank salaries inside each dept",
           "note": "Window functions keep every row and add a rank.",
-          "code": "RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS r"
+          "code": "RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS r",
+          "vars": {
+            "Ranked": "every row"
+          }
         },
         {
           "from": "win",
@@ -91,7 +94,10 @@ FLOWS["dbms/sql-interview-queries"] = {
           "to": "res1",
           "label": "r = 1",
           "kind": "ok",
-          "note": "One top earner per department (ties included with RANK)."
+          "note": "One top earner per department (ties included with RANK).",
+          "vars": {
+            "Result": "1 per department"
+          }
         }
       ]
     },
@@ -102,7 +108,10 @@ FLOWS["dbms/sql-interview-queries"] = {
           "from": "cust",
           "to": "grp",
           "label": "HAVING COUNT(*) > 1",
-          "note": "First find which emails repeat."
+          "note": "First find which emails repeat.",
+          "vars": {
+            "Repeated": "3 emails"
+          }
         },
         {
           "from": "grp",
@@ -116,7 +125,10 @@ FLOWS["dbms/sql-interview-queries"] = {
           "to": "res2",
           "label": "duplicates removed",
           "kind": "ok",
-          "note": "Then add a UNIQUE constraint so it can't happen again."
+          "note": "Then add a UNIQUE constraint so it can't happen again.",
+          "vars": {
+            "Duplicates": "deleted, UNIQUE added"
+          }
         }
       ]
     }

@@ -19,12 +19,19 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Aggregate**
+
 1. **orders** → **WHERE** (`filter rows`): WHERE runs first and can't use aggregates.
 2. **WHERE** → **GROUP BY** (`6,200 paid rows`): Rows are bucketed by customer.
 3. **GROUP BY** (`COUNT(*), SUM(amount) per customer`): One output row per group.
 4. **GROUP BY** → **HAVING** (`1,450 groups`): HAVING filters groups using aggregates.
 5. **HAVING** → **Result** (`83 big spenders`): 83 big spenders
+
+**CTE + EXISTS**
+
 6. **orders** → **WITH paid AS (…)** (`paid totals per customer`): A CTE names an intermediate result so the next step can use it.
+7. **WITH paid AS (…)** → **Result** (`join with customer`): Reads top-down like a pipeline.
+8. **Result** → **orders** (`EXISTS(recent order?)`): A correlated EXISTS checks each customer and stops at the first match.
 
 ## Small example
 

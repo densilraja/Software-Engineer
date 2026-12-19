@@ -1,5 +1,5 @@
 FLOWS["dbms/group-by-subqueries-ctes"] = {
-  "title": "WHERE → GROUP BY → HAVING, and a CTE pipeline",
+  "title": "Finding the food app's big spenders this month",
   "nodes": [
     {
       "id": "rows",
@@ -65,12 +65,18 @@ FLOWS["dbms/group-by-subqueries-ctes"] = {
           "from": "where",
           "to": "group",
           "label": "6,200 paid rows",
-          "note": "Rows are bucketed by customer."
+          "note": "Rows are bucketed by customer.",
+          "vars": {
+            "Rows": "6,200 paid orders"
+          }
         },
         {
           "at": "group",
           "label": "COUNT(*), SUM(amount) per customer",
-          "note": "One output row per group."
+          "note": "One output row per group.",
+          "vars": {
+            "Groups": "1,450 customers"
+          }
         },
         {
           "from": "group",
@@ -84,7 +90,10 @@ FLOWS["dbms/group-by-subqueries-ctes"] = {
           "label": "83 big spenders",
           "kind": "ok",
           "note": "83 big spenders",
-          "code": "SELECT customer_id, SUM(amount_paise)\nFROM orders WHERE status='PAID'\nGROUP BY customer_id\nHAVING SUM(amount_paise) > 100000;"
+          "code": "SELECT customer_id, SUM(amount_paise)\nFROM orders WHERE status='PAID'\nGROUP BY customer_id\nHAVING SUM(amount_paise) > 100000;",
+          "vars": {
+            "Result": "83 spent over ₹5,000"
+          }
         }
       ]
     },
@@ -95,20 +104,29 @@ FLOWS["dbms/group-by-subqueries-ctes"] = {
           "from": "rows",
           "to": "cte",
           "label": "paid totals per customer",
-          "note": "A CTE names an intermediate result so the next step can use it."
+          "note": "A CTE names an intermediate result so the next step can use it.",
+          "vars": {
+            "CTE": "paid totals"
+          }
         },
         {
           "from": "cte",
           "to": "out",
           "label": "join with customer",
-          "note": "Reads top-down like a pipeline."
+          "note": "Reads top-down like a pipeline.",
+          "vars": {
+            "Joined": "customer names"
+          }
         },
         {
           "from": "out",
           "to": "rows",
           "label": "EXISTS(recent order?)",
           "kind": "ok",
-          "note": "A correlated EXISTS checks each customer and stops at the first match."
+          "note": "A correlated EXISTS checks each customer and stops at the first match.",
+          "vars": {
+            "Kept": "ordered in last 7 days"
+          }
         }
       ]
     }

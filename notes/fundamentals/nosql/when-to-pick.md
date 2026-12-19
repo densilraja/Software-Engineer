@@ -18,7 +18,6 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **New Service** → **Need ACID?** (`check patterns`): Check read/write ratio, consistency, joins and growth.
 2. **Need ACID?** → **PostgreSQL** (`Yes (90%)`): PostgreSQL covers most applications cleanly.
 3. **Need ACID?** → **NoSQL** (`Massive scale`): Choose Redis, MongoDB, Cassandra or Neo4j to match the bottleneck.
