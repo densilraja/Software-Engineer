@@ -19,12 +19,23 @@ A `@RestController` is the receptionist at a hotel desk. Guests ask for a room o
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Create order**
+
 1. **Client** → **Filter chain** (`POST /api/orders`): A Tomcat worker thread picks up the request; servlet filters run first.
 2. **Filter chain** → **DispatcherServlet** (`authenticated`): Spring Security's filters have set the user.
 3. **DispatcherServlet** → **HandlerMapping** (`which handler?`): Path + HTTP method select OrderController#create.
 4. **DispatcherServlet** → **Jackson converter** (`@RequestBody → CreateOrder`): The message converter deserializes JSON; @Valid then validates it.
 5. **DispatcherServlet** → **OrderController** (`create(req)`): Arguments are resolved and the method is invoked.
 6. **OrderController** → **OrderService** (`service.create(req)`): The controller delegates; logic lives in the service.
+7. **DispatcherServlet** → **Jackson converter** (`OrderDto → JSON`): The return value is serialized.
+8. **DispatcherServlet** → **Client** (`201 Created + Location`): ResponseEntity.created(...) sets the status and Location header.
+
+**Not found**
+
+9. **Client** → **DispatcherServlet** (`GET /api/orders/999`): A request for a missing order.
+10. **DispatcherServlet** → **OrderController** (`get(999)`): The handler is called.
+11. **OrderService** → **OrderController** (`throws OrderNotFound`): The service throws a domain exception.
+12. **DispatcherServlet** → **Client** (`404 ProblemDetail`): An @ExceptionHandler in @ControllerAdvice maps it to a clean 404 response.
 
 ## Small example
 

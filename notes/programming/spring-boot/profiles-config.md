@@ -19,12 +19,20 @@ Think of it like a printed birthday card template with blank lines for Name and 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Prod startup**
+
 1. **application.yml** → **Environment** (`base-url = sandbox`): Packaged defaults are loaded first.
 2. **prod profile doc** → **Environment** (`base-url = api.pay.example`): SPRING_PROFILES_ACTIVE=prod activates the prod document, which overrides the default.
 3. **Env variable** → **Environment** (`timeout = 5s`): Relaxed binding maps APP_PAYMENT_TIMEOUT to app.payment.timeout; env beats files.
 4. **Command line** → **Environment** (`server.port = 9090`): Command-line args have the highest precedence.
 5. **Environment** → **PaymentProps** (`bind + @Validated`): Values bind into a typed record; a missing base-url fails startup early.
 6. **PaymentProps** → **PaymentGateway** (`HttpGateway(props)`): Only the !dev bean is created in prod.
+
+**Dev profile**
+
+7. **Environment** (`profiles.active=dev`): A developer runs locally.
+8. **application.yml** → **Environment** (`sandbox URL stays`): No prod overrides apply.
+9. **PaymentGateway** (`FakeGateway (@Profile dev)`): The fake gateway is registered instead; no real payments.
 
 ## Small example
 

@@ -19,12 +19,23 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Allowed**
+
 1. **Client app** → **Auth server** (`login (OIDC)`): The user signs in at the identity provider.
 2. **Auth server** → **Client app** (`access JWT (15 min) + refresh`): The token is signed with the IdP's private key.
 3. **Client app** → **Security filter chain** (`GET /api/orders · Bearer eyJ…`): Every request carries the token; no server session.
 4. **Security filter chain** → **JWKS** (`verify signature (kid k1)`): The public key is fetched once and cached.
 5. **Security filter chain** (`exp, iss, aud ok`): Claims are validated.
 6. **Security filter chain** → **SecurityContext** (`set Authentication`): Roles from the token become GrantedAuthorities.
+7. **AuthorizationFilter** → **Controller** (`authenticated ✓`): The request reaches the controller.
+
+**Rejected**
+
+8. **Client app** → **Security filter chain** (`token expired`): The token is 20 minutes old.
+9. **Security filter chain** → **Client app** (`401 + WWW-Authenticate`): Authentication failed; the client should refresh the token.
+10. **Client app** → **Security filter chain** (`DELETE /api/orders/9 (USER)`): Valid token, but only ROLE_USER.
+11. **Security filter chain** → **AuthorizationFilter** (`authenticated`): Identity is fine.
+12. **AuthorizationFilter** → **Client app** (`403 Forbidden`): The rule requires ADMIN for DELETE.
 
 ## Small example
 

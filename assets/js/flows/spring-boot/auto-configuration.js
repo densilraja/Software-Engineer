@@ -82,7 +82,10 @@ FLOWS["spring-boot/auto-configuration"] = {
           "from": "app",
           "to": "imports",
           "label": "load candidates",
-          "note": "Boot reads the list of auto-configuration classes from all jars."
+          "note": "Boot reads the list of auto-configuration classes from all jars.",
+          "vars": {
+            "Candidates": "150+ auto-configs"
+          }
         },
         {
           "from": "imports",
@@ -94,28 +97,40 @@ FLOWS["spring-boot/auto-configuration"] = {
           "from": "cp",
           "to": "cond",
           "label": "DispatcherServlet present",
-          "note": "Starter-web put Spring MVC and Tomcat on the classpath."
+          "note": "Starter-web put Spring MVC and Tomcat on the classpath.",
+          "vars": {
+            "On_classpath": "spring-web, JPA, MySQL driver"
+          }
         },
         {
           "from": "cond",
           "to": "web",
           "label": "OnWebApplication ✓",
           "kind": "ok",
-          "note": "Embedded Tomcat, DispatcherServlet and Jackson are configured."
+          "note": "Embedded Tomcat, DispatcherServlet and Jackson are configured.",
+          "vars": {
+            "Web": "configured (Tomcat :8080)"
+          }
         },
         {
           "from": "cond",
           "to": "ds",
           "label": "OnClass(DataSource) ✓, OnMissingBean ✓",
           "kind": "ok",
-          "note": "A HikariCP pool is built from spring.datasource.* properties."
+          "note": "A HikariCP pool is built from spring.datasource.* properties.",
+          "vars": {
+            "DataSource": "Hikari pool of 10"
+          }
         },
         {
           "from": "cond",
           "to": "kafka",
           "label": "OnClass(KafkaTemplate) ✗",
           "kind": "warn",
-          "note": "Kafka isn't on the classpath, so nothing Kafka-related is created."
+          "note": "Kafka isn't on the classpath, so nothing Kafka-related is created.",
+          "vars": {
+            "Kafka": "skipped (not on classpath)"
+          }
         }
       ]
     },
@@ -125,7 +140,10 @@ FLOWS["spring-boot/auto-configuration"] = {
         {
           "at": "mine",
           "label": "@Bean DataSource",
-          "note": "You define your own DataSource for a special pool setup."
+          "note": "You define your own DataSource for a special pool setup.",
+          "vars": {
+            "Your_bean": "DataSource with 30 connections"
+          }
         },
         {
           "from": "mine",
@@ -138,7 +156,10 @@ FLOWS["spring-boot/auto-configuration"] = {
           "to": "ds",
           "label": "OnMissingBean ✗ → back off",
           "kind": "warn",
-          "note": "Boot's default is skipped; your bean wins."
+          "note": "Boot's default is skipped; your bean wins.",
+          "vars": {
+            "Used": "your DataSource"
+          }
         },
         {
           "at": "cond",

@@ -19,12 +19,28 @@ A `@Transactional` block is like a UPI transfer. Debiting your account and credi
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Commit**
+
 1. **Controller** → **Service proxy** (`placeOrder(req)`): The controller holds a reference to the proxy, not the real object.
 2. **Service proxy** → **TransactionManager** (`begin`): A connection is taken from the pool, autocommit off.
 3. **TransactionManager** → **Database** (`BEGIN`): Transaction starts.
 4. **Service proxy** → **Real OrderService** (`invoke real method`): Your code runs inside the transaction.
 5. **Real OrderService** → **InventoryService** (`reserve() (joins: REQUIRED)`): Inner @Transactional methods join the same transaction.
 6. **TransactionManager** → **Database** (`COMMIT`): Method returned normally, so everything is committed together.
+
+**Rollback**
+
+7. **Controller** → **Service proxy** (`placeOrder(req)`): Same call.
+8. **Service proxy** → **Real OrderService** (`invoke`): The order is inserted first.
+9. **InventoryService** → **Real OrderService** (`throw OutOfStock (Runtime)`): An unchecked exception escapes.
+10. **TransactionManager** → **Database** (`ROLLBACK`): The interceptor rolls back: the order insert disappears too.
+11. **Service proxy** → **Controller** (`exception rethrown`): The caller still sees the exception (mapped to 409 by advice).
+
+**Self-invocation trap**
+
+12. **Controller** → **Real OrderService** (`service.bulkImport()`): BulkImport() is not @Transactional and calls this.placeOrder().
+13. **Real OrderService** (`this.placeOrder()`): This is the real object: the proxy is skipped, so no transaction is started.
+14. **Service proxy** (`fix: call via another bean`): Move the method to a separate bean, or put @Transactional on the outer method.
 
 ## Small example
 

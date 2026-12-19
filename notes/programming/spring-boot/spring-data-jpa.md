@@ -19,12 +19,26 @@ Instead of hand-writing the same SQL `SELECT` and `INSERT` for every table, Spri
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**N+1**
+
 1. **OrderService** → **OrderRepository** (`findAll()`): Load 100 orders.
 2. **Hibernate** → **PostgreSQL** (`select * from orders`): 1 query.
 3. **OrderService** → **Persistence context** (`order.getLines() ×100`): Lines is LAZY, so each access triggers a load.
 4. **Hibernate** → **PostgreSQL** (`select … where order_id=? ×100`): 100 more queries: the N+1 problem.
+
+**Fetch join**
+
 5. **OrderService** → **OrderRepository** (`findAllWithLines()`): A query with join fetch (or @EntityGraph).
 6. **Hibernate** → **PostgreSQL** (`1 query with JOIN`): Orders and lines arrive together.
+7. **Hibernate** → **Persistence context** (`managed entities`): Accessing lines now needs no extra queries.
+
+**Dirty checking**
+
+8. **OrderService** → **OrderRepository** (`findById(42)`): Inside @Transactional.
+9. **OrderRepository** → **Persistence context** (`Order#42 managed`): Hibernate keeps a snapshot of its loaded state.
+10. **OrderService** (`order.setStatus(SHIPPED)`): Only the Java object changes; no save() call.
+11. **Persistence context** → **Hibernate** (`commit → flush: state differs`): At commit Hibernate compares with the snapshot.
+12. **Hibernate** → **PostgreSQL** (`update orders set status=?, version=6 where id=42 and version=5`): Dirty checking plus @Version optimistic locking.
 
 ## Small example
 

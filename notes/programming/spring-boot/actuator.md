@@ -19,12 +19,21 @@ Think of Spring Boot as a smart restaurant manager who wires up the waiters, kit
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Healthy**
+
 1. **Kubelet** → **Actuator** (`GET /health/liveness`): Only checks that the app itself is alive.
 2. **Actuator** → **Kubelet** (`200 UP`): No restart needed.
 3. **Kubelet** → **Actuator** (`GET /health/readiness`): Can this pod take traffic?
 4. **Actuator** → **Health indicators** (`check readiness group`): Indicators in the readiness group run.
 5. **Health indicators** → **PostgreSQL** (`SELECT 1`): Database reachable.
 6. **Business code** → **MeterRegistry** (`counter.increment()`): Business code records custom metrics.
+7. **Prometheus** → **Actuator** (`GET /actuator/prometheus`): Text exposition of all meters: http_server_requests_seconds, orders_placed_total…
+
+**DB outage**
+
+8. **Health indicators** → **PostgreSQL** (`SELECT 1 → timeout`): The database is unreachable.
+9. **Actuator** → **Kubelet** (`readiness 503 DOWN`): The pod is removed from the Service endpoints; no traffic routed to it.
+10. **Actuator** → **Kubelet** (`liveness still 200`): The pod isn't restarted pointlessly; it becomes ready again when the DB returns.
 
 ## Small example
 

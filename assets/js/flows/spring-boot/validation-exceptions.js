@@ -61,7 +61,10 @@ FLOWS["spring-boot/validation-exceptions"] = {
           "from": "client",
           "to": "ds",
           "label": "{ lines: [{ sku: \"A1\", qty: 0 }] }",
-          "note": "Qty violates @Min(1)."
+          "note": "Qty violates @Min(1).",
+          "vars": {
+            "Body": "qty 0"
+          }
         },
         {
           "from": "ds",
@@ -74,7 +77,10 @@ FLOWS["spring-boot/validation-exceptions"] = {
           "to": "ds",
           "label": "1 violation",
           "kind": "err",
-          "note": "MethodArgumentNotValidException is thrown before the controller runs."
+          "note": "MethodArgumentNotValidException is thrown before the controller runs.",
+          "vars": {
+            "Violations": "1"
+          }
         },
         {
           "from": "ds",
@@ -87,7 +93,10 @@ FLOWS["spring-boot/validation-exceptions"] = {
           "to": "client",
           "label": "400 ProblemDetail + errors[]",
           "kind": "warn",
-          "note": "The client gets field-level messages in a standard format."
+          "note": "The client gets field-level messages in a standard format.",
+          "vars": {
+            "Response": "400, \"qty must be at least 1\""
+          }
         }
       ]
     },
@@ -98,7 +107,10 @@ FLOWS["spring-boot/validation-exceptions"] = {
           "from": "client",
           "to": "ds",
           "label": "valid order",
-          "note": "Input passes validation."
+          "note": "Input passes validation.",
+          "vars": {
+            "Body": "2 x Chicken Biryani"
+          }
         },
         {
           "from": "ds",
@@ -118,7 +130,10 @@ FLOWS["spring-boot/validation-exceptions"] = {
           "to": "ctrl",
           "label": "throw OutOfStock(\"A1\")",
           "kind": "err",
-          "note": "A domain exception, no HTTP knowledge inside the service."
+          "note": "A domain exception, no HTTP knowledge inside the service.",
+          "vars": {
+            "Error": "Biryani out of stock"
+          }
         },
         {
           "from": "ctrl",
@@ -131,7 +146,10 @@ FLOWS["spring-boot/validation-exceptions"] = {
           "to": "client",
           "label": "409 Conflict: \"A1 out of stock\"",
           "kind": "warn",
-          "note": "The advice maps the domain exception to an HTTP status."
+          "note": "The advice maps the domain exception to an HTTP status.",
+          "vars": {
+            "Response": "409 Conflict"
+          }
         }
       ]
     }

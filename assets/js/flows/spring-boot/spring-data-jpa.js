@@ -55,13 +55,19 @@ FLOWS["spring-boot/spring-data-jpa"] = {
           "from": "svc",
           "to": "repo",
           "label": "findAll()",
-          "note": "Load 100 orders."
+          "note": "Load 100 orders.",
+          "vars": {
+            "Orders_loaded": "100 (today's orders)"
+          }
         },
         {
           "from": "hib",
           "to": "db",
           "label": "select * from orders",
-          "note": "1 query."
+          "note": "1 query.",
+          "vars": {
+            "Queries": "1"
+          }
         },
         {
           "from": "svc",
@@ -75,7 +81,10 @@ FLOWS["spring-boot/spring-data-jpa"] = {
           "to": "db",
           "label": "select … where order_id=? ×100",
           "kind": "err",
-          "note": "100 more queries: the N+1 problem."
+          "note": "100 more queries: the N+1 problem.",
+          "vars": {
+            "Queries": "101"
+          }
         }
       ]
     },
@@ -87,14 +96,20 @@ FLOWS["spring-boot/spring-data-jpa"] = {
           "to": "repo",
           "label": "findAllWithLines()",
           "note": "A query with join fetch (or @EntityGraph).",
-          "code": "@Query(\"select distinct o from Order o join fetch o.lines\")"
+          "code": "@Query(\"select distinct o from Order o join fetch o.lines\")",
+          "vars": {
+            "Method": "findAllWithLines()"
+          }
         },
         {
           "from": "hib",
           "to": "db",
           "label": "1 query with JOIN",
           "kind": "ok",
-          "note": "Orders and lines arrive together."
+          "note": "Orders and lines arrive together.",
+          "vars": {
+            "Queries": "1"
+          }
         },
         {
           "from": "hib",
@@ -112,7 +127,10 @@ FLOWS["spring-boot/spring-data-jpa"] = {
           "from": "svc",
           "to": "repo",
           "label": "findById(42)",
-          "note": "Inside @Transactional."
+          "note": "Inside @Transactional.",
+          "vars": {
+            "Order": "48213 loaded"
+          }
         },
         {
           "from": "repo",
@@ -123,7 +141,10 @@ FLOWS["spring-boot/spring-data-jpa"] = {
         {
           "at": "svc",
           "label": "order.setStatus(SHIPPED)",
-          "note": "Only the Java object changes; no save() call."
+          "note": "Only the Java object changes; no save() call.",
+          "vars": {
+            "Status": "OUT_FOR_DELIVERY (in memory)"
+          }
         },
         {
           "from": "pc",
@@ -136,7 +157,10 @@ FLOWS["spring-boot/spring-data-jpa"] = {
           "to": "db",
           "label": "update orders set status=?, version=6 where id=42 and version=5",
           "kind": "ok",
-          "note": "Dirty checking plus @Version optimistic locking."
+          "note": "Dirty checking plus @Version optimistic locking.",
+          "vars": {
+            "SQL": "1 UPDATE, version 5 to 6"
+          }
         }
       ]
     }

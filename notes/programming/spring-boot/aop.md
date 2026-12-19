@@ -19,12 +19,20 @@ Think of Spring Boot as a smart restaurant manager who wires up the waiters, kit
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Around advice**
+
 1. **Controller** → **CGLIB proxy** (`build()`): The injected reference is the proxy.
 2. **CGLIB proxy** → **TimingAspect** (`pointcut matches @Timed`): The proxy runs the advice chain for this method.
 3. **TimingAspect** (`start = nanoTime()`): Code before proceed().
 4. **TimingAspect** → **Tx interceptor** (`proceed() → next advice`): Advice is chained in @Order; the transaction interceptor is another advice.
 5. **Tx interceptor** → **ReportService** (`invoke real method`): Business logic runs without knowing about timing.
 6. **TimingAspect** → **Logs / metrics** (`finally: log duration`): Cross-cutting behaviour added in one place.
+7. **CGLIB proxy** → **Controller** (`Report`): The return value passes back unchanged.
+
+**Not intercepted**
+
+8. **Controller** → **ReportService** (`helper() calls this.build()`): Internal calls use this, not the proxy.
+9. **TimingAspect** (`advice skipped`): No timing, no transaction: same rule as @Transactional.
 
 ## Small example
 

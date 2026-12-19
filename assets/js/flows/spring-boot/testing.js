@@ -86,7 +86,10 @@ FLOWS["spring-boot/testing"] = {
           "to": "svc",
           "label": "new OrderService(repo, gw).place()",
           "kind": "ok",
-          "note": "Runs in milliseconds; verifies business logic only."
+          "note": "Runs in milliseconds; verifies business logic only.",
+          "vars": {
+            "Ran": "placeOrder in 5 ms"
+          }
         }
       ]
     },
@@ -97,7 +100,10 @@ FLOWS["spring-boot/testing"] = {
           "from": "slice",
           "to": "ctrl",
           "label": "MockMvc POST /api/orders",
-          "note": "Only the MVC layer starts: controller, advice, Jackson, validation."
+          "note": "Only the MVC layer starts: controller, advice, Jackson, validation.",
+          "vars": {
+            "Request": "POST qty 0"
+          }
         },
         {
           "from": "ctrl",
@@ -111,7 +117,10 @@ FLOWS["spring-boot/testing"] = {
           "to": "slice",
           "label": "400 + JSON errors asserted",
           "kind": "ok",
-          "note": "Checks mapping, validation and error format."
+          "note": "Checks mapping, validation and error format.",
+          "vars": {
+            "Asserted": "400 + field error"
+          }
         }
       ]
     },
@@ -122,13 +131,19 @@ FLOWS["spring-boot/testing"] = {
           "from": "it",
           "to": "pg",
           "label": "start postgres:16",
-          "note": "Testcontainers launches a real database in Docker; @ServiceConnection injects its URL."
+          "note": "Testcontainers launches a real database in Docker; @ServiceConnection injects its URL.",
+          "vars": {
+            "Database": "real MySQL in Docker"
+          }
         },
         {
           "from": "it",
           "to": "ctrl",
           "label": "HTTP POST on random port",
-          "note": "The full application context runs, like production."
+          "note": "The full application context runs, like production.",
+          "vars": {
+            "Request": "real HTTP order"
+          }
         },
         {
           "from": "ctrl",
@@ -147,7 +162,10 @@ FLOWS["spring-boot/testing"] = {
           "to": "pg",
           "label": "INSERT",
           "kind": "ok",
-          "note": "Verifies SQL, constraints and wiring end to end."
+          "note": "Verifies SQL, constraints and wiring end to end.",
+          "vars": {
+            "Saved": "order row with ₹598"
+          }
         }
       ]
     }

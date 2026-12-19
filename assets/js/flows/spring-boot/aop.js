@@ -1,5 +1,5 @@
 FLOWS["spring-boot/aop"] = {
-  "title": "A @Timed call passing through the AOP proxy",
+  "title": "A @Timed call to build Ravi's bill passing through the AOP proxy",
   "nodes": [
     {
       "id": "caller",
@@ -63,18 +63,27 @@ FLOWS["spring-boot/aop"] = {
           "from": "caller",
           "to": "proxy",
           "label": "build()",
-          "note": "The injected reference is the proxy."
+          "note": "The injected reference is the proxy.",
+          "vars": {
+            "Call": "buildBill(48213)"
+          }
         },
         {
           "from": "proxy",
           "to": "aspect",
           "label": "pointcut matches @Timed",
-          "note": "The proxy runs the advice chain for this method."
+          "note": "The proxy runs the advice chain for this method.",
+          "vars": {
+            "Matched": "@Timed"
+          }
         },
         {
           "at": "aspect",
           "label": "start = nanoTime()",
-          "note": "Code before proceed()."
+          "note": "Code before proceed().",
+          "vars": {
+            "Start": "8:05:00.000"
+          }
         },
         {
           "from": "aspect",
@@ -87,14 +96,20 @@ FLOWS["spring-boot/aop"] = {
           "to": "target",
           "label": "invoke real method",
           "kind": "ok",
-          "note": "Business logic runs without knowing about timing."
+          "note": "Business logic runs without knowing about timing.",
+          "vars": {
+            "Bill": "₹598 + ₹40 delivery"
+          }
         },
         {
           "from": "aspect",
           "to": "log",
           "label": "finally: log duration",
           "kind": "ok",
-          "note": "Cross-cutting behaviour added in one place."
+          "note": "Cross-cutting behaviour added in one place.",
+          "vars": {
+            "Took": "34 ms"
+          }
         },
         {
           "from": "proxy",
@@ -113,13 +128,19 @@ FLOWS["spring-boot/aop"] = {
           "to": "target",
           "label": "helper() calls this.build()",
           "kind": "warn",
-          "note": "Internal calls use this, not the proxy."
+          "note": "Internal calls use this, not the proxy.",
+          "vars": {
+            "Call": "this.buildBill() inside the class"
+          }
         },
         {
           "at": "aspect",
           "label": "advice skipped",
           "kind": "err",
-          "note": "No timing, no transaction: same rule as @Transactional."
+          "note": "No timing, no transaction: same rule as @Transactional.",
+          "vars": {
+            "Timed": "no"
+          }
         }
       ]
     }

@@ -1,14 +1,5 @@
 FLOWS["spring-boot"] = {
-  "title": "Life of an HTTP request in Spring Boot",
-  "groups": [
-    {
-      "label": "Spring Boot application (embedded Tomcat)",
-      "x": 200,
-      "y": 30,
-      "w": 600,
-      "h": 470
-    }
-  ],
+  "title": "Ravi orders 2 Chicken Biryani: one HTTP request through Spring Boot",
   "nodes": [
     {
       "id": "client",
@@ -105,17 +96,26 @@ FLOWS["spring-boot"] = {
         {
           "at": "ctx",
           "label": "SpringApplication.run()",
-          "note": "Main() calls SpringApplication.run, which creates the ApplicationContext (the IoC container)."
+          "note": "Main() calls SpringApplication.run, which creates the ApplicationContext (the IoC container).",
+          "vars": {
+            "App": "order-service starting"
+          }
         },
         {
           "at": "ctx",
           "label": "@ComponentScan",
-          "note": "It scans packages under the @SpringBootApplication class for @Component, @Service, @Repository and @Controller and registers bean definitions."
+          "note": "It scans packages under the @SpringBootApplication class for @Component, @Service, @Repository and @Controller and registers bean definitions.",
+          "vars": {
+            "Found": "OrderController, OrderService, OrderRepository"
+          }
         },
         {
           "at": "ctx",
           "label": "auto-configuration",
-          "note": "Spring-boot-autoconfigure reads AutoConfiguration.imports and applies @ConditionalOnClass / @ConditionalOnMissingBean configs: DataSource, Jackson, Tomcat…"
+          "note": "Spring-boot-autoconfigure reads AutoConfiguration.imports and applies @ConditionalOnClass / @ConditionalOnMissingBean configs: DataSource, Jackson, Tomcat…",
+          "vars": {
+            "Auto_config": "Tomcat, Jackson, Hikari, JPA"
+          }
         },
         {
           "from": "ctx",
@@ -125,13 +125,19 @@ FLOWS["spring-boot"] = {
             "controller"
           ],
           "label": "create + inject beans",
-          "note": "Beans are instantiated as singletons and dependencies injected through constructors."
+          "note": "Beans are instantiated as singletons and dependencies injected through constructors.",
+          "vars": {
+            "Beans": "ready (singletons)"
+          }
         },
         {
           "from": "ctx",
           "to": "tomcat",
           "label": "start :8080",
-          "note": "The embedded Tomcat starts and the app is ready."
+          "note": "The embedded Tomcat starts and the app is ready.",
+          "vars": {
+            "Listening": ":8080"
+          }
         }
       ]
     },
@@ -142,13 +148,19 @@ FLOWS["spring-boot"] = {
           "from": "client",
           "to": "tomcat",
           "label": "POST /orders",
-          "note": "Tomcat accepts the TCP connection and hands the request to a worker thread from its pool (200 threads by default)."
+          "note": "Ravi taps Place Order. The app sends POST /orders with 2 Chicken Biryani, ₹598. Tomcat picks a worker thread for it.",
+          "vars": {
+            "Request": "POST /orders (2 Chicken Biryani)"
+          }
         },
         {
           "from": "tomcat",
           "to": "filter",
           "label": "Bearer JWT",
-          "note": "Servlet filters run first."
+          "note": "Servlet filters run first.",
+          "vars": {
+            "User": "Ravi (JWT ok)"
+          }
         },
         {
           "from": "filter",
@@ -160,13 +172,19 @@ FLOWS["spring-boot"] = {
         {
           "at": "dispatcher",
           "label": "HandlerMapping",
-          "note": "It finds the controller method mapped to POST /orders and runs interceptors."
+          "note": "It finds the controller method mapped to POST /orders and runs interceptors.",
+          "vars": {
+            "Handler": "OrderController.placeOrder"
+          }
         },
         {
           "from": "dispatcher",
           "to": "controller",
           "label": "@RequestBody OrderDto",
-          "note": "HttpMessageConverters (Jackson) deserialize JSON into the DTO and @Valid runs bean validation."
+          "note": "HttpMessageConverters (Jackson) deserialize JSON into the DTO and @Valid runs bean validation.",
+          "vars": {
+            "Dto": "2 x Chicken Biryani, ₹598"
+          }
         },
         {
           "from": "controller",
@@ -178,7 +196,10 @@ FLOWS["spring-boot"] = {
           "from": "service",
           "to": "repo",
           "label": "save(order)",
-          "note": "Business rules run, then the repository is called."
+          "note": "Business rules run, then the repository is called.",
+          "vars": {
+            "Rule": "restaurant open, total ₹598"
+          }
         },
         {
           "from": "repo",
@@ -189,9 +210,12 @@ FLOWS["spring-boot"] = {
         {
           "from": "db",
           "to": "repo",
-          "label": "id = 42",
+          "label": "id = 48213",
           "kind": "ok",
-          "note": "The database returns the generated id."
+          "note": "The database returns the generated id.",
+          "vars": {
+            "Order_id": "48213"
+          }
         },
         {
           "from": "service",
@@ -205,7 +229,10 @@ FLOWS["spring-boot"] = {
           "to": "client",
           "label": "201 Created",
           "kind": "ok",
-          "note": "Jackson serializes the response, the status and Location header are set, and the worker thread returns to the pool."
+          "note": "Jackson serializes the response, the status and Location header are set, and the worker thread returns to the pool.",
+          "vars": {
+            "Response": "201 Created /orders/48213"
+          }
         }
       ]
     },
@@ -216,7 +243,10 @@ FLOWS["spring-boot"] = {
           "from": "client",
           "to": "tomcat",
           "label": "POST /orders {qty:-1}",
-          "note": "A bad payload arrives."
+          "note": "A bad payload arrives.",
+          "vars": {
+            "Request": "qty -1 (app bug)"
+          }
         },
         {
           "from": "tomcat",
@@ -229,7 +259,10 @@ FLOWS["spring-boot"] = {
           "to": "controller",
           "label": "@Valid fails",
           "kind": "err",
-          "note": "Bean validation (@Min(1)) fails before the controller body runs and MethodArgumentNotValidException is thrown."
+          "note": "Bean validation (@Min(1)) fails before the controller body runs and MethodArgumentNotValidException is thrown.",
+          "vars": {
+            "Validation": "qty must be at least 1"
+          }
         },
         {
           "from": "controller",
@@ -243,7 +276,10 @@ FLOWS["spring-boot"] = {
           "to": "client",
           "label": "400 ProblemDetail",
           "kind": "err",
-          "note": "A consistent RFC 7807 error body is returned with field errors, and nothing touched the database."
+          "note": "A consistent RFC 7807 error body is returned with field errors, and nothing touched the database.",
+          "vars": {
+            "Response": "400 ProblemDetail"
+          }
         }
       ]
     }

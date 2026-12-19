@@ -73,41 +73,59 @@ FLOWS["spring-boot/profiles-config"] = {
           "from": "jar",
           "to": "envobj",
           "label": "base-url = sandbox",
-          "note": "Packaged defaults are loaded first."
+          "note": "Packaged defaults are loaded first.",
+          "vars": {
+            "base_url": "sandbox"
+          }
         },
         {
           "from": "prof",
           "to": "envobj",
           "label": "base-url = api.pay.example",
           "kind": "ok",
-          "note": "SPRING_PROFILES_ACTIVE=prod activates the prod document, which overrides the default."
+          "note": "SPRING_PROFILES_ACTIVE=prod activates the prod document, which overrides the default.",
+          "vars": {
+            "base_url": "api.pay.example"
+          }
         },
         {
           "from": "env",
           "to": "envobj",
           "label": "timeout = 5s",
           "kind": "ok",
-          "note": "Relaxed binding maps APP_PAYMENT_TIMEOUT to app.payment.timeout; env beats files."
+          "note": "Relaxed binding maps APP_PAYMENT_TIMEOUT to app.payment.timeout; env beats files.",
+          "vars": {
+            "timeout": "5s"
+          }
         },
         {
           "from": "cli",
           "to": "envobj",
           "label": "server.port = 9090",
-          "note": "Command-line args have the highest precedence."
+          "note": "Command-line args have the highest precedence.",
+          "vars": {
+            "port": "9090"
+          }
         },
         {
           "from": "envobj",
           "to": "props",
           "label": "bind + @Validated",
           "kind": "ok",
-          "note": "Values bind into a typed record; a missing base-url fails startup early."
+          "note": "Values bind into a typed record; a missing base-url fails startup early.",
+          "vars": {
+            "PaymentProps": "valid"
+          }
         },
         {
           "from": "props",
           "to": "bean",
           "label": "HttpGateway(props)",
           "kind": "ok",
-          "note": "Only the !dev bean is created in prod."
+          "note": "Only the !dev bean is created in prod.",
+          "vars": {
+            "Gateway": "real (charges ₹598)"
+          }
         }
       ]
     },
@@ -117,7 +135,10 @@ FLOWS["spring-boot/profiles-config"] = {
         {
           "at": "envobj",
           "label": "profiles.active=dev",
-          "note": "A developer runs locally."
+          "note": "A developer runs locally.",
+          "vars": {
+            "Profile": "dev"
+          }
         },
         {
           "from": "jar",
@@ -129,7 +150,10 @@ FLOWS["spring-boot/profiles-config"] = {
           "at": "bean",
           "label": "FakeGateway (@Profile dev)",
           "kind": "warn",
-          "note": "The fake gateway is registered instead; no real payments."
+          "note": "The fake gateway is registered instead; no real payments.",
+          "vars": {
+            "Gateway": "fake (no money moves)"
+          }
         }
       ]
     }

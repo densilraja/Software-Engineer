@@ -88,7 +88,10 @@ FLOWS["spring-boot/ioc-di"] = {
           "from": "scan",
           "to": "ctx",
           "label": "4 bean definitions",
-          "note": "Annotated classes become bean definitions (not objects yet)."
+          "note": "Annotated classes become bean definitions (not objects yet).",
+          "vars": {
+            "Definitions": "4"
+          }
         },
         {
           "at": "ctx",
@@ -103,7 +106,10 @@ FLOWS["spring-boot/ioc-di"] = {
           ],
           "label": "create leaves",
           "kind": "ok",
-          "note": "Beans with no dependencies are instantiated."
+          "note": "Beans with no dependencies are instantiated.",
+          "vars": {
+            "Created": "OrderRepository, RazorpayGateway"
+          }
         },
         {
           "from": "ctx",
@@ -111,14 +117,20 @@ FLOWS["spring-boot/ioc-di"] = {
           "label": "new OrderService(repo, gw)",
           "kind": "ok",
           "note": "Constructor injection: Spring passes the existing beans by type.",
-          "code": "OrderService(OrderRepository repo, PaymentGateway gw)"
+          "code": "OrderService(OrderRepository repo, PaymentGateway gw)",
+          "vars": {
+            "Created": "OrderService"
+          }
         },
         {
           "from": "ctx",
           "to": "ctrl",
           "label": "new OrderController(svc)",
           "kind": "ok",
-          "note": "All beans are singletons by default and shared."
+          "note": "All beans are singletons by default and shared.",
+          "vars": {
+            "Created": "OrderController"
+          }
         }
       ]
     },
@@ -128,21 +140,30 @@ FLOWS["spring-boot/ioc-di"] = {
         {
           "at": "test",
           "label": "FakeGateway()",
-          "note": "Because dependencies come in through the constructor, a test can pass its own fake."
+          "note": "Because dependencies come in through the constructor, a test can pass its own fake.",
+          "vars": {
+            "Gateway": "fake (no real ₹ charged)"
+          }
         },
         {
           "from": "test",
           "to": "svc",
           "label": "new OrderService(mockRepo, fake)",
           "kind": "ok",
-          "note": "No container, no network: a fast, isolated unit test."
+          "note": "No container, no network: a fast, isolated unit test.",
+          "vars": {
+            "Test_time": "8 ms"
+          }
         },
         {
           "from": "svc",
           "to": "gw",
           "label": "would call real gateway",
           "kind": "warn",
-          "note": "With new RazorpayGateway() hard-coded inside, this test would hit the real payment API."
+          "note": "With new RazorpayGateway() hard-coded inside, this test would hit the real payment API.",
+          "vars": {
+            "Without_DI": "real ₹598 charge in a test"
+          }
         }
       ]
     }

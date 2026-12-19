@@ -18,7 +18,6 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **start.spring.io** → **./mvnw spring-boot:run** (`unzip & run`): Generate a project with the dependencies you need and start it from source.
 2. **./mvnw spring-boot:run** → **app.jar** (`./mvnw clean package`): Build the executable jar.
 3. **app.jar** → **Running app** (`java -jar app.jar --spring.profiles.active=prod`): Same jar, configured per environment by args/env vars.

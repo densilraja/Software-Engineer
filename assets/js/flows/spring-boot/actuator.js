@@ -76,13 +76,19 @@ FLOWS["spring-boot/actuator"] = {
           "to": "kubelet",
           "label": "200 UP",
           "kind": "ok",
-          "note": "No restart needed."
+          "note": "No restart needed.",
+          "vars": {
+            "Liveness": "UP"
+          }
         },
         {
           "from": "kubelet",
           "to": "act",
           "label": "GET /health/readiness",
-          "note": "Can this pod take traffic?"
+          "note": "Can this pod take traffic?",
+          "vars": {
+            "Readiness": "checking"
+          }
         },
         {
           "from": "act",
@@ -95,20 +101,29 @@ FLOWS["spring-boot/actuator"] = {
           "to": "db",
           "label": "SELECT 1",
           "kind": "ok",
-          "note": "Database reachable."
+          "note": "Database reachable.",
+          "vars": {
+            "Database": "reachable"
+          }
         },
         {
           "from": "svc",
           "to": "reg",
           "label": "counter.increment()",
-          "note": "Business code records custom metrics."
+          "note": "Business code records custom metrics.",
+          "vars": {
+            "Orders_placed": "48213"
+          }
         },
         {
           "from": "prom",
           "to": "act",
           "label": "GET /actuator/prometheus",
           "kind": "ok",
-          "note": "Text exposition of all meters: http_server_requests_seconds, orders_placed_total…"
+          "note": "Text exposition of all meters: http_server_requests_seconds, orders_placed_total…",
+          "vars": {
+            "Scraped": "every 15s"
+          }
         }
       ]
     },
@@ -120,21 +135,30 @@ FLOWS["spring-boot/actuator"] = {
           "to": "db",
           "label": "SELECT 1 → timeout",
           "kind": "err",
-          "note": "The database is unreachable."
+          "note": "The database is unreachable.",
+          "vars": {
+            "Database": "timeout"
+          }
         },
         {
           "from": "act",
           "to": "kubelet",
           "label": "readiness 503 DOWN",
           "kind": "warn",
-          "note": "The pod is removed from the Service endpoints; no traffic routed to it."
+          "note": "The pod is removed from the Service endpoints; no traffic routed to it.",
+          "vars": {
+            "Readiness": "DOWN (no new orders here)"
+          }
         },
         {
           "from": "act",
           "to": "kubelet",
           "label": "liveness still 200",
           "kind": "ok",
-          "note": "The pod isn't restarted pointlessly; it becomes ready again when the DB returns."
+          "note": "The pod isn't restarted pointlessly; it becomes ready again when the DB returns.",
+          "vars": {
+            "Restarted": "no"
+          }
         }
       ]
     }

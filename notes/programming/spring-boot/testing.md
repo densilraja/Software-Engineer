@@ -19,12 +19,24 @@ Think of a pilot's pre-flight check: or a quick 'Are you awake?' tap on a friend
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Unit**
+
 1. **Unit test** → **Mocks** (`mock(repo), mock(gw)`): No Spring at all.
 2. **Unit test** → **Service** (`new OrderService(repo, gw).place()`): Runs in milliseconds; verifies business logic only.
+
+**Web slice**
+
 3. **@WebMvcTest** → **Controller** (`MockMvc POST /api/orders`): Only the MVC layer starts: controller, advice, Jackson, validation.
 4. **Controller** → **Service** (`@MockitoBean service`): The service is replaced by a mock bean.
 5. **Controller** → **@WebMvcTest** (`400 + JSON errors asserted`): Checks mapping, validation and error format.
+
+**Integration**
+
 6. **@SpringBootTest** → **Postgres container** (`start postgres:16`): Testcontainers launches a real database in Docker; @ServiceConnection injects its URL.
+7. **@SpringBootTest** → **Controller** (`HTTP POST on random port`): The full application context runs, like production.
+8. **Controller** → **Service** (`real service`): Nothing is mocked.
+9. **Service** → **Repository** (`save()`): Flyway migrations already ran on startup.
+10. **Repository** → **Postgres container** (`INSERT`): Verifies SQL, constraints and wiring end to end.
 
 ## Small example
 

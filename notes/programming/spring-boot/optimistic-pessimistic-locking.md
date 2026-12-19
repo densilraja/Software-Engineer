@@ -19,12 +19,23 @@ Think of a lock like the latch on a train washroom door. Only one person enters 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Buyer A tx** → **product 42** (`read stock=1, v5`): No lock is taken.
+**Optimistic (@Version)**
+
+1. **Buyer A tx** → **product 42** (`read stock=1, v5`): The kitchen has 1 Chicken Biryani left. Ravi's checkout reads stock=1 with version 5. No lock is taken.
 2. **Buyer B tx** → **product 42** (`read stock=1, v5`): Read stock=1, v5
 3. **Buyer A tx** → **product 42** (`UPDATE … SET v=6 WHERE v=5 → 1 row`): A commits first and the version becomes 6.
 4. **Buyer A tx** → **Sold** (`commit`): Commit
 5. **Buyer B tx** → **product 42** (`UPDATE … WHERE v=5 → 0 rows`): The version no longer matches.
 6. **Buyer B tx** → **Conflict / out of stock** (`OptimisticLockException → retry`): B retries, sees stock=0 and reports out of stock.
+
+**Pessimistic (FOR UPDATE)**
+
+7. **Buyer A tx** → **Row lock** (`SELECT … FOR UPDATE`): @Lock(PESSIMISTIC_WRITE) locks the row in the database.
+8. **Buyer B tx** → **Row lock** (`SELECT … FOR UPDATE (blocks)`): B waits, up to the lock timeout.
+9. **Buyer A tx** → **product 42** (`stock 1 → 0, commit`): A updates and commits, which releases the lock.
+10. **Buyer A tx** → **Sold** (`sold`): Sold
+11. **Row lock** → **Buyer B tx** (`lock granted, reads stock=0`): B now sees the committed value.
+12. **Buyer B tx** → **Conflict / out of stock** (`out of stock`): Correct result with no retry, at the cost of blocking.
 
 ## Small example
 

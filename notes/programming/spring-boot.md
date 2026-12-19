@@ -19,12 +19,35 @@ Plain Spring is like buying raw flour, spices, and gas to cook lunch. Spring Boo
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Startup**
+
 1. **ApplicationContext** (`SpringApplication.run()`): Main() calls SpringApplication.run, which creates the ApplicationContext (the IoC container).
 2. **ApplicationContext** (`@ComponentScan`): It scans packages under the @SpringBootApplication class for @Component, @Service, @Repository and @Controller and registers bean definitions.
 3. **ApplicationContext** (`auto-configuration`): Spring-boot-autoconfigure reads AutoConfiguration.imports and applies @ConditionalOnClass / @ConditionalOnMissingBean configs: DataSource, Jackson, Tomcat…
-4. **ApplicationContext** → **JpaRepository, @Service, @RestController** (`create + inject beans`): Beans are instantiated as singletons and dependencies injected through constructors.
+4. **ApplicationContext** → **JpaRepository**, **@Service**, **@RestController** (`create + inject beans`): Beans are instantiated as singletons and dependencies injected through constructors.
 5. **ApplicationContext** → **Tomcat** (`start :8080`): The embedded Tomcat starts and the app is ready.
-6. **Client** → **Tomcat** (`POST /orders`): Tomcat accepts the TCP connection and hands the request to a worker thread from its pool (200 threads by default).
+
+**POST /orders**
+
+6. **Client** → **Tomcat** (`POST /orders`): Ravi taps Place Order. The app sends POST /orders with 2 Chicken Biryani, ₹598. Tomcat picks a worker thread for it.
+7. **Tomcat** → **Filter chain** (`Bearer JWT`): Servlet filters run first.
+8. **Filter chain** → **DispatcherServlet** (`authenticated`): The request reaches the DispatcherServlet, Spring MVC's front controller.
+9. **DispatcherServlet** (`HandlerMapping`): It finds the controller method mapped to POST /orders and runs interceptors.
+10. **DispatcherServlet** → **@RestController** (`@RequestBody OrderDto`): HttpMessageConverters (Jackson) deserialize JSON into the DTO and @Valid runs bean validation.
+11. **@RestController** → **@Service** (`placeOrder(dto)`): The controller delegates.
+12. **@Service** → **JpaRepository** (`save(order)`): Business rules run, then the repository is called.
+13. **JpaRepository** → **PostgreSQL** (`INSERT …`): Hibernate flushes the entity as SQL using a pooled connection from HikariCP.
+14. **PostgreSQL** → **JpaRepository** (`id = 48213`): The database returns the generated id.
+15. **@Service** → **@RestController** (`Order`): The domain object goes back to the controller, which maps it to a response DTO.
+16. **@RestController** → **Client** (`201 Created`): Jackson serializes the response, the status and Location header are set, and the worker thread returns to the pool.
+
+**Validation error**
+
+17. **Client** → **Tomcat** (`POST /orders {qty:-1}`): A bad payload arrives.
+18. **Tomcat** → **DispatcherServlet** (`authenticated`): Security passes, MVC dispatches as before.
+19. **DispatcherServlet** → **@RestController** (`@Valid fails`): Bean validation (@Min(1)) fails before the controller body runs and MethodArgumentNotValidException is thrown.
+20. **@RestController** → **@ControllerAdvice** (`exception`): A global @RestControllerAdvice with @ExceptionHandler catches it.
+21. **@ControllerAdvice** → **Client** (`400 ProblemDetail`): A consistent RFC 7807 error body is returned with field errors, and nothing touched the database.
 
 ## Small example
 

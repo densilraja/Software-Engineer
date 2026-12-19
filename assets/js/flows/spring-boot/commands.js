@@ -63,26 +63,38 @@ FLOWS["spring-boot/commands"] = {
           "from": "init",
           "to": "run",
           "label": "unzip & run",
-          "note": "Generate a project with the dependencies you need and start it from source."
+          "note": "Generate a project with the dependencies you need and start it from source.",
+          "vars": {
+            "Project": "order-service (web, jpa, actuator)"
+          }
         },
         {
           "from": "run",
           "to": "jar",
           "label": "./mvnw clean package",
-          "note": "Build the executable jar."
+          "note": "Build the executable jar.",
+          "vars": {
+            "Built": "target/order-service.jar"
+          }
         },
         {
           "from": "jar",
           "to": "app",
           "label": "java -jar app.jar --spring.profiles.active=prod",
           "kind": "ok",
-          "note": "Same jar, configured per environment by args/env vars."
+          "note": "Same jar, configured per environment by args/env vars.",
+          "vars": {
+            "Running": "prod profile"
+          }
         },
         {
           "from": "jar",
           "to": "img",
           "label": "./mvnw spring-boot:build-image",
-          "note": "Or build a container image with buildpacks."
+          "note": "Or build a container image with buildpacks.",
+          "vars": {
+            "Image": "order-service:1.0"
+          }
         },
         {
           "from": "img",
@@ -96,7 +108,11 @@ FLOWS["spring-boot/commands"] = {
           "to": "app",
           "label": "curl /actuator/health, POST /actuator/loggers",
           "kind": "ok",
-          "note": "Inspect and tune the running app (change log level live)."
+          "note": "Inspect and tune the running app (change log level live).",
+          "vars": {
+            "Health": "UP",
+            "log level": "DEBUG for orders"
+          }
         }
       ]
     }

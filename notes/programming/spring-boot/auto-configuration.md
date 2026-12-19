@@ -19,12 +19,21 @@ Think of it like a printed birthday card template with blank lines for Name and 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Startup**
+
 1. **@SpringBootApplication** → **AutoConfiguration.imports** (`load candidates`): Boot reads the list of auto-configuration classes from all jars.
 2. **AutoConfiguration.imports** → **Condition evaluator** (`evaluate each`): Every candidate is guarded by @Conditional annotations.
 3. **Classpath** → **Condition evaluator** (`DispatcherServlet present`): Starter-web put Spring MVC and Tomcat on the classpath.
 4. **Condition evaluator** → **WebMvc + Tomcat** (`OnWebApplication ✓`): Embedded Tomcat, DispatcherServlet and Jackson are configured.
 5. **Condition evaluator** → **DataSource (Hikari)** (`OnClass(DataSource) ✓, OnMissingBean ✓`): A HikariCP pool is built from spring.datasource.* properties.
 6. **Condition evaluator** → **KafkaAutoConfig** (`OnClass(KafkaTemplate) ✗`): Kafka isn't on the classpath, so nothing Kafka-related is created.
+
+**You override**
+
+7. **Your DataSource @Bean** (`@Bean DataSource`): You define your own DataSource for a special pool setup.
+8. **Your DataSource @Bean** → **Condition evaluator** (`bean already exists`): The condition sees a user bean of the same type.
+9. **Condition evaluator** → **DataSource (Hikari)** (`OnMissingBean ✗ → back off`): Boot's default is skipped; your bean wins.
+10. **Condition evaluator** (`--debug report`): The condition evaluation report lists positive and negative matches with reasons.
 
 ## Small example
 

@@ -1,14 +1,5 @@
 FLOWS["spring-boot/hikaricp"] = {
   "title": "HikariCP: borrow, use, return and wait when the pool is empty",
-  "groups": [
-    {
-      "label": "HikariCP pool (max 3)",
-      "x": 330,
-      "y": 60,
-      "w": 300,
-      "h": 400
-    }
-  ],
   "nodes": [
     {
       "id": "r1",
@@ -79,34 +70,49 @@ FLOWS["spring-boot/hikaricp"] = {
         {
           "at": "db",
           "label": "pool opened 3 connections at startup",
-          "note": "The expensive TCP + TLS + auth handshake happens once, not per request."
+          "note": "The expensive TCP + TLS + auth handshake happens once, not per request.",
+          "vars": {
+            "Pool": "3 open connections"
+          }
         },
         {
           "from": "r1",
           "to": "c1",
           "label": "getConnection() ~µs",
           "kind": "ok",
-          "note": "The request borrows an idle connection instantly."
+          "note": "The request borrows an idle connection instantly.",
+          "vars": {
+            "Request_1": "Ravi's order, got conn #1"
+          }
         },
         {
           "from": "c1",
           "to": "db",
           "label": "SELECT … / UPDATE …",
-          "note": "Queries run over the already-open connection."
+          "note": "Queries run over the already-open connection.",
+          "vars": {
+            "Query": "INSERT order 48213"
+          }
         },
         {
           "from": "c1",
           "to": "r1",
           "label": "close() → back to pool",
           "kind": "ok",
-          "note": "Close() doesn't disconnect."
+          "note": "Close() doesn't disconnect.",
+          "vars": {
+            "Idle": "3 of 3"
+          }
         },
         {
           "from": "r2",
           "to": "c1",
           "label": "reuse same connection",
           "kind": "ok",
-          "note": "Request 2 gets the same physical connection."
+          "note": "Request 2 gets the same physical connection.",
+          "vars": {
+            "Request_2": "Priya's order, reused conn #1"
+          }
         }
       ]
     },
@@ -117,27 +123,39 @@ FLOWS["spring-boot/hikaricp"] = {
           "at": "c3",
           "label": "all 3 busy (slow queries)",
           "kind": "warn",
-          "note": "Long transactions or an HTTP call inside @Transactional hold connections."
+          "note": "Long transactions or an HTTP call inside @Transactional hold connections.",
+          "vars": {
+            "Busy": "3 of 3 (8 PM rush)"
+          }
         },
         {
           "from": "r4",
           "to": "c3",
           "label": "wait up to connectionTimeout",
           "kind": "warn",
-          "note": "Request 4 queues."
+          "note": "Request 4 queues.",
+          "vars": {
+            "Waiting": "Request 4"
+          }
         },
         {
           "at": "r4",
           "label": "timeout → SQLTransientConnectionException",
           "kind": "err",
-          "note": "After 3s it fails fast."
+          "note": "After 3s it fails fast.",
+          "vars": {
+            "Result": "error after 3s"
+          }
         },
         {
           "from": "c2",
           "to": "r4",
           "label": "connection freed → served",
           "kind": "ok",
-          "note": "If one is returned in time, the waiting request gets it."
+          "note": "If one is returned in time, the waiting request gets it.",
+          "vars": {
+            "Result": "Request 4 served (when a conn frees in time)"
+          }
         }
       ]
     }

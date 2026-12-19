@@ -72,20 +72,29 @@ FLOWS["spring-boot/security-jwt"] = {
           "from": "client",
           "to": "idp",
           "label": "login (OIDC)",
-          "note": "The user signs in at the identity provider."
+          "note": "The user signs in at the identity provider.",
+          "vars": {
+            "User": "Ravi logs in"
+          }
         },
         {
           "from": "idp",
           "to": "client",
           "label": "access JWT (15 min) + refresh",
           "kind": "ok",
-          "note": "The token is signed with the IdP's private key."
+          "note": "The token is signed with the IdP's private key.",
+          "vars": {
+            "Token": "valid 15 min"
+          }
         },
         {
           "from": "client",
           "to": "chain",
           "label": "GET /api/orders · Bearer eyJ…",
-          "note": "Every request carries the token; no server session."
+          "note": "Every request carries the token; no server session.",
+          "vars": {
+            "Request": "GET /api/orders"
+          }
         },
         {
           "from": "chain",
@@ -97,20 +106,29 @@ FLOWS["spring-boot/security-jwt"] = {
           "at": "chain",
           "label": "exp, iss, aud ok",
           "kind": "ok",
-          "note": "Claims are validated."
+          "note": "Claims are validated.",
+          "vars": {
+            "Checks": "exp, iss, aud ok"
+          }
         },
         {
           "from": "chain",
           "to": "ctx",
           "label": "set Authentication",
-          "note": "Roles from the token become GrantedAuthorities."
+          "note": "Roles from the token become GrantedAuthorities.",
+          "vars": {
+            "Roles": "ROLE_USER"
+          }
         },
         {
           "from": "authz",
           "to": "ctrl",
           "label": "authenticated ✓",
           "kind": "ok",
-          "note": "The request reaches the controller."
+          "note": "The request reaches the controller.",
+          "vars": {
+            "Result": "Ravi sees his orders"
+          }
         }
       ]
     },
@@ -121,14 +139,20 @@ FLOWS["spring-boot/security-jwt"] = {
           "from": "client",
           "to": "chain",
           "label": "token expired",
-          "note": "The token is 20 minutes old."
+          "note": "The token is 20 minutes old.",
+          "vars": {
+            "Token_age": "20 min"
+          }
         },
         {
           "from": "chain",
           "to": "client",
           "label": "401 + WWW-Authenticate",
           "kind": "err",
-          "note": "Authentication failed; the client should refresh the token."
+          "note": "Authentication failed; the client should refresh the token.",
+          "vars": {
+            "Result": "401, refresh the token"
+          }
         },
         {
           "from": "client",
@@ -141,14 +165,20 @@ FLOWS["spring-boot/security-jwt"] = {
           "to": "authz",
           "label": "authenticated",
           "kind": "ok",
-          "note": "Identity is fine."
+          "note": "Identity is fine.",
+          "vars": {
+            "Who": "Ravi (USER)"
+          }
         },
         {
           "from": "authz",
           "to": "client",
           "label": "403 Forbidden",
           "kind": "err",
-          "note": "The rule requires ADMIN for DELETE."
+          "note": "The rule requires ADMIN for DELETE.",
+          "vars": {
+            "Result": "403, only ADMIN can delete"
+          }
         }
       ]
     }

@@ -19,12 +19,20 @@ Instead of building your own stove every time you want to make chai, the landlor
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Startup wiring**
+
 1. **SpringApplication.run** → **Component scan** (`scan main package`): @SpringBootApplication enables component scanning from its package downwards.
 2. **Component scan** → **ApplicationContext** (`4 bean definitions`): Annotated classes become bean definitions (not objects yet).
 3. **ApplicationContext** (`build dependency graph`): Controller → Service → (Repository, Gateway).
-4. **ApplicationContext** → **OrderRepository, RazorpayGateway** (`create leaves`): Beans with no dependencies are instantiated.
+4. **ApplicationContext** → **OrderRepository**, **RazorpayGateway** (`create leaves`): Beans with no dependencies are instantiated.
 5. **ApplicationContext** → **OrderService** (`new OrderService(repo, gw)`): Constructor injection: Spring passes the existing beans by type.
 6. **ApplicationContext** → **OrderController** (`new OrderController(svc)`): All beans are singletons by default and shared.
+
+**Testing without Spring**
+
+7. **Unit test** (`FakeGateway()`): Because dependencies come in through the constructor, a test can pass its own fake.
+8. **Unit test** → **OrderService** (`new OrderService(mockRepo, fake)`): No container, no network: a fast, isolated unit test.
+9. **OrderService** → **RazorpayGateway** (`would call real gateway`): With new RazorpayGateway() hard-coded inside, this test would hit the real payment API.
 
 ## Small example
 

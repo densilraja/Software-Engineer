@@ -19,12 +19,20 @@ Opening a fresh database connection for every click is like dialling a landline 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Borrow & return**
+
 1. **PostgreSQL** (`pool opened 3 connections at startup`): The expensive TCP + TLS + auth handshake happens once, not per request.
 2. **Request 1** → **conn #1** (`getConnection() ~µs`): The request borrows an idle connection instantly.
 3. **conn #1** → **PostgreSQL** (`SELECT … / UPDATE …`): Queries run over the already-open connection.
 4. **conn #1** → **Request 1** (`close() → back to pool`): Close() doesn't disconnect.
 5. **Request 2** → **conn #1** (`reuse same connection`): Request 2 gets the same physical connection.
+
+**Pool exhausted**
+
 6. **conn #3** (`all 3 busy (slow queries)`): Long transactions or an HTTP call inside @Transactional hold connections.
+7. **Request 4** → **conn #3** (`wait up to connectionTimeout`): Request 4 queues.
+8. **Request 4** (`timeout → SQLTransientConnectionException`): After 3s it fails fast.
+9. **conn #2** → **Request 4** (`connection freed → served`): If one is returned in time, the waiting request gets it.
 
 ## Small example
 

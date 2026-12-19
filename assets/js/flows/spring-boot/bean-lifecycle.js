@@ -1,5 +1,5 @@
 FLOWS["spring-boot/bean-lifecycle"] = {
-  "title": "One bean's life, from constructor to @PreDestroy",
+  "title": "One bean's life: the menu PriceCache, from constructor to @PreDestroy",
   "nodes": [
     {
       "id": "ctx",
@@ -91,7 +91,10 @@ FLOWS["spring-boot/bean-lifecycle"] = {
           "from": "ctx",
           "to": "ctor",
           "label": "new PriceCache()",
-          "note": "The container calls the constructor (with constructor-injected deps)."
+          "note": "The container calls the constructor (with constructor-injected deps).",
+          "vars": {
+            "PriceCache": "created (empty)"
+          }
         },
         {
           "from": "ctor",
@@ -111,27 +114,39 @@ FLOWS["spring-boot/bean-lifecycle"] = {
           "label": "@PostConstruct",
           "kind": "ok",
           "note": "Your init code runs once dependencies are ready.",
-          "code": "@PostConstruct void warmUp() { cache.putAll(loadFromDb()); }"
+          "code": "@PostConstruct void warmUp() { cache.putAll(loadFromDb()); }",
+          "vars": {
+            "Prices_loaded": "Chicken Biryani ₹299 + 1,200 items"
+          }
         },
         {
           "from": "init",
           "to": "bpp2",
           "label": "postProcessAfterInitialization",
-          "note": "If the bean has @Transactional/@Cacheable, a proxy wraps it here."
+          "note": "If the bean has @Transactional/@Cacheable, a proxy wraps it here.",
+          "vars": {
+            "Proxy": "added for @Cacheable"
+          }
         },
         {
           "from": "bpp2",
           "to": "ready",
           "label": "register proxy",
           "kind": "ok",
-          "note": "Other beans receive the proxy, not the raw object."
+          "note": "Other beans receive the proxy, not the raw object.",
+          "vars": {
+            "State": "ready"
+          }
         },
         {
           "from": "ctx",
           "to": "destroy",
           "label": "context.close()",
           "kind": "warn",
-          "note": "On shutdown, @PreDestroy methods run for singletons."
+          "note": "On shutdown, @PreDestroy methods run for singletons.",
+          "vars": {
+            "State": "destroyed on shutdown"
+          }
         }
       ]
     },
@@ -142,13 +157,19 @@ FLOWS["spring-boot/bean-lifecycle"] = {
           "from": "ctx",
           "to": "proto",
           "label": "getBean() #1 → new",
-          "note": "Each request for a prototype bean creates a fresh instance."
+          "note": "Each request for a prototype bean creates a fresh instance.",
+          "vars": {
+            "Cart_instances": "1"
+          }
         },
         {
           "from": "ctx",
           "to": "proto",
           "label": "getBean() #2 → new",
-          "note": "Another new instance with its own state."
+          "note": "Another new instance with its own state.",
+          "vars": {
+            "Cart_instances": "2"
+          }
         },
         {
           "at": "proto",

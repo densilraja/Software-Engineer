@@ -19,12 +19,22 @@ Think of Spring Boot as a smart restaurant manager who wires up the waiters, kit
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Validation fails**
+
 1. **Client** → **DispatcherServlet** (`{ lines: [{ sku: "A1", qty: 0 }] }`): Qty violates @Min(1).
 2. **DispatcherServlet** → **Validator** (`validate CreateOrder`): @Valid triggers Bean Validation, including nested @Valid lines.
 3. **Validator** → **DispatcherServlet** (`1 violation`): MethodArgumentNotValidException is thrown before the controller runs.
 4. **DispatcherServlet** → **@RestControllerAdvice** (`find @ExceptionHandler`): The advice has a handler for this exception type.
 5. **@RestControllerAdvice** → **Client** (`400 ProblemDetail + errors[]`): The client gets field-level messages in a standard format.
+
+**Business error**
+
 6. **Client** → **DispatcherServlet** (`valid order`): Input passes validation.
+7. **DispatcherServlet** → **Controller** (`create(req)`): The controller runs.
+8. **Controller** → **Service** (`placeOrder()`): The service checks stock.
+9. **Service** → **Controller** (`throw OutOfStock("A1")`): A domain exception, no HTTP knowledge inside the service.
+10. **Controller** → **@RestControllerAdvice** (`propagates`): No try/catch needed in the controller.
+11. **@RestControllerAdvice** → **Client** (`409 Conflict: "A1 out of stock"`): The advice maps the domain exception to an HTTP status.
 
 ## Small example
 
