@@ -159,6 +159,30 @@ window.SUBTOPICS = {
       "level": "Advanced"
     },
     {
+      "id": "java-memory-model",
+      "title": "Java Memory Model, volatile & happens-before",
+      "summary": "Why one thread doesn't see another's write, and the rules that fix it",
+      "level": "Advanced"
+    },
+    {
+      "id": "atomics-cas",
+      "title": "Atomics, CAS & LongAdder",
+      "summary": "Lock-free counters and updates, the ABA problem, and when to use LongAdder",
+      "level": "Advanced"
+    },
+    {
+      "id": "locks",
+      "title": "ReentrantLock, ReadWriteLock & StampedLock",
+      "summary": "tryLock with timeouts, fairness, conditions and read-heavy locking",
+      "level": "Advanced"
+    },
+    {
+      "id": "completablefuture",
+      "title": "CompletableFuture in Depth",
+      "summary": "Chaining, combining, error handling, timeouts and which thread runs what",
+      "level": "Advanced"
+    },
+    {
       "id": "virtual-threads",
       "title": "Virtual Threads (Java 21)",
       "summary": "Millions of cheap threads for blocking I/O: how they mount on carriers and when they pin.",
