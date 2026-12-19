@@ -28,6 +28,7 @@ const MODULE_ORDER = [
   { id: "spring-cloud",   color: "#4f8a5b", accent: "sage",     level: "Intermediate" },
   { id: "maven",          color: "#c06c84", accent: "rose",     level: "Beginner" },
   { id: "testing",        color: "#4d9078", accent: "mint",     level: "Intermediate" },
+  { id: "python",         color: "#3776ab", accent: "sky",      level: "Beginner" },
   { id: "dbms",           color: "#7c5cbf", accent: "lavender", level: "Beginner" },
   { id: "nosql",          color: "#9b5de5", accent: "lavender", level: "Intermediate" },
   { id: "os",             color: "#3b82b8", accent: "sky",      level: "Intermediate" },
@@ -41,7 +42,11 @@ const MODULE_ORDER = [
   { id: "git",            color: "#e06d53", accent: "peach",    level: "Beginner" },
   { id: "cicd",           color: "#4a8fe7", accent: "sky",      level: "Intermediate" },
   { id: "linux",          color: "#525252", accent: "sage",     level: "Beginner" },
+  { id: "tomcat",         color: "#b8860b", accent: "peach",    level: "Beginner" },
+  { id: "nginx",          color: "#2f9e44", accent: "mint",     level: "Intermediate" },
+  { id: "devops-setup",   color: "#6b6b6b", accent: "sage",     level: "Beginner" },
   { id: "aws",            color: "#e59028", accent: "peach",    level: "Intermediate" },
+  { id: "azure",          color: "#0078d4", accent: "sky",      level: "Intermediate" },
   { id: "docker",         color: "#2b95d6", accent: "sky",      level: "Beginner" },
   { id: "kubernetes",     color: "#6b5ce7", accent: "lavender", level: "Advanced" },
   { id: "terraform",      color: "#8a5cf6", accent: "lavender", level: "Intermediate" },
@@ -82,6 +87,7 @@ const MODULE_ORDER = [
   { id: "zepto-platform", color: "#c0392b", accent: "peach",   level: "Advanced" },
   { id: "zepto-devops",   color: "#2b7fb8", accent: "sky",     level: "Intermediate" },
   { id: "zepto-interview", color: "#2e7d32", accent: "sage",   level: "All Levels" },
+  { id: "devops-projects", color: "#e8590c", accent: "peach",  level: "All Levels" },
 ];
 
 // Blueprint lessons (real-world architecture & end-to-end designs)

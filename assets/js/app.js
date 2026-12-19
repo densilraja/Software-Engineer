@@ -1167,14 +1167,14 @@
   // Start Here: Recommended Study Path
   // =========================================================================
   const STUDY_STAGES = [
-    { label: "1. Core Java & Testing", ids: ["java", "spring-boot", "jpa-hibernate", "maven", "testing"] },
+    { label: "1. Core Java & Testing", ids: ["java", "spring-boot", "jpa-hibernate", "maven", "testing", "python"] },
     { label: "2. CS & Databases", ids: ["dbms", "nosql", "os", "cn"] },
-    { label: "3. Daily Tools & Process", ids: ["git", "linux", "sdlc", "cicd"] },
+    { label: "3. Daily Tools & Process", ids: ["git", "linux", "tomcat", "nginx", "devops-setup", "sdlc", "cicd"] },
     { label: "4. Design & APIs", ids: ["lld", "lld-problems", "api-design", "hld", "microservices", "spring-cloud"] },
-    { label: "5. Cloud, Scale & Security", ids: ["docker", "aws", "redis", "kafka", "rabbitmq", "elasticsearch", "rate-limiting", "security", "kubernetes", "terraform", "ansible"] },
+    { label: "5. Cloud, Scale & Security", ids: ["docker", "aws", "azure", "redis", "kafka", "rabbitmq", "elasticsearch", "rate-limiting", "security", "kubernetes", "terraform", "ansible"] },
     { label: "6. Observe & Interview", ids: ["logging", "prometheus", "grafana", "interview-prep"] },
     { label: "7. DSA Patterns", ids: ["dsa-roadmap", "dsa-arrays-hashing", "dsa-two-pointers", "dsa-sliding-window", "dsa-prefix-kadane", "dsa-stack", "dsa-binary-search", "dsa-linked-list", "dsa-trees", "dsa-tries", "dsa-heap", "dsa-backtracking", "dsa-graphs", "dsa-advanced-graphs", "dsa-dp-1d", "dsa-dp-2d", "dsa-greedy", "dsa-intervals", "dsa-math-matrix", "dsa-bit-manipulation", "dsa-sorting"] },
-    { label: "8. Projects: Zepto Clone", ids: ["zepto-architecture", "zepto-flows", "zepto-platform", "zepto-devops", "zepto-interview"] }
+    { label: "8. Projects", ids: ["zepto-architecture", "zepto-flows", "zepto-platform", "zepto-devops", "zepto-interview", "devops-projects"] }
   ];
 
   function renderStartPath() {

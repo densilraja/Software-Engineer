@@ -185,6 +185,12 @@ window.SUBTOPICS = {
   ],
   "aws": [
     {
+      "id": "cloud-computing-basics",
+      "title": "Cloud Computing Basics",
+      "summary": "Deployment models and IaaS, PaaS, SaaS",
+      "level": "Beginner"
+    },
+    {
       "id": "global-infra",
       "title": "Regions, AZs & Shared Responsibility",
       "summary": "Global infrastructure and who secures what",
@@ -293,6 +299,12 @@ window.SUBTOPICS = {
       "level": "Advanced"
     },
     {
+      "id": "ec2-s3-backup",
+      "title": "EC2 to S3 Backups with an IAM Role",
+      "summary": "Back up server files to S3 with no keys on the box",
+      "level": "Intermediate"
+    },
+    {
       "id": "commands",
       "title": "AWS CLI Cheat Sheet",
       "summary": "Profiles, output/query, and the most used commands for EC2, S3, IAM, RDS, ECS, Lambda, CloudWatch and SSM.",
@@ -341,6 +353,12 @@ window.SUBTOPICS = {
       "title": "Multi-Module Projects",
       "summary": "Parent POM, modules, dependencyManagement and building one module with -pl -am.",
       "level": "Advanced"
+    },
+    {
+      "id": "nexus-deploy",
+      "title": "Deploying to Nexus",
+      "summary": "distributionManagement, settings.xml servers, mvn deploy",
+      "level": "Intermediate"
     },
     {
       "id": "commands",
@@ -517,15 +535,33 @@ window.SUBTOPICS = {
   ],
   "cn": [
     {
+      "id": "network-types",
+      "title": "Network Types: PAN, LAN, MAN, WAN",
+      "summary": "How networks are grouped by the area they cover",
+      "level": "Beginner"
+    },
+    {
       "id": "osi-tcpip",
       "title": "OSI & TCP/IP Models",
       "summary": "Layers, encapsulation and what each layer does",
       "level": "Beginner"
     },
     {
+      "id": "ip-classes",
+      "title": "IP Address Classes and Types",
+      "summary": "Classes A to E, public vs private, static vs dynamic",
+      "level": "Beginner"
+    },
+    {
       "id": "ip-subnetting",
       "title": "IP Addressing & Subnetting",
       "summary": "IPv4, CIDR, private ranges, subnet math, IPv6",
+      "level": "Beginner"
+    },
+    {
+      "id": "ports-protocols",
+      "title": "Common Ports and Protocols",
+      "summary": "The port numbers every DevOps engineer should know",
       "level": "Beginner"
     },
     {
@@ -1203,6 +1239,12 @@ window.SUBTOPICS = {
       "level": "Intermediate"
     },
     {
+      "id": "jenkins-hands-on",
+      "title": "Jenkins Hands-on: Plugins, Credentials, Freestyle Jobs",
+      "summary": "From a fresh Jenkins to a job that builds and deploys a WAR",
+      "level": "Intermediate"
+    },
+    {
       "id": "artifacts",
       "title": "Artifacts & Versioning",
       "summary": "Build once, registries, immutable tags, promotion",
@@ -1212,6 +1254,12 @@ window.SUBTOPICS = {
       "id": "quality-gates",
       "title": "Quality & Security Gates",
       "summary": "Tests, coverage, SAST, dependency and image scanning",
+      "level": "Intermediate"
+    },
+    {
+      "id": "sonarqube",
+      "title": "SonarQube in the Pipeline",
+      "summary": "sonar-maven-plugin, tokens, webhooks, waitForQualityGate",
       "level": "Intermediate"
     },
     {
@@ -1301,6 +1349,12 @@ window.SUBTOPICS = {
       "level": "Advanced"
     },
     {
+      "id": "private-registry",
+      "title": "Private Docker Registry",
+      "summary": "Run registry:2 with TLS and login",
+      "level": "Intermediate"
+    },
+    {
       "id": "commands",
       "title": "Docker Commands Cheat Sheet",
       "summary": "Every everyday Docker and Compose command in one place: images, containers, logs, exec, networks, volumes, cleanup.",
@@ -1387,6 +1441,12 @@ window.SUBTOPICS = {
       "level": "Advanced"
     },
     {
+      "id": "cluster-setup",
+      "title": "Cluster Setup: kubeadm, minikube, kind",
+      "summary": "Build a real multi node cluster or a local one",
+      "level": "Advanced"
+    },
+    {
       "id": "commands",
       "title": "kubectl Commands Cheat Sheet",
       "summary": "Contexts, get/describe, apply, logs, exec, port-forward, rollout, scale, debug and Helm commands.",
@@ -1443,6 +1503,12 @@ window.SUBTOPICS = {
       "level": "Advanced"
     },
     {
+      "id": "terraform-cloud",
+      "title": "Terraform Cloud and Remote State",
+      "summary": "HCP Terraform workspaces, remote runs, S3 backend option",
+      "level": "Advanced"
+    },
+    {
       "id": "commands",
       "title": "Terraform Commands Cheat Sheet",
       "summary": "init, plan, apply, destroy, state, import, workspace, output, fmt, validate and debugging.",
@@ -1496,6 +1562,12 @@ window.SUBTOPICS = {
       "id": "vault",
       "title": "Ansible Vault & Secrets",
       "summary": "Encrypting secrets in Git and integrating external secret stores.",
+      "level": "Advanced"
+    },
+    {
+      "id": "deploy-docker-tomcat",
+      "title": "Deploying Tomcat and Docker Apps with Ansible",
+      "summary": "Playbooks that install Docker, run containers and deploy WARs",
       "level": "Advanced"
     },
     {
@@ -1559,6 +1631,12 @@ window.SUBTOPICS = {
       "title": "Transactions, Pipelining & Lua",
       "summary": "MULTI/EXEC, WATCH optimistic locking, pipelining and atomic Lua scripts.",
       "level": "Advanced"
+    },
+    {
+      "id": "memcached-vs-redis",
+      "title": "Memcached vs Redis",
+      "summary": "Two in-memory caches and when to pick each",
+      "level": "Intermediate"
     },
     {
       "id": "commands",
@@ -1907,6 +1985,12 @@ window.SUBTOPICS = {
       "title": "Secrets Management",
       "summary": "Environment variables, Vault, AWS Secrets Manager, rotation and keeping secrets out of Git.",
       "level": "Advanced"
+    },
+    {
+      "id": "burp-suite",
+      "title": "Burp Suite Basics",
+      "summary": "Intercept, inspect and replay web traffic to find security bugs",
+      "level": "Intermediate"
     }
   ],
   "api-design": [
@@ -4043,6 +4127,306 @@ window.SUBTOPICS = {
       "title": "Resume Bullets",
       "summary": "Copy-ready resume lines with numbers, and how to back each one up",
       "level": "Beginner"
+    }
+  ],
+  "tomcat": [
+    {
+      "id": "install",
+      "title": "Install Tomcat on Ubuntu",
+      "summary": "Java, a tomcat user, the tarball and a systemd service",
+      "level": "Beginner"
+    },
+    {
+      "id": "users-manager",
+      "title": "Users, Roles and the Manager App",
+      "summary": "tomcat-users.xml roles and remote access to /manager",
+      "level": "Beginner"
+    },
+    {
+      "id": "deploy-war",
+      "title": "Deploying WAR Files",
+      "summary": "Manual copy, the manager UI, curl, Maven and Jenkins",
+      "level": "Intermediate"
+    },
+    {
+      "id": "config-tuning",
+      "title": "Ports, HTTPS and Tuning",
+      "summary": "server.xml connectors, threads, heap, logs",
+      "level": "Intermediate"
+    },
+    {
+      "id": "commands",
+      "title": "Tomcat Commands Cheat Sheet",
+      "summary": "Start, stop, logs, deploy and check",
+      "level": "Beginner"
+    }
+  ],
+  "nginx": [
+    {
+      "id": "install-basics",
+      "title": "Install and Config Basics",
+      "summary": "apt install, folders, nginx.conf, workers and logs",
+      "level": "Beginner"
+    },
+    {
+      "id": "server-blocks",
+      "title": "Server Blocks and Locations",
+      "summary": "Hosting several sites, location matching, try_files",
+      "level": "Intermediate"
+    },
+    {
+      "id": "reverse-proxy",
+      "title": "Reverse Proxy",
+      "summary": "proxy_pass, headers, timeouts, WebSockets",
+      "level": "Intermediate"
+    },
+    {
+      "id": "load-balancing",
+      "title": "Load Balancing with Upstreams",
+      "summary": "round robin, least_conn, ip_hash, weights, health",
+      "level": "Intermediate"
+    },
+    {
+      "id": "ssl-certbot",
+      "title": "HTTPS with Let's Encrypt",
+      "summary": "Certbot, redirects, TLS settings",
+      "level": "Intermediate"
+    },
+    {
+      "id": "performance-security",
+      "title": "Caching, Gzip, Rate Limits and Headers",
+      "summary": "Make it faster and harder to abuse",
+      "level": "Advanced"
+    },
+    {
+      "id": "commands",
+      "title": "nginx Commands Cheat Sheet",
+      "summary": "Test, reload, logs and debugging",
+      "level": "Beginner"
+    }
+  ],
+  "azure": [
+    {
+      "id": "virtual-machines",
+      "title": "Virtual Machines and Scale Sets",
+      "summary": "Sizes, images, disks, VMSS",
+      "level": "Beginner"
+    },
+    {
+      "id": "storage",
+      "title": "Storage Accounts",
+      "summary": "Blob, files, queues, tables, tiers",
+      "level": "Beginner"
+    },
+    {
+      "id": "vnet-nsg",
+      "title": "VNets, Subnets and NSGs",
+      "summary": "Private networking and firewall rules",
+      "level": "Intermediate"
+    },
+    {
+      "id": "app-service",
+      "title": "App Service",
+      "summary": "Run web apps without managing servers",
+      "level": "Intermediate"
+    },
+    {
+      "id": "aks-acr",
+      "title": "AKS and Container Registry",
+      "summary": "Managed Kubernetes and private images",
+      "level": "Advanced"
+    },
+    {
+      "id": "entra-rbac",
+      "title": "Entra ID, RBAC and Key Vault",
+      "summary": "Who can do what, and where secrets live",
+      "level": "Intermediate"
+    },
+    {
+      "id": "aws-vs-azure",
+      "title": "AWS vs Azure Service Map",
+      "summary": "The same ideas under different names",
+      "level": "Beginner"
+    },
+    {
+      "id": "commands",
+      "title": "Azure CLI Commands Cheat Sheet",
+      "summary": "az commands for daily work",
+      "level": "Beginner"
+    }
+  ],
+  "python": [
+    {
+      "id": "basics",
+      "title": "Syntax, Types and Control Flow",
+      "summary": "Variables, strings, if, loops",
+      "level": "Beginner"
+    },
+    {
+      "id": "data-structures",
+      "title": "Lists, Dicts, Sets and Tuples",
+      "summary": "The four built in collections",
+      "level": "Beginner"
+    },
+    {
+      "id": "functions-modules",
+      "title": "Functions, Modules and Packages",
+      "summary": "def, arguments, imports, __main__",
+      "level": "Beginner"
+    },
+    {
+      "id": "files-errors",
+      "title": "Files, JSON, YAML and Errors",
+      "summary": "Read and write files, handle exceptions",
+      "level": "Intermediate"
+    },
+    {
+      "id": "oop",
+      "title": "Classes and Objects",
+      "summary": "class, __init__, methods, dataclasses",
+      "level": "Intermediate"
+    },
+    {
+      "id": "venv-pip",
+      "title": "Virtual Environments and pip",
+      "summary": "Isolate packages per project",
+      "level": "Beginner"
+    },
+    {
+      "id": "devops-scripting",
+      "title": "DevOps Scripting: subprocess, requests, boto3",
+      "summary": "Real automation scripts",
+      "level": "Advanced"
+    }
+  ],
+  "devops-setup": [
+    {
+      "id": "mysql",
+      "title": "MySQL with Remote Access",
+      "summary": "Install, secure, bind-address and a remote user",
+      "level": "Beginner"
+    },
+    {
+      "id": "docker",
+      "title": "Docker Engine and Compose",
+      "summary": "Official repo install, non root use",
+      "level": "Beginner"
+    },
+    {
+      "id": "maven",
+      "title": "Maven from the Tarball",
+      "summary": "Install a chosen version and set PATH",
+      "level": "Beginner"
+    },
+    {
+      "id": "jenkins",
+      "title": "Jenkins LTS",
+      "summary": "Java 21, the Jenkins apt repo, first unlock",
+      "level": "Beginner"
+    },
+    {
+      "id": "prometheus-node-exporter",
+      "title": "Prometheus and Node Exporter",
+      "summary": "Release tarballs and systemd units",
+      "level": "Intermediate"
+    },
+    {
+      "id": "grafana",
+      "title": "Grafana",
+      "summary": "apt repo install, data source and a dashboard",
+      "level": "Beginner"
+    },
+    {
+      "id": "ansible",
+      "title": "Ansible Control Node and Workers",
+      "summary": "Install, SSH keys, inventory, first ping",
+      "level": "Beginner"
+    },
+    {
+      "id": "aws-cli",
+      "title": "AWS CLI v2",
+      "summary": "Installer, configure, profiles, roles",
+      "level": "Beginner"
+    },
+    {
+      "id": "nexus",
+      "title": "Nexus Repository",
+      "summary": "Install as a service in /opt",
+      "level": "Intermediate"
+    },
+    {
+      "id": "sonarqube",
+      "title": "SonarQube Server",
+      "summary": "Kernel limits, PostgreSQL and the service",
+      "level": "Intermediate"
+    }
+  ],
+  "devops-projects": [
+    {
+      "id": "p01-jenkins-tomcat",
+      "title": "1. GitHub, Maven, Jenkins, Tomcat on EC2",
+      "summary": "The first pipeline: push code and see the WAR go live",
+      "level": "Beginner"
+    },
+    {
+      "id": "p02-ansible-deploy",
+      "title": "2. Jenkins Builds, Ansible Deploys",
+      "summary": "Hand the deploy step to Ansible",
+      "level": "Beginner"
+    },
+    {
+      "id": "p03-ansible-docker-tomcat",
+      "title": "3. Ansible Builds a Tomcat Container",
+      "summary": "Package the WAR in a Docker image and run it",
+      "level": "Intermediate"
+    },
+    {
+      "id": "p04-dockerhub-ansible",
+      "title": "4. Docker Hub and Ansible",
+      "summary": "Build once, push to a registry, pull anywhere",
+      "level": "Intermediate"
+    },
+    {
+      "id": "p05-alb-asg",
+      "title": "5. Multi Server with ALB and Auto Scaling",
+      "summary": "Golden AMI, launch template, target group, scaling policy",
+      "level": "Intermediate"
+    },
+    {
+      "id": "p06-spring-rds",
+      "title": "6. Spring Boot with Amazon RDS",
+      "summary": "Managed MySQL, private subnet, secrets",
+      "level": "Intermediate"
+    },
+    {
+      "id": "p07-compose-mysql",
+      "title": "7. Spring Boot and MySQL with Docker Compose",
+      "summary": "One command runs app and database",
+      "level": "Intermediate"
+    },
+    {
+      "id": "p08-k8s-kubeadm",
+      "title": "8. Spring Boot on a kubeadm Cluster",
+      "summary": "Deployment, Service, Secret and a rolling update",
+      "level": "Advanced"
+    },
+    {
+      "id": "p09-nexus-tomcat",
+      "title": "9. Nexus and Tomcat",
+      "summary": "Upload the WAR to Nexus, deploy that exact version",
+      "level": "Intermediate"
+    },
+    {
+      "id": "p10-sonarqube",
+      "title": "10. Code Quality Gate with SonarQube",
+      "summary": "Fail the build when quality drops",
+      "level": "Intermediate"
+    },
+    {
+      "id": "p11-devsecops",
+      "title": "11. Full DevSecOps Pipeline",
+      "summary": "Secrets scan, Sonar, dependency and image scans, Nexus, Kubernetes",
+      "level": "Advanced"
     }
   ]
 };

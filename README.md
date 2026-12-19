@@ -10,7 +10,7 @@ Every topic page has two parts:
 
 Progress ("mark as done"), search across all notes and a light/dark theme are built in.
 
-**614 subtopic pages (674 lessons total across 60 topics), including a full DSA section with 169 problems and a Projects section that explains a real project end to end.** Every topic is split into focused subtopics, and **each subtopic has its own notes, animated workflow, runnable code/commands, interview Q&As and revision cheatsheet**. Open a topic in the interactive 3-column course UI (`index.html#lesson=java/overriding`) or via legacy links (`topic.html?t=java&s=overriding`).
+**676 subtopic pages (742 lessons total across 66 topics), including a full DSA section with 169 problems and a Projects section with a real project explained end to end plus 11 DevOps lab projects.** Every topic is split into focused subtopics, and **each subtopic has its own notes, animated workflow, runnable code/commands, interview Q&As and revision cheatsheet**. Open a topic in the interactive 3-column course UI (`index.html#lesson=java/overriding`) or via legacy links (`topic.html?t=java&s=overriding`).
 
 **Hands-on everywhere:** runnable Java and Spring Boot code, Docker/Git/GitHub/Maven commands, SQL practice queries (plus 30 interview queries), AWS console + CLI creation steps for every service, and a `commands` cheat-sheet page for every tool topic (kubectl/helm, terraform, ansible, redis-cli, kafka CLI, promtool, Grafana API, AWS CLI, Linux, networking, CI/CD).
 
@@ -18,13 +18,13 @@ Progress ("mark as done"), search across all notes and a light/dark theme are bu
 
 | Category | Topics |
 |---|---|
-| ☕ Core Programming | [Java](notes/programming/java.md) · [Spring Boot](notes/programming/spring-boot.md) · [Hibernate & JPA](notes/programming/jpa-hibernate.md) · [Spring Cloud](notes/programming/spring-cloud.md) · [Maven](notes/programming/maven.md) ⭐ · [Testing](notes/programming/testing.md) |
+| ☕ Core Programming | [Java](notes/programming/java.md) · [Spring Boot](notes/programming/spring-boot.md) · [Hibernate & JPA](notes/programming/jpa-hibernate.md) · [Spring Cloud](notes/programming/spring-cloud.md) · [Maven](notes/programming/maven.md) ⭐ · [Testing](notes/programming/testing.md) · [Python for DevOps](notes/programming/python.md) |
 | 🧠 CS Fundamentals | [DBMS & SQL](notes/fundamentals/dbms.md) ⭐ · [NoSQL](notes/fundamentals/nosql.md) · [Operating Systems](notes/fundamentals/os.md) · [Computer Networks](notes/fundamentals/cn.md) |
 | 🧩 DSA & Problem Solving | [Start Here: roadmap and pattern cheatsheet](notes/dsa/dsa-roadmap.md) · 20 patterns, from [Arrays & Hashing](notes/dsa/dsa-arrays-hashing.md) and [Two Pointers](notes/dsa/dsa-two-pointers.md) through [Trees](notes/dsa/dsa-trees.md), [Graphs](notes/dsa/dsa-graphs.md) and [Dynamic Programming](notes/dsa/dsa-dp-1d.md) to [Bit Manipulation](notes/dsa/dsa-bit-manipulation.md) and [Sorting](notes/dsa/dsa-sorting.md). Every problem has brute force vs optimal, Java that compiles and runs, complexity and an animated dry run. All Blind 75 problems are included and tracked. |
-| 🚀 Projects | **Zepto Clone** (quick commerce, Spring Boot + MySQL + Redis): [Architecture](notes/projects/zepto-architecture.md) (stack, code structure, schema, API) · [Backend Flows](notes/projects/zepto-flows.md) (JWT refresh rotation, OTP reset, idempotent checkout, stock locking, Razorpay, SSE tracking) · [Redis, Security & Reliability](notes/projects/zepto-platform.md) (caching, rate limiting, outbox, observability, Hikari) · [Docker, CI/CD & Testing](notes/projects/zepto-devops.md) · [Interview Explanation](notes/projects/zepto-interview.md) (pitch, whiteboard, STAR stories, 40+ Q&A, resume bullets) |
+| 🚀 Projects | **Zepto Clone** (quick commerce, Spring Boot + MySQL + Redis): [Architecture](notes/projects/zepto-architecture.md) (stack, code structure, schema, API) · [Backend Flows](notes/projects/zepto-flows.md) (JWT refresh rotation, OTP reset, idempotent checkout, stock locking, Razorpay, SSE tracking) · [Redis, Security & Reliability](notes/projects/zepto-platform.md) (caching, rate limiting, outbox, observability, Hikari) · [Docker, CI/CD & Testing](notes/projects/zepto-devops.md) · [Interview Explanation](notes/projects/zepto-interview.md) (pitch, whiteboard, STAR stories, 40+ Q&A, resume bullets). **[DevOps Projects](notes/projects/devops-projects.md)**: 11 end to end labs, from GitHub, Jenkins and Tomcat on EC2 through Ansible, Docker, ALB + Auto Scaling, RDS, Compose and kubeadm to Nexus, SonarQube and a full DevSecOps pipeline |
 | 🏗️ System Design | [Low-Level Design](notes/design/lld.md) · [LLD Problems (Machine Coding)](notes/design/lld-problems.md) · [High-Level Design](notes/design/hld.md) · [API Design](notes/design/api-design.md) · [Microservices](notes/design/microservices.md) ⭐ |
 | 🔁 Engineering Process | [SDLC](notes/process/sdlc.md) · [Git](notes/process/git.md) ⭐ · [CI/CD](notes/process/cicd.md) |
-| ☁️ Cloud & DevOps | [Linux & Shell](notes/cloud/linux.md) · [AWS](notes/cloud/aws.md) · [Docker](notes/cloud/docker.md) ⭐ · [Kubernetes](notes/cloud/kubernetes.md) · [Terraform](notes/cloud/terraform.md) · [Ansible](notes/cloud/ansible.md) |
+| ☁️ Cloud & DevOps | [Linux & Shell](notes/cloud/linux.md) · [AWS](notes/cloud/aws.md) · [Docker](notes/cloud/docker.md) ⭐ · [Kubernetes](notes/cloud/kubernetes.md) · [Terraform](notes/cloud/terraform.md) · [Ansible](notes/cloud/ansible.md) · [Azure](notes/cloud/azure.md) · [Tomcat](notes/cloud/tomcat.md) · [nginx](notes/cloud/nginx.md) · [Tool Install Guides (Ubuntu)](notes/cloud/devops-setup.md) |
 | ⚡ Advanced Backend | [Redis](notes/backend/redis.md) · [Apache Kafka](notes/backend/kafka.md) · [RabbitMQ](notes/backend/rabbitmq.md) · [Elasticsearch](notes/backend/elasticsearch.md) · [Rate Limiting](notes/backend/rate-limiting.md) · [Security](notes/backend/security.md) |
 | 📈 Observability | [Logging & Observability](notes/observability/logging.md) · [Prometheus](notes/observability/prometheus.md) · [Grafana](notes/observability/grafana.md) |
 | 🎯 Interview Prep | [Interview Prep](notes/interview/interview-prep.md) (STAR, templates, LLD/HLD guide, one-page cheatsheets, revision checklist) |
@@ -34,18 +34,20 @@ Progress ("mark as done"), search across all notes and a light/dark theme are bu
 ### Subtopics per topic
 | Topic | Pages | Topic | Pages | Topic | Pages |
 |---|---|---|---|---|---|
-| Java | 30 | AWS | 19 | LLD (all 23 GoF patterns) | 30 |
-| Kubernetes | 14 | Spring Boot | 15 | OS | 12 |
-| CN | 12 | DBMS & SQL | 20 | HLD (6 full case studies) | 14 |
+| Java | 30 | AWS | 21 | LLD (all 23 GoF patterns) | 30 |
+| Kubernetes | 15 | Spring Boot | 15 | OS | 12 |
+| CN | 15 | DBMS & SQL | 20 | HLD (6 full case studies) | 14 |
 | Microservices | 11 | Kafka | 11 | Git | 11 |
-| CI/CD | 10 | Docker | 10 | Redis | 10 |
-| SDLC | 11 | Terraform | 9 | Ansible | 9 |
+| CI/CD | 12 | Docker | 11 | Redis | 11 |
+| SDLC | 11 | Terraform | 10 | Ansible | 10 |
 | Prometheus | 9 | Rate Limiting | 8 | Grafana | 8 |
-| Maven | 8 | API Design | 12 | Linux & Shell | 11 |
-| Security | 10 | Testing | 9 | Logging & Obs. | 7 |
+| Maven | 9 | API Design | 12 | Linux & Shell | 11 |
+| Security | 11 | Testing | 9 | Logging & Obs. | 7 |
 | NoSQL | 5 | Interview Prep | 5 | Hibernate & JPA | 7 |
 | Spring Cloud | 6 | RabbitMQ | 6 | Elasticsearch | 6 |
-| LLD Problems (Easy/Medium/Hard) | 28 | | | | |
+| LLD Problems (Easy/Medium/Hard) | 28 | Azure | 8 | Tomcat | 5 |
+| nginx | 7 | Python for DevOps | 7 | Tool Install Guides | 10 |
+| DevOps Projects | 11 | | | | |
 
 The full list with one-line summaries lives in [`assets/js/subtopics.js`](assets/js/subtopics.js); every subtopic's notes are readable on GitHub under `notes/<category>/<topic>/`.
 
