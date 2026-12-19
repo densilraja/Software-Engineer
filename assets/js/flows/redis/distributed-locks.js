@@ -1,9 +1,9 @@
 FLOWS["redis/distributed-locks"] = {
-  "title": "SET NX PX lock, safe release, and why fencing tokens matter",
+  "title": "Two pods try to assign the same rider",
   "nodes": [
     {
       "id": "a",
-      "label": "Instance A",
+      "label": "dispatch pod A",
       "sub": "token t-A",
       "icon": "🅰️",
       "x": 110,
@@ -11,7 +11,7 @@ FLOWS["redis/distributed-locks"] = {
     },
     {
       "id": "b",
-      "label": "Instance B",
+      "label": "dispatch pod B",
       "sub": "token t-B",
       "icon": "🅱️",
       "x": 110,
@@ -28,8 +28,8 @@ FLOWS["redis/distributed-locks"] = {
     },
     {
       "id": "db",
-      "label": "Payments DB",
-      "sub": "checks fence",
+      "label": "Assignments DB",
+      "sub": "riders",
       "icon": "🗄️",
       "x": 820,
       "y": 250,
@@ -43,66 +43,82 @@ FLOWS["redis/distributed-locks"] = {
         {
           "from": "a",
           "to": "redis",
-          "label": "SET lock t-A NX PX 30000 → OK",
-          "kind": "ok",
-          "note": "A wins the lock."
+          "label": "SET lock:rider:77 t-A NX PX 30000",
+          "note": "Pod A wants to assign rider Arjun to Ravi's order. It gets the lock.",
+          "vars": {
+            "Lock_owner": "A",
+            "Rider77": "free"
+          }
         },
         {
           "from": "b",
           "to": "redis",
-          "label": "SET lock t-B NX → nil",
-          "kind": "warn",
-          "note": "B fails and retries later."
+          "label": "SET lock:rider:77 t-B NX",
+          "note": "Pod B wants Arjun for another order. Lock taken, so it picks another rider."
         },
         {
           "from": "a",
           "to": "db",
-          "label": "charge order 1001",
-          "note": "Critical section."
+          "label": "assign rider 77 to #48213",
+          "note": "Only A changes Arjun's assignment.",
+          "vars": {
+            "Rider77": "on #48213"
+          }
         },
         {
           "from": "a",
           "to": "redis",
-          "label": "Lua: if GET==t-A then DEL",
+          "label": "Lua: delete only if value is t-A",
+          "note": "A releases only its own lock, never someone else's.",
           "kind": "ok",
-          "note": "Atomic compare-and-delete releases only A's own lock."
+          "vars": {
+            "Lock_owner": "none"
+          }
         }
       ]
     },
     {
-      "name": "GC pause",
+      "name": "Long GC pause",
       "steps": [
         {
           "from": "a",
           "to": "redis",
-          "label": "lock (fence 41)",
-          "note": "A acquires with fencing token 41."
+          "label": "lock, fencing token 41",
+          "note": "A gets the lock with token 41.",
+          "vars": {
+            "Lock_owner": "A (41)"
+          }
         },
         {
           "at": "a",
-          "label": "40s GC pause",
-          "kind": "err",
-          "note": "The lock's 30s TTL runs out while A is frozen."
+          "label": "40 s GC pause",
+          "note": "A freezes. The 30 s lock expires while it sleeps.",
+          "kind": "warn",
+          "vars": {
+            "Lock_owner": "expired"
+          }
         },
         {
           "from": "b",
           "to": "redis",
-          "label": "lock (fence 42)",
-          "note": "B legitimately acquires the expired lock."
+          "label": "lock, token 42",
+          "note": "B correctly takes the free lock.",
+          "vars": {
+            "Lock_owner": "B (42)"
+          }
         },
         {
           "from": "b",
           "to": "db",
-          "label": "write with fence 42",
-          "kind": "ok",
-          "note": "Write with fence 42"
+          "label": "assign with token 42",
+          "note": "B assigns Arjun to order #48290."
         },
         {
           "from": "a",
           "to": "db",
-          "label": "late write with fence 41",
-          "kind": "err",
-          "note": "DB rejects it: 41 < 42."
+          "label": "late write with token 41",
+          "note": "A wakes up and tries to write. The DB rejects it because 41 is older than 42. Arjun is not double booked.",
+          "kind": "ok"
         }
       ]
     }

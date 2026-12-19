@@ -19,12 +19,20 @@ Think of a lock like the latch on a train washroom door. Only one person enters 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Instance A** → **Redis** (`SET lock t-A NX PX 30000 → OK`): A wins the lock.
-2. **Instance B** → **Redis** (`SET lock t-B NX → nil`): B fails and retries later.
-3. **Instance A** → **Payments DB** (`charge order 1001`): Critical section.
-4. **Instance A** → **Redis** (`Lua: if GET==t-A then DEL`): Atomic compare-and-delete releases only A's own lock.
-5. **Instance A** → **Redis** (`lock (fence 41)`): A acquires with fencing token 41.
-6. **Instance A** (`40s GC pause`): The lock's 30s TTL runs out while A is frozen.
+**Normal**
+
+1. **dispatch pod A** → **Redis** (`SET lock:rider:77 t-A NX PX 30000`): Pod A wants to assign rider Arjun to Ravi's order. It gets the lock.
+2. **dispatch pod B** → **Redis** (`SET lock:rider:77 t-B NX`): Pod B wants Arjun for another order. Lock taken, so it picks another rider.
+3. **dispatch pod A** → **Assignments DB** (`assign rider 77 to #48213`): Only A changes Arjun's assignment.
+4. **dispatch pod A** → **Redis** (`Lua: delete only if value is t-A`): A releases only its own lock, never someone else's.
+
+**Long GC pause**
+
+5. **dispatch pod A** → **Redis** (`lock, fencing token 41`): A gets the lock with token 41.
+6. **dispatch pod A** (`40 s GC pause`): A freezes. The 30 s lock expires while it sleeps.
+7. **dispatch pod B** → **Redis** (`lock, token 42`): B correctly takes the free lock.
+8. **dispatch pod B** → **Assignments DB** (`assign with token 42`): B assigns Arjun to order #48290.
+9. **dispatch pod A** → **Assignments DB** (`late write with token 41`): A wakes up and tries to write. The DB rejects it because 41 is older than 42. Arjun is not double booked.
 
 ## Small example
 

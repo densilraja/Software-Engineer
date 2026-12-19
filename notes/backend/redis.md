@@ -19,12 +19,28 @@ Redis is a sticky-note pad stuck right on your monitor. Reading from your hard-d
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Client** → **App server** (`GET /product/7`): A read request.
-2. **App server** → **Redis primary** (`GET product:7`): Check the cache first.
-3. **Redis primary** → **App server** (`(nil) miss`): Cache miss.
-4. **App server** → **Database** (`SELECT … id=7`): Fall back to the database.
-5. **Database** → **App server** (`row`): Data returned.
-6. **App server** → **Redis primary** (`SET product:7 … EX 600`): Store with a TTL so stale data expires.
+**Cache aside read**
+
+1. **Ravi's app** → **menu-service** (`GET /restaurants/101/menu`): Ravi opens Biryani House. 20,000 people open restaurant menus every minute at dinner time.
+2. **menu-service** → **Redis primary** (`GET menu:101`): menu-service checks Redis first.
+3. **Redis primary** → **menu-service** (`(nil) miss`): Nobody has opened this menu in the last 10 minutes.
+4. **menu-service** → **MySQL** (`SELECT 84 items for restaurant 101`): MySQL builds the menu with prices and photos.
+5. **MySQL** → **menu-service** (`rows`): Data comes back.
+6. **menu-service** → **Redis primary** (`SET menu:101 ... EX 600`): Store it for 10 minutes so a price change shows up within that time at worst.
+7. **menu-service** → **Ravi's app** (`200 in 45 ms`): The first visitor waits a little.
+8. **Ravi's app** → **menu-service** (`GET same menu`): The next 3,000 people open the same restaurant.
+9. **menu-service** → **Redis primary** (`GET menu:101`): Check Redis.
+10. **Redis primary** → **menu-service** (`hit`): Served from memory.
+11. **menu-service** → **Ravi's app** (`200 in 3 ms`): MySQL never sees these requests. When the restaurant edits a price, the app deletes menu:101 so the next read reloads it.
+
+**Durability and failover**
+
+12. **menu-service** → **Redis primary** (`INCR orders_today:101`): Counting today's orders for the restaurant dashboard.
+13. **Redis primary** → **AOF / RDB** (`append to AOF`): Every write is logged and flushed to disk once a second.
+14. **Redis primary** → **Replica** (`replicate`): A replica gets the same write stream.
+15. **Redis primary** (`primary crashes`): The redis-1 VM dies at 9:10 PM.
+16. **Sentinel** → **Replica** (`promote replica`): Sentinels agree it is down and promote the replica.
+17. **Sentinel** → **menu-service** (`new primary address`): menu-service asks Sentinel and reconnects within seconds. Menus keep loading.
 
 ## Small example
 

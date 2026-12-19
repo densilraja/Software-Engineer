@@ -19,12 +19,19 @@ Think of Kafka like a high-speed airport luggage belt with multiple lanes: bags 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Log cleaner** → **segment 1** (`older than retention.ms`): Whole closed segments past retention are deleted.
-2. **segment 1** (`deleted`): Consumers further behind than 7 days lose this data.
-3. **segment 2** (`kept`): Newer segments stay.
-4. **active segment** (`never cleaned`): The active segment is only cleaned after it rolls.
-5. **Log cleaner** → **k1=A k2=B k1=C k2=null** (`scan closed segments`): Cleanup.policy=compact
-6. **k1=A k2=B k1=C k2=null** (`k1=A superseded by k1=C`): Older values for a key are dropped.
+**Delete policy: order-events (7 days)**
+
+1. **Log cleaner** → **segment 1** (`older than 7 days`): Last week's order events are in segment 1, past retention.ms.
+2. **segment 1** (`deleted`): Whole segments are removed. A consumer more than 7 days behind misses them.
+3. **segment 2** (`kept`): This week's orders stay.
+4. **active segment** (`still being written`): The active segment is never cleaned until it rolls over.
+
+**Compact policy: rider-locations**
+
+5. **Log cleaner** → **rider-locations** (`scan old segments`): Each rider sends a location every few seconds. Only the latest matters.
+6. **rider-locations** (`r1=A replaced by r1=C`): Rider Arjun's old positions are dropped.
+7. **rider-locations** (`r2=null is a tombstone`): Rider r2 logged off, so null means delete r2.
+8. **Log cleaner** → **after compaction** (`latest per rider`): A new map service can read from the start and get each rider's current location quickly.
 
 ## Small example
 

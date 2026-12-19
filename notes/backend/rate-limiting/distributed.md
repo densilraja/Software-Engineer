@@ -19,12 +19,20 @@ Think of rate limiting like a ticket counter giving out 100 tokens an hour so th
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Load balancer** → **Server 1** (`request A`): Request A
-2. **Load balancer** → **Server 2** (`request B`): Request B
-3. **Server 1** → **Redis** (`GET → 99`): Both servers read 99…
-4. **Server 2** → **Redis** (`GET → 99`): GET → 99
-5. **Redis** (`both allow, SET 100 → 101 served`): Read-then-write from separate servers overshoots the limit.
-6. **Server 1** → **Redis** (`EVALSHA limiter → 1 (now 100)`): The script reads, decides and increments in one atomic step.
+**Race (not atomic)**
+
+1. **Load balancer** → **otp server 1** (`Ravi's request A`): The limit is 100 OTPs per hour per phone (a test value).
+2. **Load balancer** → **otp server 2** (`request B at the same moment`): The load balancer sends the next one to the other server.
+3. **otp server 1** → **Redis** (`GET, 99`): Both servers read 99...
+4. **otp server 2** → **Redis** (`GET, 99`): ...at the same time.
+5. **Redis** (`both allow, count 101`): Read then write from two servers goes over the limit.
+
+**Atomic Lua**
+
+6. **otp server 1** → **Redis** (`EVALSHA limiter, 1`): The script reads, checks and increments in one step.
+7. **otp server 2** → **Redis** (`EVALSHA limiter, 0`): The second request sees 100 and is rejected.
+8. **otp server 2** → **Client** (`429 Retry-After`): Ravi waits.
+9. **otp server 1** → **Local fallback** (`Redis down: local limit`): If Redis is down, each server uses its own in memory limit (fail open) so login does not break.
 
 ## Small example
 

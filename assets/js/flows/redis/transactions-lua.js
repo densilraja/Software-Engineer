@@ -1,18 +1,18 @@
 FLOWS["redis/transactions-lua"] = {
-  "title": "Reserve stock: WATCH retry vs one atomic Lua script",
+  "title": "The last portion of Mutton Biryani, two buyers",
   "nodes": [
     {
       "id": "c1",
-      "label": "Client 1",
-      "sub": "buy 1",
+      "label": "Meera",
+      "sub": "order pod 1",
       "icon": "🧑",
       "x": 110,
       "y": 120
     },
     {
       "id": "c2",
-      "label": "Client 2",
-      "sub": "buy 1",
+      "label": "Kiran",
+      "sub": "order pod 2",
       "icon": "👩",
       "x": 110,
       "y": 380
@@ -43,72 +43,82 @@ FLOWS["redis/transactions-lua"] = {
         {
           "from": "c1",
           "to": "redis",
-          "label": "WATCH stock; GET → 1",
-          "note": "Both clients read stock = 1."
+          "label": "WATCH stock:mutton; GET 1",
+          "note": "Both read: 1 portion left.",
+          "vars": {
+            "stock_mutton": "1"
+          }
         },
         {
           "from": "c2",
           "to": "redis",
-          "label": "WATCH stock; GET → 1",
-          "note": "WATCH stock; GET → 1"
+          "label": "WATCH; GET 1",
+          "note": "Kiran's request reads the same."
         },
         {
           "from": "c2",
           "to": "redis",
-          "label": "MULTI DECR EXEC → [0]",
-          "kind": "ok",
-          "note": "Client 2 commits first."
+          "label": "MULTI DECR EXEC, [0]",
+          "note": "Kiran's transaction commits first.",
+          "vars": {
+            "stock_mutton": "0"
+          }
         },
         {
           "from": "c1",
           "to": "redis",
-          "label": "MULTI DECR EXEC → nil",
-          "kind": "warn",
-          "note": "The watched key changed, so client 1's transaction is discarded."
+          "label": "MULTI DECR EXEC, nil",
+          "note": "The watched key changed, so Meera's transaction is thrown away.",
+          "kind": "warn"
         },
         {
           "from": "c1",
           "to": "redis",
-          "label": "retry: GET → 0 → sold out",
-          "kind": "ok",
-          "note": "No overselling."
+          "label": "retry: GET 0, sold out",
+          "note": "Meera sees \"sold out\". Nobody is sold a portion that does not exist.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Lua",
+      "name": "Lua (one atomic step)",
       "steps": [
         {
           "from": "c1",
           "to": "redis",
-          "label": "EVALSHA reserve 1 stock:sku9 1",
-          "note": "Send the whole read-check-write as one script."
+          "label": "EVALSHA reserve stock:mutton",
+          "note": "Send check and decrement as one script.",
+          "vars": {
+            "stock_mutton": "1"
+          }
         },
         {
           "from": "redis",
           "to": "lua",
           "label": "run atomically",
-          "note": "No other command runs while the script executes."
+          "note": "Nothing else runs while the script runs."
         },
         {
           "from": "lua",
           "to": "c1",
-          "label": "0 (reserved)",
-          "kind": "ok",
-          "note": "0 (reserved)"
+          "label": "0 = reserved",
+          "note": "Meera gets it.",
+          "vars": {
+            "stock_mutton": "0"
+          }
         },
         {
           "from": "c2",
           "to": "lua",
           "label": "same script",
-          "note": "Same script"
+          "note": "Kiran's request runs next."
         },
         {
           "from": "lua",
           "to": "c2",
-          "label": "-1 (sold out)",
-          "kind": "ok",
-          "note": "One round trip, no retries needed."
+          "label": "-1 = sold out",
+          "note": "One round trip, no retries.",
+          "kind": "ok"
         }
       ]
     }

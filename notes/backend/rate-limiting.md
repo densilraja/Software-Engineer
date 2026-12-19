@@ -19,12 +19,24 @@ Rate limiting is the bouncer outside a popular café counting how many people ca
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Client** → **API Gateway** (`GET /search`): Every request passes the limiter first.
-2. **Rules** → **API Gateway** (`capacity 20, rate 10/s`): Limits are config, often per plan (free vs paid).
-3. **API Gateway** → **Redis** (`EVAL token_bucket.lua`): One Lua script reads tokens and last_refill, adds (now - last) × rate tokens (capped at capacity), and takes one if available.
-4. **Refill** → **Redis** (`lazy refill`): No background timer is needed.
-5. **Redis** → **API Gateway** (`allowed, 17 left`): Script returns allowed=1 and the remaining tokens.
-6. **API Gateway** → **Backend service** (`forward`): The backend only ever sees traffic within limits.
+**Allowed request**
+
+1. **search client** → **API Gateway** (`GET /search?q=biryani`): Ravi searches for biryani. Every request passes the limiter first.
+2. **Rules** → **API Gateway** (`20 burst, 10 per second`): The limit for logged in users.
+3. **API Gateway** → **Redis** (`EVAL token_bucket.lua`): One Lua script refills tokens based on time passed, takes one, and saves the result, all atomically.
+4. **Refill** → **Redis** (`refill on read`): No background timer needed.
+5. **Redis** → **API Gateway** (`allowed, 17 left`): Ravi is well within his budget.
+6. **API Gateway** → **search-service** (`forward`): search-service only sees traffic within limits.
+7. **search-service** → **search client** (`200, X-RateLimit-Remaining 17`): Results load, and the headers tell the app its budget.
+
+**Scraper burst**
+
+8. **search client** → **API Gateway** (`25 requests in 1 s`): A competitor's script scrapes restaurant prices.
+9. **API Gateway** → **Redis** (`EVAL x 25`): The first 20 use up the bucket.
+10. **Redis** → **API Gateway** (`tokens = 0`): Empty.
+11. **API Gateway** → **429 handler** (`deny`): The extra 5 are rejected straight away instead of queued.
+12. **429 handler** → **search client** (`429, Retry-After: 1`): Real clients back off with jitter.
+13. **Gateway #2** → **Redis** (`same key on gateway 2`): The second gateway instance shares the same Redis counter, so the scraper cannot get double the limit by hitting both.
 
 ## Small example
 

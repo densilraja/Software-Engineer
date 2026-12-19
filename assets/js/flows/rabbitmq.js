@@ -1,5 +1,5 @@
 FLOWS["rabbitmq"] = {
-  "title": "Producer → exchange → queue → consumer, with acks",
+  "title": "After Ravi pays: emails and invoices through RabbitMQ",
   "nodes": [
     {
       "id": "prod",
@@ -12,7 +12,7 @@ FLOWS["rabbitmq"] = {
     },
     {
       "id": "ex",
-      "label": "orders exchange",
+      "label": "order-events exchange",
       "sub": "topic",
       "icon": "🔀",
       "x": 350,
@@ -61,46 +61,60 @@ FLOWS["rabbitmq"] = {
         {
           "from": "prod",
           "to": "ex",
-          "label": "order.paid",
-          "note": "Producers never write to a queue directly. They publish to an exchange with a routing key."
+          "label": "order.paid #48213",
+          "note": "Ravi's payment succeeds. order-service publishes one message to an exchange, never to a queue directly.",
+          "vars": {
+            "Order": "#48213",
+            "email_queue": "0",
+            "invoice_queue": "0"
+          }
         },
         {
           "from": "ex",
           "to": "q1",
           "label": "matches order.*",
-          "note": "Bindings decide which queues get a copy. Both queues match this key."
+          "note": "The email queue is bound with order.*, so it gets a copy.",
+          "vars": {
+            "email_queue": "1"
+          }
         },
         {
           "from": "ex",
           "to": "q2",
           "label": "matches order.paid",
-          "note": "Each matching queue gets its own copy of the message."
+          "note": "The invoice queue is bound with order.paid, so it gets its own copy.",
+          "vars": {
+            "invoice_queue": "1"
+          }
         },
         {
           "from": "q1",
           "to": "c1",
           "label": "deliver",
-          "note": "The broker pushes messages to consumers, up to the prefetch limit."
+          "note": "email-service receives it (up to its prefetch limit)."
         },
         {
           "from": "c1",
           "to": "q1",
           "label": "ack",
+          "note": "\"Order confirmed\" email sent, so it acks and the broker deletes the message.",
           "kind": "ok",
-          "note": "After the email is sent, the consumer acks and the broker deletes the message."
+          "vars": {
+            "email_queue": "0"
+          }
         },
         {
           "from": "q2",
           "to": "c2",
           "label": "deliver",
-          "note": "The invoice service gets its own copy at its own pace."
+          "note": "invoice-service gets its copy at its own pace."
         },
         {
           "from": "c2",
           "to": "q2",
-          "label": "nack: DB down",
-          "kind": "err",
-          "note": "If processing fails, a nack (or a crash before ack) sends it back or to a dead-letter queue."
+          "label": "nack: invoice DB down",
+          "note": "The invoice DB is in maintenance, so it nacks. The message goes back to the queue to try again later. Ravi's email already went out.",
+          "kind": "warn"
         }
       ]
     }

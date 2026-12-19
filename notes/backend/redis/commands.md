@@ -18,13 +18,12 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **redis-cli** → **Redis** (`SET product:42 '{…}' EX 300`): Write with a TTL.
-2. **Redis** → **product:42** (`stored`): Stored
-3. **redis-cli** → **product:42** (`TTL product:42 → 287`): Seconds left.
-4. **redis-cli** → **leaderboard** (`ZINCRBY leaderboard 50 bob`): ZINCRBY leaderboard 50 bob
-5. **redis-cli** → **leaderboard** (`ZRANGE leaderboard 0 9 REV WITHSCORES`): Top 10.
-6. **redis-cli** → **INFO / SLOWLOG** (`INFO memory; SLOWLOG GET 10`): Check memory and slow commands; use SCAN, never KEYS *.
+1. **redis-cli** → **Redis** (`SET menu:101 '{...}' EX 600`): Cache Biryani House's menu for 10 minutes.
+2. **Redis** → **menu:101** (`stored`): Stored.
+3. **redis-cli** → **menu:101** (`TTL menu:101`): 587 seconds left.
+4. **redis-cli** → **top_restaurants** (`ZINCRBY top_restaurants 1 biryani-house`): Each order adds one point to the restaurant.
+5. **redis-cli** → **top_restaurants** (`ZRANGE top_restaurants 0 9 REV WITHSCORES`): Top 10 restaurants tonight.
+6. **redis-cli** → **INFO / SLOWLOG** (`INFO memory; SLOWLOG GET 10`): Check memory use and slow commands. Use SCAN, never KEYS * in production.
 
 ## Small example
 

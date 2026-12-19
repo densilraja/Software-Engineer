@@ -19,12 +19,19 @@ Think of it like the order clip rail at a busy restaurant kitchen. Waiters clip 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Order service** → **Channel** (`PUBLISH order.created`): Delivered only to currently connected subscribers.
-2. **Channel** → **Subscriber A** (`delivered`): Delivered
-3. **Channel** → **Subscriber B** (`lost (offline)`): No storage, no replay, no ack.
-4. **Order service** → **Stream orders** (`XADD orders * id 1001`): Message stored with an ID.
-5. **billing: worker-1** → **Stream orders** (`XREADGROUP billing >`): Within a group, each message goes to one consumer.
-6. **billing: worker-1** (`crash before XACK`): Message stays in the Pending Entries List.
+**Pub/Sub**
+
+1. **order-service** → **Channel** (`PUBLISH orders #48213`): Sent only to subscribers connected right now.
+2. **Channel** → **live dashboard** (`delivered`): The live dashboard gets it.
+3. **Channel** → **SMS service** (`lost`): The SMS service was restarting, so Ravi never gets his SMS. No storage, no replay.
+
+**Streams**
+
+4. **order-service** → **Stream orders** (`XADD orders * id 48213`): The message is stored with an id.
+5. **sms worker 1** → **Stream orders** (`XREADGROUP sms`): Worker 1 takes it.
+6. **sms worker 1** (`crash before XACK`): It stays in the pending list.
+7. **sms worker 2** → **Stream orders** (`XAUTOCLAIM after 60 s`): Worker 2 claims the stuck message.
+8. **sms worker 2** → **Stream orders** (`XACK`): SMS sent and acknowledged. Ravi gets his SMS.
 
 ## Small example
 

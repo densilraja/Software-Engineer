@@ -19,12 +19,18 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Request** → **prev window 12:00** (`GET prev count`): 25% into the current minute, 75% of the previous window still overlaps.
-2. **Request** → **curr window 12:01** (`GET curr count`): GET curr count
-3. **prev window 12:00** → **Estimate** (`84 × 0.75 = 63`): Assumes previous requests were evenly spread.
-4. **curr window 12:01** → **Estimate** (`+ 36`): + 36
-5. **Estimate** → **Allow** (`99 < 100 → INCR curr`): Allowed; this request is counted.
-6. **Request** → **Estimate** (`another at 12:01:15`): Another at 12:01:15
+**Allowed**
+
+1. **Ravi's searches** → **prev window 12:00** (`GET previous minute count`): It is 21:01:15, so 75% of the previous minute still overlaps the window.
+2. **Ravi's searches** → **curr window 12:01** (`GET current count`): 36 searches so far this minute.
+3. **prev window 12:00** → **Estimate** (`84 x 0.75 = 63`): Assume last minute's searches were evenly spread.
+4. **curr window 12:01** → **Estimate** (`+ 36 = 99`): Total estimate 99.
+5. **Estimate** → **Allow** (`99 < 100, allow`): The search runs and the current counter goes to 37.
+
+**Next request**
+
+6. **Ravi's searches** → **Estimate** (`another search at 21:01:15`): One more.
+7. **Estimate** → **429** (`63 + 37 = 100, reject`): 429. A smooth rolling limit with only two counters.
 
 ## Small example
 

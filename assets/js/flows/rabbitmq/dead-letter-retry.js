@@ -1,5 +1,5 @@
 FLOWS["rabbitmq/dead-letter-retry"] = {
-  "title": "Retry with delay, then park in a dead-letter queue",
+  "title": "A broken payment message: retry, then park it for a human",
   "nodes": [
     {
       "id": "q",
@@ -61,41 +61,50 @@ FLOWS["rabbitmq/dead-letter-retry"] = {
         {
           "from": "q",
           "to": "c",
-          "label": "deliver",
-          "note": "A message arrives that the consumer can't process (bad data or a down dependency)."
+          "label": "deliver order #48299",
+          "note": "A message has an amount of \"abc\" because of a bug in an old app version.",
+          "vars": {
+            "Attempt": "1",
+            "In_DLQ": "no"
+          }
         },
         {
           "from": "c",
           "to": "retry",
-          "label": "reject → retry",
-          "kind": "warn",
-          "note": "Instead of requeueing immediately (a tight loop), it goes to a retry queue with a TTL."
+          "label": "reject, to retry queue",
+          "note": "Instead of requeueing at once (a tight loop that burns CPU), it goes to a retry queue with a 30 s TTL."
         },
         {
           "from": "retry",
           "to": "q",
-          "label": "TTL expired",
-          "note": "When the TTL expires, the retry queue dead-letters it back to the main queue for another attempt."
+          "label": "TTL expired, try again",
+          "note": "After 30 seconds it comes back.",
+          "vars": {
+            "Attempt": "3"
+          }
         },
         {
           "from": "c",
           "to": "dlx",
           "label": "attempt 3 failed",
-          "kind": "err",
-          "note": "After the last attempt the consumer rejects with requeue=false."
+          "note": "Still broken, so the consumer rejects it with requeue=false.",
+          "kind": "err"
         },
         {
           "from": "dlx",
           "to": "dlq",
-          "label": "x-death headers",
-          "note": "The broker routes it to the DLQ with headers showing why and how many times it died."
+          "label": "parked with x-death headers",
+          "note": "It lands in the dead letter queue with the reason and count. Other payments keep flowing.",
+          "vars": {
+            "In_DLQ": "yes"
+          }
         },
         {
           "from": "dlq",
           "to": "ops",
-          "label": "alert on depth > 0",
-          "kind": "ok",
-          "note": "Someone inspects it, fixes the cause and replays it with the shovel plugin or a small script."
+          "label": "alert: DLQ not empty",
+          "note": "The on call engineer sees it, fixes the data and replays it.",
+          "kind": "ok"
         }
       ]
     }

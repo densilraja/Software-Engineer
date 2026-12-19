@@ -1,10 +1,10 @@
 FLOWS["rabbitmq/spring-amqp"] = {
-  "title": "RabbitTemplate publishes, @RabbitListener consumes",
+  "title": "order-service publishes with RabbitTemplate, email-service listens",
   "nodes": [
     {
       "id": "api",
       "label": "OrderController",
-      "sub": "POST /orders",
+      "sub": "Spring Boot",
       "icon": "🌐",
       "x": 110,
       "y": 260,
@@ -30,7 +30,7 @@ FLOWS["rabbitmq/spring-amqp"] = {
     },
     {
       "id": "q",
-      "label": "orders.email",
+      "label": "order.email",
       "sub": "queue",
       "icon": "📬",
       "x": 590,
@@ -62,35 +62,44 @@ FLOWS["rabbitmq/spring-amqp"] = {
         {
           "from": "api",
           "to": "tpl",
-          "label": "convertAndSend()",
-          "note": "The controller hands an OrderPlaced object to RabbitTemplate.",
+          "label": "convertAndSend(OrderPlaced #48213)",
+          "note": "The controller hands a Java object to RabbitTemplate.",
+          "vars": {
+            "Confirmed": "no",
+            "Email": "pending"
+          },
           "code": "rabbit.convertAndSend(\"orders.exchange\", \"order.placed\", new OrderPlaced(id, total));"
         },
         {
           "from": "tpl",
           "to": "ex",
-          "label": "JSON + routing key",
-          "note": "Jackson2JsonMessageConverter turns it into JSON with a content-type header."
+          "label": "JSON + routing key order.placed",
+          "note": "Jackson converts it to JSON."
         },
         {
           "from": "ex",
           "to": "tpl",
-          "label": "confirm ack",
-          "kind": "ok",
-          "note": "With publisher confirms, the broker tells you the message is safely stored."
+          "label": "publisher confirm",
+          "note": "The broker confirms it stored the message. Now it is safe to tell Ravi \"order placed\".",
+          "vars": {
+            "Confirmed": "yes"
+          }
         },
         {
           "from": "ex",
           "to": "q",
           "label": "binding order.*",
-          "note": "The binding declared as a Spring bean routes it to the queue."
+          "note": "The binding routes it to the email queue."
         },
         {
           "from": "q",
           "to": "lst",
           "label": "onOrderPlaced(evt)",
+          "note": "The @RabbitListener method gets a typed OrderPlaced. Returning normally acks it.",
           "kind": "ok",
-          "note": "The listener method gets a typed object. Returning normally acks it; throwing triggers retry or DLQ.",
+          "vars": {
+            "Email": "sent"
+          },
           "code": "@RabbitListener(queues = \"orders.email\")\nvoid onOrderPlaced(OrderPlaced e) { mail.sendConfirmation(e); }"
         }
       ]

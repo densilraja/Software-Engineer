@@ -1,9 +1,9 @@
 FLOWS["redis/pub-sub-streams"] = {
-  "title": "Pub/Sub forgets; Streams remember and track acks",
+  "title": "Telling other services \"order placed\": Pub/Sub vs Streams",
   "nodes": [
     {
       "id": "pub",
-      "label": "Order service",
+      "label": "order-service",
       "sub": "publisher",
       "icon": "🛒",
       "w": 160,
@@ -20,7 +20,7 @@ FLOWS["redis/pub-sub-streams"] = {
     },
     {
       "id": "s1",
-      "label": "Subscriber A",
+      "label": "live dashboard",
       "sub": "online",
       "icon": "🟢",
       "x": 700,
@@ -29,7 +29,7 @@ FLOWS["redis/pub-sub-streams"] = {
     },
     {
       "id": "s2",
-      "label": "Subscriber B",
+      "label": "SMS service",
       "sub": "offline",
       "icon": "⚫",
       "x": 900,
@@ -39,7 +39,7 @@ FLOWS["redis/pub-sub-streams"] = {
     {
       "id": "stream",
       "label": "Stream orders",
-      "sub": "XADD log",
+      "sub": "stored",
       "icon": "📚",
       "w": 160,
       "x": 400,
@@ -47,19 +47,21 @@ FLOWS["redis/pub-sub-streams"] = {
     },
     {
       "id": "w1",
-      "label": "billing: worker-1",
+      "label": "sms worker 1",
       "icon": "👷",
       "w": 170,
       "x": 720,
-      "y": 300
+      "y": 300,
+      "sub": "group sms"
     },
     {
       "id": "w2",
-      "label": "billing: worker-2",
+      "label": "sms worker 2",
       "icon": "👷",
       "w": 170,
       "x": 720,
-      "y": 450
+      "y": 450,
+      "sub": "group sms"
     }
   ],
   "scenarios": [
@@ -69,22 +71,24 @@ FLOWS["redis/pub-sub-streams"] = {
         {
           "from": "pub",
           "to": "chan",
-          "label": "PUBLISH order.created",
-          "note": "Delivered only to currently connected subscribers."
+          "label": "PUBLISH orders #48213",
+          "note": "Sent only to subscribers connected right now.",
+          "vars": {
+            "Stored": "no"
+          }
         },
         {
           "from": "chan",
           "to": "s1",
           "label": "delivered",
-          "kind": "ok",
-          "note": "Delivered"
+          "note": "The live dashboard gets it."
         },
         {
           "from": "chan",
           "to": "s2",
-          "label": "lost (offline)",
-          "kind": "err",
-          "note": "No storage, no replay, no ack."
+          "label": "lost",
+          "note": "The SMS service was restarting, so Ravi never gets his SMS. No storage, no replay.",
+          "kind": "err"
         }
       ]
     },
@@ -94,34 +98,43 @@ FLOWS["redis/pub-sub-streams"] = {
         {
           "from": "pub",
           "to": "stream",
-          "label": "XADD orders * id 1001",
-          "note": "Message stored with an ID."
+          "label": "XADD orders * id 48213",
+          "note": "The message is stored with an id.",
+          "vars": {
+            "Stored": "yes",
+            "Pending": "0"
+          }
         },
         {
           "from": "w1",
           "to": "stream",
-          "label": "XREADGROUP billing >",
-          "note": "Within a group, each message goes to one consumer."
+          "label": "XREADGROUP sms",
+          "note": "Worker 1 takes it.",
+          "vars": {
+            "Pending": "1"
+          }
         },
         {
           "at": "w1",
           "label": "crash before XACK",
-          "kind": "err",
-          "note": "Message stays in the Pending Entries List."
+          "note": "It stays in the pending list.",
+          "kind": "warn"
         },
         {
           "from": "w2",
           "to": "stream",
-          "label": "XAUTOCLAIM after 60s",
-          "kind": "warn",
-          "note": "Another worker claims the stuck message."
+          "label": "XAUTOCLAIM after 60 s",
+          "note": "Worker 2 claims the stuck message."
         },
         {
           "from": "w2",
           "to": "stream",
           "label": "XACK",
+          "note": "SMS sent and acknowledged. Ravi gets his SMS.",
           "kind": "ok",
-          "note": "Processed at least once and acknowledged."
+          "vars": {
+            "Pending": "0"
+          }
         }
       ]
     }

@@ -19,12 +19,19 @@ Think of it like keeping your favourite spice jar right next to the stove instea
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **App** → **Redis** (`SET session:abc … EX 1800`): A key with a TTL.
-2. **App** → **Lazy expiry** (`GET after 30 min`): On access Redis checks the TTL…
-3. **Lazy expiry** → **App** (`expired → nil (deleted)`): …deletes it and returns nil.
-4. **Active cycle** → **Redis** (`delete expired keys nobody reads`): A background cycle samples keys with TTLs so memory is reclaimed even without access.
-5. **App** → **Redis** (`SET new key`): Used_memory reaches maxmemory.
+**TTL expiry**
+
+1. **food app** → **Redis** (`SET session:ravi ... EX 1800`): Ravi's login session lives 30 minutes after his last request.
+2. **food app** → **Lazy expiry** (`GET after 31 minutes`): Ravi comes back after dinner. Redis checks the TTL on read.
+3. **Lazy expiry** → **food app** (`expired, nil`): The key is deleted and Ravi is asked to log in again.
+4. **Active cycle** → **Redis** (`clean keys nobody reads`): A background job removes other expired sessions so memory is freed.
+
+**Memory full on sale day**
+
+5. **food app** → **Redis** (`SET menu:2041`): Sale traffic fills memory to the maxmemory limit.
 6. **Redis** → **allkeys-lfu** (`need space`): The eviction policy runs before the write.
+7. **allkeys-lfu** → **Redis** (`evict rarely used keys`): With allkeys-lfu, menus of restaurants nobody opens are dropped first. Popular menus stay.
+8. **Redis** → **OOM error** (`if policy = noeviction`): With noeviction the write fails instead. Right for a queue you cannot lose, wrong for a cache.
 
 ## Small example
 

@@ -1,10 +1,10 @@
 FLOWS["rate-limiting"] = {
-  "title": "Distributed token bucket rate limiter at the API gateway",
+  "title": "Stopping a script from hammering restaurant search",
   "nodes": [
     {
       "id": "client",
-      "label": "Client",
-      "sub": "API key abc",
+      "label": "search client",
+      "sub": "user or bot",
       "icon": "💻",
       "x": 100,
       "y": 260,
@@ -38,7 +38,7 @@ FLOWS["rate-limiting"] = {
     },
     {
       "id": "svc",
-      "label": "Backend service",
+      "label": "search-service",
       "sub": "protected",
       "icon": "🖥️",
       "x": 640,
@@ -80,91 +80,102 @@ FLOWS["rate-limiting"] = {
         {
           "from": "client",
           "to": "gw",
-          "label": "GET /search",
-          "note": "Every request passes the limiter first."
+          "label": "GET /search?q=biryani",
+          "note": "Ravi searches for biryani. Every request passes the limiter first.",
+          "vars": {
+            "User": "ravi",
+            "Tokens_left": "20"
+          }
         },
         {
           "from": "rules",
           "to": "gw",
-          "label": "capacity 20, rate 10/s",
-          "note": "Limits are config, often per plan (free vs paid)."
+          "label": "20 burst, 10 per second",
+          "note": "The limit for logged in users."
         },
         {
           "from": "gw",
           "to": "redis",
           "label": "EVAL token_bucket.lua",
-          "note": "One Lua script reads tokens and last_refill, adds (now - last) × rate tokens (capped at capacity), and takes one if available."
+          "note": "One Lua script refills tokens based on time passed, takes one, and saves the result, all atomically."
         },
         {
           "from": "refill",
           "to": "redis",
-          "label": "lazy refill",
-          "note": "No background timer is needed."
+          "label": "refill on read",
+          "note": "No background timer needed."
         },
         {
           "from": "redis",
           "to": "gw",
           "label": "allowed, 17 left",
-          "kind": "ok",
-          "note": "Script returns allowed=1 and the remaining tokens."
+          "note": "Ravi is well within his budget.",
+          "vars": {
+            "Tokens_left": "17"
+          }
         },
         {
           "from": "gw",
           "to": "svc",
           "label": "forward",
-          "note": "The backend only ever sees traffic within limits."
+          "note": "search-service only sees traffic within limits."
         },
         {
           "from": "svc",
           "to": "client",
-          "label": "200 · X-RateLimit-Remaining: 17",
-          "kind": "ok",
-          "note": "Tell clients their budget in headers."
+          "label": "200, X-RateLimit-Remaining 17",
+          "note": "Results load, and the headers tell the app its budget.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Burst → 429",
+      "name": "Scraper burst",
       "steps": [
         {
           "from": "client",
           "to": "gw",
-          "label": "25 requests in 1s",
-          "kind": "warn",
-          "note": "A client sends a burst."
+          "label": "25 requests in 1 s",
+          "note": "A competitor's script scrapes restaurant prices.",
+          "vars": {
+            "User": "scraper",
+            "Tokens_left": "20"
+          }
         },
         {
           "from": "gw",
           "to": "redis",
-          "label": "EVAL × 25",
-          "note": "The bucket holds at most 20 tokens, so a burst of 20 is allowed."
+          "label": "EVAL x 25",
+          "note": "The first 20 use up the bucket."
         },
         {
           "from": "redis",
           "to": "gw",
           "label": "tokens = 0",
-          "kind": "err",
-          "note": "The bucket is empty."
+          "note": "Empty.",
+          "vars": {
+            "Tokens_left": "0"
+          }
         },
         {
           "from": "gw",
           "to": "reject",
           "label": "deny",
-          "kind": "err",
-          "note": "Reject instead of queueing so the backend stays healthy."
+          "note": "The extra 5 are rejected straight away instead of queued.",
+          "kind": "warn"
         },
         {
           "from": "reject",
           "to": "client",
-          "label": "429 Too Many Requests · Retry-After: 1",
-          "kind": "err",
-          "note": "Clients should back off exponentially with jitter."
+          "label": "429, Retry-After: 1",
+          "note": "Real clients back off with jitter."
         },
         {
           "from": "gw2",
           "to": "redis",
-          "label": "same key abc",
-          "note": "A second gateway instance shares the Redis counter, so the limit is global, not per instance."
+          "label": "same key on gateway 2",
+          "note": "The second gateway instance shares the same Redis counter, so the scraper cannot get double the limit by hitting both.",
+          "kind": "ok"
         }
       ]
     }

@@ -19,12 +19,19 @@ Think of it like a newspaper subscription. The publisher prints edition #42 once
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **customers** → **join** (`latest customer per key`): A KTable holds the current value per key.
-2. **orders** → **join** (`PAID order (cust 42)`): Each order event is enriched with the customer's tier.
-3. **join** → **1-min window sum** (`gold, ₹499`): Re-keyed by tier (repartition topic) and grouped.
-4. **1-min window sum** → **RocksDB store** (`update window sum`): State lives in a local RocksDB store, backed by a changelog topic.
-5. **1-min window sum** → **revenue-per-minute** (`gold 12:01 → ₹18,450`): Results stream to an output topic.
-6. **1-min window sum** (`instance crashes`): Instance crashes
+**Process**
+
+1. **customers** → **join** (`latest tier per customer`): A KTable keeps each customer's current tier. Ravi is Gold.
+2. **order-events** → **join** (`PAID ₹598 (Ravi)`): Ravi's paid order arrives.
+3. **join** → **1-min window sum** (`Gold, ₹598`): The order is enriched with his tier and grouped by tier.
+4. **1-min window sum** → **RocksDB store** (`add to 21:01 window`): The running sum lives in a local RocksDB store, backed up to a changelog topic.
+5. **1-min window sum** → **revenue-per-minute** (`Gold 21:01 = ₹18,450`): The ops dashboard updates every few seconds.
+
+**Instance failover**
+
+6. **1-min window sum** (`instance crashes`): The pod running these tasks dies.
+7. **RocksDB store** → **1-min window sum** (`rebuild state from changelog`): Another instance takes over and restores the running sums from the changelog topic.
+8. **1-min window sum** → **revenue-per-minute** (`continue, no double counting`): exactly_once_v2 ties state, output and offsets together, so ₹598 is counted once.
 
 ## Small example
 

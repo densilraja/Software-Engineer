@@ -19,12 +19,19 @@ Think of a bank keeping identical copies of the ledger in two branches so if one
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Cluster client** (`CRC16(user:42) % 16384 = 12182`): Client computes the slot.
-2. **Cluster client** → **Node C** (`GET user:42`): Its cached map says slot 12182 lives on C.
-3. **Cluster client** → **Node A** (`GET order:7 (stale map)`): After a reshard the map may be outdated…
-4. **Node A** → **Cluster client** (`-MOVED 8000 node B`): …the node redirects.
-5. **Cluster client** → **Node B** (`retry on B, update map`): Retry on B, update map
-6. **Cluster client** → **Node B** (`MGET cart:{42}:items cart:{42}:total`): Only {42} is hashed → same slot → multi-key op allowed.
+**Routing a key**
+
+1. **cart-service** (`CRC16(cart:ravi) % 16384 = 12182`): The client works out the slot for Ravi's cart key.
+2. **cart-service** → **Node C** (`GET cart:ravi`): Its cached slot map says 12182 is on node C.
+3. **cart-service** → **Node A** (`GET cart:priya (old map)`): After the team added capacity and moved slots, the map is out of date.
+4. **Node A** → **cart-service** (`MOVED 8000 node B`): Node A says "that slot moved to B".
+5. **cart-service** → **Node B** (`retry on B, update map`): The client retries and remembers the new owner.
+
+**Hash tags and failover**
+
+6. **cart-service** → **Node B** (`MGET cart:{ravi}:items cart:{ravi}:total`): Only the part in braces is hashed, so both keys share a slot and one command can read both.
+7. **Node B** (`node B fails`): Node B's machine dies.
+8. **B replica** → **Node B** (`replica promoted`): The other primaries agree and B's replica takes over its slots. Carts keep working.
 
 ## Small example
 

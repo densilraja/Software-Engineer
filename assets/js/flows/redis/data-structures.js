@@ -1,9 +1,9 @@
 FLOWS["redis/data-structures"] = {
-  "title": "Picking the right structure: queue, leaderboard, object",
+  "title": "Three food app features, three Redis types",
   "nodes": [
     {
       "id": "api",
-      "label": "App",
+      "label": "food app backend",
       "sub": "Lettuce client",
       "icon": "☕",
       "x": 110,
@@ -19,8 +19,8 @@ FLOWS["redis/data-structures"] = {
     },
     {
       "id": "list",
-      "label": "List jobs:email",
-      "sub": "LPUSH / BRPOP",
+      "label": "List jobs:sms",
+      "sub": "queue",
       "icon": "📜",
       "w": 170,
       "x": 680,
@@ -28,8 +28,8 @@ FLOWS["redis/data-structures"] = {
     },
     {
       "id": "zset",
-      "label": "ZSet leaderboard",
-      "sub": "score-ordered",
+      "label": "ZSet top_restaurants",
+      "sub": "ranking",
       "icon": "🏆",
       "w": 180,
       "x": 680,
@@ -37,8 +37,8 @@ FLOWS["redis/data-structures"] = {
     },
     {
       "id": "hash",
-      "label": "Hash user:42",
-      "sub": "field → value",
+      "label": "Hash rider:77",
+      "sub": "profile",
       "icon": "🗂️",
       "w": 170,
       "x": 680,
@@ -56,68 +56,80 @@ FLOWS["redis/data-structures"] = {
   ],
   "scenarios": [
     {
-      "name": "Queue",
+      "name": "Queue: order SMS",
       "steps": [
         {
           "from": "api",
           "to": "redis",
-          "label": "LPUSH jobs:email {…}",
-          "note": "Producer pushes a job to the head of the list."
+          "label": "LPUSH jobs:sms {order 48213}",
+          "note": "A job to send Ravi's \"order confirmed\" SMS.",
+          "vars": {
+            "Queue_length": "1"
+          }
         },
         {
           "from": "redis",
           "to": "list",
           "label": "O(1) push",
-          "note": "O(1) push"
+          "note": "Fast no matter how long the list is."
         },
         {
           "from": "worker",
           "to": "list",
-          "label": "BRPOP jobs:email 0",
+          "label": "BRPOP jobs:sms",
+          "note": "The SMS worker waits for a job and takes it.",
           "kind": "ok",
-          "note": "A worker blocks until a job is available, then pops from the tail → FIFO."
+          "vars": {
+            "Queue_length": "0"
+          }
         }
       ]
     },
     {
-      "name": "Leaderboard",
+      "name": "Leaderboard: top restaurants",
       "steps": [
         {
           "from": "api",
           "to": "redis",
-          "label": "ZINCRBY leaderboard 50 bob",
-          "note": "Add points in O(log n)."
+          "label": "ZINCRBY top_restaurants 1 biryani-house",
+          "note": "Each order adds a point.",
+          "vars": {
+            "Biryani_House_orders": "213"
+          }
         },
         {
           "from": "redis",
           "to": "zset",
-          "label": "re-ordered by score",
-          "note": "The skip list keeps members sorted."
+          "label": "re-sorted by score",
+          "note": "The set stays sorted automatically."
         },
         {
           "from": "api",
           "to": "zset",
-          "label": "ZRANGE 0 9 REV WITHSCORES",
-          "kind": "ok",
-          "note": "Top 10 instantly; ZREVRANK gives a user's rank."
+          "label": "ZRANGE 0 9 REV",
+          "note": "\"Top 10 near you\" loads instantly.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Object",
+      "name": "Object: rider profile",
       "steps": [
         {
           "from": "api",
           "to": "redis",
-          "label": "HSET user:42 city Pune",
-          "note": "Update a single field without rewriting the whole object."
+          "label": "HSET rider:77 status on_trip",
+          "note": "Update one field of rider Arjun without rewriting the whole profile.",
+          "vars": {
+            "rider77_status": "on_trip"
+          }
         },
         {
           "from": "redis",
           "to": "hash",
-          "label": "compact listpack",
-          "kind": "ok",
-          "note": "Small hashes use a memory-efficient encoding."
+          "label": "compact encoding",
+          "note": "Small hashes use very little memory.",
+          "kind": "ok"
         }
       ]
     }

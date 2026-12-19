@@ -1,33 +1,33 @@
 FLOWS["rate-limiting/fixed-window"] = {
-  "title": "Fixed window (100/min) and the boundary burst",
+  "title": "OTP limit of 5 per minute, and the edge of the minute trick",
   "nodes": [
     {
       "id": "client",
-      "label": "Client",
-      "sub": "api key K",
+      "label": "phone 98xxxx",
+      "sub": "OTP requests",
       "icon": "📱",
       "x": 110,
       "y": 250
     },
     {
       "id": "srv",
-      "label": "API server",
+      "label": "otp-service",
       "icon": "⚙️",
       "x": 360,
       "y": 250
     },
     {
       "id": "w1",
-      "label": "rl:K:12:00",
-      "sub": "count 100",
+      "label": "rl:98xx:21:00",
+      "sub": "counter",
       "icon": "🔢",
       "x": 680,
       "y": 110
     },
     {
       "id": "w2",
-      "label": "rl:K:12:01",
-      "sub": "count 100",
+      "label": "rl:98xx:21:01",
+      "sub": "counter",
       "icon": "🔢",
       "x": 680,
       "y": 390
@@ -49,22 +49,29 @@ FLOWS["rate-limiting/fixed-window"] = {
         {
           "from": "client",
           "to": "srv",
-          "label": "GET /api",
-          "note": "GET /api"
+          "label": "POST /otp",
+          "note": "Ravi asks for a login OTP.",
+          "vars": {
+            "Window": "21:00",
+            "Count": "0"
+          }
         },
         {
           "from": "srv",
           "to": "w1",
-          "label": "INCR rl:K:12:00 → 37",
-          "note": "One counter per client per minute, with a TTL.",
+          "label": "INCR rl:98xx:21:00, 3",
+          "note": "One counter per phone per minute, with a 60 s TTL.",
+          "vars": {
+            "Count": "3"
+          },
           "code": "INCR rl:K:12:00\nEXPIRE rl:K:12:00 60"
         },
         {
           "from": "w1",
           "to": "srv",
-          "label": "37 ≤ 100 → allow",
-          "kind": "ok",
-          "note": "37 ≤ 100 → allow"
+          "label": "3 <= 5, allow",
+          "note": "OTP sent.",
+          "kind": "ok"
         }
       ]
     },
@@ -74,22 +81,29 @@ FLOWS["rate-limiting/fixed-window"] = {
         {
           "from": "client",
           "to": "w1",
-          "label": "100 requests at 12:00:59",
-          "note": "All within the 12:00 window, allowed."
+          "label": "5 requests at 21:00:59",
+          "note": "An attacker sends 5 at the end of the minute. All allowed.",
+          "vars": {
+            "Window": "21:00",
+            "Count": "5"
+          }
         },
         {
           "from": "client",
           "to": "w2",
-          "label": "100 requests at 12:01:00",
-          "kind": "warn",
-          "note": "New window, counter starts at 0, allowed again."
+          "label": "5 more at 21:01:00",
+          "note": "New minute, new counter, all allowed again.",
+          "vars": {
+            "Window": "21:01",
+            "Count": "5"
+          }
         },
         {
           "from": "w2",
           "to": "ok",
-          "label": "200 requests in 2 seconds",
-          "kind": "err",
-          "note": "Twice the intended rate."
+          "label": "10 OTPs in 2 seconds",
+          "note": "Twice the intended rate. Sliding windows fix this.",
+          "kind": "warn"
         }
       ]
     }

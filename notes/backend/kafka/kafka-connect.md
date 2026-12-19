@@ -18,13 +18,12 @@ Think of Kafka like a high-speed airport luggage belt with multiple lanes: bags 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Orders app** → **PostgreSQL** (`UPDATE status='PAID'`): The app just writes to its database as usual.
-2. **PostgreSQL** → **Debezium source** (`read WAL (logical replication)`): Debezium tails the write-ahead log, no polling, no app changes.
-3. **Debezium source** → **Schema Registry** (`register schema`): The event schema is registered / validated for compatibility.
-4. **Debezium source** → **shop.public.orders** (`{before, after, op:'u'}`): Every committed change becomes an event.
-5. **shop.public.orders** → **Elasticsearch sink** (`consume`): A sink connector reads the topic…
-6. **Elasticsearch sink** → **Search index** (`upsert doc`): …and keeps the search index in sync.
+1. **order-service** → **MySQL** (`UPDATE menu SET available=0`): Biryani House runs out of Mutton Biryani at 10:40 PM. The app just updates its database as usual.
+2. **MySQL** → **Debezium source** (`read binlog`): Debezium reads the database log. The app does not publish anything itself.
+3. **Debezium source** → **Schema Registry** (`register schema`): The event shape is checked so a column rename cannot silently break consumers.
+4. **Debezium source** → **db.menus** (`before/after change event`): Every committed change becomes one event: available went from 1 to 0.
+5. **db.menus** → **Elasticsearch sink** (`consume`): The Elasticsearch sink connector reads it.
+6. **Elasticsearch sink** → **Search index** (`update search doc`): Within about a second, search stops showing Mutton Biryani as available.
 
 ## Small example
 

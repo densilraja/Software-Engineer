@@ -19,12 +19,26 @@ Think of Kafka like a high-speed airport luggage belt with multiple lanes: bags 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **orders topic** → **Payment service** (`poll event 77`): Poll event 77
-2. **Payment service** → **Offsets** (`commit first`): Offset committed before processing…
-3. **Payment service** (`crash`): …crash now and event 77 is never processed: lost.
-4. **orders topic** → **Payment service** (`poll event 77`): Poll event 77
-5. **Payment service** → **payments topic** (`send result (in tx)`): BeginTransaction()
-6. **Payment service** → **Offsets** (`sendOffsetsToTransaction`): Offsets are part of the same transaction.
+**At most once**
+
+1. **order-events** → **payment-service** (`poll OrderPlaced #48213`): payment-service reads Ravi's order.
+2. **payment-service** → **Offsets** (`commit first`): It saves "done" before charging.
+3. **payment-service** (`crash`): The pod restarts before charging. On restart it starts after #48213. Ravi gets free biryani and the restaurant is never paid.
+
+**Exactly once (Kafka transactions)**
+
+4. **order-events** → **payment-service** (`poll OrderPlaced #48213`): Same event.
+5. **payment-service** → **payments topic** (`PaymentDone (in a transaction)`): The result event is written inside a Kafka transaction.
+6. **payment-service** → **Offsets** (`offsets in the same transaction`): The consumer offset joins that transaction.
+7. **payment-service** → **payments topic** (`commitTransaction`): Result and offset commit together, or not at all. This works for Kafka to Kafka only.
+
+**At least once + idempotent (what most teams do)**
+
+8. **order-events** → **payment-service** (`poll OrderPlaced #48213`): Same event.
+9. **payment-service** → **processed_events** (`charge + insert event id, one DB transaction`): Charge Ravi and record "event #48213 handled" together.
+10. **payment-service** (`crash before offset commit`): The pod dies before telling Kafka.
+11. **order-events** → **payment-service** (`#48213 delivered again`): After restart the same event comes back.
+12. **payment-service** → **processed_events** (`duplicate key, skip`): The dedupe row already exists, so Ravi is not charged twice.
 
 ## Small example
 

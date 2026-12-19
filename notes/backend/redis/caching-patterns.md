@@ -19,12 +19,25 @@ Think of it like keeping your favourite spice jar right next to the stove instea
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Product service** → **PostgreSQL** (`UPDATE price`): Write to the source of truth first.
-2. **Product service** → **Redis** (`DEL product:42`): Invalidate instead of updating: the next read reloads fresh data.
-3. **Redis** (`hot key expires`): 1000 concurrent requests miss at once.
-4. **Product service** → **rebuild lock** (`SET lock NX PX 5000`): Only one request wins the rebuild lock.
-5. **Product service** → **PostgreSQL** (`one query`): The winner loads and refills; others wait briefly or serve stale data.
-6. **Client** → **Product service** (`GET /products/42`): GET /products/42
+**Price update**
+
+1. **menu-service** → **MySQL** (`UPDATE price = ₹329`): Biryani House drops the Chicken Biryani price from ₹349 to ₹329.
+2. **menu-service** → **Redis** (`DEL menu:101`): Delete the cached menu instead of patching it. The next read loads the fresh price.
+
+**Stampede guard**
+
+3. **Redis** (`popular menu expires at 8:00 PM`): menu:101 expires exactly when 1,000 people open it. All 1,000 miss at once.
+4. **menu-service** → **rebuild lock** (`SET rebuild:menu:101 NX PX 5000`): Only one request wins the rebuild lock.
+5. **menu-service** → **MySQL** (`one query, not 1,000`): The winner reloads the menu. The others wait 50 ms or get the old copy.
+
+**Miss then hit**
+
+6. **Ravi's app** → **menu-service** (`GET menu`): Ravi opens the menu.
+7. **menu-service** → **Redis** (`GET menu:101, nil`): Miss, because it was just deleted.
+8. **menu-service** → **MySQL** (`SELECT`): Load the fresh menu (about 20 ms).
+9. **menu-service** → **Redis** (`SETEX menu:101 600`): Cache it again.
+10. **Ravi's app** → **menu-service** (`GET again`): Priya opens the same menu.
+11. **menu-service** → **Redis** (`hit, under 1 ms`): She sees ₹329 too.
 
 ## Small example
 

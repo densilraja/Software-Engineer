@@ -1,5 +1,5 @@
 FLOWS["kafka/consumer-groups"] = {
-  "title": "Group shares partitions; a crash triggers a rebalance",
+  "title": "Billing reads order events with 2 workers, then one crashes",
   "nodes": [
     {
       "id": "p0",
@@ -45,7 +45,7 @@ FLOWS["kafka/consumer-groups"] = {
     {
       "id": "c1",
       "label": "billing-1",
-      "sub": "P0, P1",
+      "sub": "invoices",
       "icon": "📥",
       "x": 800,
       "y": 110
@@ -53,7 +53,7 @@ FLOWS["kafka/consumer-groups"] = {
     {
       "id": "c2",
       "label": "billing-2",
-      "sub": "P2, P3",
+      "sub": "invoices",
       "icon": "📥",
       "x": 800,
       "y": 270
@@ -61,7 +61,7 @@ FLOWS["kafka/consumer-groups"] = {
     {
       "id": "an",
       "label": "analytics-1",
-      "sub": "other group: P0–P3",
+      "sub": "dashboard",
       "icon": "📊",
       "w": 180,
       "x": 800,
@@ -76,58 +76,69 @@ FLOWS["kafka/consumer-groups"] = {
           "from": "c1",
           "to": "coord",
           "label": "join group billing",
-          "note": "Consumers with the same group.id join one group."
+          "note": "Both billing workers use group.id billing.",
+          "vars": {
+            "Members": "1"
+          }
         },
         {
           "from": "c2",
           "to": "coord",
           "label": "join group billing",
-          "note": "Join group billing"
+          "note": "Now there are 2 members.",
+          "vars": {
+            "Members": "2"
+          }
         },
         {
           "from": "p0",
           "to": "c1",
-          "label": "P0, P1 → billing-1",
-          "note": "Each partition is owned by exactly one consumer in the group."
+          "label": "P0, P1 to billing-1",
+          "note": "Each partition goes to exactly one worker, so no invoice is created twice."
         },
         {
           "from": "p2",
           "to": "c2",
-          "label": "P2, P3 → billing-2",
-          "kind": "ok",
-          "note": "Work is split; ordering per partition holds."
+          "label": "P2, P3 to billing-2",
+          "note": "4 partitions, 2 workers, 2 each. Orders for one customer stay in order."
         },
         {
           "from": "p0",
           "to": "an",
           "label": "all partitions",
-          "kind": "ok",
-          "note": "A different group gets its own full copy of the stream."
+          "note": "The analytics group gets every event too, for its live orders dashboard.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Consumer crash",
+      "name": "Worker crash at 9 PM",
       "steps": [
         {
           "at": "c2",
-          "label": "no heartbeat (session timeout)",
+          "label": "no heartbeat",
+          "note": "billing-2 stops sending heartbeats.",
           "kind": "err",
-          "note": "Billing-2 dies."
+          "vars": {
+            "Members": "1",
+            "Lag_P2_P3": "900"
+          }
         },
         {
           "from": "coord",
           "to": "c1",
-          "label": "rebalance: assign P2, P3",
-          "kind": "warn",
-          "note": "With cooperative-sticky only the orphaned partitions move."
+          "label": "rebalance: take P2, P3",
+          "note": "With cooperative-sticky only the orphaned partitions move. billing-1 keeps working on P0 and P1 during the change."
         },
         {
           "from": "p2",
           "to": "c1",
           "label": "resume from committed offsets",
+          "note": "billing-1 continues where billing-2 last committed. A few orders may be processed twice, so invoice creation must be idempotent.",
           "kind": "ok",
-          "note": "Billing-1 continues where billing-2 last committed (possible re-processing)."
+          "vars": {
+            "Lag_P2_P3": "0"
+          }
         }
       ]
     }

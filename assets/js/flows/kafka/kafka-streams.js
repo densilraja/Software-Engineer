@@ -1,10 +1,10 @@
 FLOWS["kafka/kafka-streams"] = {
-  "title": "Stream-table join + windowed aggregate with a state store",
+  "title": "Live dashboard: food revenue per minute by customer tier",
   "nodes": [
     {
       "id": "orders",
-      "label": "orders",
-      "sub": "KStream",
+      "label": "order-events",
+      "sub": "PAID orders",
       "icon": "📜",
       "x": 110,
       "y": 120
@@ -12,7 +12,7 @@ FLOWS["kafka/kafka-streams"] = {
     {
       "id": "cust",
       "label": "customers",
-      "sub": "KTable",
+      "sub": "tier table",
       "icon": "📒",
       "x": 110,
       "y": 380
@@ -46,7 +46,7 @@ FLOWS["kafka/kafka-streams"] = {
     {
       "id": "out",
       "label": "revenue-per-minute",
-      "sub": "output topic",
+      "sub": "dashboard",
       "icon": "📤",
       "w": 190,
       "x": 880,
@@ -60,33 +60,40 @@ FLOWS["kafka/kafka-streams"] = {
         {
           "from": "cust",
           "to": "join",
-          "label": "latest customer per key",
-          "note": "A KTable holds the current value per key."
+          "label": "latest tier per customer",
+          "note": "A KTable keeps each customer's current tier. Ravi is Gold.",
+          "vars": {
+            "Window": "21:01",
+            "Gold_revenue": "₹17,852"
+          }
         },
         {
           "from": "orders",
           "to": "join",
-          "label": "PAID order (cust 42)",
-          "note": "Each order event is enriched with the customer's tier."
+          "label": "PAID ₹598 (Ravi)",
+          "note": "Ravi's paid order arrives."
         },
         {
           "from": "join",
           "to": "agg",
-          "label": "gold, ₹499",
-          "note": "Re-keyed by tier (repartition topic) and grouped."
+          "label": "Gold, ₹598",
+          "note": "The order is enriched with his tier and grouped by tier."
         },
         {
           "from": "agg",
           "to": "store",
-          "label": "update window sum",
-          "note": "State lives in a local RocksDB store, backed by a changelog topic."
+          "label": "add to 21:01 window",
+          "note": "The running sum lives in a local RocksDB store, backed up to a changelog topic.",
+          "vars": {
+            "Gold_revenue": "₹18,450"
+          }
         },
         {
           "from": "agg",
           "to": "out",
-          "label": "gold 12:01 → ₹18,450",
-          "kind": "ok",
-          "note": "Results stream to an output topic."
+          "label": "Gold 21:01 = ₹18,450",
+          "note": "The ops dashboard updates every few seconds.",
+          "kind": "ok"
         }
       ]
     },
@@ -96,22 +103,21 @@ FLOWS["kafka/kafka-streams"] = {
         {
           "at": "agg",
           "label": "instance crashes",
-          "kind": "err",
-          "note": "Instance crashes"
+          "note": "The pod running these tasks dies.",
+          "kind": "err"
         },
         {
           "from": "store",
           "to": "agg",
-          "label": "replay changelog on new instance",
-          "kind": "warn",
-          "note": "Its tasks move to another instance, which rebuilds state from the changelog."
+          "label": "rebuild state from changelog",
+          "note": "Another instance takes over and restores the running sums from the changelog topic."
         },
         {
           "from": "agg",
           "to": "out",
-          "label": "continue exactly-once",
-          "kind": "ok",
-          "note": "Exactly_once_v2 ties state, output and offsets together."
+          "label": "continue, no double counting",
+          "note": "exactly_once_v2 ties state, output and offsets together, so ₹598 is counted once.",
+          "kind": "ok"
         }
       ]
     }

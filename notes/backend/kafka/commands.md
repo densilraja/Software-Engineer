@@ -18,12 +18,11 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **kafka CLI tools** → **orders** (`kafka-topics.sh --create --partitions 6`): Kafka-topics.sh --create --partitions 6
-2. **console-producer** → **orders** (`order-1001:{"status":"PAID"}`): Parse.key=true so the key picks the partition.
-3. **orders** → **console-consumer** (`--group billing --property print.offset=true`): Consume as a group member.
-4. **kafka CLI tools** → **consumer-groups** (`--describe --group billing → LAG`): Lag per partition.
-5. **consumer-groups** → **orders** (`--reset-offsets --to-earliest --execute`): With consumers stopped, rewind to replay everything.
+1. **kafka CLI tools** → **order-events** (`kafka-topics.sh --create --partitions 6`): Create the topic the food app will use.
+2. **console-producer** → **order-events** (`48213:{"status":"PLACED"}`): Send Ravi's order with parse.key=true so the order id is the key.
+3. **order-events** → **console-consumer** (`--group billing`): Read it as a member of the billing group. You see the key, value and offset.
+4. **kafka CLI tools** → **consumer-groups** (`--describe --group billing`): Check lag: how far billing is behind the latest event.
+5. **consumer-groups** → **order-events** (`--reset-offsets --to-earliest`): Stop the consumers, rewind, and replay every order again, for example after fixing a billing bug.
 
 ## Small example
 

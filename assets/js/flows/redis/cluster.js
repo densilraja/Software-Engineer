@@ -1,10 +1,10 @@
 FLOWS["redis/cluster"] = {
-  "title": "16384 hash slots, MOVED redirect and hash tags",
+  "title": "Splitting the food app's 40 GB of cart and session data across 3 nodes",
   "nodes": [
     {
       "id": "cli",
-      "label": "Cluster client",
-      "sub": "slot map cache",
+      "label": "cart-service",
+      "sub": "cluster client",
       "icon": "☕",
       "w": 160,
       "x": 110,
@@ -63,65 +63,74 @@ FLOWS["redis/cluster"] = {
   ],
   "scenarios": [
     {
-      "name": "Routing",
+      "name": "Routing a key",
       "steps": [
         {
           "at": "cli",
-          "label": "CRC16(user:42) % 16384 = 12182",
-          "note": "Client computes the slot.",
-          "code": "slot = CRC16(key) mod 16384"
+          "label": "CRC16(cart:ravi) % 16384 = 12182",
+          "note": "The client works out the slot for Ravi's cart key.",
+          "vars": {
+            "Key": "cart:ravi",
+            "Slot": "12182",
+            "Node": "?"
+          },
+          "code": "redis-cli -c CLUSTER KEYSLOT cart:ravi\nredis-cli -c GET cart:ravi",
+          "lang": "bash"
         },
         {
           "from": "cli",
           "to": "c",
-          "label": "GET user:42",
-          "kind": "ok",
-          "note": "Its cached map says slot 12182 lives on C."
+          "label": "GET cart:ravi",
+          "note": "Its cached slot map says 12182 is on node C.",
+          "vars": {
+            "Node": "C"
+          }
         },
         {
           "from": "cli",
           "to": "a",
-          "label": "GET order:7 (stale map)",
-          "note": "After a reshard the map may be outdated…"
+          "label": "GET cart:priya (old map)",
+          "note": "After the team added capacity and moved slots, the map is out of date."
         },
         {
           "from": "a",
           "to": "cli",
-          "label": "-MOVED 8000 node B",
-          "kind": "warn",
-          "note": "…the node redirects."
+          "label": "MOVED 8000 node B",
+          "note": "Node A says \"that slot moved to B\"."
         },
         {
           "from": "cli",
           "to": "b",
           "label": "retry on B, update map",
-          "kind": "ok",
-          "note": "Retry on B, update map"
+          "note": "The client retries and remembers the new owner.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Hash tags & failover",
+      "name": "Hash tags and failover",
       "steps": [
         {
           "from": "cli",
           "to": "b",
-          "label": "MGET cart:{42}:items cart:{42}:total",
-          "kind": "ok",
-          "note": "Only {42} is hashed → same slot → multi-key op allowed."
+          "label": "MGET cart:{ravi}:items cart:{ravi}:total",
+          "note": "Only the part in braces is hashed, so both keys share a slot and one command can read both.",
+          "vars": {
+            "Slot": "{ravi} same slot"
+          }
         },
         {
           "at": "b",
-          "label": "Node B fails",
-          "kind": "err",
-          "note": "Node B fails"
+          "label": "node B fails",
+          "note": "Node B's machine dies.",
+          "kind": "err"
         },
         {
           "from": "br",
           "to": "b",
-          "label": "promoted to primary",
-          "kind": "ok",
-          "note": "Majority of primaries agree; B's replica takes over its slots."
+          "label": "replica promoted",
+          "note": "The other primaries agree and B's replica takes over its slots. Carts keep working.",
+          "kind": "ok"
         }
       ]
     }

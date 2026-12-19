@@ -1,10 +1,10 @@
 FLOWS["rate-limiting/client-handling"] = {
-  "title": "429 + Retry-After, then backoff with jitter",
+  "title": "The food app handling a 429 from the coupon API",
   "nodes": [
     {
       "id": "client",
-      "label": "API client",
-      "sub": "Resilience4j Retry",
+      "label": "food app",
+      "sub": "coupon screen",
       "icon": "📱",
       "w": 170,
       "x": 130,
@@ -12,8 +12,8 @@ FLOWS["rate-limiting/client-handling"] = {
     },
     {
       "id": "api",
-      "label": "API",
-      "sub": "limit 100/min",
+      "label": "coupon API",
+      "sub": "100/min",
       "icon": "⚙️",
       "x": 500,
       "y": 250
@@ -52,60 +52,71 @@ FLOWS["rate-limiting/client-handling"] = {
         {
           "from": "client",
           "to": "api",
-          "label": "GET /search",
-          "note": "GET /search"
+          "label": "GET /coupons",
+          "note": "During a sale everyone opens coupons at 9:00 PM.",
+          "vars": {
+            "Remaining": "0",
+            "Attempt": "1"
+          }
         },
         {
           "from": "api",
           "to": "hdr",
           "label": "429 Too Many Requests",
-          "kind": "err",
-          "note": "Quota exhausted for this minute."
+          "note": "This user's quota for the minute is used."
         },
         {
           "from": "hdr",
           "to": "client",
-          "label": "Retry-After: 12, remaining=0",
+          "label": "Retry-After: 12",
           "note": "The server says exactly when to come back."
         },
         {
           "from": "client",
           "to": "wait",
-          "label": "sleep 12s + random jitter",
-          "kind": "warn",
-          "note": "Jitter avoids all clients retrying at the same instant."
+          "label": "wait 12 s + random jitter",
+          "note": "Jitter spreads out retries so a million phones do not all retry at 9:00:12.",
+          "kind": "warn"
         },
         {
           "from": "client",
           "to": "api",
           "label": "retry",
-          "note": "Retry"
+          "note": "Try again.",
+          "vars": {
+            "Attempt": "2"
+          }
         },
         {
           "from": "api",
           "to": "client",
-          "label": "200 OK, remaining=99",
+          "label": "200, remaining 99",
+          "note": "Coupons load.",
           "kind": "ok",
-          "note": "Headers on success let the client pace itself."
+          "vars": {
+            "Remaining": "99"
+          }
         }
       ]
     },
     {
-      "name": "Persistent limit",
+      "name": "Still failing",
       "steps": [
         {
           "from": "client",
           "to": "api",
-          "label": "retry 0.5s, 1s, 2s, 4s…",
-          "kind": "warn",
-          "note": "Without Retry-After: exponential backoff."
+          "label": "retry at 0.5, 1, 2, 4 s",
+          "note": "No Retry-After header, so exponential backoff.",
+          "vars": {
+            "Attempt": "5"
+          }
         },
         {
           "from": "client",
           "to": "giveup",
-          "label": "max attempts reached",
-          "kind": "err",
-          "note": "Cap retries and surface a clear error instead of hammering the API."
+          "label": "stop after 5 tries",
+          "note": "Show \"Coupons are busy, try in a minute\" instead of hammering the server.",
+          "kind": "warn"
         }
       ]
     }

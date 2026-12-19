@@ -18,13 +18,12 @@ Think of Kafka like a high-speed airport luggage belt with multiple lanes: bags 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **KRaft controllers** → **Broker 1** (`partition leadership`): Controllers keep metadata: which broker leads which partition.
-2. **Producer** → **Broker 1** (`bootstrap: metadata?`): The client connects to any bootstrap broker.
-3. **Broker 1** → **Producer** (`orders-0 → B1, orders-1 → B2`): Metadata response lists partition leaders.
-4. **Producer** → **Broker 2** (`produce to orders-1`): The producer sends batches straight to the leader.
-5. **Broker 2** → **Broker 3** (`followers replicate`): Followers fetch from the leader.
-6. **Consumer group** → **Broker 2** (`fetch orders-1 from offset 812`): Consumers pull at their own pace; records remain on disk after reading.
+1. **KRaft controllers** → **Broker 1** (`who leads which partition`): The KRaft controllers keep the cluster map: order-events partition 0 is led by broker 1, partition 1 by broker 2.
+2. **order-service** → **Broker 1** (`bootstrap: send me metadata`): order-service starts with just one broker address in its config.
+3. **Broker 1** → **order-service** (`P0 on B1, P1 on B2`): It learns the full map in one response and caches it.
+4. **order-service** → **Broker 2** (`OrderPlaced #48213 to P1`): From now on it sends events straight to each partition's leader. No central router.
+5. **Broker 2** → **Broker 3** (`follower copies`): Broker 3 keeps a copy of partition 1.
+6. **billing group** → **Broker 2** (`fetch P1 from offset 812`): The billing consumers pull from the leader at their own pace. Events stay on disk after they are read.
 
 ## Small example
 

@@ -1,18 +1,18 @@
 FLOWS["kafka/kafka-connect"] = {
-  "title": "Debezium CDC: database log → Kafka → search index",
+  "title": "Keeping restaurant search up to date with Debezium, no code changes",
   "nodes": [
     {
       "id": "app",
-      "label": "Orders app",
-      "sub": "UPDATE orders",
+      "label": "order-service",
+      "sub": "writes MySQL",
       "icon": "☕",
       "x": 110,
       "y": 120
     },
     {
       "id": "db",
-      "label": "PostgreSQL",
-      "sub": "WAL",
+      "label": "MySQL",
+      "sub": "orders, menus",
       "icon": "🐘",
       "x": 110,
       "y": 350
@@ -37,7 +37,7 @@ FLOWS["kafka/kafka-connect"] = {
     },
     {
       "id": "topic",
-      "label": "shop.public.orders",
+      "label": "db.menus",
       "sub": "change events",
       "icon": "📜",
       "w": 190,
@@ -64,45 +64,52 @@ FLOWS["kafka/kafka-connect"] = {
   ],
   "scenarios": [
     {
-      "name": "CDC pipeline",
+      "name": "Change data capture",
       "steps": [
         {
           "from": "app",
           "to": "db",
-          "label": "UPDATE status='PAID'",
-          "note": "The app just writes to its database as usual."
+          "label": "UPDATE menu SET available=0",
+          "note": "Biryani House runs out of Mutton Biryani at 10:40 PM. The app just updates its database as usual.",
+          "vars": {
+            "Item": "Mutton Biryani",
+            "In_DB": "sold out",
+            "In_search": "available"
+          }
         },
         {
           "from": "db",
           "to": "src",
-          "label": "read WAL (logical replication)",
-          "note": "Debezium tails the write-ahead log, no polling, no app changes."
+          "label": "read binlog",
+          "note": "Debezium reads the database log. The app does not publish anything itself."
         },
         {
           "from": "src",
           "to": "reg",
           "label": "register schema",
-          "note": "The event schema is registered / validated for compatibility."
+          "note": "The event shape is checked so a column rename cannot silently break consumers."
         },
         {
           "from": "src",
           "to": "topic",
-          "label": "{before, after, op:'u'}",
-          "kind": "ok",
-          "note": "Every committed change becomes an event."
+          "label": "before/after change event",
+          "note": "Every committed change becomes one event: available went from 1 to 0."
         },
         {
           "from": "topic",
           "to": "sink",
           "label": "consume",
-          "note": "A sink connector reads the topic…"
+          "note": "The Elasticsearch sink connector reads it."
         },
         {
           "from": "sink",
           "to": "es",
-          "label": "upsert doc",
+          "label": "update search doc",
+          "note": "Within about a second, search stops showing Mutton Biryani as available.",
           "kind": "ok",
-          "note": "…and keeps the search index in sync."
+          "vars": {
+            "In_search": "sold out"
+          }
         }
       ]
     }

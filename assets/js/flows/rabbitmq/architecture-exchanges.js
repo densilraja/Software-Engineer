@@ -1,10 +1,10 @@
 FLOWS["rabbitmq/architecture-exchanges"] = {
-  "title": "Direct, fanout, topic and headers exchanges",
+  "title": "Routing OTPs, audit logs and Indian orders with different exchanges",
   "nodes": [
     {
       "id": "prod",
-      "label": "Producer",
-      "sub": "publish(key)",
+      "label": "food app",
+      "sub": "publisher",
       "icon": "📤",
       "x": 100,
       "y": 260,
@@ -79,46 +79,53 @@ FLOWS["rabbitmq/architecture-exchanges"] = {
           "from": "prod",
           "to": "direct",
           "label": "key=otp",
-          "note": "A direct exchange sends to queues bound with exactly that key."
+          "note": "Ravi asks for a login OTP. A direct exchange sends it only to queues bound with exactly \"otp\".",
+          "vars": {
+            "Message": "OTP 482913"
+          }
         },
         {
           "from": "direct",
           "to": "qa",
           "label": "otp = otp",
-          "kind": "ok",
-          "note": "Only the sms queue is bound with key otp."
+          "note": "Only the SMS queue matches. The SMS goes out in seconds."
         },
         {
           "from": "prod",
           "to": "fanout",
           "label": "any key",
-          "note": "A fanout exchange copies every message to every bound queue. Good for broadcasts."
+          "note": "Every action is also sent to a fanout exchange.",
+          "vars": {
+            "Message": "audit event"
+          }
         },
         {
           "from": "fanout",
           "to": "qb",
           "label": "copy",
-          "kind": "ok",
-          "note": "The audit queue gets everything."
+          "note": "The audit queue gets a copy of everything for compliance."
         },
         {
           "from": "prod",
           "to": "topic",
           "label": "order.in.paid",
-          "note": "A topic exchange matches dotted keys with * (one word) and # (zero or more words)."
+          "note": "Ravi's order is published with key order.in.paid (country = in).",
+          "vars": {
+            "Message": "order #48213"
+          }
         },
         {
           "from": "topic",
           "to": "qc",
           "label": "order.in.*",
-          "kind": "ok",
-          "note": "This binding matches orders from India only."
+          "note": "This binding takes only Indian orders, for the India tax service."
         },
         {
           "from": "qc",
           "to": "cons",
           "label": "consume",
-          "note": "Consumers read from queues, never from exchanges."
+          "note": "Consumers always read from queues, never from exchanges.",
+          "kind": "ok"
         }
       ]
     },
@@ -129,14 +136,16 @@ FLOWS["rabbitmq/architecture-exchanges"] = {
           "from": "prod",
           "to": "direct",
           "label": "key=email",
-          "kind": "warn",
-          "note": "No queue is bound with key email."
+          "note": "A new feature publishes with key \"email\", but nobody bound a queue for it.",
+          "vars": {
+            "Message": "welcome email"
+          }
         },
         {
           "at": "direct",
-          "label": "message dropped",
-          "kind": "err",
-          "note": "Unroutable messages are dropped silently unless you publish with mandatory=true or set an alternate exchange."
+          "label": "dropped",
+          "note": "The message silently disappears. Use the mandatory flag or an alternate exchange to catch this.",
+          "kind": "err"
         }
       ]
     }

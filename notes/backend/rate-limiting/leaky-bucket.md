@@ -18,12 +18,11 @@ Think of rate limiting like a ticket counter giving out 100 tokens an hour so th
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Bursty traffic** → **Bucket (queue)** (`8 arrive`): A burst hits the bucket.
-2. **Bucket (queue)** → **Dropped** (`3 overflow`): Only 5 fit; extra requests are rejected.
-3. **Bucket (queue)** → **Leak** (`dequeue one`): A worker takes one request every 100 ms.
-4. **Leak** → **Fragile downstream** (`steady 10/s`): The downstream sees a perfectly smooth rate.
-5. **Bucket (queue)** (`waiting adds latency`): Requests at the back of the queue wait up to 500 ms.
+1. **Order bursts** → **Bucket (queue)** (`8 SMS arrive at once`): A burst of orders at 8 PM.
+2. **Bucket (queue)** → **Dropped** (`3 overflow`): The bucket holds 5. The extra 3 are rejected and retried later.
+3. **Bucket (queue)** → **Leak** (`take one every 100 ms`): A worker drains the bucket at a fixed pace.
+4. **Leak** → **SMS provider** (`steady 10 per second`): The SMS provider never sees more than its contract allows, so it never blocks the account.
+5. **Bucket (queue)** (`waiting adds delay`): The last SMS in the bucket waits up to 500 ms. Fine for an SMS.
 
 ## Small example
 

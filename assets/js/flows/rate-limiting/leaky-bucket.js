@@ -1,10 +1,10 @@
 FLOWS["rate-limiting/leaky-bucket"] = {
-  "title": "Leaky bucket: queue fills, drains at a constant rate",
+  "title": "Sending SMS to the provider at a steady 10 per second",
   "nodes": [
     {
       "id": "client",
-      "label": "Bursty traffic",
-      "sub": "8 requests at once",
+      "label": "Order bursts",
+      "sub": "SMS to send",
       "icon": "🌊",
       "w": 170,
       "x": 120,
@@ -37,8 +37,8 @@ FLOWS["rate-limiting/leaky-bucket"] = {
     },
     {
       "id": "down",
-      "label": "Fragile downstream",
-      "sub": "max 10 TPS",
+      "label": "SMS provider",
+      "sub": "10/s max",
       "icon": "🏚️",
       "w": 180,
       "x": 880,
@@ -52,34 +52,41 @@ FLOWS["rate-limiting/leaky-bucket"] = {
         {
           "from": "client",
           "to": "queue",
-          "label": "8 arrive",
-          "note": "A burst hits the bucket."
+          "label": "8 SMS arrive at once",
+          "note": "A burst of orders at 8 PM.",
+          "vars": {
+            "In_bucket": "0",
+            "Dropped": "0"
+          }
         },
         {
           "from": "queue",
           "to": "drop",
           "label": "3 overflow",
-          "kind": "err",
-          "note": "Only 5 fit; extra requests are rejected."
+          "note": "The bucket holds 5. The extra 3 are rejected and retried later.",
+          "vars": {
+            "In_bucket": "5",
+            "Dropped": "3"
+          }
         },
         {
           "from": "queue",
           "to": "leak",
-          "label": "dequeue one",
-          "note": "A worker takes one request every 100 ms."
+          "label": "take one every 100 ms",
+          "note": "A worker drains the bucket at a fixed pace."
         },
         {
           "from": "leak",
           "to": "down",
-          "label": "steady 10/s",
-          "kind": "ok",
-          "note": "The downstream sees a perfectly smooth rate."
+          "label": "steady 10 per second",
+          "note": "The SMS provider never sees more than its contract allows, so it never blocks the account.",
+          "kind": "ok"
         },
         {
           "at": "queue",
-          "label": "waiting adds latency",
-          "kind": "warn",
-          "note": "Requests at the back of the queue wait up to 500 ms."
+          "label": "waiting adds delay",
+          "note": "The last SMS in the bucket waits up to 500 ms. Fine for an SMS.",
+          "kind": "warn"
         }
       ]
     }

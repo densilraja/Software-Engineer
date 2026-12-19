@@ -19,12 +19,22 @@ Think of it like a newspaper subscription. The publisher prints edition #42 once
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **send()** → **Accumulator** (`record (key, value)`): Serialized and assigned to a partition.
-2. **Accumulator** (`linger 10 ms, fill batch`): Batching = fewer, bigger requests.
-3. **Accumulator** → **Sender thread** (`ready batch`): Ready batch
-4. **Sender thread** → **Leader** (`ProduceRequest (pid 7, seq 41)`): Idempotent producer tags batches with id + sequence.
-5. **Leader** → **Follower** (`replicate`): Acks=all waits for all in-sync replicas.
-6. **Leader** → **Follower** (`replicate`): Replicate
+**acks=all**
+
+1. **order-service** → **Accumulator** (`OrderPlaced #48213`): The event is serialized and assigned to a partition by its key.
+2. **Accumulator** (`wait 10 ms, fill batch`): At dinner rush 60 orders arrive in those 10 ms, so they go in one request instead of 60.
+3. **Accumulator** → **Sender thread** (`batch ready`): The background sender thread picks it up.
+4. **Sender thread** → **Leader** (`ProduceRequest (pid 7, seq 41)`): The idempotent producer tags the batch with its id and a sequence number.
+5. **Leader** → **Follower** (`replicate`): acks=all waits for in-sync followers.
+6. **Leader** → **Follower** (`replicate`): Both followers copy it.
+7. **Leader** → **Sender thread** (`ack, offset 9001`): The send() callback fires. Ravi's order is safely stored.
+
+**Lost ack, retry**
+
+8. **Sender thread** → **Leader** (`seq 42`): The next batch is written...
+9. **Sender thread** (`ack lost (timeout)`): ...but a network blip drops the reply.
+10. **Sender thread** → **Leader** (`retry seq 42`): The producer sends the same batch again.
+11. **Leader** → **Sender thread** (`seq 42 already stored, ignored`): The broker sees a repeat sequence number and does not write it twice. No duplicate orders.
 
 ## Small example
 

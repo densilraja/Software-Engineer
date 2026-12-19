@@ -1,5 +1,5 @@
 FLOWS["redis/commands"] = {
-  "title": "redis-cli: write, read, expire, inspect",
+  "title": "Hands-on: cache a menu and run a top restaurants board",
   "nodes": [
     {
       "id": "cli",
@@ -18,15 +18,15 @@ FLOWS["redis/commands"] = {
     },
     {
       "id": "str",
-      "label": "product:42",
-      "sub": "string, EX 300",
+      "label": "menu:101",
+      "sub": "string",
       "icon": "🔤",
       "x": 750,
       "y": 70
     },
     {
       "id": "z",
-      "label": "leaderboard",
+      "label": "top_restaurants",
       "sub": "sorted set",
       "icon": "🏆",
       "x": 750,
@@ -49,40 +49,46 @@ FLOWS["redis/commands"] = {
         {
           "from": "cli",
           "to": "redis",
-          "label": "SET product:42 '{…}' EX 300",
-          "note": "Write with a TTL."
+          "label": "SET menu:101 '{...}' EX 600",
+          "note": "Cache Biryani House's menu for 10 minutes.",
+          "vars": {
+            "Key": "menu:101",
+            "TTL": "600"
+          }
         },
         {
           "from": "redis",
           "to": "str",
           "label": "stored",
-          "note": "Stored"
+          "note": "Stored."
         },
         {
           "from": "cli",
           "to": "str",
-          "label": "TTL product:42 → 287",
-          "note": "Seconds left."
+          "label": "TTL menu:101",
+          "note": "587 seconds left.",
+          "vars": {
+            "TTL": "587"
+          }
         },
         {
           "from": "cli",
           "to": "z",
-          "label": "ZINCRBY leaderboard 50 bob",
-          "note": "ZINCRBY leaderboard 50 bob"
+          "label": "ZINCRBY top_restaurants 1 biryani-house",
+          "note": "Each order adds one point to the restaurant."
         },
         {
           "from": "cli",
           "to": "z",
-          "label": "ZRANGE leaderboard 0 9 REV WITHSCORES",
-          "kind": "ok",
-          "note": "Top 10."
+          "label": "ZRANGE top_restaurants 0 9 REV WITHSCORES",
+          "note": "Top 10 restaurants tonight."
         },
         {
           "from": "cli",
           "to": "info",
           "label": "INFO memory; SLOWLOG GET 10",
-          "kind": "ok",
-          "note": "Check memory and slow commands; use SCAN, never KEYS *."
+          "note": "Check memory use and slow commands. Use SCAN, never KEYS * in production.",
+          "kind": "ok"
         }
       ]
     }

@@ -1,5 +1,5 @@
 FLOWS["kafka/retention-compaction"] = {
-  "title": "Delete policy drops old segments; compaction keeps latest per key",
+  "title": "Keeping 7 days of order events vs only the latest rider location",
   "nodes": [
     {
       "id": "s1",
@@ -36,8 +36,8 @@ FLOWS["kafka/retention-compaction"] = {
     },
     {
       "id": "before",
-      "label": "k1=A k2=B k1=C k2=null",
-      "sub": "before compaction",
+      "label": "rider-locations",
+      "sub": "r1=A r2=B r1=C r2=null",
       "icon": "📜",
       "w": 230,
       "x": 800,
@@ -45,8 +45,8 @@ FLOWS["kafka/retention-compaction"] = {
     },
     {
       "id": "after",
-      "label": "k1=C",
-      "sub": "after (k2 tombstoned)",
+      "label": "after compaction",
+      "sub": "r1=C",
       "icon": "✨",
       "w": 200,
       "x": 800,
@@ -55,60 +55,68 @@ FLOWS["kafka/retention-compaction"] = {
   ],
   "scenarios": [
     {
-      "name": "Delete (7 days)",
+      "name": "Delete policy: order-events (7 days)",
       "steps": [
         {
           "from": "cleaner",
           "to": "s1",
-          "label": "older than retention.ms",
-          "kind": "warn",
-          "note": "Whole closed segments past retention are deleted."
+          "label": "older than 7 days",
+          "note": "Last week's order events are in segment 1, past retention.ms.",
+          "vars": {
+            "Policy": "delete",
+            "Retention": "7 days"
+          }
         },
         {
           "at": "s1",
           "label": "deleted",
-          "kind": "err",
-          "note": "Consumers further behind than 7 days lose this data."
+          "note": "Whole segments are removed. A consumer more than 7 days behind misses them.",
+          "kind": "warn"
         },
         {
           "at": "s2",
           "label": "kept",
-          "kind": "ok",
-          "note": "Newer segments stay."
+          "note": "This week's orders stay."
         },
         {
           "at": "act",
-          "label": "never cleaned",
-          "note": "The active segment is only cleaned after it rolls."
+          "label": "still being written",
+          "note": "The active segment is never cleaned until it rolls over."
         }
       ]
     },
     {
-      "name": "Compact",
+      "name": "Compact policy: rider-locations",
       "steps": [
         {
           "from": "cleaner",
           "to": "before",
-          "label": "scan closed segments",
-          "note": "Cleanup.policy=compact"
+          "label": "scan old segments",
+          "note": "Each rider sends a location every few seconds. Only the latest matters.",
+          "vars": {
+            "Policy": "compact",
+            "Keys": "2"
+          }
         },
         {
           "at": "before",
-          "label": "k1=A superseded by k1=C",
-          "note": "Older values for a key are dropped."
+          "label": "r1=A replaced by r1=C",
+          "note": "Rider Arjun's old positions are dropped."
         },
         {
           "at": "before",
-          "label": "k2=null is a tombstone",
-          "kind": "warn",
-          "note": "Null value means delete key k2."
+          "label": "r2=null is a tombstone",
+          "note": "Rider r2 logged off, so null means delete r2.",
+          "vars": {
+            "Keys": "1"
+          }
         },
         {
           "from": "cleaner",
           "to": "after",
-          "label": "latest value per key",
-          "kind": "ok",
-          "note": "A new consumer can rebuild current state by reading from the start."
+          "label": "latest per rider",
+          "note": "A new map service can read from the start and get each rider's current location quickly.",
+          "kind": "ok"
         }
       ]
     }

@@ -19,12 +19,20 @@ Think of a bank keeping identical copies of the ledger in two branches so if one
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Producer** → **Broker 1** (`record @ offset 500`): Writes go to the leader.
-2. **Broker 2** → **Broker 1** (`fetch → has 500`): In-sync follower copies it.
-3. **Broker 3** (`30s behind → out of ISR`): Lagging replicas are dropped from the ISR, so they don't block acks.
-4. **Broker 1** → **Producer** (`ack (ISR = {1,2} ≥ 2)`): Min.insync.replicas=2 satisfied.
-5. **Broker 1** → **Consumer** (`high watermark = 500`): Consumers only see records replicated to all ISR members.
-6. **Broker 1** (`broker 1 down`): Broker 1 down
+**Write path**
+
+1. **order-service** → **Broker 1** (`order #48213 at offset 500`): Writes go to the partition leader on broker 1.
+2. **Broker 2** → **Broker 1** (`copies 500`): Broker 2 is in sync and has it.
+3. **Broker 3** (`30 s behind, removed from ISR`): Broker 3 is slow (busy disk), so it is dropped from the in sync list and does not hold up acks.
+4. **Broker 1** → **order-service** (`ack (2 copies >= min.insync 2)`): Two copies exist, so the order is acknowledged.
+5. **Broker 1** → **billing** (`readable up to 500`): Billing only sees records that every in sync replica has.
+
+**Leader fails**
+
+6. **Broker 1** (`broker 1 down`): The machine hosting broker 1 fails.
+7. **Controller** → **Broker 2** (`broker 2 becomes leader`): Only an in sync replica can lead. Broker 2 has offset 500, so Ravi's order is safe.
+8. **order-service** → **Broker 2** (`refresh metadata, continue`): order-service switches to broker 2 within seconds.
+9. **Broker 3** (`not allowed to lead`): Picking the lagging broker 3 would silently lose the last orders. Unclean election is off.
 
 ## Small example
 

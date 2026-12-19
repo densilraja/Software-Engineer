@@ -1,5 +1,5 @@
 FLOWS["rate-limiting/distributed"] = {
-  "title": "Global limit across servers: shared Redis + atomic Lua",
+  "title": "Limiting OTP requests across 2 servers",
   "nodes": [
     {
       "id": "client",
@@ -18,14 +18,14 @@ FLOWS["rate-limiting/distributed"] = {
     },
     {
       "id": "s1",
-      "label": "Server 1",
+      "label": "otp server 1",
       "icon": "🖥️",
       "x": 520,
       "y": 110
     },
     {
       "id": "s2",
-      "label": "Server 2",
+      "label": "otp server 2",
       "icon": "🖥️",
       "x": 520,
       "y": 390
@@ -50,37 +50,44 @@ FLOWS["rate-limiting/distributed"] = {
   ],
   "scenarios": [
     {
-      "name": "Race (non-atomic)",
+      "name": "Race (not atomic)",
       "steps": [
         {
           "from": "lb",
           "to": "s1",
-          "label": "request A",
-          "note": "Request A"
+          "label": "Ravi's request A",
+          "note": "The limit is 100 OTPs per hour per phone (a test value).",
+          "vars": {
+            "Count": "99",
+            "Limit": "100"
+          }
         },
         {
           "from": "lb",
           "to": "s2",
-          "label": "request B",
-          "note": "Request B"
+          "label": "request B at the same moment",
+          "note": "The load balancer sends the next one to the other server."
         },
         {
           "from": "s1",
           "to": "redis",
-          "label": "GET → 99",
-          "note": "Both servers read 99…"
+          "label": "GET, 99",
+          "note": "Both servers read 99..."
         },
         {
           "from": "s2",
           "to": "redis",
-          "label": "GET → 99",
-          "note": "GET → 99"
+          "label": "GET, 99",
+          "note": "...at the same time."
         },
         {
           "at": "redis",
-          "label": "both allow, SET 100 → 101 served",
+          "label": "both allow, count 101",
+          "note": "Read then write from two servers goes over the limit.",
           "kind": "err",
-          "note": "Read-then-write from separate servers overshoots the limit."
+          "vars": {
+            "Count": "101"
+          }
         }
       ]
     },
@@ -90,29 +97,31 @@ FLOWS["rate-limiting/distributed"] = {
         {
           "from": "s1",
           "to": "redis",
-          "label": "EVALSHA limiter → 1 (now 100)",
-          "kind": "ok",
-          "note": "The script reads, decides and increments in one atomic step."
+          "label": "EVALSHA limiter, 1",
+          "note": "The script reads, checks and increments in one step.",
+          "vars": {
+            "Count": "100"
+          }
         },
         {
           "from": "s2",
           "to": "redis",
-          "label": "EVALSHA limiter → 0",
-          "kind": "warn",
-          "note": "Second request sees 100 and is rejected."
+          "label": "EVALSHA limiter, 0",
+          "note": "The second request sees 100 and is rejected."
         },
         {
           "from": "s2",
           "to": "client",
           "label": "429 Retry-After",
-          "note": "429 Retry-After"
+          "note": "Ravi waits.",
+          "kind": "ok"
         },
         {
           "from": "s1",
           "to": "local",
-          "label": "Redis down → fail open with local limit",
-          "kind": "warn",
-          "note": "A limiter outage shouldn't take the API down."
+          "label": "Redis down: local limit",
+          "note": "If Redis is down, each server uses its own in memory limit (fail open) so login does not break.",
+          "kind": "warn"
         }
       ]
     }

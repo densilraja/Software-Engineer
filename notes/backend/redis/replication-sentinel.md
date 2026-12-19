@@ -19,12 +19,20 @@ Think of a bank keeping identical copies of the ledger in two branches so if one
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **App** → **Primary** (`SET cart:42 …`): Writes go to the primary.
-2. **Primary** → **Replica 1** (`stream command (async)`): Replicas receive the write stream.
-3. **Primary** → **Replica 2** (`stream command (async)`): The client already got OK before replicas applied it.
-4. **Primary** (`primary dies`): Primary dies
-5. **Sentinels ×3** → **Primary** (`no PING reply 5s → ODOWN`): Quorum of Sentinels agree the primary is down.
-6. **Sentinels ×3** → **Replica 1** (`REPLICAOF NO ONE`): Leader Sentinel promotes the most up-to-date replica.
+**Replication**
+
+1. **cart-service** → **Primary** (`HSET cart:ravi biryani 2`): Writes go to the primary.
+2. **Primary** → **Replica 1** (`stream the write`): Replicas receive the change a moment later.
+3. **Primary** → **Replica 2** (`stream the write`): Ravi already got OK before the replicas applied it.
+
+**Failover**
+
+4. **Primary** (`primary dies`): The primary's VM fails.
+5. **Sentinels ×3** → **Primary** (`no reply for 5 s`): A quorum of Sentinels agree it is down.
+6. **Sentinels ×3** → **Replica 1** (`REPLICAOF NO ONE`): The most up to date replica is promoted.
+7. **Replica 2** → **Replica 1** (`follow new primary`): The other replica follows it.
+8. **cart-service** → **Sentinels ×3** (`where is the primary?`): cart-service asks Sentinel.
+9. **cart-service** → **Replica 1** (`writes resume`): Ravi's cart is there. A write from the last split second before the crash could be lost, because replication is async.
 
 ## Small example
 

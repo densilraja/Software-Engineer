@@ -19,12 +19,19 @@ Think of rate limiting like a ticket counter giving out 100 tokens an hour so th
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **API client** → **API** (`GET /search`): GET /search
-2. **API** → **Headers** (`429 Too Many Requests`): Quota exhausted for this minute.
-3. **Headers** → **API client** (`Retry-After: 12, remaining=0`): The server says exactly when to come back.
-4. **API client** → **Wait** (`sleep 12s + random jitter`): Jitter avoids all clients retrying at the same instant.
-5. **API client** → **API** (`retry`): Retry
-6. **API** → **API client** (`200 OK, remaining=99`): Headers on success let the client pace itself.
+**Throttled**
+
+1. **food app** → **coupon API** (`GET /coupons`): During a sale everyone opens coupons at 9:00 PM.
+2. **coupon API** → **Headers** (`429 Too Many Requests`): This user's quota for the minute is used.
+3. **Headers** → **food app** (`Retry-After: 12`): The server says exactly when to come back.
+4. **food app** → **Wait** (`wait 12 s + random jitter`): Jitter spreads out retries so a million phones do not all retry at 9:00:12.
+5. **food app** → **coupon API** (`retry`): Try again.
+6. **coupon API** → **food app** (`200, remaining 99`): Coupons load.
+
+**Still failing**
+
+7. **food app** → **coupon API** (`retry at 0.5, 1, 2, 4 s`): No Retry-After header, so exponential backoff.
+8. **food app** → **Give up** (`stop after 5 tries`): Show "Coupons are busy, try in a minute" instead of hammering the server.
 
 ## Small example
 

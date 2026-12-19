@@ -19,12 +19,19 @@ Think of it like writing your shop's daily sales in a physical ledger (disk) ins
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Clients** → **Redis (parent)** (`10,000 writes in 60s`): A save rule triggers BGSAVE.
-2. **Redis (parent)** → **Forked child** (`fork()`): The child sees a frozen view of memory via copy-on-write.
-3. **Forked child** → **dump.rdb** (`write snapshot`): Compact file, ideal for backups and fast restarts.
-4. **dump.rdb** (`crash later → lose writes since snapshot`): RDB alone can lose minutes of data.
-5. **Clients** → **Redis (parent)** (`SET / INCR …`): SET / INCR …
-6. **Redis (parent)** → **appendonly.aof** (`append command`): Every write command is appended; fsync once per second.
+**RDB snapshot**
+
+1. **food app** → **Redis (parent)** (`10,000 cart writes in 60 s`): The save rule triggers a background snapshot.
+2. **Redis (parent)** → **Forked child** (`fork()`): A child process sees a frozen copy of memory.
+3. **Forked child** → **dump.rdb** (`write dump.rdb`): A compact file, good for backups.
+4. **dump.rdb** (`crash at 21:04`): Restoring from the 21:00 snapshot loses 4 minutes of cart changes.
+
+**AOF log**
+
+5. **food app** → **Redis (parent)** (`HSET cart:ravi biryani 2`): Ravi adds 2 biryanis.
+6. **Redis (parent)** → **appendonly.aof** (`append the command`): Every write is appended and flushed once a second.
+7. **Redis (parent)** (`crash`): The process dies.
+8. **appendonly.aof** → **Restart** (`replay the log`): On restart Redis replays the log. Ravi's cart is still there.
 
 ## Small example
 

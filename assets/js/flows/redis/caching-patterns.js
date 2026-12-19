@@ -1,17 +1,18 @@
 FLOWS["redis/caching-patterns"] = {
-  "title": "Cache-aside: hit, miss, invalidate on write, and stampede",
+  "title": "Menu price change, and the 8 PM cache stampede",
   "nodes": [
     {
       "id": "client",
-      "label": "Client",
+      "label": "Ravi's app",
       "icon": "📱",
       "x": 100,
-      "y": 250
+      "y": 250,
+      "sub": "menu"
     },
     {
       "id": "app",
-      "label": "Product service",
-      "sub": "cache-aside",
+      "label": "menu-service",
+      "sub": "cache aside",
       "icon": "☕",
       "w": 170,
       "x": 350,
@@ -28,8 +29,8 @@ FLOWS["redis/caching-patterns"] = {
     },
     {
       "id": "db",
-      "label": "PostgreSQL",
-      "sub": "source of truth",
+      "label": "MySQL",
+      "sub": "menus",
       "icon": "🐘",
       "x": 680,
       "y": 400
@@ -46,20 +47,27 @@ FLOWS["redis/caching-patterns"] = {
   ],
   "scenarios": [
     {
-      "name": "Update",
+      "name": "Price update",
       "steps": [
         {
           "from": "app",
           "to": "db",
-          "label": "UPDATE price",
-          "note": "Write to the source of truth first."
+          "label": "UPDATE price = ₹329",
+          "note": "Biryani House drops the Chicken Biryani price from ₹349 to ₹329.",
+          "vars": {
+            "DB_price": "₹329",
+            "Cached_price": "₹349"
+          }
         },
         {
           "from": "app",
           "to": "redis",
-          "label": "DEL product:42",
+          "label": "DEL menu:101",
+          "note": "Delete the cached menu instead of patching it. The next read loads the fresh price.",
           "kind": "ok",
-          "note": "Invalidate instead of updating: the next read reloads fresh data."
+          "vars": {
+            "Cached_price": "(none)"
+          }
         }
       ]
     },
@@ -68,22 +76,29 @@ FLOWS["redis/caching-patterns"] = {
       "steps": [
         {
           "at": "redis",
-          "label": "hot key expires",
+          "label": "popular menu expires at 8:00 PM",
+          "note": "menu:101 expires exactly when 1,000 people open it. All 1,000 miss at once.",
           "kind": "warn",
-          "note": "1000 concurrent requests miss at once."
+          "vars": {
+            "Waiting_requests": "1000",
+            "DB_queries": "0"
+          }
         },
         {
           "from": "app",
           "to": "lock",
-          "label": "SET lock NX PX 5000",
+          "label": "SET rebuild:menu:101 NX PX 5000",
           "note": "Only one request wins the rebuild lock."
         },
         {
           "from": "app",
           "to": "db",
-          "label": "one query",
+          "label": "one query, not 1,000",
+          "note": "The winner reloads the menu. The others wait 50 ms or get the old copy.",
           "kind": "ok",
-          "note": "The winner loads and refills; others wait briefly or serve stale data."
+          "vars": {
+            "DB_queries": "1"
+          }
         }
       ]
     },
@@ -93,40 +108,45 @@ FLOWS["redis/caching-patterns"] = {
         {
           "from": "client",
           "to": "app",
-          "label": "GET /products/42",
-          "note": "GET /products/42"
+          "label": "GET menu",
+          "note": "Ravi opens the menu.",
+          "vars": {
+            "Cached_price": "(none)"
+          }
         },
         {
           "from": "app",
           "to": "redis",
-          "label": "GET product:42 → nil",
-          "kind": "warn",
-          "note": "Cache miss."
+          "label": "GET menu:101, nil",
+          "note": "Miss, because it was just deleted."
         },
         {
           "from": "app",
           "to": "db",
-          "label": "SELECT … WHERE id=42",
-          "note": "Load from the database (~20 ms)."
+          "label": "SELECT",
+          "note": "Load the fresh menu (about 20 ms)."
         },
         {
           "from": "app",
           "to": "redis",
-          "label": "SETEX product:42 300 {…}",
-          "note": "Fill the cache with a TTL."
+          "label": "SETEX menu:101 600",
+          "note": "Cache it again.",
+          "vars": {
+            "Cached_price": "₹329"
+          }
         },
         {
           "from": "client",
           "to": "app",
           "label": "GET again",
-          "note": "GET again"
+          "note": "Priya opens the same menu."
         },
         {
           "from": "app",
           "to": "redis",
-          "label": "hit (<1 ms)",
-          "kind": "ok",
-          "note": "Subsequent reads skip the database."
+          "label": "hit, under 1 ms",
+          "note": "She sees ₹329 too.",
+          "kind": "ok"
         }
       ]
     }

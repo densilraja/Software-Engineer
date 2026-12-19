@@ -19,12 +19,25 @@ Think of it like a newspaper subscription. The publisher prints edition #42 once
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **__consumer_offsets** → **Consumer** (`start at committed 4`): Committed offset = next record to read.
-2. **orders-0** → **Consumer** (`poll → records 4..7`): Poll → records 4..7
-3. **Consumer** → **Process** (`process 4..7`): Handle each record (idempotently).
-4. **Consumer** → **__consumer_offsets** (`commitSync → 8`): Commit only after processing.
-5. **Ops** → **__consumer_offsets** (`reset --to-datetime yesterday`): With the group stopped, move offsets back.
-6. **__consumer_offsets** → **Consumer** (`start at 0`): Start at 0
+**Normal**
+
+1. **__consumer_offsets** → **sms-service** (`start at committed offset 4`): The bookmark says: next record to read is 4.
+2. **order-events P0** → **sms-service** (`poll records 4..7`): Four new orders, including Ravi's.
+3. **sms-service** → **Send SMS** (`send 4 SMS`): Each customer gets "Your order is confirmed".
+4. **sms-service** → **__consumer_offsets** (`commitSync 8`): Only after sending does it move the bookmark.
+
+**Replay after a bug**
+
+5. **Ops** → **__consumer_offsets** (`reset to yesterday 6 PM`): Yesterday's SMS had a wrong ETA. With sms-service stopped, ops move the bookmark back.
+6. **__consumer_offsets** → **sms-service** (`start at 0`): sms-service restarts from there.
+7. **order-events P0** → **sms-service** (`re-read history`): Kafka never deleted the events, so the corrected messages can be resent.
+
+**Crash before commit**
+
+8. **order-events P0** → **sms-service** (`poll 8..9`): Two more orders.
+9. **sms-service** → **Send SMS** (`send 2 SMS`): Both customers get their SMS.
+10. **sms-service** (`crash before commit`): The pod dies before saving the bookmark.
+11. **__consumer_offsets** → **sms-service** (`restart at 8 again`): Both customers get the SMS twice. That is at least once delivery. Dedupe by order id to avoid it.
 
 ## Small example
 

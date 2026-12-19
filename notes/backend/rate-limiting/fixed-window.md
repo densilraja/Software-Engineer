@@ -19,12 +19,17 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Client** → **API server** (`GET /api`): GET /api
-2. **API server** → **rl:K:12:00** (`INCR rl:K:12:00 → 37`): One counter per client per minute, with a TTL.
-3. **rl:K:12:00** → **API server** (`37 ≤ 100 → allow`): 37 ≤ 100 → allow
-4. **Client** → **rl:K:12:00** (`100 requests at 12:00:59`): All within the 12:00 window, allowed.
-5. **Client** → **rl:K:12:01** (`100 requests at 12:01:00`): New window, counter starts at 0, allowed again.
-6. **rl:K:12:01** → **Allowed** (`200 requests in 2 seconds`): Twice the intended rate.
+**Normal**
+
+1. **phone 98xxxx** → **otp-service** (`POST /otp`): Ravi asks for a login OTP.
+2. **otp-service** → **rl:98xx:21:00** (`INCR rl:98xx:21:00, 3`): One counter per phone per minute, with a 60 s TTL.
+3. **rl:98xx:21:00** → **otp-service** (`3 <= 5, allow`): OTP sent.
+
+**Edge burst**
+
+4. **phone 98xxxx** → **rl:98xx:21:00** (`5 requests at 21:00:59`): An attacker sends 5 at the end of the minute. All allowed.
+5. **phone 98xxxx** → **rl:98xx:21:01** (`5 more at 21:01:00`): New minute, new counter, all allowed again.
+6. **rl:98xx:21:01** → **Allowed** (`10 OTPs in 2 seconds`): Twice the intended rate. Sliding windows fix this.
 
 ## Small example
 

@@ -19,12 +19,22 @@ Think of Redis like a quick notepad on your desk: way faster than walking to the
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **App** → **Redis** (`LPUSH jobs:email {…}`): Producer pushes a job to the head of the list.
-2. **Redis** → **List jobs:email** (`O(1) push`): O(1) push
-3. **Worker** → **List jobs:email** (`BRPOP jobs:email 0`): A worker blocks until a job is available, then pops from the tail → FIFO.
-4. **App** → **Redis** (`ZINCRBY leaderboard 50 bob`): Add points in O(log n).
-5. **Redis** → **ZSet leaderboard** (`re-ordered by score`): The skip list keeps members sorted.
-6. **App** → **ZSet leaderboard** (`ZRANGE 0 9 REV WITHSCORES`): Top 10 instantly; ZREVRANK gives a user's rank.
+**Queue: order SMS**
+
+1. **food app backend** → **Redis** (`LPUSH jobs:sms {order 48213}`): A job to send Ravi's "order confirmed" SMS.
+2. **Redis** → **List jobs:sms** (`O(1) push`): Fast no matter how long the list is.
+3. **Worker** → **List jobs:sms** (`BRPOP jobs:sms`): The SMS worker waits for a job and takes it.
+
+**Leaderboard: top restaurants**
+
+4. **food app backend** → **Redis** (`ZINCRBY top_restaurants 1 biryani-house`): Each order adds a point.
+5. **Redis** → **ZSet top_restaurants** (`re-sorted by score`): The set stays sorted automatically.
+6. **food app backend** → **ZSet top_restaurants** (`ZRANGE 0 9 REV`): "Top 10 near you" loads instantly.
+
+**Object: rider profile**
+
+7. **food app backend** → **Redis** (`HSET rider:77 status on_trip`): Update one field of rider Arjun without rewriting the whole profile.
+8. **Redis** → **Hash rider:77** (`compact encoding`): Small hashes use very little memory.
 
 ## Small example
 

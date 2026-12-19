@@ -1,10 +1,10 @@
 FLOWS["redis/eviction"] = {
-  "title": "TTL expiry vs maxmemory eviction",
+  "title": "Login sessions expire, and Redis fills up on a sale day",
   "nodes": [
     {
       "id": "app",
-      "label": "App",
-      "sub": "SET with TTL",
+      "label": "food app",
+      "sub": "sessions + cache",
       "icon": "☕",
       "x": 110,
       "y": 250
@@ -55,65 +55,76 @@ FLOWS["redis/eviction"] = {
   ],
   "scenarios": [
     {
-      "name": "Expiry",
+      "name": "TTL expiry",
       "steps": [
         {
           "from": "app",
           "to": "redis",
-          "label": "SET session:abc … EX 1800",
-          "note": "A key with a TTL."
+          "label": "SET session:ravi ... EX 1800",
+          "note": "Ravi's login session lives 30 minutes after his last request.",
+          "vars": {
+            "session_ravi": "alive",
+            "Memory": "62%"
+          }
         },
         {
           "from": "app",
           "to": "lazy",
-          "label": "GET after 30 min",
-          "note": "On access Redis checks the TTL…"
+          "label": "GET after 31 minutes",
+          "note": "Ravi comes back after dinner. Redis checks the TTL on read."
         },
         {
           "from": "lazy",
           "to": "app",
-          "label": "expired → nil (deleted)",
-          "kind": "ok",
-          "note": "…deletes it and returns nil."
+          "label": "expired, nil",
+          "note": "The key is deleted and Ravi is asked to log in again.",
+          "vars": {
+            "session_ravi": "expired"
+          }
         },
         {
           "from": "active",
           "to": "redis",
-          "label": "delete expired keys nobody reads",
-          "kind": "ok",
-          "note": "A background cycle samples keys with TTLs so memory is reclaimed even without access."
+          "label": "clean keys nobody reads",
+          "note": "A background job removes other expired sessions so memory is freed.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Memory full",
+      "name": "Memory full on sale day",
       "steps": [
         {
           "from": "app",
           "to": "redis",
-          "label": "SET new key",
-          "note": "Used_memory reaches maxmemory."
+          "label": "SET menu:2041",
+          "note": "Sale traffic fills memory to the maxmemory limit.",
+          "vars": {
+            "Memory": "100%"
+          }
         },
         {
           "from": "redis",
           "to": "policy",
           "label": "need space",
-          "kind": "warn",
           "note": "The eviction policy runs before the write."
         },
         {
           "from": "policy",
           "to": "redis",
-          "label": "evict least-frequently-used",
+          "label": "evict rarely used keys",
+          "note": "With allkeys-lfu, menus of restaurants nobody opens are dropped first. Popular menus stay.",
           "kind": "ok",
-          "note": "Approximate LFU: sample a few keys and evict the coldest."
+          "vars": {
+            "Memory": "97%"
+          }
         },
         {
           "from": "redis",
           "to": "err",
           "label": "if policy = noeviction",
-          "kind": "err",
-          "note": "Writes fail instead, right for queues/data you must not lose."
+          "note": "With noeviction the write fails instead. Right for a queue you cannot lose, wrong for a cache.",
+          "kind": "warn"
         }
       ]
     }

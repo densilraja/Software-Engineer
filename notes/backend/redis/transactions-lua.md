@@ -19,12 +19,21 @@ Think of Redis like a quick notepad on your desk: way faster than walking to the
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Client 1** → **Redis** (`WATCH stock; GET → 1`): Both clients read stock = 1.
-2. **Client 2** → **Redis** (`WATCH stock; GET → 1`): WATCH stock; GET → 1
-3. **Client 2** → **Redis** (`MULTI DECR EXEC → [0]`): Client 2 commits first.
-4. **Client 1** → **Redis** (`MULTI DECR EXEC → nil`): The watched key changed, so client 1's transaction is discarded.
-5. **Client 1** → **Redis** (`retry: GET → 0 → sold out`): No overselling.
-6. **Client 1** → **Redis** (`EVALSHA reserve 1 stock:sku9 1`): Send the whole read-check-write as one script.
+**WATCH (optimistic)**
+
+1. **Meera** → **Redis** (`WATCH stock:mutton; GET 1`): Both read: 1 portion left.
+2. **Kiran** → **Redis** (`WATCH; GET 1`): Kiran's request reads the same.
+3. **Kiran** → **Redis** (`MULTI DECR EXEC, [0]`): Kiran's transaction commits first.
+4. **Meera** → **Redis** (`MULTI DECR EXEC, nil`): The watched key changed, so Meera's transaction is thrown away.
+5. **Meera** → **Redis** (`retry: GET 0, sold out`): Meera sees "sold out". Nobody is sold a portion that does not exist.
+
+**Lua (one atomic step)**
+
+6. **Meera** → **Redis** (`EVALSHA reserve stock:mutton`): Send check and decrement as one script.
+7. **Redis** → **Lua script** (`run atomically`): Nothing else runs while the script runs.
+8. **Lua script** → **Meera** (`0 = reserved`): Meera gets it.
+9. **Kiran** → **Lua script** (`same script`): Kiran's request runs next.
+10. **Lua script** → **Kiran** (`-1 = sold out`): One round trip, no retries.
 
 ## Small example
 

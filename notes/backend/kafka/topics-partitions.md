@@ -19,12 +19,18 @@ Think of a bank keeping identical copies of the ledger in two branches so if one
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Producer** → **orders-2** (`key order-1001: CREATED`): Hash(order-1001) % 3 = 2.
-2. **Producer** → **orders-0** (`key order-2002: CREATED`): Another order lands elsewhere.
-3. **Producer** → **orders-2** (`key order-1001: PAID`): Same key → same partition, appended after CREATED.
-4. **Producer** → **orders-2** (`key order-1001: SHIPPED`): Events for one order stay in order.
-5. **orders-2** → **consumer B** (`read in offset order`): The consumer sees CREATED → PAID → SHIPPED.
-6. **Producer** (`partitions 3 → 4`): Hash % 4 differs from hash % 3.
+**Keyed by order id**
+
+1. **order-service** → **orders-2** (`#48213: PLACED`): hash(48213) % 3 = 2, so partition 2.
+2. **order-service** → **orders-0** (`#48214: PLACED`): Priya's order hashes to partition 0.
+3. **order-service** → **orders-2** (`#48213: PAID`): Same key, same partition, appended after PLACED.
+4. **order-service** → **orders-2** (`#48213: OUT_FOR_DELIVERY`): Still partition 2.
+5. **orders-2** → **tracking-service** (`read in offset order`): The tracking screen moves PLACED, PAID, OUT_FOR_DELIVERY, never backwards.
+
+**Adding a partition later**
+
+6. **order-service** (`partitions 3 to 4`): The team adds a partition for more throughput. hash % 4 is different from hash % 3.
+7. **order-service** → **orders-1** (`#48213: DELIVERED to a new partition`): The DELIVERED event may now land in another partition and be read before OUT_FOR_DELIVERY.
 
 ## Small example
 

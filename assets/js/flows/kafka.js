@@ -1,27 +1,18 @@
 FLOWS["kafka"] = {
-  "title": "Kafka: producers, partitions, replication and consumer groups",
-  "groups": [
-    {
-      "label": "Kafka cluster · topic 'orders' (3 partitions, RF=2)",
-      "x": 250,
-      "y": 30,
-      "w": 460,
-      "h": 470
-    }
-  ],
+  "title": "Food app order events flowing through Kafka on a Friday night",
   "nodes": [
     {
       "id": "producer",
-      "label": "Producer",
-      "sub": "order-service",
+      "label": "order-service",
+      "sub": "producer",
       "icon": "📤",
       "x": 110,
       "y": 170
     },
     {
       "id": "producer2",
-      "label": "Producer",
-      "sub": "checkout-service",
+      "label": "payment-service",
+      "sub": "producer",
       "icon": "📤",
       "x": 110,
       "y": 370
@@ -29,7 +20,7 @@ FLOWS["kafka"] = {
     {
       "id": "p0",
       "label": "P0 leader",
-      "sub": "broker 1 · offset 0..812",
+      "sub": "broker 1",
       "icon": "📜",
       "w": 190,
       "x": 380,
@@ -38,7 +29,7 @@ FLOWS["kafka"] = {
     {
       "id": "p1",
       "label": "P1 leader",
-      "sub": "broker 2 · offset 0..655",
+      "sub": "broker 2",
       "icon": "📜",
       "w": 190,
       "x": 380,
@@ -47,7 +38,7 @@ FLOWS["kafka"] = {
     {
       "id": "p2",
       "label": "P2 leader",
-      "sub": "broker 3 · offset 0..730",
+      "sub": "broker 3",
       "icon": "📜",
       "w": 190,
       "x": 380,
@@ -73,24 +64,24 @@ FLOWS["kafka"] = {
     },
     {
       "id": "c1",
-      "label": "Consumer A1",
-      "sub": "group: billing",
+      "label": "billing-1",
+      "sub": "group billing",
       "icon": "📥",
       "x": 880,
       "y": 110
     },
     {
       "id": "c2",
-      "label": "Consumer A2",
-      "sub": "group: billing",
+      "label": "billing-2",
+      "sub": "group billing",
       "icon": "📥",
       "x": 880,
       "y": 260
     },
     {
       "id": "c3",
-      "label": "Consumer B1",
-      "sub": "group: analytics",
+      "label": "analytics-1",
+      "sub": "group analytics",
       "icon": "📊",
       "x": 880,
       "y": 430
@@ -102,44 +93,52 @@ FLOWS["kafka"] = {
       "steps": [
         {
           "at": "producer",
-          "label": "key = orderId 42",
-          "note": "The partition is hash(key) % partitions, so all events for order 42 go to the same partition and stay in order."
+          "label": "key = order #48213",
+          "note": "Ravi places an order. order-service publishes OrderPlaced with the order id as the key. hash(key) % 3 picks partition 1, so every event for this order lands in the same place, in order.",
+          "vars": {
+            "Order": "#48213",
+            "Partition": "P1",
+            "Offset": "-"
+          }
         },
         {
           "from": "producer",
           "to": "p1",
-          "label": "OrderPlaced(42)",
-          "note": "Producers batch and compress records and send them straight to the partition's leader broker."
+          "label": "OrderPlaced #48213",
+          "note": "The event is batched with others from the same few milliseconds and sent straight to the leader of P1."
         },
         {
           "at": "p1",
-          "label": "append offset 656",
-          "note": "A partition is an append-only, immutable log on disk."
+          "label": "append at offset 656",
+          "note": "The partition is an append only log. Ravi's event is record 656.",
+          "vars": {
+            "Offset": "656"
+          }
         },
         {
           "from": "p1",
           "to": "f1",
           "label": "replicate",
-          "note": "Followers fetch from the leader."
+          "note": "A follower on another broker copies it."
         },
         {
           "from": "p1",
           "to": "producer",
           "label": "ack (acks=all)",
-          "kind": "ok",
-          "note": "With acks=all and min.insync.replicas=2 the write survives a broker crash."
+          "note": "Only after 2 copies exist does order-service get the ack. A broker crash now cannot lose the order.",
+          "kind": "ok"
         },
         {
           "from": "producer2",
           "to": "p0",
-          "label": "PaymentDone(17)",
-          "note": "Another key, another partition."
+          "label": "PaymentDone #48177",
+          "note": "Meanwhile payment-service publishes a payment for another order. Different key, different partition."
         },
         {
           "from": "p0",
           "to": "f0",
           "label": "replicate",
-          "note": "Same replication for P0."
+          "note": "Same safety for P0."
         }
       ]
     },
@@ -148,51 +147,62 @@ FLOWS["kafka"] = {
       "steps": [
         {
           "at": "c1",
-          "label": "join group 'billing'",
-          "note": "Consumers in one group split the partitions: each partition is read by exactly one consumer in the group."
+          "label": "join group billing",
+          "note": "The billing team runs 2 consumers with the same group id. Kafka splits the 3 partitions between them.",
+          "vars": {
+            "Billing_lag": "0",
+            "Consumers": "2"
+          }
         },
         {
           "from": "p0",
           "to": "c1",
-          "label": "poll() P0",
-          "note": "Consumer A1 owns P0 and P1, A2 owns P2 (assigned by the group coordinator)."
+          "label": "poll P0",
+          "note": "billing-1 reads P0 and P1, billing-2 reads P2."
         },
         {
           "from": "p1",
           "to": "c1",
-          "label": "poll() P1",
-          "note": "Consumers pull at their own pace."
+          "label": "poll P1, gets #48213",
+          "note": "billing-1 reads Ravi's OrderPlaced and creates his invoice."
         },
         {
           "from": "p2",
           "to": "c2",
-          "label": "poll() P2",
-          "note": "Work is parallel across partitions."
+          "label": "poll P2",
+          "note": "Work runs in parallel across partitions."
         },
         {
           "from": "c1",
           "to": "p1",
           "label": "commit offset 657",
-          "note": "The consumer commits the offset after processing."
+          "note": "After the invoice is saved, billing-1 records \"next read 657\".",
+          "vars": {
+            "Offset": "657 committed"
+          }
         },
         {
           "from": "p0",
           "to": "c3",
-          "label": "same events",
-          "note": "A different group (analytics) gets its own copy of every event with independent offsets."
+          "label": "same events, own copy",
+          "note": "The analytics team reads the same events in its own group for the \"orders per minute\" dashboard. Billing is not affected."
         },
         {
           "at": "c2",
-          "label": "crash",
+          "label": "billing-2 crashes",
+          "note": "billing-2 runs out of memory at 9:05 PM.",
           "kind": "err",
-          "note": "A2 dies or stops heartbeating."
+          "vars": {
+            "Consumers": "1",
+            "Billing_lag": "1,200"
+          }
         },
         {
           "from": "p2",
           "to": "c1",
-          "label": "rebalance → A1 takes P2",
-          "kind": "warn",
-          "note": "The group rebalances and A1 resumes P2 from the last committed offset."
+          "label": "rebalance: billing-1 takes P2",
+          "note": "billing-1 picks up P2 from billing-2's last committed offset. No invoice is skipped.",
+          "kind": "ok"
         }
       ]
     }

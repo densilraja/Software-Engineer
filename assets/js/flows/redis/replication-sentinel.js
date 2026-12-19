@@ -1,9 +1,9 @@
 FLOWS["redis/replication-sentinel"] = {
-  "title": "Async replication and Sentinel failover",
+  "title": "Ravi's cart survives a Redis primary failure",
   "nodes": [
     {
       "id": "app",
-      "label": "App",
+      "label": "cart-service",
       "sub": "asks Sentinel",
       "icon": "☕",
       "x": 100,
@@ -50,21 +50,24 @@ FLOWS["redis/replication-sentinel"] = {
         {
           "from": "app",
           "to": "p",
-          "label": "SET cart:42 …",
-          "note": "Writes go to the primary."
+          "label": "HSET cart:ravi biryani 2",
+          "note": "Writes go to the primary.",
+          "vars": {
+            "Primary": "P",
+            "cart_ravi": "2 biryani"
+          }
         },
         {
           "from": "p",
           "to": "r1",
-          "label": "stream command (async)",
-          "note": "Replicas receive the write stream."
+          "label": "stream the write",
+          "note": "Replicas receive the change a moment later."
         },
         {
           "from": "p",
           "to": "r2",
-          "label": "stream command (async)",
-          "kind": "ok",
-          "note": "The client already got OK before replicas applied it."
+          "label": "stream the write",
+          "note": "Ravi already got OK before the replicas applied it."
         }
       ]
     },
@@ -74,40 +77,45 @@ FLOWS["redis/replication-sentinel"] = {
         {
           "at": "p",
           "label": "primary dies",
+          "note": "The primary's VM fails.",
           "kind": "err",
-          "note": "Primary dies"
+          "vars": {
+            "Primary": "down"
+          }
         },
         {
           "from": "sen",
           "to": "p",
-          "label": "no PING reply 5s → ODOWN",
-          "kind": "warn",
-          "note": "Quorum of Sentinels agree the primary is down."
+          "label": "no reply for 5 s",
+          "note": "A quorum of Sentinels agree it is down."
         },
         {
           "from": "sen",
           "to": "r1",
           "label": "REPLICAOF NO ONE",
-          "note": "Leader Sentinel promotes the most up-to-date replica."
+          "note": "The most up to date replica is promoted.",
+          "vars": {
+            "Primary": "R1"
+          }
         },
         {
           "from": "r2",
           "to": "r1",
-          "label": "re-point to new primary",
-          "note": "Other replicas follow the new primary."
+          "label": "follow new primary",
+          "note": "The other replica follows it."
         },
         {
           "from": "app",
           "to": "sen",
-          "label": "get-master-addr-by-name",
-          "note": "Get-master-addr-by-name"
+          "label": "where is the primary?",
+          "note": "cart-service asks Sentinel."
         },
         {
           "from": "app",
           "to": "r1",
           "label": "writes resume",
-          "kind": "ok",
-          "note": "Unreplicated writes from the old primary may be lost (async)."
+          "note": "Ravi's cart is there. A write from the last split second before the crash could be lost, because replication is async.",
+          "kind": "ok"
         }
       ]
     }

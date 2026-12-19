@@ -1,5 +1,5 @@
 FLOWS["rabbitmq/commands"] = {
-  "title": "rabbitmqctl, rabbitmqadmin and the HTTP API",
+  "title": "Checking the food app's queues on a busy night",
   "nodes": [
     {
       "id": "you",
@@ -29,7 +29,7 @@ FLOWS["rabbitmq/commands"] = {
     {
       "id": "broker",
       "label": "RabbitMQ node",
-      "sub": ":5672 / :15672",
+      "sub": "rabbit@mq1",
       "icon": "🐇",
       "x": 700,
       "y": 260,
@@ -44,29 +44,35 @@ FLOWS["rabbitmq/commands"] = {
           "from": "you",
           "to": "ctl",
           "label": "list_queues",
-          "note": "See queue depth and consumers.",
+          "note": "The sms queue has 12,400 messages waiting. Something is slow.",
+          "vars": {
+            "sms_queue": "12,400",
+            "consumers": "1"
+          },
           "code": "rabbitmqctl list_queues name messages messages_unacknowledged consumers"
         },
         {
           "from": "ctl",
           "to": "broker",
           "label": "status",
-          "kind": "ok",
-          "note": "Node health, memory and alarms."
+          "note": "Memory and disk are fine, no alarms. So the consumers are the problem."
         },
         {
           "from": "you",
           "to": "adm",
           "label": "declare queue",
-          "note": "Create exchanges, queues and bindings through the management API.",
+          "note": "Create a test queue for debugging.",
           "code": "rabbitmqadmin declare queue name=orders durable=true"
         },
         {
           "from": "adm",
           "to": "broker",
-          "label": "publish test msg",
+          "label": "publish test message",
+          "note": "Publish a fake order and fetch it to check routing end to end. Scaling sms-service to 4 consumers drains the queue.",
           "kind": "ok",
-          "note": "Publish and fetch messages for debugging."
+          "vars": {
+            "consumers": "4"
+          }
         }
       ]
     }

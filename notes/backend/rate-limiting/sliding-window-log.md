@@ -19,12 +19,19 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Client** → **Lua script** (`request at 11s`): Request at 11s
-2. **Lua script** → **ZSET rl:log:K** (`ZREMRANGEBYSCORE < 1s`): Remove timestamps older than the 10 s window (none here).
-3. **Lua script** → **ZSET rl:log:K** (`ZCARD → 3`): Count requests in the rolling window.
-4. **Lua script** → **429** (`3 ≥ 3 → reject`): Exact: no window-edge loophole.
-5. **Client** → **Lua script** (`request at 13s`): Request at 13s
-6. **Lua script** → **ZSET rl:log:K** (`trim < 3s → drop t=2s`): The oldest timestamp leaves the window.
+**At t = 11 s**
+
+1. **reset requests** → **Lua script** (`request at 11 s`): Earlier requests were at 2, 5 and 9 seconds.
+2. **Lua script** → **ZSET rl:log:K** (`remove older than 1 s`): Nothing to remove yet.
+3. **Lua script** → **ZSET rl:log:K** (`ZCARD = 3`): Three in the last 10 seconds.
+4. **Lua script** → **429** (`3 >= 3, reject`): Exact: no edge of window trick works.
+
+**At t = 13 s**
+
+5. **reset requests** → **Lua script** (`request at 13 s`): Try again.
+6. **Lua script** → **ZSET rl:log:K** (`drop the 2 s entry`): It left the window.
+7. **Lua script** → **ZSET rl:log:K** (`ZCARD 2, ZADD 13 s`): Room for one more.
+8. **Lua script** → **200** (`allow`): Email sent. Cost: one entry per allowed request.
 
 ## Small example
 

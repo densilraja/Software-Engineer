@@ -1,27 +1,18 @@
 FLOWS["kafka/architecture"] = {
-  "title": "Bootstrap, metadata, then talk to partition leaders directly",
-  "groups": [
-    {
-      "label": "Kafka cluster",
-      "x": 290,
-      "y": 30,
-      "w": 420,
-      "h": 460
-    }
-  ],
+  "title": "How order-service finds the right broker for its events",
   "nodes": [
     {
       "id": "prod",
-      "label": "Producer",
-      "sub": "order service",
+      "label": "order-service",
+      "sub": "producer",
       "icon": "📤",
       "x": 120,
       "y": 150
     },
     {
       "id": "cons",
-      "label": "Consumer group",
-      "sub": "billing",
+      "label": "billing group",
+      "sub": "consumers",
       "icon": "📥",
       "w": 160,
       "x": 880,
@@ -66,44 +57,51 @@ FLOWS["kafka/architecture"] = {
   ],
   "scenarios": [
     {
-      "name": "Produce & consume",
+      "name": "Produce and consume",
       "steps": [
         {
           "from": "ctrl",
           "to": "b1",
-          "label": "partition leadership",
-          "note": "Controllers keep metadata: which broker leads which partition."
+          "label": "who leads which partition",
+          "note": "The KRaft controllers keep the cluster map: order-events partition 0 is led by broker 1, partition 1 by broker 2.",
+          "vars": {
+            "Topic": "order-events",
+            "Leader_P1": "broker 2"
+          }
         },
         {
           "from": "prod",
           "to": "b1",
-          "label": "bootstrap: metadata?",
-          "note": "The client connects to any bootstrap broker."
+          "label": "bootstrap: send me metadata",
+          "note": "order-service starts with just one broker address in its config."
         },
         {
           "from": "b1",
           "to": "prod",
-          "label": "orders-0 → B1, orders-1 → B2",
-          "note": "Metadata response lists partition leaders."
+          "label": "P0 on B1, P1 on B2",
+          "note": "It learns the full map in one response and caches it."
         },
         {
           "from": "prod",
           "to": "b2",
-          "label": "produce to orders-1",
-          "note": "The producer sends batches straight to the leader."
+          "label": "OrderPlaced #48213 to P1",
+          "note": "From now on it sends events straight to each partition's leader. No central router."
         },
         {
           "from": "b2",
           "to": "b3",
-          "label": "followers replicate",
-          "note": "Followers fetch from the leader."
+          "label": "follower copies",
+          "note": "Broker 3 keeps a copy of partition 1."
         },
         {
           "from": "cons",
           "to": "b2",
-          "label": "fetch orders-1 from offset 812",
+          "label": "fetch P1 from offset 812",
+          "note": "The billing consumers pull from the leader at their own pace. Events stay on disk after they are read.",
           "kind": "ok",
-          "note": "Consumers pull at their own pace; records remain on disk after reading."
+          "vars": {
+            "Billing_offset": "812"
+          }
         }
       ]
     }

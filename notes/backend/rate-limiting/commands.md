@@ -18,12 +18,11 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **hey / xargs -P 50** → **API + limiter** (`50 concurrent requests`): Seq 1 50 | xargs -P 50 -I{} curl …
-2. **API + limiter** → **Redis** (`atomic INCR / Lua`): Every instance shares the same counter.
-3. **API + limiter** → **20 × 200** (`first 20 allowed`): First 20 allowed
-4. **API + limiter** → **30 × 429** (`rest limited`): Check headers with curl -si.
-5. **hey / xargs -P 50** → **Redis** (`redis-cli GET / TTL rl:demo:…`): Confirm the counter equals the requests seen in the window.
+1. **hey / xargs -P 50** → **OTP API + limiter** (`50 parallel requests`): Simulate a bot asking for OTPs.
+2. **OTP API + limiter** → **Redis** (`atomic INCR / Lua`): Every instance uses the same counter.
+3. **OTP API + limiter** → **20 × 200** (`first 20 allowed`): 20 OTPs sent.
+4. **OTP API + limiter** → **30 × 429** (`rest limited`): 30 got 429. Check the headers with curl -si.
+5. **hey / xargs -P 50** → **Redis** (`redis-cli GET / TTL`): The counter shows 50 and expires at the end of the window.
 
 ## Small example
 

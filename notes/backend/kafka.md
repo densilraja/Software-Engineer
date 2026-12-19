@@ -19,12 +19,26 @@ Kafka is like a busy post office conveyor belt with numbered lanes (partitions) 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Producer** (`key = orderId 42`): The partition is hash(key) % partitions, so all events for order 42 go to the same partition and stay in order.
-2. **Producer** → **P1 leader** (`OrderPlaced(42)`): Producers batch and compress records and send them straight to the partition's leader broker.
-3. **P1 leader** (`append offset 656`): A partition is an append-only, immutable log on disk.
-4. **P1 leader** → **P1 follower** (`replicate`): Followers fetch from the leader.
-5. **P1 leader** → **Producer** (`ack (acks=all)`): With acks=all and min.insync.replicas=2 the write survives a broker crash.
-6. **Producer** → **P0 leader** (`PaymentDone(17)`): Another key, another partition.
+**Produce**
+
+1. **order-service** (`key = order #48213`): Ravi places an order. order-service publishes OrderPlaced with the order id as the key. hash(key) % 3 picks partition 1, so every event for this order lands in the same place, in order.
+2. **order-service** → **P1 leader** (`OrderPlaced #48213`): The event is batched with others from the same few milliseconds and sent straight to the leader of P1.
+3. **P1 leader** (`append at offset 656`): The partition is an append only log. Ravi's event is record 656.
+4. **P1 leader** → **P1 follower** (`replicate`): A follower on another broker copies it.
+5. **P1 leader** → **order-service** (`ack (acks=all)`): Only after 2 copies exist does order-service get the ack. A broker crash now cannot lose the order.
+6. **payment-service** → **P0 leader** (`PaymentDone #48177`): Meanwhile payment-service publishes a payment for another order. Different key, different partition.
+7. **P0 leader** → **P0 follower** (`replicate`): Same safety for P0.
+
+**Consume**
+
+8. **billing-1** (`join group billing`): The billing team runs 2 consumers with the same group id. Kafka splits the 3 partitions between them.
+9. **P0 leader** → **billing-1** (`poll P0`): billing-1 reads P0 and P1, billing-2 reads P2.
+10. **P1 leader** → **billing-1** (`poll P1, gets #48213`): billing-1 reads Ravi's OrderPlaced and creates his invoice.
+11. **P2 leader** → **billing-2** (`poll P2`): Work runs in parallel across partitions.
+12. **billing-1** → **P1 leader** (`commit offset 657`): After the invoice is saved, billing-1 records "next read 657".
+13. **P0 leader** → **analytics-1** (`same events, own copy`): The analytics team reads the same events in its own group for the "orders per minute" dashboard. Billing is not affected.
+14. **billing-2** (`billing-2 crashes`): billing-2 runs out of memory at 9:05 PM.
+15. **P2 leader** → **billing-1** (`rebalance: billing-1 takes P2`): billing-1 picks up P2 from billing-2's last committed offset. No invoice is skipped.
 
 ## Small example
 

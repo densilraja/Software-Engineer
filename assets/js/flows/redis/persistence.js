@@ -1,9 +1,9 @@
 FLOWS["redis/persistence"] = {
-  "title": "RDB snapshot via fork and AOF append log",
+  "title": "Restarting Redis without losing today's cart data",
   "nodes": [
     {
       "id": "client",
-      "label": "Clients",
+      "label": "food app",
       "sub": "writes",
       "icon": "📱",
       "x": 100,
@@ -57,62 +57,70 @@ FLOWS["redis/persistence"] = {
   ],
   "scenarios": [
     {
-      "name": "RDB",
+      "name": "RDB snapshot",
       "steps": [
         {
           "from": "client",
           "to": "redis",
-          "label": "10,000 writes in 60s",
-          "note": "A save rule triggers BGSAVE."
+          "label": "10,000 cart writes in 60 s",
+          "note": "The save rule triggers a background snapshot.",
+          "vars": {
+            "Last_snapshot": "21:00",
+            "Writes_since": "0"
+          }
         },
         {
           "from": "redis",
           "to": "child",
           "label": "fork()",
-          "note": "The child sees a frozen view of memory via copy-on-write."
+          "note": "A child process sees a frozen copy of memory."
         },
         {
           "from": "child",
           "to": "rdb",
-          "label": "write snapshot",
-          "kind": "ok",
-          "note": "Compact file, ideal for backups and fast restarts."
+          "label": "write dump.rdb",
+          "note": "A compact file, good for backups."
         },
         {
           "at": "rdb",
-          "label": "crash later → lose writes since snapshot",
+          "label": "crash at 21:04",
+          "note": "Restoring from the 21:00 snapshot loses 4 minutes of cart changes.",
           "kind": "warn",
-          "note": "RDB alone can lose minutes of data."
+          "vars": {
+            "Writes_since": "4 min lost"
+          }
         }
       ]
     },
     {
-      "name": "AOF",
+      "name": "AOF log",
       "steps": [
         {
           "from": "client",
           "to": "redis",
-          "label": "SET / INCR …",
-          "note": "SET / INCR …"
+          "label": "HSET cart:ravi biryani 2",
+          "note": "Ravi adds 2 biryanis.",
+          "vars": {
+            "Lost_on_crash": "at most 1 s"
+          }
         },
         {
           "from": "redis",
           "to": "aof",
-          "label": "append command",
-          "note": "Every write command is appended; fsync once per second."
+          "label": "append the command",
+          "note": "Every write is appended and flushed once a second."
         },
         {
           "at": "redis",
           "label": "crash",
-          "kind": "err",
-          "note": "Crash"
+          "note": "The process dies."
         },
         {
           "from": "aof",
           "to": "boot",
-          "label": "replay log",
-          "kind": "ok",
-          "note": "On restart the log is replayed; at most ~1 s of writes lost."
+          "label": "replay the log",
+          "note": "On restart Redis replays the log. Ravi's cart is still there.",
+          "kind": "ok"
         }
       ]
     }

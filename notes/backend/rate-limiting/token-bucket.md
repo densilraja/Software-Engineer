@@ -19,12 +19,20 @@ Think of rate limiting like a ticket counter giving out 100 tokens an hour so th
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Client** → **Limiter** (`5 requests at once`): Bucket starts full (5 tokens).
-2. **Limiter** → **Bucket** (`take 5 tokens → 0`): Each request spends one token.
-3. **Limiter** → **API** (`all 5 allowed`): Bursts up to the capacity are allowed.
-4. **Client** → **Limiter** (`6th request`): 6th request
-5. **Limiter** → **429** (`no tokens → 429`): Empty bucket: reject and say when a token will be available.
-6. **Refill** (`2 seconds pass`): No timer runs; refill is computed on the next request.
+**Burst**
+
+1. **Ravi's app** → **Limiter** (`5 refreshes at once`): Ravi taps refresh 5 times while waiting for his food.
+2. **Limiter** → **Bucket** (`take 5 tokens`): Each request uses one.
+3. **Limiter** → **order status API** (`all 5 allowed`): Short bursts are fine.
+4. **Ravi's app** → **Limiter** (`6th tap`): One more.
+5. **Limiter** → **429** (`no tokens, 429`): Empty bucket. The app shows the last known status.
+
+**Refill**
+
+6. **Refill** (`2 seconds pass`): Nothing runs in the background. Refill is calculated on the next request.
+7. **Refill** → **Bucket** (`+2 tokens`): 2 seconds at 1 per second.
+8. **Ravi's app** → **Limiter** (`refresh`): Ravi taps again.
+9. **Limiter** → **order status API** (`allowed, 1 left`): Over time he can refresh once a second, which is plenty.
 
 ## Small example
 

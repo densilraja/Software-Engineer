@@ -19,12 +19,19 @@ Think of it like a newspaper subscription. The publisher prints edition #42 once
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **billing-1** → **Group coordinator** (`join group billing`): Consumers with the same group.id join one group.
-2. **billing-2** → **Group coordinator** (`join group billing`): Join group billing
-3. **P0** → **billing-1** (`P0, P1 → billing-1`): Each partition is owned by exactly one consumer in the group.
-4. **P2** → **billing-2** (`P2, P3 → billing-2`): Work is split; ordering per partition holds.
-5. **P0** → **analytics-1** (`all partitions`): A different group gets its own full copy of the stream.
-6. **billing-2** (`no heartbeat (session timeout)`): Billing-2 dies.
+**Share the work**
+
+1. **billing-1** → **Group coordinator** (`join group billing`): Both billing workers use group.id billing.
+2. **billing-2** → **Group coordinator** (`join group billing`): Now there are 2 members.
+3. **P0** → **billing-1** (`P0, P1 to billing-1`): Each partition goes to exactly one worker, so no invoice is created twice.
+4. **P2** → **billing-2** (`P2, P3 to billing-2`): 4 partitions, 2 workers, 2 each. Orders for one customer stay in order.
+5. **P0** → **analytics-1** (`all partitions`): The analytics group gets every event too, for its live orders dashboard.
+
+**Worker crash at 9 PM**
+
+6. **billing-2** (`no heartbeat`): billing-2 stops sending heartbeats.
+7. **Group coordinator** → **billing-1** (`rebalance: take P2, P3`): With cooperative-sticky only the orphaned partitions move. billing-1 keeps working on P0 and P1 during the change.
+8. **P2** → **billing-1** (`resume from committed offsets`): billing-1 continues where billing-2 last committed. A few orders may be processed twice, so invoice creation must be idempotent.
 
 ## Small example
 

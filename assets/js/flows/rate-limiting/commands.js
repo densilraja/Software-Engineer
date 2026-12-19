@@ -1,5 +1,5 @@
 FLOWS["rate-limiting/commands"] = {
-  "title": "Fire 50 parallel requests and verify 20 pass, 30 get 429",
+  "title": "Test: 50 parallel OTP requests, only 20 should pass",
   "nodes": [
     {
       "id": "load",
@@ -12,7 +12,7 @@ FLOWS["rate-limiting/commands"] = {
     },
     {
       "id": "api",
-      "label": "API + limiter",
+      "label": "OTP API + limiter",
       "sub": "20/min per key",
       "icon": "🚦",
       "x": 450,
@@ -51,35 +51,44 @@ FLOWS["rate-limiting/commands"] = {
         {
           "from": "load",
           "to": "api",
-          "label": "50 concurrent requests",
-          "note": "Seq 1 50 | xargs -P 50 -I{} curl …"
+          "label": "50 parallel requests",
+          "note": "Simulate a bot asking for OTPs.",
+          "vars": {
+            "Sent": "50",
+            "OK": "0",
+            "Blocked": "0"
+          }
         },
         {
           "from": "api",
           "to": "redis",
           "label": "atomic INCR / Lua",
-          "note": "Every instance shares the same counter."
+          "note": "Every instance uses the same counter."
         },
         {
           "from": "api",
           "to": "ok",
           "label": "first 20 allowed",
-          "kind": "ok",
-          "note": "First 20 allowed"
+          "note": "20 OTPs sent.",
+          "vars": {
+            "OK": "20"
+          }
         },
         {
           "from": "api",
           "to": "no",
           "label": "rest limited",
-          "kind": "err",
-          "note": "Check headers with curl -si."
+          "note": "30 got 429. Check the headers with curl -si.",
+          "kind": "ok",
+          "vars": {
+            "Blocked": "30"
+          }
         },
         {
           "from": "load",
           "to": "redis",
-          "label": "redis-cli GET / TTL rl:demo:…",
-          "kind": "ok",
-          "note": "Confirm the counter equals the requests seen in the window."
+          "label": "redis-cli GET / TTL",
+          "note": "The counter shows 50 and expires at the end of the window."
         }
       ]
     }

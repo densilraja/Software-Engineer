@@ -1,9 +1,9 @@
 FLOWS["redis/memcached-vs-redis"] = {
-  "title": "Cache aside with either",
+  "title": "Caching a restaurant profile with either one",
   "nodes": [
     {
       "id": "app",
-      "label": "App",
+      "label": "restaurant-service",
       "sub": "read user 42",
       "icon": "🍃",
       "x": 140,
@@ -41,29 +41,34 @@ FLOWS["redis/memcached-vs-redis"] = {
         {
           "from": "app",
           "to": "mc",
-          "label": "GET user:42",
-          "note": "A miss in either cache."
+          "label": "GET restaurant:101",
+          "note": "With Memcached: a miss.",
+          "vars": {
+            "Cache": "empty"
+          }
         },
         {
           "from": "app",
           "to": "db",
-          "label": "SELECT",
-          "note": "Load from the database."
+          "label": "SELECT restaurant 101",
+          "note": "Load from MySQL."
         },
         {
           "from": "app",
           "to": "rd",
-          "label": "SET user:42 EX 300",
-          "note": "Store it in the cache with a TTL.",
-          "kind": "ok"
+          "label": "SET restaurant:101 EX 300",
+          "note": "With Redis the same cache aside pattern works, plus types, persistence and replication if you need them later.",
+          "vars": {
+            "Cache": "filled"
+          }
         },
         {
           "from": "app",
           "to": "rd",
-          "label": "next read",
-          "note": "The next read is served from memory.",
+          "label": "next read from memory",
+          "note": "The next read takes under a millisecond. Both tools do this part equally well.",
           "kind": "ok",
-          "code": "redis-cli SET user:42 '{\"name\":\"Asha\"}' EX 300\nredis-cli GET user:42",
+          "code": "redis-cli SET restaurant:101 '{\"name\":\"Biryani House\"}' EX 300\nredis-cli GET restaurant:101",
           "lang": "bash"
         }
       ]

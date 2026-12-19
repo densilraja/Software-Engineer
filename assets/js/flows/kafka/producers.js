@@ -1,10 +1,10 @@
 FLOWS["kafka/producers"] = {
-  "title": "Batching, acks=all and idempotent retries",
+  "title": "order-service sending OrderPlaced safely",
   "nodes": [
     {
       "id": "app",
-      "label": "send()",
-      "sub": "KafkaTemplate",
+      "label": "order-service",
+      "sub": "send()",
       "icon": "☕",
       "x": 100,
       "y": 250
@@ -61,75 +61,90 @@ FLOWS["kafka/producers"] = {
         {
           "from": "app",
           "to": "acc",
-          "label": "record (key, value)",
-          "note": "Serialized and assigned to a partition."
+          "label": "OrderPlaced #48213",
+          "note": "The event is serialized and assigned to a partition by its key.",
+          "vars": {
+            "Batch_size": "1",
+            "Acked": "no"
+          }
         },
         {
           "at": "acc",
-          "label": "linger 10 ms, fill batch",
-          "note": "Batching = fewer, bigger requests."
+          "label": "wait 10 ms, fill batch",
+          "note": "At dinner rush 60 orders arrive in those 10 ms, so they go in one request instead of 60.",
+          "vars": {
+            "Batch_size": "60"
+          }
         },
         {
           "from": "acc",
           "to": "sender",
-          "label": "ready batch",
-          "note": "Ready batch"
+          "label": "batch ready",
+          "note": "The background sender thread picks it up."
         },
         {
           "from": "sender",
           "to": "leader",
           "label": "ProduceRequest (pid 7, seq 41)",
-          "note": "Idempotent producer tags batches with id + sequence."
+          "note": "The idempotent producer tags the batch with its id and a sequence number."
         },
         {
           "from": "leader",
           "to": "f1",
           "label": "replicate",
-          "note": "Acks=all waits for all in-sync replicas."
+          "note": "acks=all waits for in-sync followers."
         },
         {
           "from": "leader",
           "to": "f2",
           "label": "replicate",
-          "note": "Replicate"
+          "note": "Both followers copy it."
         },
         {
           "from": "leader",
           "to": "sender",
-          "label": "ack offset 9001",
+          "label": "ack, offset 9001",
+          "note": "The send() callback fires. Ravi's order is safely stored.",
           "kind": "ok",
-          "note": "Callback fires with partition and offset."
+          "vars": {
+            "Acked": "yes"
+          }
         }
       ]
     },
     {
-      "name": "Lost ack retry",
+      "name": "Lost ack, retry",
       "steps": [
         {
           "from": "sender",
           "to": "leader",
           "label": "seq 42",
-          "note": "Batch written…"
+          "note": "The next batch is written...",
+          "vars": {
+            "Acked": "no"
+          }
         },
         {
           "at": "sender",
           "label": "ack lost (timeout)",
-          "kind": "err",
-          "note": "…but the ack never arrives."
+          "note": "...but a network blip drops the reply.",
+          "kind": "warn"
         },
         {
           "from": "sender",
           "to": "leader",
           "label": "retry seq 42",
-          "kind": "warn",
-          "note": "The producer retries the same batch."
+          "note": "The producer sends the same batch again."
         },
         {
           "from": "leader",
           "to": "sender",
-          "label": "duplicate seq → ignored, ack",
+          "label": "seq 42 already stored, ignored",
+          "note": "The broker sees a repeat sequence number and does not write it twice. No duplicate orders.",
           "kind": "ok",
-          "note": "Idempotence: the broker detects the repeat."
+          "vars": {
+            "Acked": "yes (once)"
+          }
         }
       ]
     }

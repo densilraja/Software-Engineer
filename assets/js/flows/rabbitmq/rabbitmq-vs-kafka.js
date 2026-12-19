@@ -1,9 +1,9 @@
 FLOWS["rabbitmq/rabbitmq-vs-kafka"] = {
-  "title": "Smart broker queues vs a replayable log",
+  "title": "Same order event: a job queue vs a replayable log",
   "nodes": [
     {
       "id": "p",
-      "label": "Producer",
+      "label": "order-service",
       "sub": "same event",
       "icon": "📤",
       "x": 100,
@@ -30,7 +30,7 @@ FLOWS["rabbitmq/rabbitmq-vs-kafka"] = {
     },
     {
       "id": "w1",
-      "label": "Worker",
+      "label": "SMS worker",
       "sub": "task consumer",
       "icon": "⚙️",
       "x": 700,
@@ -38,7 +38,7 @@ FLOWS["rabbitmq/rabbitmq-vs-kafka"] = {
     },
     {
       "id": "g1",
-      "label": "Analytics group",
+      "label": "analytics",
       "sub": "offset 1200",
       "icon": "📊",
       "x": 700,
@@ -46,7 +46,7 @@ FLOWS["rabbitmq/rabbitmq-vs-kafka"] = {
     },
     {
       "id": "g2",
-      "label": "New service",
+      "label": "new fraud service",
       "sub": "replay from 0",
       "icon": "🆕",
       "x": 700,
@@ -60,35 +60,43 @@ FLOWS["rabbitmq/rabbitmq-vs-kafka"] = {
         {
           "from": "p",
           "to": "rmq",
-          "label": "send task",
-          "note": "RabbitMQ routes messages through exchanges to queues."
+          "label": "send \"SMS for #48213\"",
+          "note": "A task: send one SMS. RabbitMQ is great for this.",
+          "vars": {
+            "In_RabbitMQ": "1",
+            "In_Kafka": "0"
+          }
         },
         {
           "from": "rmq",
           "to": "w1",
           "label": "push + ack",
-          "kind": "ok",
-          "note": "Once acked, the message is gone. Great for job queues, RPC and complex routing."
+          "note": "Once acked, the message is gone. Job done.",
+          "vars": {
+            "In_RabbitMQ": "0"
+          }
         },
         {
           "from": "p",
           "to": "kafka",
-          "label": "append event",
-          "note": "Kafka appends the event to a partition log and keeps it for the retention period."
+          "label": "append OrderPlaced",
+          "note": "The same fact goes to Kafka, which keeps it for 7 days.",
+          "vars": {
+            "In_Kafka": "kept 7 days"
+          }
         },
         {
           "from": "kafka",
           "to": "g1",
-          "label": "poll from offset",
-          "kind": "ok",
-          "note": "Consumers pull and track their own offset. Many groups read the same data independently."
+          "label": "read from offset",
+          "note": "Analytics reads it at its own pace."
         },
         {
           "from": "kafka",
           "to": "g2",
-          "label": "replay history",
-          "kind": "ok",
-          "note": "A new service can read last week's events. RabbitMQ can't do that because acked messages are deleted."
+          "label": "replay last week",
+          "note": "A fraud service launched today reads last week's orders too. RabbitMQ could not do this.",
+          "kind": "ok"
         }
       ]
     }

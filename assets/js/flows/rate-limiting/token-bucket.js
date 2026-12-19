@@ -1,10 +1,10 @@
 FLOWS["rate-limiting/token-bucket"] = {
-  "title": "Token bucket: capacity 5, refill 1 token/second",
+  "title": "Ravi's app refreshing order status: 5 burst, 1 per second",
   "nodes": [
     {
       "id": "client",
-      "label": "Client",
-      "sub": "burst of requests",
+      "label": "Ravi's app",
+      "sub": "refresh",
       "icon": "📱",
       "x": 110,
       "y": 250
@@ -35,7 +35,7 @@ FLOWS["rate-limiting/token-bucket"] = {
     },
     {
       "id": "api",
-      "label": "API",
+      "label": "order status API",
       "sub": "handles request",
       "icon": "⚙️",
       "x": 760,
@@ -57,34 +57,39 @@ FLOWS["rate-limiting/token-bucket"] = {
         {
           "from": "client",
           "to": "limiter",
-          "label": "5 requests at once",
-          "note": "Bucket starts full (5 tokens)."
+          "label": "5 refreshes at once",
+          "note": "Ravi taps refresh 5 times while waiting for his food.",
+          "vars": {
+            "Tokens": "5"
+          }
         },
         {
           "from": "limiter",
           "to": "bucket",
-          "label": "take 5 tokens → 0",
-          "note": "Each request spends one token."
+          "label": "take 5 tokens",
+          "note": "Each request uses one.",
+          "vars": {
+            "Tokens": "0"
+          }
         },
         {
           "from": "limiter",
           "to": "api",
           "label": "all 5 allowed",
-          "kind": "ok",
-          "note": "Bursts up to the capacity are allowed."
+          "note": "Short bursts are fine."
         },
         {
           "from": "client",
           "to": "limiter",
-          "label": "6th request",
-          "note": "6th request"
+          "label": "6th tap",
+          "note": "One more."
         },
         {
           "from": "limiter",
           "to": "rej",
-          "label": "no tokens → 429",
-          "kind": "err",
-          "note": "Empty bucket: reject and say when a token will be available."
+          "label": "no tokens, 429",
+          "note": "Empty bucket. The app shows the last known status.",
+          "kind": "warn"
         }
       ]
     },
@@ -94,27 +99,33 @@ FLOWS["rate-limiting/token-bucket"] = {
         {
           "at": "refill",
           "label": "2 seconds pass",
-          "note": "No timer runs; refill is computed on the next request.",
+          "note": "Nothing runs in the background. Refill is calculated on the next request.",
           "code": "tokens = min(cap, tokens + elapsed * rate)"
         },
         {
           "from": "refill",
           "to": "bucket",
           "label": "+2 tokens",
-          "note": "+2 tokens"
+          "note": "2 seconds at 1 per second.",
+          "vars": {
+            "Tokens": "2"
+          }
         },
         {
           "from": "client",
           "to": "limiter",
-          "label": "request",
-          "note": "Request"
+          "label": "refresh",
+          "note": "Ravi taps again."
         },
         {
           "from": "limiter",
           "to": "api",
-          "label": "allowed (1 token left)",
+          "label": "allowed, 1 left",
+          "note": "Over time he can refresh once a second, which is plenty.",
           "kind": "ok",
-          "note": "Sustained throughput is capped at the refill rate."
+          "vars": {
+            "Tokens": "1"
+          }
         }
       ]
     }

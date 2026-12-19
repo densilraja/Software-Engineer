@@ -1,12 +1,13 @@
 FLOWS["rate-limiting/sliding-window-log"] = {
-  "title": "Sliding log: trim, count, add, exact rolling limit (3 per 10s)",
+  "title": "Exactly 3 password reset emails per 10 seconds",
   "nodes": [
     {
       "id": "client",
-      "label": "Client",
+      "label": "reset requests",
       "icon": "📱",
       "x": 110,
-      "y": 250
+      "y": 250,
+      "sub": "ravi@example.com"
     },
     {
       "id": "lua",
@@ -44,62 +45,75 @@ FLOWS["rate-limiting/sliding-window-log"] = {
   ],
   "scenarios": [
     {
-      "name": "At t=11s",
+      "name": "At t = 11 s",
       "steps": [
         {
           "from": "client",
           "to": "lua",
-          "label": "request at 11s",
-          "note": "Request at 11s"
+          "label": "request at 11 s",
+          "note": "Earlier requests were at 2, 5 and 9 seconds.",
+          "vars": {
+            "Window": "1..11 s",
+            "In_log": "3"
+          }
         },
         {
           "from": "lua",
           "to": "zset",
-          "label": "ZREMRANGEBYSCORE < 1s",
-          "note": "Remove timestamps older than the 10 s window (none here)."
+          "label": "remove older than 1 s",
+          "note": "Nothing to remove yet."
         },
         {
           "from": "lua",
           "to": "zset",
-          "label": "ZCARD → 3",
-          "note": "Count requests in the rolling window."
+          "label": "ZCARD = 3",
+          "note": "Three in the last 10 seconds."
         },
         {
           "from": "lua",
           "to": "no",
-          "label": "3 ≥ 3 → reject",
-          "kind": "err",
-          "note": "Exact: no window-edge loophole."
+          "label": "3 >= 3, reject",
+          "note": "Exact: no edge of window trick works.",
+          "kind": "warn"
         }
       ]
     },
     {
-      "name": "At t=13s",
+      "name": "At t = 13 s",
       "steps": [
         {
           "from": "client",
           "to": "lua",
-          "label": "request at 13s",
-          "note": "Request at 13s"
+          "label": "request at 13 s",
+          "note": "Try again.",
+          "vars": {
+            "Window": "3..13 s"
+          }
         },
         {
           "from": "lua",
           "to": "zset",
-          "label": "trim < 3s → drop t=2s",
-          "note": "The oldest timestamp leaves the window."
+          "label": "drop the 2 s entry",
+          "note": "It left the window.",
+          "vars": {
+            "In_log": "2"
+          }
         },
         {
           "from": "lua",
           "to": "zset",
-          "label": "ZCARD 2 → ZADD 13s",
-          "note": "Room for one more; record it."
+          "label": "ZCARD 2, ZADD 13 s",
+          "note": "Room for one more.",
+          "vars": {
+            "In_log": "3"
+          }
         },
         {
           "from": "lua",
           "to": "ok",
           "label": "allow",
-          "kind": "ok",
-          "note": "Memory cost: one entry per allowed request in the window."
+          "note": "Email sent. Cost: one entry per allowed request.",
+          "kind": "ok"
         }
       ]
     }
