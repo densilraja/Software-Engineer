@@ -1,5 +1,5 @@
 FLOWS["cn/tcp-vs-udp"] = {
-  "title": "The same lost packet over TCP and over UDP",
+  "title": "Same lost packet: the order API (TCP) vs a rider's live video call (UDP)",
   "nodes": [
     {
       "id": "sender",
@@ -51,7 +51,10 @@ FLOWS["cn/tcp-vs-udp"] = {
           "at": "net",
           "label": "#2 lost",
           "kind": "err",
-          "note": "A router drops segment 2."
+          "note": "A router drops segment 2.",
+          "vars": {
+            "Lost": "segment 2"
+          }
         },
         {
           "from": "net",
@@ -63,7 +66,10 @@ FLOWS["cn/tcp-vs-udp"] = {
           "at": "tcpr",
           "label": "head-of-line blocked",
           "kind": "warn",
-          "note": "Delivery must be in order, so the app waits for 2."
+          "note": "Delivery must be in order, so the app waits for 2.",
+          "vars": {
+            "App_waiting": "yes"
+          }
         },
         {
           "from": "tcpr",
@@ -76,7 +82,10 @@ FLOWS["cn/tcp-vs-udp"] = {
           "to": "tcpr",
           "label": "retransmit 2",
           "kind": "ok",
-          "note": "Now 1–4 are delivered in order."
+          "note": "Now 1–4 are delivered in order.",
+          "vars": {
+            "Delivered": "1, 2, 3, 4 in order"
+          }
         }
       ]
     },
@@ -93,19 +102,28 @@ FLOWS["cn/tcp-vs-udp"] = {
           "at": "net",
           "label": "#2 lost",
           "kind": "err",
-          "note": "Same drop."
+          "note": "Same drop.",
+          "vars": {
+            "Lost": "frame 2"
+          }
         },
         {
           "from": "net",
           "to": "udpr",
           "label": "1, 3, 4",
-          "note": "Each datagram is delivered to the app as it arrives."
+          "note": "Each datagram is delivered to the app as it arrives.",
+          "vars": {
+            "Delivered": "1, 3, 4"
+          }
         },
         {
           "at": "udpr",
           "label": "conceal glitch, play on",
           "kind": "ok",
-          "note": "Frame 2 would be late anyway."
+          "note": "Frame 2 would be late anyway.",
+          "vars": {
+            "Call": "keeps playing"
+          }
         }
       ]
     }

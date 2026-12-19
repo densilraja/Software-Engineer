@@ -19,12 +19,24 @@ Think of the OS like a station master at a busy railway junction, keeping every 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**LRU**
+
 1. **Reference string** → **Frame 1** (`7 → fault`): Empty frames fill first: 7.
 2. **Reference string** → **Frame 2** (`0 → fault`): Frames: [7, 0, -].
 3. **Reference string** → **Frame 3** (`1 → fault`): Frames: [7, 0, 1].
 4. **LRU tracker** → **Frame 1** (`2: evict 7 (least recent)`): Memory is full.
 5. **Frame 1** → **Disk** (`7 out, 2 in`): Frames: [2, 0, 1].
 6. **Reference string** → **Frame 2** (`0 → hit`): 0 is in memory; it becomes most recent.
+7. **LRU tracker** → **Frame 3** (`3: evict 1`): Order of recency: 1 (oldest), 2, 0.
+8. **Reference string** → **Frame 2** (`0 → hit`): Another hit.
+9. **LRU tracker** → **Frame 1** (`4: evict 2`): Frames: [4, 0, 3].
+
+**Clock**
+
+10. **LRU tracker** (`hand points at frame 1`): Clock keeps a reference bit per frame, set by hardware on access.
+11. **LRU tracker** → **Frame 1** (`bit 1 → clear, skip`): Recently used pages get a second chance.
+12. **LRU tracker** → **Frame 2** (`bit 1 → clear, skip`): Move on.
+13. **LRU tracker** → **Frame 3** (`bit 0 → evict`): The first page not used since the last sweep is replaced: an approximation of LRU.
 
 ## Small example
 

@@ -1,5 +1,5 @@
 FLOWS["os/deadlocks"] = {
-  "title": "Two transfers deadlock, then lock ordering fixes it",
+  "title": "Two wallet transfers between Ravi and Priya: lock order vs deadlock",
   "nodes": [
     {
       "id": "ta",
@@ -52,35 +52,51 @@ FLOWS["os/deadlocks"] = {
         {
           "at": "ta",
           "label": "rule: lock lower id first",
-          "note": "Both threads lock account 101 (X) before 202 (Y), whatever the transfer direction."
+          "note": "Both threads lock account 101 (X) before 202 (Y), whatever the transfer direction.",
+          "vars": {
+            "Rule": "lock wallet 101 before 202"
+          }
         },
         {
           "from": "ta",
           "to": "lx",
           "label": "lock X ✓",
           "kind": "ok",
-          "note": "A gets X."
+          "note": "A gets X.",
+          "vars": {
+            "A_holds": "101"
+          }
         },
         {
           "from": "tb",
           "to": "lx",
           "label": "lock X… wait",
           "kind": "warn",
-          "note": "B also wants X first, so it waits without holding anything."
+          "note": "B also wants X first, so it waits without holding anything.",
+          "vars": {
+            "B_waiting": "101"
+          }
         },
         {
           "from": "ta",
           "to": "ly",
           "label": "lock Y ✓ → transfer → unlock",
           "kind": "ok",
-          "note": "A completes."
+          "note": "A completes.",
+          "vars": {
+            "A": "₹200 sent, unlocked"
+          }
         },
         {
           "from": "tb",
           "to": "ly",
           "label": "X ✓ then Y ✓",
           "kind": "ok",
-          "note": "No circular wait is possible, so no deadlock."
+          "note": "No circular wait is possible, so no deadlock.",
+          "vars": {
+            "B": "done",
+            "Deadlock": "none"
+          }
         }
       ]
     },
@@ -92,41 +108,60 @@ FLOWS["os/deadlocks"] = {
           "to": "lx",
           "label": "lock X ✓",
           "kind": "ok",
-          "note": "A holds X."
+          "note": "A holds X.",
+          "vars": {
+            "A_holds": "101"
+          }
         },
         {
           "from": "tb",
           "to": "ly",
           "label": "lock Y ✓",
           "kind": "ok",
-          "note": "B holds Y."
+          "note": "B holds Y.",
+          "vars": {
+            "B_holds": "202"
+          }
         },
         {
           "from": "ta",
           "to": "ly",
           "label": "lock Y… wait",
           "kind": "warn",
-          "note": "A holds X and waits for Y (hold and wait)."
+          "note": "A holds X and waits for Y (hold and wait).",
+          "vars": {
+            "A_waits": "202"
+          }
         },
         {
           "from": "tb",
           "to": "lx",
           "label": "lock X… wait",
           "kind": "err",
-          "note": "B holds Y and waits for X: circular wait."
+          "note": "B holds Y and waits for X: circular wait.",
+          "vars": {
+            "B_waits": "101",
+            "State": "deadlock"
+          }
         },
         {
           "from": "detector",
           "to": "ta",
           "label": "cycle A→B→A found",
-          "note": "A detector (e.g."
+          "note": "A detector (e.g.",
+          "vars": {
+            "Cycle": "found"
+          }
         },
         {
           "from": "detector",
           "to": "tb",
           "label": "abort B (victim)",
           "kind": "warn",
-          "note": "B is rolled back, releasing Y; A finishes and B retries."
+          "note": "B is rolled back, releasing Y; A finishes and B retries.",
+          "vars": {
+            "B": "rolled back, retries"
+          }
         }
       ]
     }

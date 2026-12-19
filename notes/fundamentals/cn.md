@@ -19,12 +19,31 @@ Computer networking is like India Post. You write a pin code and address (IP), p
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**DNS lookup**
+
 1. **Browser** (`check caches`): Browser cache, then OS cache and /etc/hosts.
 2. **Browser** → **DNS Resolver** (`A example.com?`): A recursive query over UDP port 53 to the configured resolver.
 3. **DNS Resolver** → **Root server** (`example.com?`): The resolver iterates.
 4. **Root server** → **DNS Resolver** (`ask .com TLD`): Referral to the .com TLD name servers.
 5. **DNS Resolver** → **TLD server** (`example.com?`): Next hop of the iterative lookup.
 6. **TLD server** → **DNS Resolver** (`ask ns1.example.com`): Referral to the domain's authoritative name servers (the NS records).
+7. **DNS Resolver** → **Authoritative NS** (`A example.com?`): Finally the server that actually owns the zone.
+8. **Authoritative NS** → **DNS Resolver** (`93.184.215.14 TTL 300`): The answer comes with a TTL, so every cache along the way can keep it for 5 minutes.
+9. **DNS Resolver** → **Browser** (`93.184.215.14`): The browser now has an IP address to connect to.
+
+**TCP + TLS + HTTP**
+
+10. **Browser** → **Router / ISP** (`SYN`): TCP 3-way handshake starts.
+11. **Router / ISP** → **Load balancer** (`SYN`): Routers forward hop by hop using routing tables (BGP between ISPs).
+12. **Load balancer** → **Browser** (`SYN-ACK`): Server acknowledges and sends its own sequence number.
+13. **Browser** → **Load balancer** (`ACK`): Connection established after 1 round trip.
+14. **Browser** → **Load balancer** (`ClientHello`): TLS 1.3: supported ciphers and a key share.
+15. **Load balancer** → **Browser** (`ServerHello + cert`): Server picks the cipher, sends its key share and certificate.
+16. **Browser** (`derive session keys`): Both sides compute the same symmetric key with ECDHE.
+17. **Browser** → **Load balancer** (`GET / (encrypted)`): The HTTP request travels encrypted.
+18. **Load balancer** → **Web server** (`proxy to upstream`): The load balancer terminates TLS and forwards to a healthy backend.
+19. **Web server** → **Load balancer** (`200 OK text/html`): The server renders or serves the page.
+20. **Load balancer** → **Browser** (`200 OK`): The browser parses HTML, builds the DOM and CSSOM, fetches CSS/JS/images (more requests), then lays out and paints.
 
 ## Small example
 

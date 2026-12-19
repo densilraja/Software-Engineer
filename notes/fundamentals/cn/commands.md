@@ -18,7 +18,6 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **App host** → **DNS** (`resolves to 10.0.11.20`): Name resolution works.
 2. **App host** → **Route / ICMP** (`ping blocked (normal in AWS)`): ICMP is often filtered; don't stop here.
 3. **App host** → **TCP port** (`nc -zv → timed out`): Timeout = packets dropped: security group / NACL / route.

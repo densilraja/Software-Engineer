@@ -1,5 +1,5 @@
 FLOWS["os/io-interrupts"] = {
-  "title": "A network packet arrives: DMA, interrupt, and epoll wake-up",
+  "title": "Ravi's order request arrives at the server: DMA, interrupt, epoll",
   "nodes": [
     {
       "id": "nic",
@@ -70,13 +70,19 @@ FLOWS["os/io-interrupts"] = {
           "from": "nic",
           "to": "dma",
           "label": "frame received",
-          "note": "The NIC has a packet for us."
+          "note": "The NIC has a packet for us.",
+          "vars": {
+            "Packet": "POST /orders from Ravi"
+          }
         },
         {
           "from": "dma",
           "to": "ram",
           "label": "write into ring buffer",
-          "note": "DMA copies bytes straight into memory; the CPU keeps doing other work."
+          "note": "DMA copies bytes straight into memory; the CPU keeps doing other work.",
+          "vars": {
+            "RAM": "packet copied (CPU free)"
+          }
         },
         {
           "from": "nic",
@@ -89,27 +95,39 @@ FLOWS["os/io-interrupts"] = {
           "from": "cpu",
           "to": "kernel",
           "label": "run handler",
-          "note": "Top half acknowledges; the network stack processes TCP in a softirq."
+          "note": "Top half acknowledges; the network stack processes TCP in a softirq.",
+          "vars": {
+            "TCP": "processed"
+          }
         },
         {
           "from": "kernel",
           "to": "epoll",
           "label": "socket 42 readable",
-          "note": "The socket is added to epoll's ready list."
+          "note": "The socket is added to epoll's ready list.",
+          "vars": {
+            "Ready_sockets": "[42]"
+          }
         },
         {
           "from": "epoll",
           "to": "loop",
           "label": "epoll_wait returns [42]",
           "kind": "ok",
-          "note": "One thread learns which of thousands of sockets are ready."
+          "note": "One thread learns which of thousands of sockets are ready.",
+          "vars": {
+            "Thread": "1 event loop for 10k users"
+          }
         },
         {
           "from": "loop",
           "to": "ram",
           "label": "read(42) → no blocking",
           "kind": "ok",
-          "note": "Data is already there, so the read returns immediately."
+          "note": "Data is already there, so the read returns immediately.",
+          "vars": {
+            "Read": "instant"
+          }
         }
       ]
     },
@@ -126,14 +144,20 @@ FLOWS["os/io-interrupts"] = {
           "at": "loop",
           "label": "thread sleeps",
           "kind": "warn",
-          "note": "Until data arrives, the thread holds a stack (~1 MB) doing nothing."
+          "note": "Until data arrives, the thread holds a stack (~1 MB) doing nothing.",
+          "vars": {
+            "Thread": "sleeping, 1 MB stack"
+          }
         },
         {
           "from": "kernel",
           "to": "loop",
           "label": "data → wake thread",
           "kind": "ok",
-          "note": "Simple code, but 10k connections need 10k threads (or virtual threads)."
+          "note": "Simple code, but 10k connections need 10k threads (or virtual threads).",
+          "vars": {
+            "Threads_needed": "10,000"
+          }
         }
       ]
     }

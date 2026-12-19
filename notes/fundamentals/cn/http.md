@@ -19,12 +19,26 @@ HTTP is the polite rulebook between a customer (browser) and a waiter (server). 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**HTTP/1.1**
+
 1. **Browser** → **TCP conn 1** (`GET /a.css`): One request in flight per connection.
 2. **TCP conn 1** → **Server** (`GET /a.css`): The server is slow on a.css.
 3. **TCP conn 1** (`b.js, c.png wait`): Head-of-line blocking at the request level.
 4. **Server** → **Browser** (`200 a.css, then b.js, then c.png`): Responses come back strictly in order.
+
+**HTTP/2**
+
 5. **Browser** → **TCP + HTTP/2** (`3 streams at once`): Binary frames from different streams are interleaved on one TCP connection.
 6. **TCP + HTTP/2** → **Server** (`HEADERS ×3 (HPACK)`): Compressed headers; no waiting between requests.
+7. **Server** → **Browser** (`c.png ready first`): Responses can complete in any order.
+8. **TCP + HTTP/2** (`1 TCP packet lost → all streams stall`): TCP delivers bytes in order, so a single loss blocks every stream: TCP-level HOL.
+
+**HTTP/3**
+
+9. **Browser** → **QUIC (UDP)** (`QUIC + TLS 1.3 in 1 RTT`): Transport and crypto handshakes are combined.
+10. **QUIC (UDP)** → **Server** (`3 independent streams`): QUIC tracks loss per stream.
+11. **QUIC (UDP)** (`packet of stream 3 lost`): Only stream 3 waits for the retransmission.
+12. **Server** → **Browser** (`a.css, b.js delivered`): Other streams continue.
 
 ## Small example
 

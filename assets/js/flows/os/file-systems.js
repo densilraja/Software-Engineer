@@ -74,7 +74,10 @@ FLOWS["os/file-systems"] = {
           "from": "app",
           "to": "vfs",
           "label": "open(\"/home/densil/notes.md\")",
-          "note": "The VFS resolves the path component by component."
+          "note": "The VFS resolves the path component by component.",
+          "vars": {
+            "Path": "/home/densil/notes.md"
+          }
         },
         {
           "from": "vfs",
@@ -86,26 +89,38 @@ FLOWS["os/file-systems"] = {
           "from": "root",
           "to": "home",
           "label": "inode 131",
-          "note": "Each directory maps names to inode numbers."
+          "note": "Each directory maps names to inode numbers.",
+          "vars": {
+            "Inode": "131 (home)"
+          }
         },
         {
           "from": "home",
           "to": "user",
           "label": "inode 402",
-          "note": "Results are cached in the dentry cache for next time."
+          "note": "Results are cached in the dentry cache for next time.",
+          "vars": {
+            "Inode": "402"
+          }
         },
         {
           "from": "user",
           "to": "inode",
           "label": "notes.md → 812",
-          "note": "Permissions are checked against the process's uid."
+          "note": "Permissions are checked against the process's uid.",
+          "vars": {
+            "Inode": "812"
+          }
         },
         {
           "from": "vfs",
           "to": "app",
           "label": "fd = 3",
           "kind": "ok",
-          "note": "A file descriptor references the open file."
+          "note": "A file descriptor references the open file.",
+          "vars": {
+            "fd": "3"
+          }
         }
       ]
     },
@@ -122,26 +137,38 @@ FLOWS["os/file-systems"] = {
           "from": "vfs",
           "to": "blocks",
           "label": "write data first",
-          "note": "In ordered mode, data goes to its final location before the metadata commits."
+          "note": "In ordered mode, data goes to its final location before the metadata commits.",
+          "vars": {
+            "Data": "written"
+          }
         },
         {
           "from": "vfs",
           "to": "journal",
           "label": "log: bitmap, inode 812 size",
-          "note": "Metadata changes are written to the journal and committed."
+          "note": "Metadata changes are written to the journal and committed.",
+          "vars": {
+            "Journal": "committed"
+          }
         },
         {
           "at": "journal",
           "label": "power loss here?",
           "kind": "warn",
-          "note": "After reboot, committed transactions are replayed; incomplete ones are discarded."
+          "note": "After reboot, committed transactions are replayed; incomplete ones are discarded.",
+          "vars": {
+            "After_crash": "replayed, file safe"
+          }
         },
         {
           "from": "journal",
           "to": "inode",
           "label": "checkpoint to real location",
           "kind": "ok",
-          "note": "Later the changes are applied in place and the journal space is reused."
+          "note": "Later the changes are applied in place and the journal space is reused.",
+          "vars": {
+            "Journal": "space freed"
+          }
         }
       ]
     }

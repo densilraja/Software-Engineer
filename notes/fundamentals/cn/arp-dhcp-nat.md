@@ -19,12 +19,26 @@ Think of networking like India Post: clear addresses, sealed envelopes, and chec
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**DHCP**
+
 1. **Laptop** → **DHCP server** (`DISCOVER (broadcast)`): The laptop has no address, so it broadcasts.
 2. **DHCP server** → **Laptop** (`OFFER 192.168.1.23`): Includes mask, gateway, DNS servers and lease time.
 3. **Laptop** → **DHCP server** (`REQUEST .23`): The client accepts the offer.
 4. **DHCP server** → **Laptop** (`ACK (lease 24 h)`): The laptop configures its interface.
+
+**ARP**
+
 5. **Laptop** (`send to 142.250.1.1 → via gateway`): The destination is outside the LAN, so the frame must go to the gateway's MAC.
 6. **Laptop** → **Router 192.168.1.1** (`who has 192.168.1.1? (broadcast)`): The ARP cache is empty.
+7. **Router 192.168.1.1** → **Laptop** (`192.168.1.1 is at a4:2b:b0:11:22:33`): Cached in the ARP table for a few minutes.
+
+**NAT**
+
+8. **Laptop** → **Router 192.168.1.1** (`src 192.168.1.23:51544`): Private source address.
+9. **Router 192.168.1.1** → **NAT table** (`map → 49.37.10.5:62001`): PAT picks a free public port and records the mapping.
+10. **NAT table** → **Web server** (`src 49.37.10.5:62001`): The server only sees the public address.
+11. **Web server** → **NAT table** (`reply to :62001`): The response comes back to the public port.
+12. **NAT table** → **Laptop** (`→ 192.168.1.23:51544`): The router translates back.
 
 ## Small example
 

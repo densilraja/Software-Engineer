@@ -1,5 +1,5 @@
 FLOWS["cn/ports-protocols"] = {
-  "title": "One server, many ports",
+  "title": "One food app server, many ports",
   "nodes": [
     {
       "id": "client",
@@ -58,27 +58,39 @@ FLOWS["cn/ports-protocols"] = {
           "from": "client",
           "to": "fw",
           "label": "to :443",
-          "note": "The client opens a connection from a random high port to port 443."
+          "note": "The client opens a connection from a random high port to port 443.",
+          "vars": {
+            "Port": "443"
+          }
         },
         {
           "from": "fw",
           "to": "nginx",
           "label": "443 allowed",
           "note": "The firewall checks its rule list and lets 443 through to nginx.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Allowed": "443"
+          }
         },
         {
           "from": "nginx",
           "to": "tomcat",
           "label": "proxy :8080",
-          "note": "nginx forwards to Tomcat locally on 8080, which the internet never sees directly."
+          "note": "nginx forwards to Tomcat locally on 8080, which the internet never sees directly.",
+          "vars": {
+            "Tomcat": "8080 (local only)"
+          }
         },
         {
           "from": "client",
           "to": "mysql",
           "label": "to :3306",
           "note": "Someone tries the database port straight from the internet.",
-          "kind": "warn"
+          "kind": "warn",
+          "vars": {
+            "Port": "3306 from internet"
+          }
         },
         {
           "at": "fw",
@@ -86,7 +98,10 @@ FLOWS["cn/ports-protocols"] = {
           "note": "No rule allows it from outside, so the packet is dropped.",
           "kind": "err",
           "code": "sudo ss -tulpn\nnc -zv 10.0.1.25 443",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Result": "dropped"
+          }
         }
       ]
     }

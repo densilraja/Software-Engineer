@@ -67,19 +67,28 @@ FLOWS["os/context-switching"] = {
           "from": "timer",
           "to": "kernel",
           "label": "IRQ: slice expired",
-          "note": "The hardware timer interrupts A; the CPU jumps into kernel mode."
+          "note": "The hardware timer interrupts A; the CPU jumps into kernel mode.",
+          "vars": {
+            "Running": "kernel (A interrupted)"
+          }
         },
         {
           "from": "a",
           "to": "tcba",
           "label": "save PC, SP, registers",
-          "note": "A's CPU state is stored so it can resume later exactly where it stopped."
+          "note": "A's CPU state is stored so it can resume later exactly where it stopped.",
+          "vars": {
+            "Saved": "A's registers"
+          }
         },
         {
           "from": "kernel",
           "to": "sched",
           "label": "who runs next?",
-          "note": "The scheduler picks B from the ready queue."
+          "note": "The scheduler picks B from the ready queue.",
+          "vars": {
+            "Next": "B"
+          }
         },
         {
           "from": "tcbb",
@@ -92,7 +101,10 @@ FLOWS["os/context-switching"] = {
           "to": "b",
           "label": "return to user mode at 0x90",
           "kind": "ok",
-          "note": "B continues."
+          "note": "B continues.",
+          "vars": {
+            "Running": "B"
+          }
         }
       ]
     },
@@ -109,7 +121,10 @@ FLOWS["os/context-switching"] = {
           "at": "b",
           "label": "state: waiting",
           "kind": "warn",
-          "note": "B can't continue, so it gives up the CPU voluntarily."
+          "note": "B can't continue, so it gives up the CPU voluntarily.",
+          "vars": {
+            "B": "waiting for socket data"
+          }
         },
         {
           "from": "kernel",
@@ -122,7 +137,10 @@ FLOWS["os/context-switching"] = {
           "to": "kernel",
           "label": "restore A",
           "kind": "ok",
-          "note": "A runs again until the data for B arrives (interrupt → B ready)."
+          "note": "A runs again until the data for B arrives (interrupt → B ready).",
+          "vars": {
+            "Running": "A"
+          }
         }
       ]
     }

@@ -19,12 +19,26 @@ Virtual memory is like studying at a tiny desk (RAM) with a big bookshelf (disk)
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**TLB hit**
+
 1. **CPU** → **TLB** (`page 3?`): Split address: page 0x3, offset 0xA7C.
 2. **TLB** → **RAM** (`hit → frame 0x91 + 0xA7C`): Translation in ~1 ns, then a single memory access.
+
+**Page fault**
+
 3. **CPU** → **Page table** (`page 9?`): TLB miss, so the table is walked.
 4. **Page table** → **OS fault handler** (`present = 0 → fault`): The page isn't in RAM.
 5. **OS fault handler** → **Disk / swap** (`read page 9`): A major fault: the thread blocks for disk I/O; another thread runs.
 6. **Disk / swap** → **RAM** (`load into free frame`): If none is free, page replacement evicts one first.
+7. **OS fault handler** → **Page table** (`update entry, present = 1`): The page table now maps page 9.
+8. **OS fault handler** → **CPU** (`restart instruction`): The access is retried and succeeds.
+
+**TLB miss**
+
+9. **CPU** → **TLB** (`page 7?`): Not in the TLB.
+10. **TLB** → **Page table** (`walk 4 levels`): The hardware walks the multi-level page table in memory.
+11. **Page table** → **TLB** (`present, frame 0x2C`): The entry is cached in the TLB for next time.
+12. **TLB** → **RAM** (`access`): Slower (extra memory reads) but no OS involvement.
 
 ## Small example
 

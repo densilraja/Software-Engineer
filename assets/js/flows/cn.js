@@ -1,5 +1,5 @@
 FLOWS["cn"] = {
-  "title": "What happens when you type https://example.com",
+  "title": "Ravi opens the food app's website: DNS, TCP, TLS, HTTP",
   "nodes": [
     {
       "id": "browser",
@@ -76,13 +76,19 @@ FLOWS["cn"] = {
         {
           "at": "browser",
           "label": "check caches",
-          "note": "Browser cache, then OS cache and /etc/hosts."
+          "note": "Browser cache, then OS cache and /etc/hosts.",
+          "vars": {
+            "Cache": "miss"
+          }
         },
         {
           "from": "browser",
           "to": "resolver",
           "label": "A example.com?",
-          "note": "A recursive query over UDP port 53 to the configured resolver."
+          "note": "A recursive query over UDP port 53 to the configured resolver.",
+          "vars": {
+            "Asking": "resolver (UDP 53)"
+          }
         },
         {
           "from": "resolver",
@@ -94,7 +100,10 @@ FLOWS["cn"] = {
           "from": "root",
           "to": "resolver",
           "label": "ask .com TLD",
-          "note": "Referral to the .com TLD name servers."
+          "note": "Referral to the .com TLD name servers.",
+          "vars": {
+            "Next": ".com servers"
+          }
         },
         {
           "from": "resolver",
@@ -106,7 +115,10 @@ FLOWS["cn"] = {
           "from": "tld",
           "to": "resolver",
           "label": "ask ns1.example.com",
-          "note": "Referral to the domain's authoritative name servers (the NS records)."
+          "note": "Referral to the domain's authoritative name servers (the NS records).",
+          "vars": {
+            "Next": "site's own name server"
+          }
         },
         {
           "from": "resolver",
@@ -119,14 +131,21 @@ FLOWS["cn"] = {
           "to": "resolver",
           "label": "93.184.215.14 TTL 300",
           "kind": "ok",
-          "note": "The answer comes with a TTL, so every cache along the way can keep it for 5 minutes."
+          "note": "The answer comes with a TTL, so every cache along the way can keep it for 5 minutes.",
+          "vars": {
+            "IP": "93.184.215.14",
+            "TTL": "300s"
+          }
         },
         {
           "from": "resolver",
           "to": "browser",
           "label": "93.184.215.14",
           "kind": "ok",
-          "note": "The browser now has an IP address to connect to."
+          "note": "The browser now has an IP address to connect to.",
+          "vars": {
+            "Browser_has": "IP"
+          }
         }
       ]
     },
@@ -137,7 +156,10 @@ FLOWS["cn"] = {
           "from": "browser",
           "to": "router",
           "label": "SYN",
-          "note": "TCP 3-way handshake starts."
+          "note": "TCP 3-way handshake starts.",
+          "vars": {
+            "TCP": "SYN sent"
+          }
         },
         {
           "from": "router",
@@ -156,7 +178,10 @@ FLOWS["cn"] = {
           "to": "cdn",
           "label": "ACK",
           "kind": "ok",
-          "note": "Connection established after 1 round trip."
+          "note": "Connection established after 1 round trip.",
+          "vars": {
+            "TCP": "connected (1 round trip)"
+          }
         },
         {
           "from": "browser",
@@ -173,19 +198,28 @@ FLOWS["cn"] = {
         {
           "at": "browser",
           "label": "derive session keys",
-          "note": "Both sides compute the same symmetric key with ECDHE."
+          "note": "Both sides compute the same symmetric key with ECDHE.",
+          "vars": {
+            "TLS": "keys ready"
+          }
         },
         {
           "from": "browser",
           "to": "cdn",
           "label": "GET / (encrypted)",
-          "note": "The HTTP request travels encrypted."
+          "note": "The HTTP request travels encrypted.",
+          "vars": {
+            "Request": "GET / (encrypted)"
+          }
         },
         {
           "from": "cdn",
           "to": "server",
           "label": "proxy to upstream",
-          "note": "The load balancer terminates TLS and forwards to a healthy backend."
+          "note": "The load balancer terminates TLS and forwards to a healthy backend.",
+          "vars": {
+            "Backend": "healthy server 2"
+          }
         },
         {
           "from": "server",
@@ -199,7 +233,10 @@ FLOWS["cn"] = {
           "to": "browser",
           "label": "200 OK",
           "kind": "ok",
-          "note": "The browser parses HTML, builds the DOM and CSSOM, fetches CSS/JS/images (more requests), then lays out and paints."
+          "note": "The browser parses HTML, builds the DOM and CSSOM, fetches CSS/JS/images (more requests), then lays out and paints.",
+          "vars": {
+            "Page": "menu shown to Ravi"
+          }
         }
       ]
     }

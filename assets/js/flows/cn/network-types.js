@@ -1,5 +1,5 @@
 FLOWS["cn/network-types"] = {
-  "title": "From your desk to a far away server",
+  "title": "Ravi orders from his laptop: from the desk to the data centre",
   "nodes": [
     {
       "id": "phone",
@@ -59,25 +59,37 @@ FLOWS["cn/network-types"] = {
           "to": "laptop",
           "label": "Bluetooth",
           "note": "A PAN: two of your own devices a few metres apart.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Network": "PAN (few metres)"
+          }
         },
         {
           "from": "laptop",
           "to": "router",
           "label": "Wi-Fi LAN",
-          "note": "The laptop talks to the router over the local network. Fast and private."
+          "note": "The laptop talks to the router over the local network. Fast and private.",
+          "vars": {
+            "Network": "LAN (home)"
+          }
         },
         {
           "from": "router",
           "to": "isp",
           "label": "uplink",
-          "note": "The router sends traffic that is not for the LAN up to the ISP."
+          "note": "The router sends traffic that is not for the LAN up to the ISP.",
+          "vars": {
+            "Network": "ISP uplink"
+          }
         },
         {
           "from": "isp",
           "to": "net",
           "label": "WAN",
-          "note": "The ISP hands it to the wider internet, a mesh of carrier networks."
+          "note": "The ISP hands it to the wider internet, a mesh of carrier networks.",
+          "vars": {
+            "Network": "WAN (internet)"
+          }
         },
         {
           "from": "net",
@@ -86,7 +98,10 @@ FLOWS["cn/network-types"] = {
           "note": "The packet reaches the data centre and enters its own private LAN.",
           "kind": "ok",
           "code": "ip route          # default via 192.168.1.1 = the way out to the WAN\ntraceroute github.com",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Reached": "food app data centre"
+          }
         }
       ]
     }

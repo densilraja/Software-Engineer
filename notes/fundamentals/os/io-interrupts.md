@@ -19,12 +19,21 @@ Think of the OS like a station master at a busy railway junction, keeping every 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Packet arrives**
+
 1. **Network card** → **DMA engine** (`frame received`): The NIC has a packet for us.
 2. **DMA engine** → **RAM ring buffer** (`write into ring buffer`): DMA copies bytes straight into memory; the CPU keeps doing other work.
 3. **Network card** → **CPU** (`IRQ`): An interrupt tells the CPU the data is there.
 4. **CPU** → **IRQ handler + TCP stack** (`run handler`): Top half acknowledges; the network stack processes TCP in a softirq.
 5. **IRQ handler + TCP stack** → **epoll** (`socket 42 readable`): The socket is added to epoll's ready list.
 6. **epoll** → **Event loop thread** (`epoll_wait returns [42]`): One thread learns which of thousands of sockets are ready.
+7. **Event loop thread** → **RAM ring buffer** (`read(42) → no blocking`): Data is already there, so the read returns immediately.
+
+**Blocking model**
+
+8. **Event loop thread** → **IRQ handler + TCP stack** (`thread-per-connection read()`): In the blocking model each connection has its own thread.
+9. **Event loop thread** (`thread sleeps`): Until data arrives, the thread holds a stack (~1 MB) doing nothing.
+10. **IRQ handler + TCP stack** → **Event loop thread** (`data → wake thread`): Simple code, but 10k connections need 10k threads (or virtual threads).
 
 ## Small example
 

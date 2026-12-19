@@ -19,12 +19,20 @@ Think of the OS like a station master at a busy railway junction, keeping every 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Switch**
+
 1. **Timer** → **Kernel** (`IRQ: slice expired`): The hardware timer interrupts A; the CPU jumps into kernel mode.
 2. **Thread A** → **TCB A** (`save PC, SP, registers`): A's CPU state is stored so it can resume later exactly where it stopped.
 3. **Kernel** → **Scheduler** (`who runs next?`): The scheduler picks B from the ready queue.
 4. **TCB B** → **Kernel** (`load B's registers`): If B belonged to another process, the page table register would also change (TLB flush).
 5. **Kernel** → **Thread B** (`return to user mode at 0x90`): B continues.
+
+**Voluntary switch**
+
 6. **Thread B** → **Kernel** (`read(socket) → no data`): B makes a blocking system call.
+7. **Thread B** (`state: waiting`): B can't continue, so it gives up the CPU voluntarily.
+8. **Kernel** → **TCB B** (`save B`): Same save procedure.
+9. **TCB A** → **Kernel** (`restore A`): A runs again until the data for B arrives (interrupt → B ready).
 
 ## Small example
 

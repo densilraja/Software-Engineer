@@ -19,12 +19,20 @@ A load balancer is the token usher standing outside a bank. Instead of everyone 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Balance**
+
 1. **Client** → **Nginx (reverse proxy)** (`GET /api/orders`): The client only knows api.acme.com; the reverse proxy hides the servers.
 2. **Nginx (reverse proxy)** (`terminate TLS, add X-Forwarded-For`): The original client IP is passed in a header.
 3. **Nginx (reverse proxy)** → **App 3** (`health check fails`): App 3 is out of rotation.
 4. **Nginx (reverse proxy)** (`least_conn: App 2 (3) < App 1 (12)`): Long-running requests on App 1 make round robin unfair.
 5. **Nginx (reverse proxy)** → **App 2** (`proxy_pass`): The least busy healthy server gets the request.
 6. **Nginx (reverse proxy)** → **Static files** (`/static/* served locally`): Reverse proxies also cache and serve static content.
+
+**Forward proxy**
+
+7. **Corporate proxy** → **Client** (`employee browser configured`): Inside a company, browsers send all outbound traffic to the forward proxy.
+8. **Corporate proxy** → **Nginx (reverse proxy)** (`request on behalf of employee`): The site sees the company's proxy IP, not the employee's machine.
+9. **Corporate proxy** (`block / log / cache`): Forward proxies enforce policies for clients; reverse proxies protect servers.
 
 ## Small example
 

@@ -61,13 +61,19 @@ FLOWS["cn/dns"] = {
           "from": "browser",
           "to": "os",
           "label": "getaddrinfo(api.acme.com)",
-          "note": "Browser cache miss; ask the OS."
+          "note": "Browser cache miss; ask the OS.",
+          "vars": {
+            "Browser_cache": "miss"
+          }
         },
         {
           "from": "os",
           "to": "resolver",
           "label": "recursive query (UDP 53)",
-          "note": "OS cache miss; ask the configured resolver to do the full job."
+          "note": "OS cache miss; ask the configured resolver to do the full job.",
+          "vars": {
+            "OS_cache": "miss"
+          }
         },
         {
           "from": "resolver",
@@ -79,7 +85,10 @@ FLOWS["cn/dns"] = {
           "from": "root",
           "to": "resolver",
           "label": "referral: .com NS",
-          "note": "The root only knows who handles .com."
+          "note": "The root only knows who handles .com.",
+          "vars": {
+            "Next": ".com"
+          }
         },
         {
           "from": "resolver",
@@ -91,7 +100,10 @@ FLOWS["cn/dns"] = {
           "from": "tld",
           "to": "resolver",
           "label": "referral: ns-1.awsdns…",
-          "note": "The TLD knows acme.com's name servers."
+          "note": "The TLD knows acme.com's name servers.",
+          "vars": {
+            "Next": "awsdns"
+          }
         },
         {
           "from": "resolver",
@@ -104,14 +116,21 @@ FLOWS["cn/dns"] = {
           "to": "resolver",
           "label": "A 13.234.1.10 TTL 60",
           "kind": "ok",
-          "note": "The final answer, cached by the resolver for 60 s."
+          "note": "The final answer, cached by the resolver for 60 s.",
+          "vars": {
+            "IP": "13.234.1.10",
+            "TTL": "60s"
+          }
         },
         {
           "from": "resolver",
           "to": "browser",
           "label": "13.234.1.10",
           "kind": "ok",
-          "note": "Total maybe 50–150 ms."
+          "note": "Total maybe 50–150 ms.",
+          "vars": {
+            "Took": "about 100 ms"
+          }
         }
       ]
     },
@@ -122,7 +141,10 @@ FLOWS["cn/dns"] = {
           "from": "browser",
           "to": "os",
           "label": "same name, 20 s later",
-          "note": "Another tab asks."
+          "note": "Another tab asks.",
+          "vars": {
+            "Time": "20s later"
+          }
         },
         {
           "from": "os",
@@ -135,7 +157,10 @@ FLOWS["cn/dns"] = {
           "to": "browser",
           "label": "cache hit (TTL 40 s left)",
           "kind": "ok",
-          "note": "…the resolver answers in ~1 ms without contacting root, TLD or authoritative servers."
+          "note": "…the resolver answers in ~1 ms without contacting root, TLD or authoritative servers.",
+          "vars": {
+            "Answer": "cached, 1 ms, TTL 40s left"
+          }
         }
       ]
     }

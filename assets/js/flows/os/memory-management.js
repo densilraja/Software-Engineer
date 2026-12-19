@@ -77,13 +77,19 @@ FLOWS["os/memory-management"] = {
           "from": "cpu",
           "to": "mmu",
           "label": "load [300]",
-          "note": "The program uses logical address 300."
+          "note": "The program uses logical address 300.",
+          "vars": {
+            "Logical": "300"
+          }
         },
         {
           "at": "mmu",
           "label": "300 < limit ✓ → 10000+300",
           "kind": "ok",
-          "note": "Check the limit, then add the base register."
+          "note": "Check the limit, then add the base register.",
+          "vars": {
+            "Physical": "10300"
+          }
         },
         {
           "from": "mmu",
@@ -96,14 +102,20 @@ FLOWS["os/memory-management"] = {
           "from": "cpu",
           "to": "mmu",
           "label": "load [5000]",
-          "note": "A buggy pointer goes past the end."
+          "note": "A buggy pointer goes past the end.",
+          "vars": {
+            "Logical": "5000 (limit 4000)"
+          }
         },
         {
           "from": "mmu",
           "to": "trap",
           "label": "5000 ≥ 4000",
           "kind": "err",
-          "note": "Protection fault: the OS kills the process (segmentation fault)."
+          "note": "Protection fault: the OS kills the process (segmentation fault).",
+          "vars": {
+            "Result": "segmentation fault"
+          }
         }
       ]
     },
@@ -115,26 +127,40 @@ FLOWS["os/memory-management"] = {
           "to": "hole1",
           "label": "fits in 50K? no",
           "kind": "err",
-          "note": "First fit checks the first hole."
+          "note": "First fit checks the first hole.",
+          "vars": {
+            "Need": "100K",
+            "Hole_1": "50K"
+          }
         },
         {
           "from": "p3",
           "to": "hole2",
           "label": "fits in 60K? no",
           "kind": "err",
-          "note": "Total free = 110K but no single hole is 100K."
+          "note": "Total free = 110K but no single hole is 100K.",
+          "vars": {
+            "Free_total": "110K",
+            "Fits": "no"
+          }
         },
         {
           "at": "p2",
           "label": "compaction: slide P2 down",
           "kind": "warn",
-          "note": "Compaction merges holes but means copying memory: expensive."
+          "note": "Compaction merges holes but means copying memory: expensive.",
+          "vars": {
+            "Compaction": "copying P2"
+          }
         },
         {
           "at": "p3",
           "label": "paging avoids this",
           "kind": "ok",
-          "note": "With paging P3's 25 pages can go in any free frames (next page)."
+          "note": "With paging P3's 25 pages can go in any free frames (next page).",
+          "vars": {
+            "Fix": "paging, 25 pages anywhere"
+          }
         }
       ]
     }

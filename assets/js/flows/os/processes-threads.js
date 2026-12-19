@@ -62,15 +62,6 @@ FLOWS["os/processes-threads"] = {
       "y": 400
     }
   ],
-  "groups": [
-    {
-      "label": "One process: threads share heap, code and files",
-      "x": 50,
-      "y": 335,
-      "w": 900,
-      "h": 180
-    }
-  ],
   "scenarios": [
     {
       "name": "fork / exec / wait",
@@ -80,25 +71,37 @@ FLOWS["os/processes-threads"] = {
           "to": "kernel",
           "label": "fork()",
           "note": "The shell asks the kernel to duplicate it.",
-          "code": "pid_t pid = fork();"
+          "code": "pid_t pid = fork();",
+          "vars": {
+            "Processes": "bash 100"
+          }
         },
         {
           "from": "kernel",
           "to": "child",
           "label": "new PCB, copy-on-write pages",
-          "note": "The child shares pages until either writes; fork returns 0 in the child."
+          "note": "The child shares pages until either writes; fork returns 0 in the child.",
+          "vars": {
+            "Processes": "bash 100, child 101"
+          }
         },
         {
           "from": "child",
           "to": "ls",
           "label": "execlp(\"ls\")",
-          "note": "Exec replaces the child's memory with the ls program; the PID stays 101."
+          "note": "Exec replaces the child's memory with the ls program; the PID stays 101.",
+          "vars": {
+            "PID_101": "now ls"
+          }
         },
         {
           "from": "shell",
           "to": "kernel",
           "label": "waitpid(101)",
-          "note": "The parent blocks (waiting state) until the child exits."
+          "note": "The parent blocks (waiting state) until the child exits.",
+          "vars": {
+            "bash": "waiting"
+          }
         },
         {
           "from": "ls",
@@ -112,7 +115,10 @@ FLOWS["os/processes-threads"] = {
           "to": "shell",
           "label": "status 0 → reaped",
           "kind": "ok",
-          "note": "The parent collects the exit status, so no zombie is left behind."
+          "note": "The parent collects the exit status, so no zombie is left behind.",
+          "vars": {
+            "Zombies": "0"
+          }
         }
       ]
     },
@@ -123,27 +129,39 @@ FLOWS["os/processes-threads"] = {
           "from": "t1",
           "to": "heap",
           "label": "read counter (5)",
-          "note": "Both threads see the same heap object."
+          "note": "Both threads see the same heap object.",
+          "vars": {
+            "T1_sees": "5"
+          }
         },
         {
           "from": "t2",
           "to": "heap",
           "label": "read counter (5)",
-          "note": "No copying: communication is cheap."
+          "note": "No copying: communication is cheap.",
+          "vars": {
+            "T2_sees": "5"
+          }
         },
         {
           "from": "t1",
           "to": "heap",
           "label": "write 6",
           "kind": "warn",
-          "note": "Thread 1 increments."
+          "note": "Thread 1 increments.",
+          "vars": {
+            "counter": "6"
+          }
         },
         {
           "from": "t2",
           "to": "heap",
           "label": "write 6",
           "kind": "err",
-          "note": "Thread 2 also writes 6: one update is lost."
+          "note": "Thread 2 also writes 6: one update is lost.",
+          "vars": {
+            "counter": "6 (one update lost)"
+          }
         }
       ]
     }

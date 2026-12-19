@@ -1,5 +1,5 @@
 FLOWS["cn/osi-tcpip"] = {
-  "title": "Encapsulation down the stack, across a router, and back up",
+  "title": "Ravi's POST /orders goes down the stack and back up",
   "nodes": [
     {
       "id": "app",
@@ -82,22 +82,6 @@ FLOWS["cn/osi-tcpip"] = {
       "y": 60
     }
   ],
-  "groups": [
-    {
-      "label": "Your laptop",
-      "x": 5,
-      "y": 15,
-      "w": 215,
-      "h": 500
-    },
-    {
-      "label": "Server",
-      "x": 785,
-      "y": 15,
-      "w": 210,
-      "h": 500
-    }
-  ],
   "scenarios": [
     {
       "name": "Send",
@@ -106,31 +90,46 @@ FLOWS["cn/osi-tcpip"] = {
           "from": "app",
           "to": "tcp",
           "label": "HTTP message",
-          "note": "The browser builds the HTTP request (TLS would encrypt it here)."
+          "note": "The browser builds the HTTP request (TLS would encrypt it here).",
+          "vars": {
+            "Layer_7": "HTTP POST /orders"
+          }
         },
         {
           "from": "tcp",
           "to": "ip",
           "label": "segment",
-          "note": "TCP adds source/destination ports, sequence numbers and flags."
+          "note": "TCP adds source/destination ports, sequence numbers and flags.",
+          "vars": {
+            "Layer_4": "ports 51544 to 443"
+          }
         },
         {
           "from": "ip",
           "to": "eth",
           "label": "packet",
-          "note": "IP adds the source and destination IP addresses and TTL."
+          "note": "IP adds the source and destination IP addresses and TTL.",
+          "vars": {
+            "Layer_3": "IP to 13.234.1.10, TTL 64"
+          }
         },
         {
           "from": "eth",
           "to": "router",
           "label": "frame → router MAC",
-          "note": "Ethernet addresses the default gateway's MAC (found with ARP)."
+          "note": "Ethernet addresses the default gateway's MAC (found with ARP).",
+          "vars": {
+            "Layer_2": "to gateway MAC"
+          }
         },
         {
           "at": "router",
           "label": "strip L2, read dst IP, TTL−1",
           "kind": "warn",
-          "note": "The router looks up its routing table and builds a new frame for the next hop."
+          "note": "The router looks up its routing table and builds a new frame for the next hop.",
+          "vars": {
+            "TTL": "63"
+          }
         },
         {
           "from": "router",
@@ -155,7 +154,10 @@ FLOWS["cn/osi-tcpip"] = {
           "to": "sapp",
           "label": "byte stream → HTTP",
           "kind": "ok",
-          "note": "The port number selects the process (nginx on 443)."
+          "note": "The port number selects the process (nginx on 443).",
+          "vars": {
+            "Delivered_to": "nginx :443"
+          }
         }
       ]
     }

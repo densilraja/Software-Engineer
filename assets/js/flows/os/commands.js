@@ -1,5 +1,5 @@
 FLOWS["os/commands"] = {
-  "title": "Server is slow: top → vmstat → free → df/iostat → strace",
+  "title": "Order-service server is slow at 8 PM: finding the cause",
   "nodes": [
     {
       "id": "you",
@@ -64,33 +64,49 @@ FLOWS["os/commands"] = {
           "to": "cpu",
           "label": "uptime → load 9 on 4 cores",
           "kind": "warn",
-          "note": "High load: CPU or I/O?"
+          "note": "High load: CPU or I/O?",
+          "vars": {
+            "Load": "9 on 4 cores"
+          }
         },
         {
           "from": "you",
           "to": "mem",
           "label": "free -h → available ok",
-          "note": "Not memory."
+          "note": "Not memory.",
+          "vars": {
+            "Memory": "fine (2.1 GB free)"
+          }
         },
         {
           "from": "you",
           "to": "disk",
           "label": "vmstat wa=60%, df -h → / 100%",
           "kind": "err",
-          "note": "High I/O wait and a full disk."
+          "note": "High I/O wait and a full disk.",
+          "vars": {
+            "IO_wait": "60%",
+            "Disk": "100% full"
+          }
         },
         {
           "from": "you",
           "to": "proc",
           "label": "du -sh /var/log/*; lsof +L1",
-          "note": "Find who is writing / holding deleted files."
+          "note": "Find who is writing / holding deleted files.",
+          "vars": {
+            "Biggest": "/var/log/order-service 38 GB"
+          }
         },
         {
           "from": "disk",
           "to": "found",
           "label": "huge debug log",
           "kind": "ok",
-          "note": "Rotate/truncate logs, fix log level, add logrotate."
+          "note": "Rotate/truncate logs, fix log level, add logrotate.",
+          "vars": {
+            "Cause": "DEBUG logging left on"
+          }
         }
       ]
     }

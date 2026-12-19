@@ -1,5 +1,5 @@
 FLOWS["cn/arp-dhcp-nat"] = {
-  "title": "A laptop joins Wi-Fi, finds the gateway and reaches the internet",
+  "title": "Ravi's laptop joins home Wi-Fi and reaches the food app",
   "nodes": [
     {
       "id": "laptop",
@@ -60,7 +60,10 @@ FLOWS["cn/arp-dhcp-nat"] = {
           "from": "dhcp",
           "to": "laptop",
           "label": "OFFER 192.168.1.23",
-          "note": "Includes mask, gateway, DNS servers and lease time."
+          "note": "Includes mask, gateway, DNS servers and lease time.",
+          "vars": {
+            "Offered": "192.168.1.23"
+          }
         },
         {
           "from": "laptop",
@@ -73,7 +76,10 @@ FLOWS["cn/arp-dhcp-nat"] = {
           "to": "laptop",
           "label": "ACK (lease 24 h)",
           "kind": "ok",
-          "note": "The laptop configures its interface."
+          "note": "The laptop configures its interface.",
+          "vars": {
+            "Laptop_IP": "192.168.1.23 (24h)"
+          }
         }
       ]
     },
@@ -83,7 +89,10 @@ FLOWS["cn/arp-dhcp-nat"] = {
         {
           "at": "laptop",
           "label": "send to 142.250.1.1 → via gateway",
-          "note": "The destination is outside the LAN, so the frame must go to the gateway's MAC."
+          "note": "The destination is outside the LAN, so the frame must go to the gateway's MAC.",
+          "vars": {
+            "Next_hop": "gateway 192.168.1.1"
+          }
         },
         {
           "from": "laptop",
@@ -96,7 +105,10 @@ FLOWS["cn/arp-dhcp-nat"] = {
           "to": "laptop",
           "label": "192.168.1.1 is at a4:2b:b0:11:22:33",
           "kind": "ok",
-          "note": "Cached in the ARP table for a few minutes."
+          "note": "Cached in the ARP table for a few minutes.",
+          "vars": {
+            "Gateway_MAC": "a4:2b:b0:11:22:33"
+          }
         }
       ]
     },
@@ -107,20 +119,29 @@ FLOWS["cn/arp-dhcp-nat"] = {
           "from": "laptop",
           "to": "router",
           "label": "src 192.168.1.23:51544",
-          "note": "Private source address."
+          "note": "Private source address.",
+          "vars": {
+            "Source": "192.168.1.23:51544"
+          }
         },
         {
           "from": "router",
           "to": "nat",
           "label": "map → 49.37.10.5:62001",
-          "note": "PAT picks a free public port and records the mapping."
+          "note": "PAT picks a free public port and records the mapping.",
+          "vars": {
+            "Mapped_to": "49.37.10.5:62001"
+          }
         },
         {
           "from": "nat",
           "to": "web",
           "label": "src 49.37.10.5:62001",
           "kind": "ok",
-          "note": "The server only sees the public address."
+          "note": "The server only sees the public address.",
+          "vars": {
+            "Server_sees": "49.37.10.5"
+          }
         },
         {
           "from": "web",
@@ -133,7 +154,10 @@ FLOWS["cn/arp-dhcp-nat"] = {
           "to": "laptop",
           "label": "→ 192.168.1.23:51544",
           "kind": "ok",
-          "note": "The router translates back."
+          "note": "The router translates back.",
+          "vars": {
+            "Reply_to": "192.168.1.23:51544"
+          }
         }
       ]
     }

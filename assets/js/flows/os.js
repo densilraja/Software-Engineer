@@ -1,5 +1,5 @@
 FLOWS["os"] = {
-  "title": "Process life cycle, scheduling and virtual memory",
+  "title": "What the OS does while order-service handles Ravi's order",
   "nodes": [
     {
       "id": "new",
@@ -99,19 +99,29 @@ FLOWS["os"] = {
           "from": "new",
           "to": "ready",
           "label": "admitted",
-          "note": "The OS creates a PCB (PID, registers, memory map, open files) and puts the process in the ready queue."
+          "note": "The OS creates a PCB (PID, registers, memory map, open files) and puts the process in the ready queue.",
+          "vars": {
+            "Process": "order-service, PID 2140",
+            "State": "New"
+          }
         },
         {
           "from": "ready",
           "to": "sched",
           "label": "pick next",
-          "note": "The short-term scheduler chooses which ready process gets the CPU."
+          "note": "The short-term scheduler chooses which ready process gets the CPU.",
+          "vars": {
+            "State": "Ready"
+          }
         },
         {
           "from": "sched",
           "to": "cpu",
           "label": "dispatch",
-          "note": "Context switch: save the old PCB's registers, load the new one, switch the address space."
+          "note": "Context switch: save the old PCB's registers, load the new one, switch the address space.",
+          "vars": {
+            "State": "Running on core 0"
+          }
         },
         {
           "at": "cpu",
@@ -123,7 +133,10 @@ FLOWS["os"] = {
           "to": "ready",
           "label": "preempted",
           "kind": "warn",
-          "note": "Running → Ready."
+          "note": "Running → Ready.",
+          "vars": {
+            "State": "Ready (preempted)"
+          }
         },
         {
           "from": "ready",
@@ -135,7 +148,10 @@ FLOWS["os"] = {
           "from": "cpu",
           "to": "io",
           "label": "read(fd)",
-          "note": "The process issues a blocking system call."
+          "note": "The process issues a blocking system call.",
+          "vars": {
+            "State": "Waiting (reading menu file)"
+          }
         },
         {
           "from": "io",
@@ -148,7 +164,10 @@ FLOWS["os"] = {
           "to": "ready",
           "label": "I/O interrupt",
           "kind": "ok",
-          "note": "Completion raises an interrupt and the process moves Waiting → Ready (not straight to Running)."
+          "note": "Completion raises an interrupt and the process moves Waiting → Ready (not straight to Running).",
+          "vars": {
+            "State": "Ready (data arrived)"
+          }
         },
         {
           "from": "ready",
@@ -160,7 +179,10 @@ FLOWS["os"] = {
           "from": "cpu",
           "to": "term",
           "label": "exit(0)",
-          "note": "The process exits and stays a zombie until the parent calls wait() to read its exit status."
+          "note": "The process exits and stays a zombie until the parent calls wait() to read its exit status.",
+          "vars": {
+            "State": "Terminated (exit 0)"
+          }
         }
       ]
     },
@@ -171,13 +193,19 @@ FLOWS["os"] = {
           "from": "cpu",
           "to": "mmu",
           "label": "load 0x7ff3a010",
-          "note": "The CPU only sees virtual addresses."
+          "note": "The CPU only sees virtual addresses.",
+          "vars": {
+            "Address": "0x7ff3a010"
+          }
         },
         {
           "at": "mmu",
           "label": "TLB miss",
           "kind": "warn",
-          "note": "The TLB is a small cache of recent translations."
+          "note": "The TLB is a small cache of recent translations.",
+          "vars": {
+            "TLB": "miss"
+          }
         },
         {
           "from": "mmu",
@@ -190,7 +218,10 @@ FLOWS["os"] = {
           "to": "cpu",
           "label": "page fault trap",
           "kind": "err",
-          "note": "The hardware raises a page fault and the kernel's handler takes over; the process is blocked."
+          "note": "The hardware raises a page fault and the kernel's handler takes over; the process is blocked.",
+          "vars": {
+            "Fault": "page not in RAM"
+          }
         },
         {
           "from": "swap",
@@ -204,7 +235,10 @@ FLOWS["os"] = {
           "to": "pt",
           "label": "frame 0x1A3, valid=1",
           "kind": "ok",
-          "note": "The page table is updated with the frame number."
+          "note": "The page table is updated with the frame number.",
+          "vars": {
+            "Frame": "0x1A3"
+          }
         },
         {
           "from": "pt",
@@ -217,7 +251,10 @@ FLOWS["os"] = {
           "to": "cpu",
           "label": "data",
           "kind": "ok",
-          "note": "The load completes."
+          "note": "The load completes.",
+          "vars": {
+            "TLB": "cached"
+          }
         }
       ]
     }

@@ -19,12 +19,28 @@ Think of a lock like the latch on a train washroom door. Only one person enters 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Race**
+
 1. **Thread 1** → **counter** (`load 5`): Thread 1 reads the value into a register.
 2. **Thread 2** → **counter** (`load 5`): Thread 2 is scheduled before Thread 1 stores.
 3. **Thread 1** → **counter** (`store 6`): Thread 1 writes 5 + 1.
 4. **Thread 2** → **counter** (`store 6`): Thread 2 also writes 6.
+
+**Mutex**
+
 5. **Thread 1** → **Mutex** (`lock() → acquired`): Thread 1 becomes the owner (an atomic CAS under the hood).
 6. **Thread 2** → **Mutex** (`lock() → blocked`): Thread 2 sleeps on the mutex's wait queue.
+7. **Thread 1** → **counter** (`5 → 6`): Critical section runs alone.
+8. **Thread 1** → **Mutex** (`unlock() → wake T2`): Ownership passes on.
+9. **Thread 2** → **counter** (`6 → 7`): Correct result.
+
+**Semaphore**
+
+10. **Thread 1** → **Semaphore(2)** (`acquire (2→1)`): Up to two threads may use a DB connection.
+11. **Thread 2** → **Semaphore(2)** (`acquire (1→0)`): The second permit is taken.
+12. **Thread 3** → **Semaphore(2)** (`acquire → waits`): No permits left; Thread 3 blocks.
+13. **Thread 1** → **Semaphore(2)** (`release (0→1)`): Thread 1 finishes.
+14. **Semaphore(2)** → **Thread 3** (`permit granted`): Thread 3 proceeds.
 
 ## Small example
 

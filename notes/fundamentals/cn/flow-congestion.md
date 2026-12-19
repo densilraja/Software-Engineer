@@ -19,12 +19,24 @@ Think of networking like India Post: clear addresses, sealed envelopes, and chec
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Congestion control**
+
 1. **Sender** → **Receiver** (`cwnd 10 segments`): Slow start begins with ~10 segments in flight.
 2. **Receiver** → **Sender** (`ACKs`): Every ACK grows cwnd, so it doubles each RTT.
 3. **Sender** → **cwnd** (`20 → 40 → 80`): Exponential growth until ssthresh, then +1 per RTT.
 4. **Sender** → **Bottleneck router** (`cwnd 90: too fast`): The bottleneck queue overflows.
 5. **Bottleneck router** (`drop`): A packet is lost.
 6. **Receiver** → **Sender** (`3 dup ACKs`): Loss is detected.
+7. **Sender** → **cwnd** (`cwnd 90 → 45`): Multiplicative decrease halves the window, then linear growth resumes: the sawtooth.
+
+**Flow control**
+
+8. **Sender** → **Receiver** (`data`): The network is fine, but the receiving app is slow.
+9. **Slow app** → **Receiver** (`not reading`): The receive buffer fills.
+10. **Receiver** → **Sender** (`ACK, rwnd = 0`): Zero window: the sender must stop.
+11. **Sender** → **Receiver** (`window probe`): Periodic probes check whether space opened.
+12. **Slow app** → **Receiver** (`reads 32 KB`): The app catches up.
+13. **Receiver** → **Sender** (`rwnd = 32 KB`): Sending resumes.
 
 ## Small example
 

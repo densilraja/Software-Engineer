@@ -19,12 +19,20 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Same subnet**
+
 1. **Host A** (`10.0.1.45 AND 255.255.255.0 = 10.0.1.0`): A masks the destination with its own mask.
 2. **Host A** (`= my network → direct`): Both are in 10.0.1.0/24.
 3. **Host A** → **Switch** (`frame to B's MAC`): A finds B's MAC with ARP and sends on the LAN.
 4. **Switch** → **Host B** (`delivered`): No router involved.
+
+**Different subnet**
+
 5. **Host A** (`10.0.2.30 → network 10.0.2.0 ≠ 10.0.1.0`): The destination is outside A's subnet.
 6. **Host A** → **Switch** (`frame to gateway MAC`): A sends the packet to its default gateway 10.0.1.1 (dst IP is still C).
+7. **Switch** → **Router / gateway** (`IP packet dst 10.0.2.30`): The router checks its routing table: 10.0.2.0/24 is directly connected on its other interface.
+8. **Router / gateway** → **Switch** (`new frame to C's MAC`): The router rewrites the L2 header.
+9. **Switch** → **Host C** (`delivered`): Subnetting decides whether a router is needed.
 
 ## Small example
 

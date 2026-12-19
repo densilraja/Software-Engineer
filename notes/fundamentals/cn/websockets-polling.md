@@ -19,12 +19,22 @@ Think of networking like India Post: clear addresses, sealed envelopes, and chec
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Bob** → **Chat server 2** (`GET /messages?since=41`): The request is held open until there's news (or 30 s timeout).
+**Long polling**
+
+1. **Rider** → **Chat server 2** (`GET /messages?since=41`): The request is held open until there's news (or 30 s timeout).
 2. **Chat server 2** (`waiting…`): No data yet: the connection idles.
-3. **Chat server 2** → **Bob** (`200 [msg 42]`): A message arrives; the response completes.
-4. **Bob** → **Chat server 2** (`GET /messages?since=42`): The client immediately opens the next poll.
-5. **Alice** → **Load balancer** (`GET /chat Upgrade: websocket`): Starts as HTTP.
+3. **Chat server 2** → **Rider** (`200 [msg 42]`): A message arrives; the response completes.
+4. **Rider** → **Chat server 2** (`GET /messages?since=42`): The client immediately opens the next poll.
+
+**WebSocket**
+
+5. **Ravi** → **Load balancer** (`GET /chat Upgrade: websocket`): Starts as HTTP.
 6. **Load balancer** → **Chat server 1** (`forward upgrade`): The LB must allow Upgrade and long idle timeouts.
+7. **Chat server 1** → **Ravi** (`101 Switching Protocols`): The TCP connection now carries frames both ways.
+8. **Ravi** → **Chat server 1** (`frame: "hi" to order chat`): Alice sends a message.
+9. **Chat server 1** → **Redis Pub/Sub** (`PUBLISH room:order-48213`): Bob is connected to server 2, so server 1 publishes to the backplane.
+10. **Redis Pub/Sub** → **Chat server 2** (`message`): Every server subscribed to the room receives it.
+11. **Chat server 2** → **Rider** (`frame push`): Bob gets the message in milliseconds; no polling.
 
 ## Small example
 

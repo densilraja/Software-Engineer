@@ -1,9 +1,9 @@
 FLOWS["cn/websockets-polling"] = {
-  "title": "Long polling vs a WebSocket chat across two servers",
+  "title": "Ravi chats with the rider: long polling vs a WebSocket",
   "nodes": [
     {
       "id": "alice",
-      "label": "Alice",
+      "label": "Ravi",
       "sub": "browser",
       "icon": "👩",
       "x": 100,
@@ -11,7 +11,7 @@ FLOWS["cn/websockets-polling"] = {
     },
     {
       "id": "bob",
-      "label": "Bob",
+      "label": "Rider",
       "sub": "browser",
       "icon": "👨",
       "x": 100,
@@ -62,7 +62,10 @@ FLOWS["cn/websockets-polling"] = {
           "from": "bob",
           "to": "s2",
           "label": "GET /messages?since=41",
-          "note": "The request is held open until there's news (or 30 s timeout)."
+          "note": "The request is held open until there's news (or 30 s timeout).",
+          "vars": {
+            "Waiting_for": "messages after 41"
+          }
         },
         {
           "at": "s2",
@@ -75,13 +78,19 @@ FLOWS["cn/websockets-polling"] = {
           "to": "bob",
           "label": "200 [msg 42]",
           "kind": "ok",
-          "note": "A message arrives; the response completes."
+          "note": "A message arrives; the response completes.",
+          "vars": {
+            "Got": "message 42"
+          }
         },
         {
           "from": "bob",
           "to": "s2",
           "label": "GET /messages?since=42",
-          "note": "The client immediately opens the next poll."
+          "note": "The client immediately opens the next poll.",
+          "vars": {
+            "Next_poll": "since 42"
+          }
         }
       ]
     },
@@ -105,19 +114,28 @@ FLOWS["cn/websockets-polling"] = {
           "to": "alice",
           "label": "101 Switching Protocols",
           "kind": "ok",
-          "note": "The TCP connection now carries frames both ways."
+          "note": "The TCP connection now carries frames both ways.",
+          "vars": {
+            "Connection": "WebSocket open"
+          }
         },
         {
           "from": "alice",
           "to": "s1",
-          "label": "frame: \"hi\" to room java",
-          "note": "Alice sends a message."
+          "label": "frame: \"hi\" to order chat",
+          "note": "Alice sends a message.",
+          "vars": {
+            "Message": "\"hi, which gate?\""
+          }
         },
         {
           "from": "s1",
           "to": "redis",
-          "label": "PUBLISH room:java",
-          "note": "Bob is connected to server 2, so server 1 publishes to the backplane."
+          "label": "PUBLISH room:order-48213",
+          "note": "Bob is connected to server 2, so server 1 publishes to the backplane.",
+          "vars": {
+            "Published": "room:order-48213"
+          }
         },
         {
           "from": "redis",
@@ -130,7 +148,10 @@ FLOWS["cn/websockets-polling"] = {
           "to": "bob",
           "label": "frame push",
           "kind": "ok",
-          "note": "Bob gets the message in milliseconds; no polling."
+          "note": "Bob gets the message in milliseconds; no polling.",
+          "vars": {
+            "Rider_got": "message in 20 ms"
+          }
         }
       ]
     }

@@ -19,12 +19,21 @@ A process is a separate flat with its own kitchen and fridge (memory). Threads a
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**fork / exec / wait**
+
 1. **bash (PID 100)** → **Kernel** (`fork()`): The shell asks the kernel to duplicate it.
 2. **Kernel** → **child (PID 101)** (`new PCB, copy-on-write pages`): The child shares pages until either writes; fork returns 0 in the child.
 3. **child (PID 101)** → **ls -l** (`execlp("ls")`): Exec replaces the child's memory with the ls program; the PID stays 101.
 4. **bash (PID 100)** → **Kernel** (`waitpid(101)`): The parent blocks (waiting state) until the child exits.
 5. **ls -l** → **Kernel** (`exit(0)`): Ls finishes.
 6. **Kernel** → **bash (PID 100)** (`status 0 → reaped`): The parent collects the exit status, so no zombie is left behind.
+
+**Threads share memory**
+
+7. **Thread 1** → **Shared heap** (`read counter (5)`): Both threads see the same heap object.
+8. **Thread 2** → **Shared heap** (`read counter (5)`): No copying: communication is cheap.
+9. **Thread 1** → **Shared heap** (`write 6`): Thread 1 increments.
+10. **Thread 2** → **Shared heap** (`write 6`): Thread 2 also writes 6: one update is lost.
 
 ## Small example
 

@@ -1,5 +1,5 @@
 FLOWS["cn/commands"] = {
-  "title": "\"Can't connect to the database\": test each layer",
+  "title": "Order-service can't connect to its database: test each layer",
   "nodes": [
     {
       "id": "app",
@@ -63,35 +63,51 @@ FLOWS["cn/commands"] = {
           "to": "dns",
           "label": "resolves to 10.0.11.20",
           "kind": "ok",
-          "note": "Name resolution works."
+          "note": "Name resolution works.",
+          "vars": {
+            "DNS": "ok (10.0.11.20)"
+          }
         },
         {
           "from": "app",
           "to": "route",
           "label": "ping blocked (normal in AWS)",
           "kind": "warn",
-          "note": "ICMP is often filtered; don't stop here."
+          "note": "ICMP is often filtered; don't stop here.",
+          "vars": {
+            "Ping": "blocked (normal)"
+          }
         },
         {
           "from": "app",
           "to": "port",
           "label": "nc -zv → timed out",
           "kind": "err",
-          "note": "Timeout = packets dropped: security group / NACL / route."
+          "note": "Timeout = packets dropped: security group / NACL / route.",
+          "vars": {
+            "Port_5432": "timed out"
+          }
         },
         {
           "from": "port",
           "to": "db",
           "label": "fix SG: allow 5432 from app-sg",
           "kind": "ok",
-          "note": "After the fix: 'succeeded'."
+          "note": "After the fix: 'succeeded'.",
+          "vars": {
+            "Port_5432": "succeeded"
+          }
         },
         {
           "from": "app",
           "to": "tls",
           "label": "psql sslmode=require / curl -v",
           "kind": "ok",
-          "note": "Finally verify TLS and the application protocol."
+          "note": "Finally verify TLS and the application protocol.",
+          "vars": {
+            "TLS": "ok",
+            "Orders": "flowing again"
+          }
         }
       ]
     }

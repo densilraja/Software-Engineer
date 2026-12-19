@@ -19,12 +19,21 @@ HTTP is sending a postcard anyone on the train can read. HTTPS puts the postcard
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Handshake**
+
 1. **Browser** → **api.acme.com** (`ClientHello + key share, SNI`): Supported ciphers, an ephemeral X25519 public key and the hostname.
 2. **api.acme.com** → **Browser** (`ServerHello + key share`): Both sides can now compute the same shared secret (ECDHE).
 3. **api.acme.com** → **Browser** (`{Certificate, CertificateVerify, Finished}`): Already encrypted.
 4. **Browser** → **Leaf cert** (`hostname & dates ok?`): SAN must match api.acme.com and the cert must be valid now.
 5. **Leaf cert** → **Intermediate CA** (`signature check`): The intermediate's public key verifies the leaf's signature.
 6. **Intermediate CA** → **Root CA** (`signature check`): The root is in the browser's trust store: chain trusted.
+7. **Browser** → **api.acme.com** (`Finished`): 1 RTT total.
+
+**MITM blocked**
+
+8. **Browser** → **Attacker** (`ClientHello (intercepted)`): An attacker on public Wi-Fi intercepts the connection.
+9. **Attacker** → **Browser** (`self-signed cert for api.acme.com`): The attacker can't get a trusted CA to sign for a domain they don't control.
+10. **Browser** (`chain doesn't reach a trusted root`): NET::ERR_CERT_AUTHORITY_INVALID: the browser refuses to continue.
 
 ## Small example
 

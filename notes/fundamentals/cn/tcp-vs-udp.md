@@ -19,12 +19,21 @@ TCP is like Registered Post: signed, numbered, and resent if lost. UDP is like s
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**TCP**
+
 1. **Sender** → **Network** (`1 2 3 4`): Four segments are sent.
 2. **Network** (`#2 lost`): A router drops segment 2.
 3. **Network** → **TCP receiver** (`1, 3, 4`): Segments 3 and 4 arrive but are buffered: the app can't see them yet.
 4. **TCP receiver** (`head-of-line blocked`): Delivery must be in order, so the app waits for 2.
 5. **TCP receiver** → **Sender** (`dup ACK 2 ×3`): The receiver keeps requesting 2.
 6. **Sender** → **TCP receiver** (`retransmit 2`): Now 1–4 are delivered in order.
+
+**UDP**
+
+7. **Sender** → **Network** (`frames 1 2 3 4`): Datagrams are sent with no handshake.
+8. **Network** (`#2 lost`): Same drop.
+9. **Network** → **UDP receiver** (`1, 3, 4`): Each datagram is delivered to the app as it arrives.
+10. **UDP receiver** (`conceal glitch, play on`): Frame 2 would be late anyway.
 
 ## Small example
 

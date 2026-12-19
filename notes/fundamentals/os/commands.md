@@ -18,7 +18,6 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **ssh / SSM** → **CPU** (`uptime → load 9 on 4 cores`): High load: CPU or I/O?
 2. **ssh / SSM** → **Memory** (`free -h → available ok`): Not memory.
 3. **ssh / SSM** → **Disk** (`vmstat wa=60%, df -h → / 100%`): High I/O wait and a full disk.

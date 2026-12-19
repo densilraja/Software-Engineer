@@ -18,13 +18,15 @@ Think of networking like India Post: clear addresses, sealed envelopes, and chec
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **L7 Application** → **L4 Transport** (`HTTP message`): The browser builds the HTTP request (TLS would encrypt it here).
 2. **L4 Transport** → **L3 Network** (`segment`): TCP adds source/destination ports, sequence numbers and flags.
 3. **L3 Network** → **L2 Link** (`packet`): IP adds the source and destination IP addresses and TTL.
 4. **L2 Link** → **Router** (`frame → router MAC`): Ethernet addresses the default gateway's MAC (found with ARP).
 5. **Router** (`strip L2, read dst IP, TTL−1`): The router looks up its routing table and builds a new frame for the next hop.
 6. **Router** → **L2 Link** (`frame (new MACs)`): After several hops the frame reaches the server's network.
+7. **L2 Link** → **L3 Network** (`packet`): Layers are unwrapped in reverse.
+8. **L3 Network** → **L4 Transport** (`segment`): TCP reassembles and acknowledges.
+9. **L4 Transport** → **L7 Application** (`byte stream → HTTP`): The port number selects the process (nginx on 443).
 
 ## Small example
 

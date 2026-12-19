@@ -19,12 +19,20 @@ Think of a restaurant kitchen: the chefs are CPU cores, the orders are threads, 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Translate**
+
 1. **CPU** → **MMU** (`load [300]`): The program uses logical address 300.
 2. **MMU** (`300 < limit ✓ → 10000+300`): Check the limit, then add the base register.
 3. **MMU** → **P1 block** (`physical 10300`): The process never knows its real location.
 4. **CPU** → **MMU** (`load [5000]`): A buggy pointer goes past the end.
 5. **MMU** → **Trap** (`5000 ≥ 4000`): Protection fault: the OS kills the process (segmentation fault).
+
+**External fragmentation**
+
 6. **P3 request** → **Free 50K** (`fits in 50K? no`): First fit checks the first hole.
+7. **P3 request** → **Free 60K** (`fits in 60K? no`): Total free = 110K but no single hole is 100K.
+8. **P2 block** (`compaction: slide P2 down`): Compaction merges holes but means copying memory: expensive.
+9. **P3 request** (`paging avoids this`): With paging P3's 25 pages can go in any free frames (next page).
 
 ## Small example
 

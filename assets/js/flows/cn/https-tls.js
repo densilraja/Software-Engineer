@@ -62,13 +62,19 @@ FLOWS["cn/https-tls"] = {
           "from": "client",
           "to": "server",
           "label": "ClientHello + key share, SNI",
-          "note": "Supported ciphers, an ephemeral X25519 public key and the hostname."
+          "note": "Supported ciphers, an ephemeral X25519 public key and the hostname.",
+          "vars": {
+            "Host": "api.acme.com"
+          }
         },
         {
           "from": "server",
           "to": "client",
           "label": "ServerHello + key share",
-          "note": "Both sides can now compute the same shared secret (ECDHE)."
+          "note": "Both sides can now compute the same shared secret (ECDHE).",
+          "vars": {
+            "Shared_secret": "ready"
+          }
         },
         {
           "from": "server",
@@ -80,7 +86,10 @@ FLOWS["cn/https-tls"] = {
           "from": "client",
           "to": "leaf",
           "label": "hostname & dates ok?",
-          "note": "SAN must match api.acme.com and the cert must be valid now."
+          "note": "SAN must match api.acme.com and the cert must be valid now.",
+          "vars": {
+            "Name_and_dates": "ok"
+          }
         },
         {
           "from": "leaf",
@@ -93,14 +102,20 @@ FLOWS["cn/https-tls"] = {
           "to": "root",
           "label": "signature check",
           "kind": "ok",
-          "note": "The root is in the browser's trust store: chain trusted."
+          "note": "The root is in the browser's trust store: chain trusted.",
+          "vars": {
+            "Chain": "trusted"
+          }
         },
         {
           "from": "client",
           "to": "server",
           "label": "Finished",
           "kind": "ok",
-          "note": "1 RTT total."
+          "note": "1 RTT total.",
+          "vars": {
+            "Handshake": "done in 1 RTT"
+          }
         }
       ]
     },
@@ -111,20 +126,29 @@ FLOWS["cn/https-tls"] = {
           "from": "client",
           "to": "mitm",
           "label": "ClientHello (intercepted)",
-          "note": "An attacker on public Wi-Fi intercepts the connection."
+          "note": "An attacker on public Wi-Fi intercepts the connection.",
+          "vars": {
+            "Wi-Fi": "cafe, attacker in the middle"
+          }
         },
         {
           "from": "mitm",
           "to": "client",
           "label": "self-signed cert for api.acme.com",
           "kind": "warn",
-          "note": "The attacker can't get a trusted CA to sign for a domain they don't control."
+          "note": "The attacker can't get a trusted CA to sign for a domain they don't control.",
+          "vars": {
+            "Cert": "self-signed"
+          }
         },
         {
           "at": "client",
           "label": "chain doesn't reach a trusted root",
           "kind": "err",
-          "note": "NET::ERR_CERT_AUTHORITY_INVALID: the browser refuses to continue."
+          "note": "NET::ERR_CERT_AUTHORITY_INVALID: the browser refuses to continue.",
+          "vars": {
+            "Browser": "refused, data safe"
+          }
         }
       ]
     }

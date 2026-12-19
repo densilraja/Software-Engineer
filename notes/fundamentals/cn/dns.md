@@ -19,12 +19,23 @@ DNS is your phone's Contacts app. You tap 'Mom' (`google.com`), and the phone si
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Cold lookup**
+
 1. **Browser** → **OS stub resolver** (`getaddrinfo(api.acme.com)`): Browser cache miss; ask the OS.
 2. **OS stub resolver** → **Recursive resolver** (`recursive query (UDP 53)`): OS cache miss; ask the configured resolver to do the full job.
 3. **Recursive resolver** → **Root server** (`api.acme.com?`): The resolver starts at the root (whose addresses it knows).
 4. **Root server** → **Recursive resolver** (`referral: .com NS`): The root only knows who handles .com.
 5. **Recursive resolver** → **.com TLD** (`api.acme.com?`): Iterative query to the TLD.
 6. **.com TLD** → **Recursive resolver** (`referral: ns-1.awsdns…`): The TLD knows acme.com's name servers.
+7. **Recursive resolver** → **Authoritative** (`api.acme.com?`): Ask the authoritative server.
+8. **Authoritative** → **Recursive resolver** (`A 13.234.1.10 TTL 60`): The final answer, cached by the resolver for 60 s.
+9. **Recursive resolver** → **Browser** (`13.234.1.10`): Total maybe 50–150 ms.
+
+**Cached**
+
+10. **Browser** → **OS stub resolver** (`same name, 20 s later`): Another tab asks.
+11. **OS stub resolver** → **Recursive resolver** (`query`): Even if the OS cache missed…
+12. **Recursive resolver** → **Browser** (`cache hit (TTL 40 s left)`): …the resolver answers in ~1 ms without contacting root, TLD or authoritative servers.
 
 ## Small example
 

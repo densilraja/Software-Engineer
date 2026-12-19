@@ -60,14 +60,22 @@ FLOWS["os/paging-virtual-memory"] = {
           "from": "cpu",
           "to": "tlb",
           "label": "page 3?",
-          "note": "Split address: page 0x3, offset 0xA7C."
+          "note": "Split address: page 0x3, offset 0xA7C.",
+          "vars": {
+            "Page": "3",
+            "Offset": "0xA7C"
+          }
         },
         {
           "from": "tlb",
           "to": "ram",
           "label": "hit → frame 0x91 + 0xA7C",
           "kind": "ok",
-          "note": "Translation in ~1 ns, then a single memory access."
+          "note": "Translation in ~1 ns, then a single memory access.",
+          "vars": {
+            "TLB": "hit",
+            "Time": "1 ns"
+          }
         }
       ]
     },
@@ -85,13 +93,19 @@ FLOWS["os/paging-virtual-memory"] = {
           "to": "os",
           "label": "present = 0 → fault",
           "kind": "err",
-          "note": "The page isn't in RAM."
+          "note": "The page isn't in RAM.",
+          "vars": {
+            "Present": "0 (fault)"
+          }
         },
         {
           "from": "os",
           "to": "disk",
           "label": "read page 9",
-          "note": "A major fault: the thread blocks for disk I/O; another thread runs."
+          "note": "A major fault: the thread blocks for disk I/O; another thread runs.",
+          "vars": {
+            "Thread": "blocked on disk"
+          }
         },
         {
           "from": "disk",
@@ -104,14 +118,20 @@ FLOWS["os/paging-virtual-memory"] = {
           "to": "pt",
           "label": "update entry, present = 1",
           "kind": "ok",
-          "note": "The page table now maps page 9."
+          "note": "The page table now maps page 9.",
+          "vars": {
+            "Present": "1"
+          }
         },
         {
           "from": "os",
           "to": "cpu",
           "label": "restart instruction",
           "kind": "ok",
-          "note": "The access is retried and succeeds."
+          "note": "The access is retried and succeeds.",
+          "vars": {
+            "Access": "retried ok"
+          }
         }
       ]
     },
@@ -123,7 +143,10 @@ FLOWS["os/paging-virtual-memory"] = {
           "to": "tlb",
           "label": "page 7?",
           "kind": "warn",
-          "note": "Not in the TLB."
+          "note": "Not in the TLB.",
+          "vars": {
+            "TLB": "miss"
+          }
         },
         {
           "from": "tlb",
@@ -136,7 +159,10 @@ FLOWS["os/paging-virtual-memory"] = {
           "to": "tlb",
           "label": "present, frame 0x2C",
           "kind": "ok",
-          "note": "The entry is cached in the TLB for next time."
+          "note": "The entry is cached in the TLB for next time.",
+          "vars": {
+            "Frame": "0x2C (cached)"
+          }
         },
         {
           "from": "tlb",

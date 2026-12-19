@@ -19,12 +19,30 @@ An Operating System is like the traffic police and manager of a busy mall. It de
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Process states**
+
 1. **New** → **Ready queue** (`admitted`): The OS creates a PCB (PID, registers, memory map, open files) and puts the process in the ready queue.
 2. **Ready queue** → **Scheduler** (`pick next`): The short-term scheduler chooses which ready process gets the CPU.
 3. **Scheduler** → **CPU** (`dispatch`): Context switch: save the old PCB's registers, load the new one, switch the address space.
 4. **CPU** (`time slice expires`): A timer interrupt fires after the quantum, which makes the scheduling preemptive.
 5. **CPU** → **Ready queue** (`preempted`): Running → Ready.
 6. **Ready queue** → **CPU** (`dispatched again`): Later it gets the CPU back.
+7. **CPU** → **Waiting** (`read(fd)`): The process issues a blocking system call.
+8. **Waiting** → **Disk / device** (`DMA request`): The driver programs the device.
+9. **Disk / device** → **Ready queue** (`I/O interrupt`): Completion raises an interrupt and the process moves Waiting → Ready (not straight to Running).
+10. **Ready queue** → **CPU** (`run`): Scheduled again.
+11. **CPU** → **Terminated** (`exit(0)`): The process exits and stays a zombie until the parent calls wait() to read its exit status.
+
+**Page fault**
+
+12. **CPU** → **MMU + TLB** (`load 0x7ff3a010`): The CPU only sees virtual addresses.
+13. **MMU + TLB** (`TLB miss`): The TLB is a small cache of recent translations.
+14. **MMU + TLB** → **Page table** (`lookup page 0x7ff3a`): Page table entry has valid bit = 0: the page is not in RAM.
+15. **Page table** → **CPU** (`page fault trap`): The hardware raises a page fault and the kernel's handler takes over; the process is blocked.
+16. **Swap** → **RAM** (`read page in`): The kernel finds a free frame (evicting a victim with LRU-like replacement if needed) and reads the page from disk.
+17. **RAM** → **Page table** (`frame 0x1A3, valid=1`): The page table is updated with the frame number.
+18. **Page table** → **MMU + TLB** (`update TLB`): The instruction is restarted and the translation is now cached.
+19. **MMU + TLB** → **CPU** (`data`): The load completes.
 
 ## Small example
 

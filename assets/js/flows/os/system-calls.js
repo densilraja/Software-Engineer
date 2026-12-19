@@ -54,22 +54,6 @@ FLOWS["os/system-calls"] = {
       "y": 330
     }
   ],
-  "groups": [
-    {
-      "label": "User mode (ring 3)",
-      "x": 20,
-      "y": 20,
-      "w": 240,
-      "h": 380
-    },
-    {
-      "label": "Kernel mode (ring 0)",
-      "x": 330,
-      "y": 20,
-      "w": 650,
-      "h": 380
-    }
-  ],
   "scenarios": [
     {
       "name": "read()",
@@ -78,13 +62,19 @@ FLOWS["os/system-calls"] = {
           "from": "app",
           "to": "libc",
           "label": "read(fd, buf, 4096)",
-          "note": "Application code calls the wrapper."
+          "note": "Application code calls the wrapper.",
+          "vars": {
+            "Asked": "4096 bytes"
+          }
         },
         {
           "from": "libc",
           "to": "entry",
           "label": "rax=0 (read); syscall",
-          "note": "The syscall instruction switches to ring 0 and jumps to the kernel entry point."
+          "note": "The syscall instruction switches to ring 0 and jumps to the kernel entry point.",
+          "vars": {
+            "Mode": "kernel (ring 0)"
+          }
         },
         {
           "from": "entry",
@@ -96,7 +86,10 @@ FLOWS["os/system-calls"] = {
           "from": "vfs",
           "to": "cache",
           "label": "page cached?",
-          "note": "File data is usually served from the page cache."
+          "note": "File data is usually served from the page cache.",
+          "vars": {
+            "Page_cache": "miss"
+          }
         },
         {
           "from": "cache",
@@ -109,14 +102,20 @@ FLOWS["os/system-calls"] = {
           "from": "disk",
           "to": "cache",
           "label": "block loaded",
-          "note": "An interrupt signals completion."
+          "note": "An interrupt signals completion.",
+          "vars": {
+            "Block": "loaded"
+          }
         },
         {
           "from": "vfs",
           "to": "libc",
           "label": "copy to buf; return 4096",
           "kind": "ok",
-          "note": "Data is copied to user memory; sysret returns to user mode."
+          "note": "Data is copied to user memory; sysret returns to user mode.",
+          "vars": {
+            "Returned": "4096 bytes"
+          }
         },
         {
           "from": "libc",
@@ -134,7 +133,10 @@ FLOWS["os/system-calls"] = {
           "from": "app",
           "to": "libc",
           "label": "open(\"/etc/shadow\")",
-          "note": "A normal user tries to read a protected file."
+          "note": "A normal user tries to read a protected file.",
+          "vars": {
+            "File": "/etc/shadow"
+          }
         },
         {
           "from": "libc",
@@ -146,14 +148,20 @@ FLOWS["os/system-calls"] = {
           "from": "entry",
           "to": "vfs",
           "label": "check permissions",
-          "note": "The kernel compares the process's uid with the file mode."
+          "note": "The kernel compares the process's uid with the file mode.",
+          "vars": {
+            "Permission": "denied"
+          }
         },
         {
           "from": "vfs",
           "to": "app",
           "label": "-1, errno=EACCES",
           "kind": "err",
-          "note": "Java throws AccessDeniedException."
+          "note": "Java throws AccessDeniedException.",
+          "vars": {
+            "Result": "-1, EACCES"
+          }
         }
       ]
     }

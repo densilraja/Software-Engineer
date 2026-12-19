@@ -1,5 +1,5 @@
 FLOWS["cn/http"] = {
-  "title": "Three requests over HTTP/1.1, HTTP/2 and HTTP/3",
+  "title": "The food app's menu page loads 3 files over HTTP/1.1, 2 and 3",
   "nodes": [
     {
       "id": "browser",
@@ -59,20 +59,29 @@ FLOWS["cn/http"] = {
           "from": "c1",
           "to": "server",
           "label": "GET /a.css",
-          "note": "The server is slow on a.css."
+          "note": "The server is slow on a.css.",
+          "vars": {
+            "In_flight": "a.css only"
+          }
         },
         {
           "at": "c1",
           "label": "b.js, c.png wait",
           "kind": "warn",
-          "note": "Head-of-line blocking at the request level."
+          "note": "Head-of-line blocking at the request level.",
+          "vars": {
+            "Waiting": "b.js, c.png"
+          }
         },
         {
           "from": "server",
           "to": "browser",
           "label": "200 a.css, then b.js, then c.png",
           "kind": "ok",
-          "note": "Responses come back strictly in order."
+          "note": "Responses come back strictly in order.",
+          "vars": {
+            "Order": "a, b, c"
+          }
         }
       ]
     },
@@ -83,7 +92,10 @@ FLOWS["cn/http"] = {
           "from": "browser",
           "to": "c2",
           "label": "3 streams at once",
-          "note": "Binary frames from different streams are interleaved on one TCP connection."
+          "note": "Binary frames from different streams are interleaved on one TCP connection.",
+          "vars": {
+            "In_flight": "3 streams"
+          }
         },
         {
           "from": "c2",
@@ -97,13 +109,19 @@ FLOWS["cn/http"] = {
           "to": "browser",
           "label": "c.png ready first",
           "kind": "ok",
-          "note": "Responses can complete in any order."
+          "note": "Responses can complete in any order.",
+          "vars": {
+            "First_done": "c.png"
+          }
         },
         {
           "at": "c2",
           "label": "1 TCP packet lost → all streams stall",
           "kind": "err",
-          "note": "TCP delivers bytes in order, so a single loss blocks every stream: TCP-level HOL."
+          "note": "TCP delivers bytes in order, so a single loss blocks every stream: TCP-level HOL.",
+          "vars": {
+            "Stalled": "all 3 streams"
+          }
         }
       ]
     },
@@ -114,7 +132,10 @@ FLOWS["cn/http"] = {
           "from": "browser",
           "to": "c3",
           "label": "QUIC + TLS 1.3 in 1 RTT",
-          "note": "Transport and crypto handshakes are combined."
+          "note": "Transport and crypto handshakes are combined.",
+          "vars": {
+            "Handshake": "1 RTT"
+          }
         },
         {
           "from": "c3",
@@ -126,14 +147,20 @@ FLOWS["cn/http"] = {
           "at": "c3",
           "label": "packet of stream 3 lost",
           "kind": "warn",
-          "note": "Only stream 3 waits for the retransmission."
+          "note": "Only stream 3 waits for the retransmission.",
+          "vars": {
+            "Waiting": "stream 3 only"
+          }
         },
         {
           "from": "server",
           "to": "browser",
           "label": "a.css, b.js delivered",
           "kind": "ok",
-          "note": "Other streams continue."
+          "note": "Other streams continue.",
+          "vars": {
+            "Done": "a.css, b.js"
+          }
         }
       ]
     }

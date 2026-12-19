@@ -19,12 +19,22 @@ A deadlock is two cars facing each other on a narrow single-lane lane where neit
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Lock ordering**
+
 1. **Thread A** (`rule: lock lower id first`): Both threads lock account 101 (X) before 202 (Y), whatever the transfer direction.
 2. **Thread A** → **Lock X** (`lock X ✓`): A gets X.
 3. **Thread B** → **Lock X** (`lock X… wait`): B also wants X first, so it waits without holding anything.
 4. **Thread A** → **Lock Y** (`lock Y ✓ → transfer → unlock`): A completes.
 5. **Thread B** → **Lock Y** (`X ✓ then Y ✓`): No circular wait is possible, so no deadlock.
+
+**Deadlock**
+
 6. **Thread A** → **Lock X** (`lock X ✓`): A holds X.
+7. **Thread B** → **Lock Y** (`lock Y ✓`): B holds Y.
+8. **Thread A** → **Lock Y** (`lock Y… wait`): A holds X and waits for Y (hold and wait).
+9. **Thread B** → **Lock X** (`lock X… wait`): B holds Y and waits for X: circular wait.
+10. **Deadlock detector** → **Thread A** (`cycle A→B→A found`): A detector (e.g.
+11. **Deadlock detector** → **Thread B** (`abort B (victim)`): B is rolled back, releasing Y; A finishes and B retries.
 
 ## Small example
 

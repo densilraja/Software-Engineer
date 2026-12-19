@@ -58,13 +58,19 @@ FLOWS["cn/ip-subnetting"] = {
         {
           "at": "a",
           "label": "10.0.1.45 AND 255.255.255.0 = 10.0.1.0",
-          "note": "A masks the destination with its own mask."
+          "note": "A masks the destination with its own mask.",
+          "vars": {
+            "Network": "10.0.1.0"
+          }
         },
         {
           "at": "a",
           "label": "= my network → direct",
           "kind": "ok",
-          "note": "Both are in 10.0.1.0/24."
+          "note": "Both are in 10.0.1.0/24.",
+          "vars": {
+            "Route": "direct"
+          }
         },
         {
           "from": "a",
@@ -77,7 +83,10 @@ FLOWS["cn/ip-subnetting"] = {
           "to": "b",
           "label": "delivered",
           "kind": "ok",
-          "note": "No router involved."
+          "note": "No router involved.",
+          "vars": {
+            "Hops": "0 routers"
+          }
         }
       ]
     },
@@ -88,13 +97,19 @@ FLOWS["cn/ip-subnetting"] = {
           "at": "a",
           "label": "10.0.2.30 → network 10.0.2.0 ≠ 10.0.1.0",
           "kind": "warn",
-          "note": "The destination is outside A's subnet."
+          "note": "The destination is outside A's subnet.",
+          "vars": {
+            "Network": "10.0.2.0 (different)"
+          }
         },
         {
           "from": "a",
           "to": "sw1",
           "label": "frame to gateway MAC",
-          "note": "A sends the packet to its default gateway 10.0.1.1 (dst IP is still C)."
+          "note": "A sends the packet to its default gateway 10.0.1.1 (dst IP is still C).",
+          "vars": {
+            "Next_hop": "gateway 10.0.1.1"
+          }
         },
         {
           "from": "sw1",
@@ -113,7 +128,10 @@ FLOWS["cn/ip-subnetting"] = {
           "to": "c",
           "label": "delivered",
           "kind": "ok",
-          "note": "Subnetting decides whether a router is needed."
+          "note": "Subnetting decides whether a router is needed.",
+          "vars": {
+            "Hops": "1 router"
+          }
         }
       ]
     }

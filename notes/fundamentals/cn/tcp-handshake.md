@@ -19,12 +19,30 @@ TCP's 3-way handshake is starting a phone call: 'Hello, can you hear me?' (SYN) 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**3-way handshake**
+
 1. **Client** → **Server** (`SYN seq=1000`): The client picks a random initial sequence number and advertises MSS/window scaling.
 2. **Server** → **Client** (`SYN-ACK seq=5000 ack=1001`): The server acknowledges and sends its own ISN.
 3. **Client** → **Server** (`ACK ack=5001`): Both sides are ESTABLISHED after one round trip.
 4. **Client** → **Server** (`data seq=1001 (500 B)`): Application data can now flow (TLS handshake would start here).
 5. **Server** → **Client** (`ACK 1501`): Cumulative ACK: all bytes up to 1500 received.
+
+**Loss & retransmit**
+
 6. **Client** → **Network** (`seq=1501 (500 B)`): This segment is dropped by a congested router.
+7. **Network** (`dropped`): The server never sees bytes 1501–2000.
+8. **Client** → **Server** (`seq=2001 (500 B)`): The next segment arrives out of order.
+9. **Server** → **Client** (`dup ACK 1501 ×3`): The server keeps asking for 1501.
+10. **Client** → **Server** (`fast retransmit seq=1501`): Three duplicate ACKs trigger retransmission before the timer expires.
+11. **Server** → **Client** (`ACK 2501`): The gap is filled; the stream is delivered in order to the app.
+
+**Teardown**
+
+12. **Client** → **Server** (`FIN`): The client is done sending (active close).
+13. **Server** → **Client** (`ACK`): The server enters CLOSE_WAIT until its app calls close().
+14. **Server** → **Client** (`FIN`): The server app closes its side.
+15. **Client** → **Server** (`ACK`): The server is CLOSED.
+16. **Client state** (`TIME_WAIT 60 s`): The active closer waits 2×MSL before reusing the port pair.
 
 ## Small example
 

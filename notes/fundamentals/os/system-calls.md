@@ -19,12 +19,23 @@ Think of the OS like a station master at a busy railway junction, keeping every 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**read()**
+
 1. **Java app** → **libc / JVM** (`read(fd, buf, 4096)`): Application code calls the wrapper.
 2. **libc / JVM** → **Kernel entry** (`rax=0 (read); syscall`): The syscall instruction switches to ring 0 and jumps to the kernel entry point.
 3. **Kernel entry** → **VFS / sys_read** (`table[0] → sys_read`): The kernel validates the fd and the user buffer address.
 4. **VFS / sys_read** → **Page cache** (`page cached?`): File data is usually served from the page cache.
 5. **Page cache** → **Disk driver** (`miss → read block`): On a miss the thread blocks while the disk does DMA.
 6. **Disk driver** → **Page cache** (`block loaded`): An interrupt signals completion.
+7. **VFS / sys_read** → **libc / JVM** (`copy to buf; return 4096`): Data is copied to user memory; sysret returns to user mode.
+8. **libc / JVM** → **Java app** (`bytes`): Unbuffered tiny reads would repeat this whole trip each time.
+
+**Blocked by permissions**
+
+9. **Java app** → **libc / JVM** (`open("/etc/shadow")`): A normal user tries to read a protected file.
+10. **libc / JVM** → **Kernel entry** (`syscall openat`): Enter the kernel.
+11. **Kernel entry** → **VFS / sys_read** (`check permissions`): The kernel compares the process's uid with the file mode.
+12. **VFS / sys_read** → **Java app** (`-1, errno=EACCES`): Java throws AccessDeniedException.
 
 ## Small example
 

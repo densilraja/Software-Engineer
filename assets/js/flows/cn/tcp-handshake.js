@@ -55,20 +55,29 @@ FLOWS["cn/tcp-handshake"] = {
           "from": "client",
           "to": "server",
           "label": "SYN seq=1000",
-          "note": "The client picks a random initial sequence number and advertises MSS/window scaling."
+          "note": "The client picks a random initial sequence number and advertises MSS/window scaling.",
+          "vars": {
+            "Client": "SYN_SENT"
+          }
         },
         {
           "from": "server",
           "to": "client",
           "label": "SYN-ACK seq=5000 ack=1001",
-          "note": "The server acknowledges and sends its own ISN."
+          "note": "The server acknowledges and sends its own ISN.",
+          "vars": {
+            "Server": "SYN_RCVD"
+          }
         },
         {
           "from": "client",
           "to": "server",
           "label": "ACK ack=5001",
           "kind": "ok",
-          "note": "Both sides are ESTABLISHED after one round trip."
+          "note": "Both sides are ESTABLISHED after one round trip.",
+          "vars": {
+            "Both": "ESTABLISHED"
+          }
         },
         {
           "from": "client",
@@ -81,7 +90,10 @@ FLOWS["cn/tcp-handshake"] = {
           "to": "client",
           "label": "ACK 1501",
           "kind": "ok",
-          "note": "Cumulative ACK: all bytes up to 1500 received."
+          "note": "Cumulative ACK: all bytes up to 1500 received.",
+          "vars": {
+            "Acked": "up to byte 1500"
+          }
         }
       ]
     },
@@ -98,7 +110,10 @@ FLOWS["cn/tcp-handshake"] = {
           "at": "net",
           "label": "dropped",
           "kind": "err",
-          "note": "The server never sees bytes 1501–2000."
+          "note": "The server never sees bytes 1501–2000.",
+          "vars": {
+            "Missing": "1501 to 2000"
+          }
         },
         {
           "from": "client",
@@ -111,7 +126,10 @@ FLOWS["cn/tcp-handshake"] = {
           "to": "client",
           "label": "dup ACK 1501 ×3",
           "kind": "warn",
-          "note": "The server keeps asking for 1501."
+          "note": "The server keeps asking for 1501.",
+          "vars": {
+            "Dup_ACKs": "3"
+          }
         },
         {
           "from": "client",
@@ -125,7 +143,10 @@ FLOWS["cn/tcp-handshake"] = {
           "to": "client",
           "label": "ACK 2501",
           "kind": "ok",
-          "note": "The gap is filled; the stream is delivered in order to the app."
+          "note": "The gap is filled; the stream is delivered in order to the app.",
+          "vars": {
+            "Acked": "up to byte 2500"
+          }
         }
       ]
     },
@@ -142,7 +163,10 @@ FLOWS["cn/tcp-handshake"] = {
           "from": "server",
           "to": "client",
           "label": "ACK",
-          "note": "The server enters CLOSE_WAIT until its app calls close()."
+          "note": "The server enters CLOSE_WAIT until its app calls close().",
+          "vars": {
+            "Server": "CLOSE_WAIT"
+          }
         },
         {
           "from": "server",
@@ -155,13 +179,19 @@ FLOWS["cn/tcp-handshake"] = {
           "to": "server",
           "label": "ACK",
           "kind": "ok",
-          "note": "The server is CLOSED."
+          "note": "The server is CLOSED.",
+          "vars": {
+            "Server": "CLOSED"
+          }
         },
         {
           "at": "cstate",
           "label": "TIME_WAIT 60 s",
           "kind": "warn",
-          "note": "The active closer waits 2×MSL before reusing the port pair."
+          "note": "The active closer waits 2×MSL before reusing the port pair.",
+          "vars": {
+            "Client": "TIME_WAIT 60s"
+          }
         }
       ]
     }

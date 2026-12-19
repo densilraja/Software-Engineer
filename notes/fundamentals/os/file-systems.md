@@ -19,12 +19,22 @@ Think of the OS like a station master at a busy railway junction, keeping every 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Path lookup**
+
 1. **Process** → **VFS** (`open("/home/densil/notes.md")`): The VFS resolves the path component by component.
 2. **VFS** → **/ (inode 2)** (`lookup "home"`): Start at the root inode and read its directory entries.
 3. **/ (inode 2)** → **home (131)** (`inode 131`): Each directory maps names to inode numbers.
 4. **home (131)** → **densil (402)** (`inode 402`): Results are cached in the dentry cache for next time.
 5. **densil (402)** → **inode 812** (`notes.md → 812`): Permissions are checked against the process's uid.
 6. **VFS** → **Process** (`fd = 3`): A file descriptor references the open file.
+
+**Journaled append**
+
+7. **Process** → **VFS** (`write + fsync`): Appending needs new data blocks, a bitmap update and an inode size change.
+8. **VFS** → **Data blocks** (`write data first`): In ordered mode, data goes to its final location before the metadata commits.
+9. **VFS** → **Journal** (`log: bitmap, inode 812 size`): Metadata changes are written to the journal and committed.
+10. **Journal** (`power loss here?`): After reboot, committed transactions are replayed; incomplete ones are discarded.
+11. **Journal** → **inode 812** (`checkpoint to real location`): Later the changes are applied in place and the journal space is reused.
 
 ## Small example
 
