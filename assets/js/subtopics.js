@@ -1009,6 +1009,12 @@ window.SUBTOPICS = {
       "level": "Advanced"
     },
     {
+      "id": "back-of-envelope",
+      "title": "Back-of-Envelope Estimation",
+      "summary": "QPS, storage and bandwidth in two minutes, before you draw a box",
+      "level": "Intermediate"
+    },
+    {
       "id": "url-shortener",
       "title": "Design: URL Shortener",
       "summary": "Estimates, base62 ids, 302 redirects, caching, click analytics",
@@ -1043,6 +1049,48 @@ window.SUBTOPICS = {
       "title": "Design: Payment System",
       "summary": "Idempotency, state machine, double-entry ledger, reconciliation",
       "level": "Advanced"
+    },
+    {
+      "id": "notification-system",
+      "title": "Design: Notification System",
+      "summary": "Push, SMS and email for millions, with priorities, retries and user preferences",
+      "level": "Advanced"
+    },
+    {
+      "id": "typeahead",
+      "title": "Design: Search Autocomplete",
+      "summary": "Top suggestions in under 50 ms as the user types",
+      "level": "Advanced"
+    },
+    {
+      "id": "video-streaming",
+      "title": "Design: Video Streaming (YouTube/Netflix)",
+      "summary": "Upload, transcode, adaptive bitrate and a CDN",
+      "level": "Advanced"
+    },
+    {
+      "id": "file-storage",
+      "title": "Design: File Storage (Google Drive/Dropbox)",
+      "summary": "Chunked upload, dedup, sync across devices and sharing",
+      "level": "Advanced"
+    },
+    {
+      "id": "web-crawler",
+      "title": "Design: Web Crawler",
+      "summary": "URL frontier, politeness, dedup and recrawl at scale",
+      "level": "Advanced"
+    },
+    {
+      "id": "flash-sale",
+      "title": "Design: Flash Sale (E-commerce)",
+      "summary": "1,000 phones, 2 lakh buyers at 12:00 sharp, no overselling",
+      "level": "Advanced"
+    },
+    {
+      "id": "leaderboard",
+      "title": "Design: Real-time Leaderboard",
+      "summary": "Top 100 and \"my rank\" for millions of players with Redis sorted sets",
+      "level": "Intermediate"
     }
   ],
   "microservices": [
