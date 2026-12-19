@@ -19,12 +19,20 @@ Merge ties two roads together with a visible junction commit. Rebase picks up yo
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Merge**
+
 1. **F** → **C** (`main moved on (F)`): Both branches have new commits since C.
 2. **E** → **D** (`feature: D ← E`): Your feature work.
 3. **M** → **F** (`parent 1: F`): Git merge feature creates M with two parents.
 4. **M** → **E** (`parent 2: E`): History shows exactly what happened; no hashes change.
+
+**Rebase**
+
 5. **D** (`git rebase main`): Take D and E, replay them on top of F.
 6. **D'** → **F** (`D' (parent F)`): Same change as D, new parent → new hash.
+7. **E'** → **D'** (`E' (parent D')`): Conflicts, if any, are resolved per commit.
+8. **E'** (`linear history`): Main can now fast-forward to E'.
+9. **D** (`old D, E abandoned`): If teammates had D and E, their history now diverges: never rebase shared commits.
 
 ## Small example
 

@@ -19,12 +19,19 @@ Think of Terraform like an architect's blueprint that can automatically build, u
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Wiring**
+
 1. **main.tf** → **module.vpc** (`cidr, azs`): The root passes variables into the VPC module.
 2. **module.vpc** → **outputs** (`return IDs`): The module exposes outputs.
 3. **outputs** → **module.rds** (`subnet_ids`): Module.vpc.private_subnets is passed to the RDS module, also creating the dependency.
 4. **outputs** → **module.orders** (`vpc_id, subnets`): And to the service module.
 5. **module.rds** → **module.orders** (`db endpoint`): Modules never call each other directly; the root wires outputs to inputs.
+
+**Upgrade a module**
+
 6. **main.tf** → **module.rds** (`ref v2.3.0 → v2.4.0`): Pinned versions make upgrades explicit.
+7. **module.rds** (`plan shows changes`): Review the plan in dev first, then promote the version to prod.
+8. **module.orders** (`other modules untouched`): Only the upgraded module's resources change.
 
 ## Small example
 

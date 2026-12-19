@@ -81,7 +81,10 @@ FLOWS["terraform/terraform-cicd"] = {
           "from": "gh",
           "to": "policy",
           "label": "fmt · validate · plan",
-          "note": "The plan JSON is checked against policies (no public buckets, etc.)."
+          "note": "The plan JSON is checked against policies (no public buckets, etc.).",
+          "vars": {
+            "Plan": "+1 ~2 -0"
+          }
         },
         {
           "from": "policy",
@@ -95,7 +98,10 @@ FLOWS["terraform/terraform-cicd"] = {
           "to": "pr",
           "label": "approve",
           "kind": "ok",
-          "note": "Approve"
+          "note": "Approve",
+          "vars": {
+            "Approved": "yes"
+          }
         }
       ]
     },
@@ -119,7 +125,10 @@ FLOWS["terraform/terraform-cicd"] = {
           "to": "aws",
           "label": "terraform apply",
           "kind": "ok",
-          "note": "Only CI changes prod; humans don't apply from laptops."
+          "note": "Only CI changes prod; humans don't apply from laptops.",
+          "vars": {
+            "Applied_by": "CI only"
+          }
         }
       ]
     }

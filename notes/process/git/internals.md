@@ -18,7 +18,6 @@ Think of Git like an unlimited Undo button plus parallel notebooks for your whol
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Working directory** → **blob 3b18e5** (`git add README.md`): Git hashes the content and stores a blob object.
 2. **Working directory** → **Staging area** (`index records path → 3b18e5`): The staging area now describes the next snapshot.
 3. **Staging area** → **tree 4b825d** (`git commit: write tree`): The index becomes tree objects (directories).

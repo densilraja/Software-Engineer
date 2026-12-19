@@ -66,21 +66,30 @@ FLOWS["ansible/commands"] = {
           "to": "web1",
           "label": "--check --diff --limit web1",
           "kind": "warn",
-          "note": "Dry run on one host: see exactly what would change."
+          "note": "Dry run on one host: see exactly what would change.",
+          "vars": {
+            "Hosts_changed": "0 (dry run)"
+          }
         },
         {
           "from": "cli",
           "to": "web1",
           "label": "real run --limit web1",
           "kind": "ok",
-          "note": "Canary host."
+          "note": "Canary host.",
+          "vars": {
+            "Hosts_changed": "1 (canary)"
+          }
         },
         {
           "from": "cli",
           "to": "all",
           "label": "run all (serial 1)",
           "kind": "ok",
-          "note": "Then the rest, one at a time."
+          "note": "Then the rest, one at a time.",
+          "vars": {
+            "Hosts_changed": "all, one at a time"
+          }
         }
       ]
     }

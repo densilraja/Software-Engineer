@@ -1,5 +1,5 @@
 FLOWS["terraform/state"] = {
-  "title": "Remote state with locking: two engineers, one state",
+  "title": "Alice and Bob change the food app infrastructure at the same time",
   "nodes": [
     {
       "id": "alice",
@@ -54,7 +54,10 @@ FLOWS["terraform/state"] = {
           "to": "lock",
           "label": "acquire lock",
           "kind": "ok",
-          "note": "Before touching state, Terraform takes a lock."
+          "note": "Before touching state, Terraform takes a lock.",
+          "vars": {
+            "Lock": "Alice"
+          }
         },
         {
           "from": "alice",
@@ -67,7 +70,10 @@ FLOWS["terraform/state"] = {
           "to": "lock",
           "label": "acquire lock",
           "kind": "err",
-          "note": "Bob's run fails fast: 'Error acquiring the state lock'."
+          "note": "Bob's run fails fast: 'Error acquiring the state lock'.",
+          "vars": {
+            "Bob": "blocked"
+          }
         },
         {
           "from": "alice",
@@ -80,14 +86,20 @@ FLOWS["terraform/state"] = {
           "to": "s3",
           "label": "write new state (v42)",
           "kind": "ok",
-          "note": "S3 versioning keeps v41 in case you need to recover."
+          "note": "S3 versioning keeps v41 in case you need to recover.",
+          "vars": {
+            "State_version": "v42"
+          }
         },
         {
           "from": "alice",
           "to": "lock",
           "label": "release",
           "kind": "ok",
-          "note": "Bob can now run, and will see Alice's changes in his plan."
+          "note": "Bob can now run, and will see Alice's changes in his plan.",
+          "vars": {
+            "Lock": "free"
+          }
         }
       ]
     },
@@ -105,14 +117,20 @@ FLOWS["terraform/state"] = {
           "to": "aws",
           "label": "plan: +25 to add",
           "kind": "err",
-          "note": "It would try to create duplicates."
+          "note": "It would try to create duplicates.",
+          "vars": {
+            "Plan": "+25 duplicates!"
+          }
         },
         {
           "from": "bob",
           "to": "s3",
           "label": "restore previous version",
           "kind": "ok",
-          "note": "Recover from S3 versioning, or re-import resources."
+          "note": "Recover from S3 versioning, or re-import resources.",
+          "vars": {
+            "State": "restored v42"
+          }
         }
       ]
     }

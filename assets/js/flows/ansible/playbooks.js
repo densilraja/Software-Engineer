@@ -115,7 +115,10 @@ FLOWS["ansible/playbooks"] = {
           "to": "recap",
           "label": "summary per host",
           "kind": "ok",
-          "note": "Ok / changed / unreachable / failed / skipped."
+          "note": "Ok / changed / unreachable / failed / skipped.",
+          "vars": {
+            "Recap": "ok"
+          }
         }
       ]
     },
@@ -134,7 +137,10 @@ FLOWS["ansible/playbooks"] = {
           "from": "pb",
           "to": "w1",
           "label": "whole play on web1",
-          "note": "All tasks run on just one host…"
+          "note": "All tasks run on just one host…",
+          "vars": {
+            "Updating": "web1"
+          }
         },
         {
           "from": "lb",
@@ -147,14 +153,20 @@ FLOWS["ansible/playbooks"] = {
           "from": "pb",
           "to": "w2",
           "label": "next: web2",
-          "note": "Repeat host by host, no downtime."
+          "note": "Repeat host by host, no downtime.",
+          "vars": {
+            "Updating": "web2"
+          }
         },
         {
           "from": "pb",
           "to": "w3",
           "label": "then web3",
           "kind": "ok",
-          "note": "Max_fail_percentage stops the rollout if hosts fail."
+          "note": "Max_fail_percentage stops the rollout if hosts fail.",
+          "vars": {
+            "Updating": "web3"
+          }
         }
       ]
     }

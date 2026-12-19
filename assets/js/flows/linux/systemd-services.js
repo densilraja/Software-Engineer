@@ -1,5 +1,5 @@
 FLOWS["linux/systemd-services"] = {
-  "title": "systemd supervising a service",
+  "title": "systemd keeps order-service running",
   "nodes": [
     {
       "id": "sd",
@@ -13,8 +13,8 @@ FLOWS["linux/systemd-services"] = {
     },
     {
       "id": "app",
-      "label": "orders.service",
-      "sub": "Restart=on-failure",
+      "label": "order-service",
+      "sub": "systemd unit",
       "icon": "☕",
       "w": 152,
       "h": 62,
@@ -34,27 +34,37 @@ FLOWS["linux/systemd-services"] = {
   ],
   "scenarios": [
     {
-      "name": "Auto-restart",
+      "name": "Auto restart",
       "steps": [
         {
           "from": "sd",
           "to": "app",
-          "label": "start",
-          "kind": "ok",
-          "note": "Systemd launches the app as appuser."
+          "label": "start as appuser",
+          "note": "systemd starts the jar at boot as a non root user.",
+          "vars": {
+            "State": "active",
+            "Restarts": "0"
+          }
         },
         {
           "at": "app",
           "label": "crash (exit 1)",
+          "note": "An out of memory error at 9 PM kills the process.",
           "kind": "err",
-          "note": "Process crashes unexpectedly."
+          "vars": {
+            "State": "failed"
+          }
         },
         {
           "from": "sd",
           "to": "app",
-          "label": "restart after 5s",
+          "label": "restart after 5 s",
+          "note": "Restart=on-failure brings it back; journalctl shows why it died.",
           "kind": "ok",
-          "note": "Systemd restarts it automatically and logs stdout to journald."
+          "vars": {
+            "State": "active",
+            "Restarts": "1"
+          }
         }
       ]
     }

@@ -18,7 +18,6 @@ Think of it like a printed birthday card template with blank lines for Name and 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **app.properties.j2** → **Control node** (`template`): Rendering happens on the control node.
 2. **vars + facts** → **Control node** (`variables & facts`): Each host's variables and facts are plugged in.
 3. **Control node** → **dev-web1** (`env=dev → DEBUG`): Different output per host…

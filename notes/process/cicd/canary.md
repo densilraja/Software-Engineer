@@ -19,12 +19,21 @@ Think of it like opening a brand-new flyover next to the old road. First you sen
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Promote**
+
 1. **Rollout controller** → **Traffic router** (`setWeight 10`): Only 10% of requests reach v2.
 2. **Traffic router** → **Stable v1** (`90%`): Most users stay on v1.
 3. **Traffic router** → **Canary v2** (`10%`): A small, real sample.
 4. **Rollout controller** → **Prometheus** (`query: canary errors vs stable`): Analysis runs during the pause.
 5. **Prometheus** → **Rollout controller** (`0.2% vs 0.2% ✓`): No difference: proceed.
 6. **Rollout controller** → **Traffic router** (`50% → 100%`): Weights step up until v2 is stable.
+
+**Abort**
+
+7. **Traffic router** → **Canary v2** (`10%`): Another release.
+8. **Prometheus** → **Rollout controller** (`canary errors 4.8%`): Above the threshold.
+9. **Rollout controller** → **Traffic router** (`abort: weight 0`): Traffic goes back to v1 automatically.
+10. **Stable v1** (`only 10% saw errors, briefly`): Blast radius limited.
 
 ## Small example
 

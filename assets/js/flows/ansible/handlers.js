@@ -83,7 +83,10 @@ FLOWS["ansible/handlers"] = {
           "to": "h",
           "label": "run once at end of play",
           "kind": "ok",
-          "note": "The handler runs once after all tasks, not twice."
+          "note": "The handler runs once after all tasks, not twice.",
+          "vars": {
+            "nginx_restarts": "1"
+          }
         }
       ]
     },
@@ -101,13 +104,19 @@ FLOWS["ansible/handlers"] = {
           "to": "rescue",
           "label": "jump to rescue",
           "kind": "warn",
-          "note": "Rescue tasks run like a catch block: switch symlink back to previous release."
+          "note": "Rescue tasks run like a catch block: switch symlink back to previous release.",
+          "vars": {
+            "Release": "rolled back"
+          }
         },
         {
           "at": "rescue",
           "label": "always: notify chat",
           "kind": "ok",
-          "note": "Always runs regardless, like finally."
+          "note": "Always runs regardless, like finally.",
+          "vars": {
+            "Team": "notified"
+          }
         }
       ]
     }

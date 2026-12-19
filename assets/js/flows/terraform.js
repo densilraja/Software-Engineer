@@ -1,5 +1,5 @@
 FLOWS["terraform"] = {
-  "title": "Terraform: init → plan → apply",
+  "title": "Creating the food app's network and servers with Terraform, then a change",
   "nodes": [
     {
       "id": "code",
@@ -78,7 +78,11 @@ FLOWS["terraform"] = {
           "from": "code",
           "to": "cli",
           "label": "terraform init",
-          "note": "Init reads required_providers and the backend block."
+          "note": "Init reads required_providers and the backend block.",
+          "vars": {
+            "Resources": "0",
+            "Lock": "-"
+          }
         },
         {
           "from": "registry",
@@ -96,7 +100,10 @@ FLOWS["terraform"] = {
           "from": "cli",
           "to": "lock",
           "label": "acquire lock",
-          "note": "Locking prevents two people applying at the same time and corrupting state."
+          "note": "Locking prevents two people applying at the same time and corrupting state.",
+          "vars": {
+            "Lock": "held by you"
+          }
         },
         {
           "from": "state",
@@ -119,7 +126,10 @@ FLOWS["terraform"] = {
           "from": "cli",
           "to": "plan",
           "label": "diff desired vs actual",
-          "note": "Plan: 5 to add, 0 to change, 0 to destroy."
+          "note": "Plan: 5 to add, 0 to change, 0 to destroy.",
+          "vars": {
+            "Plan": "+5 ~0 -0"
+          }
         },
         {
           "from": "plan",
@@ -138,14 +148,20 @@ FLOWS["terraform"] = {
           "to": "state",
           "label": "ids + attributes",
           "kind": "ok",
-          "note": "Results (vpc-0ab…, i-07c…) are written to state, which maps code to real resources."
+          "note": "Results (vpc-0ab…, i-07c…) are written to state, which maps code to real resources.",
+          "vars": {
+            "Resources": "5"
+          }
         },
         {
           "from": "cli",
           "to": "lock",
           "label": "release lock",
           "kind": "ok",
-          "note": "Done."
+          "note": "Done.",
+          "vars": {
+            "Lock": "free"
+          }
         }
       ]
     },
@@ -155,13 +171,19 @@ FLOWS["terraform"] = {
         {
           "at": "code",
           "label": "instance_type t3.micro → t3.small",
-          "note": "You edit the desired state."
+          "note": "You edit the desired state.",
+          "vars": {
+            "Change": "t3.micro to t3.small"
+          }
         },
         {
           "from": "cli",
           "to": "provider",
           "label": "refresh",
-          "note": "Someone also added a tag in the console (drift)."
+          "note": "Someone also added a tag in the console (drift).",
+          "vars": {
+            "Drift": "manual tag found"
+          }
         },
         {
           "from": "cli",
@@ -181,7 +203,10 @@ FLOWS["terraform"] = {
           "to": "state",
           "label": "updated",
           "kind": "ok",
-          "note": "State matches reality again."
+          "note": "State matches reality again.",
+          "vars": {
+            "Drift": "none"
+          }
         }
       ]
     }

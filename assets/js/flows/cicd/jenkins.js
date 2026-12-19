@@ -86,7 +86,10 @@ FLOWS["cicd/jenkins"] = {
           "from": "ctrl",
           "to": "k8s",
           "label": "request agent pod",
-          "note": "The Kubernetes plugin creates a fresh pod per build."
+          "note": "The Kubernetes plugin creates a fresh pod per build.",
+          "vars": {
+            "Agent": "fresh pod"
+          }
         },
         {
           "from": "ctrl",
@@ -106,14 +109,20 @@ FLOWS["cicd/jenkins"] = {
           "to": "reg",
           "label": "kaniko builds & pushes image",
           "kind": "ok",
-          "note": "No Docker daemon needed inside the pod."
+          "note": "No Docker daemon needed inside the pod.",
+          "vars": {
+            "Image": "pushed"
+          }
         },
         {
           "from": "ctrl",
           "to": "approver",
           "label": "input: deploy to prod?",
           "kind": "warn",
-          "note": "The pipeline pauses for a human decision."
+          "note": "The pipeline pauses for a human decision.",
+          "vars": {
+            "Waiting_for": "approval"
+          }
         },
         {
           "from": "approver",
@@ -126,7 +135,10 @@ FLOWS["cicd/jenkins"] = {
           "to": "prod",
           "label": "helm upgrade with kubeconfig credential",
           "kind": "ok",
-          "note": "Credentials are injected only for this step and masked in logs."
+          "note": "Credentials are injected only for this step and masked in logs.",
+          "vars": {
+            "Prod": "upgraded"
+          }
         }
       ]
     }

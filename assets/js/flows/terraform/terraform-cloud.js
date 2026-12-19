@@ -56,14 +56,20 @@ FLOWS["terraform/terraform-cloud"] = {
           "from": "hcp",
           "to": "lock",
           "label": "lock state",
-          "note": "The workspace locks state so no other run can apply."
+          "note": "The workspace locks state so no other run can apply.",
+          "vars": {
+            "Lock": "held by run"
+          }
         },
         {
           "from": "hcp",
           "to": "aws",
           "label": "plan / apply",
           "note": "The run uses workspace variables and OIDC credentials.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Status": "applied"
+          }
         },
         {
           "from": "hcp",

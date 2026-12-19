@@ -78,7 +78,10 @@ FLOWS["git/pull-requests"] = {
           "to": "dev",
           "label": "gitleaks: secret found",
           "kind": "err",
-          "note": "Commit blocked locally; the secret never enters history."
+          "note": "Commit blocked locally; the secret never enters history.",
+          "vars": {
+            "Secret_leaked": "no (blocked)"
+          }
         },
         {
           "from": "dev",
@@ -105,14 +108,20 @@ FLOWS["git/pull-requests"] = {
           "to": "main",
           "label": "squash and merge",
           "kind": "ok",
-          "note": "One clean commit on main; issue #123 closes."
+          "note": "One clean commit on main; issue #123 closes.",
+          "vars": {
+            "main": "merged"
+          }
         },
         {
           "from": "main",
           "to": "tag",
           "label": "git tag -a v2.9.0 && push",
           "kind": "ok",
-          "note": "The tag triggers a release pipeline that publishes artifacts and notes."
+          "note": "The tag triggers a release pipeline that publishes artifacts and notes.",
+          "vars": {
+            "Tag": "v2.9.0"
+          }
         }
       ]
     }

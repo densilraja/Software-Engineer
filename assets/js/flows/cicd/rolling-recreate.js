@@ -76,7 +76,11 @@ FLOWS["cicd/rolling-recreate"] = {
           "from": "deploy",
           "to": "n1",
           "label": "create 1 surge pod (4 total)",
-          "note": "MaxSurge 1 lets one extra pod exist; maxUnavailable 0 keeps all 3 old ones serving."
+          "note": "MaxSurge 1 lets one extra pod exist; maxUnavailable 0 keeps all 3 old ones serving.",
+          "vars": {
+            "v1": "3",
+            "v2": "0"
+          }
         },
         {
           "from": "svc",
@@ -90,7 +94,11 @@ FLOWS["cicd/rolling-recreate"] = {
           "to": "o1",
           "label": "terminate v1 #1 (graceful)",
           "kind": "warn",
-          "note": "SIGTERM → stop accepting, finish in-flight requests."
+          "note": "SIGTERM → stop accepting, finish in-flight requests.",
+          "vars": {
+            "v1": "2",
+            "v2": "1"
+          }
         },
         {
           "from": "deploy",
@@ -103,7 +111,11 @@ FLOWS["cicd/rolling-recreate"] = {
           "to": "o2",
           "label": "terminate v1 #2",
           "kind": "warn",
-          "note": "Old and new versions serve together: changes must be backward compatible."
+          "note": "Old and new versions serve together: changes must be backward compatible.",
+          "vars": {
+            "v1": "1",
+            "v2": "2"
+          }
         },
         {
           "from": "deploy",
@@ -116,7 +128,11 @@ FLOWS["cicd/rolling-recreate"] = {
           "to": "o3",
           "label": "terminate v1 #3",
           "kind": "ok",
-          "note": "Rollout complete with no downtime."
+          "note": "Rollout complete with no downtime.",
+          "vars": {
+            "v1": "0",
+            "v2": "3"
+          }
         }
       ]
     },
@@ -139,7 +155,10 @@ FLOWS["cicd/rolling-recreate"] = {
           "at": "deploy",
           "label": "rollout stalls",
           "kind": "warn",
-          "note": "Because maxUnavailable is 0, all v1 pods keep serving."
+          "note": "Because maxUnavailable is 0, all v1 pods keep serving.",
+          "vars": {
+            "Users_hit": "0"
+          }
         },
         {
           "from": "deploy",

@@ -79,7 +79,10 @@ FLOWS["cicd/quality-gates"] = {
           "to": "sonar",
           "label": "analyse",
           "kind": "ok",
-          "note": "No new bugs; coverage on new code 86%."
+          "note": "No new bugs; coverage on new code 86%.",
+          "vars": {
+            "Coverage_new_code": "86%"
+          }
         },
         {
           "from": "pr",
@@ -92,13 +95,19 @@ FLOWS["cicd/quality-gates"] = {
           "to": "dev",
           "label": "CRITICAL CVE in transitive lib",
           "kind": "err",
-          "note": "The new library version pulls a vulnerable JSON parser."
+          "note": "The new library version pulls a vulnerable JSON parser.",
+          "vars": {
+            "Critical_CVEs": "1"
+          }
         },
         {
           "from": "dev",
           "to": "pr",
           "label": "override transitive version",
-          "note": "Fix guidance shows the patched version."
+          "note": "Fix guidance shows the patched version.",
+          "vars": {
+            "Critical_CVEs": "0"
+          }
         },
         {
           "from": "pr",
@@ -112,7 +121,10 @@ FLOWS["cicd/quality-gates"] = {
           "to": "merge",
           "label": "all gates green",
           "kind": "ok",
-          "note": "Only now can the PR merge."
+          "note": "Only now can the PR merge.",
+          "vars": {
+            "Merge": "allowed"
+          }
         }
       ]
     }

@@ -19,12 +19,30 @@ CI/CD is an automated assembly line in a car factory. The moment you tighten a b
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Developer** → **GitHub** (`push / PR`): Small, frequent merges to main: the core habit of Continuous Integration.
+**Green pipeline**
+
+1. **Developer** → **GitHub** (`push / PR`): A developer fixes a coupon bug in order-service and opens a pull request. Small, frequent merges to main are the core habit of CI.
 2. **GitHub** → **Build** (`workflow triggered`): A runner checks out the exact commit.
 3. **Build** → **Test** (`artifact`): Compile and package once.
 4. **Test** → **Quality gate** (`tests ✓`): Fail fast: unit tests first, slower integration tests (Testcontainers) next.
 5. **Quality gate** → **Registry** (`docker push app:4f2c1e`): Coverage, code smells, dependency CVEs and image scan pass.
 6. **Registry** → **Staging** (`deploy`): Continuous Delivery: every green build is deployable.
+7. **Staging** → **Approval** (`e2e ✓`): Smoke and end-to-end tests pass.
+8. **Approval** → **Production** (`release`): With a manual approval this is Continuous Delivery.
+9. **Production** → **Monitoring** (`canary metrics`): Canary: 10% of traffic gets the new version while error rate and latency are compared with the old one.
+10. **Monitoring** → **Production** (`healthy → 100%`): Traffic shifts fully.
+
+**Failure paths**
+
+11. **Developer** → **GitHub** (`push`): Another change.
+12. **GitHub** → **Build** (`triggered`): Pipeline starts.
+13. **Build** → **Test** (`artifact`): Build passes.
+14. **Test** → **Developer** (`❌ 2 tests failed`): The pipeline stops and the author is notified within minutes, while the change is still fresh in their head.
+15. **Developer** → **GitHub** (`fix pushed`): Fix and push again.
+16. **GitHub** → **Production** (`…pipeline green, released`): This time everything passes and the canary starts.
+17. **Production** → **Monitoring** (`5xx rate 4%`): Monitoring catches a problem that tests missed.
+18. **Monitoring** → **Rollback** (`auto rollback`): Automated rollback to the previous image.
+19. **Rollback** → **Production** (`app:9a7b3d`): Service restored.
 
 ## Small example
 

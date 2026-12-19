@@ -76,7 +76,10 @@ FLOWS["git/github"] = {
           "from": "dev",
           "to": "pr",
           "label": "gh pr create --reviewer asha",
-          "note": "Open a PR describing the change."
+          "note": "Open a PR describing the change.",
+          "vars": {
+            "PR": "open"
+          }
         },
         {
           "from": "pr",
@@ -89,7 +92,10 @@ FLOWS["git/github"] = {
           "to": "pr",
           "label": "✓ all green",
           "kind": "ok",
-          "note": "✓ all green"
+          "note": "✓ all green",
+          "vars": {
+            "Checks": "green"
+          }
         },
         {
           "from": "rev",
@@ -103,14 +109,20 @@ FLOWS["git/github"] = {
           "to": "main",
           "label": "gh pr merge --squash --delete-branch",
           "kind": "ok",
-          "note": "One clean commit lands on main; issue #42 auto-closes."
+          "note": "One clean commit lands on main; issue #42 auto-closes.",
+          "vars": {
+            "main": "merged"
+          }
         },
         {
           "from": "main",
           "to": "rel",
           "label": "gh release create v1.5.0 --generate-notes",
           "kind": "ok",
-          "note": "Tag + release notes + attached artifacts."
+          "note": "Tag + release notes + attached artifacts.",
+          "vars": {
+            "Release": "v1.5.0"
+          }
         }
       ]
     }

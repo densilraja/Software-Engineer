@@ -19,12 +19,27 @@ Git is like Save Points in a video game: plus the ability to try a risky side-qu
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Feature branch flow**
+
 1. **main** → **feature/login** (`git switch -c feature/login`): A branch is just a movable pointer to a commit, so creating one is instant.
 2. **Working dir** (`edit files`): Changes start in the working directory.
 3. **Working dir** → **Staging area** (`git add -p`): Stage exactly what belongs in the next commit.
 4. **Staging area** → **Local repo** (`git commit -m`): A commit snapshot is stored: blobs (file contents) + tree (directory) + commit (author, message, parent pointer), all addressed by SHA hash.
 5. **Local repo** → **origin (GitHub)** (`git push -u origin`): Upload the commits and branch to GitHub.
 6. **origin (GitHub)** → **Pull request** (`open PR`): The pull request shows the diff against main and triggers CI.
+7. **Pull request** → **Teammate** (`review request`): Code review: correctness, readability, tests, security.
+8. **Teammate** → **Pull request** (`changes requested`): Feedback arrives.
+9. **Working dir** → **origin (GitHub)** (`commit + push fix`): Push more commits to the same branch and the PR updates automatically.
+10. **Teammate** → **Pull request** (`approved ✓`): Approval plus green CI satisfies the branch protection rules.
+11. **Pull request** → **main** (`squash & merge`): Main gets one tidy commit.
+
+**Rebase on latest main**
+
+12. **main** (`main moved ahead`): Someone merged while you worked.
+13. **origin (GitHub)** → **Local repo** (`git fetch origin`): Fetch downloads new commits without touching your files.
+14. **main** → **feature/login** (`git rebase origin/main`): Your commits are replayed on top of the latest main and get new SHAs.
+15. **feature/login** (`resolve conflicts`): Fix conflicts, git add, git rebase --continue.
+16. **Local repo** → **origin (GitHub)** (`git push --force-with-lease`): Rewritten history needs a force push.
 
 ## Small example
 

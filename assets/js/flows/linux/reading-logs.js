@@ -1,9 +1,9 @@
 FLOWS["linux/reading-logs"] = {
-  "title": "Log lifecycle with logrotate",
+  "title": "Keeping order-service logs from filling the disk",
   "nodes": [
     {
       "id": "app",
-      "label": "App",
+      "label": "order-service",
       "sub": "writes stdout",
       "icon": "☕",
       "w": 152,
@@ -44,26 +44,32 @@ FLOWS["linux/reading-logs"] = {
   ],
   "scenarios": [
     {
-      "name": "Rotate & keep",
+      "name": "Rotate and keep 14 days",
       "steps": [
         {
           "from": "app",
           "to": "lg",
           "label": "append lines",
-          "note": "Application writes structured logs."
+          "note": "The app writes about 2 GB of logs a day on a busy weekend.",
+          "vars": {
+            "Disk_used": "61%"
+          }
         },
         {
           "from": "lg",
           "to": "rot",
-          "label": "midnight",
-          "note": "Logrotate renames and compresses yesterday's log."
+          "label": "midnight rotate",
+          "note": "logrotate renames and compresses yesterday's log to about 200 MB.",
+          "vars": {
+            "Disk_used": "48%"
+          }
         },
         {
           "from": "rot",
           "to": "gz",
-          "label": "prune > 14d",
-          "kind": "ok",
-          "note": "Disk stays bounded; search archives with zgrep."
+          "label": "delete older than 14 days",
+          "note": "Disk use stays flat. Search old days with zgrep.",
+          "kind": "ok"
         }
       ]
     }

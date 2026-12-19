@@ -18,10 +18,9 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **1. dig** → **2. nc -zv** (`IP OK`): Confirm hostname resolves to the expected IP.
-2. **2. nc -zv** → **3. curl -v** (`port 443 OK`): Confirm firewall/security group allows TCP.
-3. **3. curl -v** → **4. ss -tulpn** (`200 OK`): Verify TLS cert and HTTP status code.
+1. **1. dig** → **2. nc -zv** (`dig api.paygateway.in, IP OK`): The name resolves to the right IP, so DNS is fine.
+2. **2. nc -zv** → **3. curl -v** (`nc -zv ip 443, open`): The port answers, so the firewall and security group are fine.
+3. **3. curl -v** → **4. ss -tulpn** (`curl -v, 200 OK`): TLS and HTTP work from the server. The problem is in the app's config (wrong URL), found in 3 minutes.
 
 ## Small example
 

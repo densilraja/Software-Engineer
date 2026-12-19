@@ -19,12 +19,21 @@ Think of Terraform like an architect's blueprint that can automatically build, u
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**init & plan**
+
 1. **You** → **terraform** (`terraform init`): Reads required_providers and backend config.
 2. **Registry** → **terraform** (`download aws ~> 5.0`): Providers are downloaded and versions pinned in .terraform.lock.hcl.
 3. **terraform** → **State** (`read state`): Terraform plan loads the last known state.
 4. **AWS provider** → **AWS APIs** (`refresh: describe resources`): Current attributes are read from the real cloud.
 5. **terraform** → **Plan** (`diff code vs reality`): The plan lists create (+), update (~), replace (-/+) and destroy (-).
+
+**apply**
+
 6. **Plan** → **terraform** (`apply tfplan`): Exactly the reviewed plan is executed.
+7. **terraform** → **AWS provider** (`walk dependency graph`): Independent resources run in parallel.
+8. **AWS provider** → **AWS APIs** (`CreateBucket, RunInstances…`): The provider calls the cloud APIs.
+9. **terraform** → **State** (`save new IDs`): State records each resource's real ID and attributes.
+10. **AWS APIs** (`plan again → No changes`): Code, state and reality now match.
 
 ## Small example
 

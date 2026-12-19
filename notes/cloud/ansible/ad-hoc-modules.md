@@ -19,12 +19,19 @@ Think of Ansible like sending one clear checklist to 50 laptops at once so every
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**First run**
+
 1. **ad-hoc** → **apt module** (`state=present`): Ad-hoc runs one module against a host pattern.
 2. **apt module** → **Installed?** (`is nginx installed?`): The module first inspects current state.
 3. **Installed?** → **apt-get install** (`no → install`): No → install
 4. **apt-get install** → **Result** (`CHANGED`): Something changed on the host.
+
+**Second run**
+
 5. **ad-hoc** → **apt module** (`same command`): Same command
 6. **apt module** → **Installed?** (`is nginx installed?`): Is nginx installed?
+7. **Installed?** → **Result** (`yes → SUCCESS (changed=false)`): Idempotent: no action, safe to run any number of times.
+8. **shell module** → **Result** (`always CHANGED`): Shell/command can't know state, guard them with creates: or changed_when:.
 
 ## Small example
 

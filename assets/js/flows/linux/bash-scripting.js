@@ -1,10 +1,10 @@
 FLOWS["linux/bash-scripting"] = {
-  "title": "Bash script execution",
+  "title": "A health check script for the food app's services",
   "nodes": [
     {
       "id": "sh",
-      "label": "script.sh",
-      "sub": "set -euo pipefail",
+      "label": "healthcheck.sh",
+      "sub": "cron every minute",
       "icon": "📄",
       "w": 152,
       "h": 62,
@@ -49,21 +49,28 @@ FLOWS["linux/bash-scripting"] = {
         {
           "from": "sh",
           "to": "lp",
-          "label": "start",
-          "note": "Strict mode armed before iterating."
+          "label": "set -euo pipefail, then loop",
+          "note": "Strict mode stops on the first error. The loop goes over order, menu and payment URLs.",
+          "vars": {
+            "Checked": "0",
+            "Failed": "0"
+          }
         },
         {
           "from": "lp",
           "to": "fn",
-          "label": "call with \"$u\"",
-          "note": "Quoted variable prevents word splitting."
+          "label": "check \"$url\"",
+          "note": "Quoting \"$url\" stops the value being split on spaces.",
+          "vars": {
+            "Checked": "3"
+          }
         },
         {
           "from": "fn",
           "to": "ex",
-          "label": "0 OK",
-          "kind": "ok",
-          "note": "Exits 0 if all URLs respond 2xx."
+          "label": "exit 0, all 200",
+          "note": "All three answered 200. If one fails, the script exits 1 and cron's mail or the monitor alerts on call.",
+          "kind": "ok"
         }
       ]
     }

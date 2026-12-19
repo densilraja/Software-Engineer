@@ -69,7 +69,10 @@ FLOWS["cicd/artifacts"] = {
           "from": "ci",
           "to": "reg",
           "label": "push image",
-          "note": "Built exactly once; identified by content digest."
+          "note": "Built exactly once; identified by content digest.",
+          "vars": {
+            "Digest": "9f86..."
+          }
         },
         {
           "from": "reg",
@@ -88,13 +91,19 @@ FLOWS["cicd/artifacts"] = {
           "from": "reg",
           "to": "stg",
           "label": "same digest",
-          "note": "No rebuild: what was tested is what ships."
+          "note": "No rebuild: what was tested is what ships.",
+          "vars": {
+            "stage": "9f86..."
+          }
         },
         {
           "from": "reg",
           "to": "prod",
           "label": "same digest",
-          "note": "Promotion = pointing prod at the tested digest."
+          "note": "Promotion = pointing prod at the tested digest.",
+          "vars": {
+            "prod": "9f86..."
+          }
         },
         {
           "from": "policy",
@@ -120,7 +129,10 @@ FLOWS["cicd/artifacts"] = {
           "to": "prod",
           "label": "node restarts → pulls new :latest",
           "kind": "err",
-          "note": "Prod silently runs untested code; rollback target unknown."
+          "note": "Prod silently runs untested code; rollback target unknown.",
+          "vars": {
+            "prod": "untested :latest"
+          }
         }
       ]
     }

@@ -1,5 +1,5 @@
 FLOWS["linux/package-management"] = {
-  "title": "Package install flow",
+  "title": "Installing Java on a new order-service server",
   "nodes": [
     {
       "id": "cli",
@@ -39,15 +39,21 @@ FLOWS["linux/package-management"] = {
         {
           "from": "cli",
           "to": "repo",
-          "label": "update + fetch",
-          "note": "Downloads signed package metadata and resolves dependencies."
+          "label": "apt update, apt install openjdk-21-jre",
+          "note": "apt downloads signed package lists and works out dependencies.",
+          "vars": {
+            "Java": "missing"
+          }
         },
         {
           "from": "repo",
           "to": "bin",
-          "label": "verify & unpack",
+          "label": "verify and unpack",
+          "note": "Checksums are verified and the JRE is installed. java -version shows 21.",
           "kind": "ok",
-          "note": "Verifies checksum and installs binaries."
+          "vars": {
+            "Java": "21"
+          }
         }
       ]
     }

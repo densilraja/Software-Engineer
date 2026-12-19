@@ -100,7 +100,10 @@ FLOWS["git/branching"] = {
           "to": "e",
           "label": "feature/upi → E",
           "kind": "ok",
-          "note": "…and only the current branch moves."
+          "note": "…and only the current branch moves.",
+          "vars": {
+            "feature_upi": "E"
+          }
         },
         {
           "from": "d",
@@ -112,7 +115,10 @@ FLOWS["git/branching"] = {
           "from": "main",
           "to": "d",
           "label": "main → D",
-          "note": "Two independent lines of work."
+          "note": "Two independent lines of work.",
+          "vars": {
+            "main": "D"
+          }
         }
       ]
     },
@@ -130,14 +136,20 @@ FLOWS["git/branching"] = {
           "at": "head",
           "label": "commit X here → no branch",
           "kind": "err",
-          "note": "Switching away leaves X unreachable (reflog can still find it)."
+          "note": "Switching away leaves X unreachable (reflog can still find it).",
+          "vars": {
+            "X": "unreachable soon"
+          }
         },
         {
           "from": "head",
           "to": "b",
           "label": "git switch -c experiment",
           "kind": "ok",
-          "note": "Create a branch to keep work done in detached HEAD."
+          "note": "Create a branch to keep work done in detached HEAD.",
+          "vars": {
+            "X": "saved on experiment"
+          }
         }
       ]
     }

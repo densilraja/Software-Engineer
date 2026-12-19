@@ -18,7 +18,6 @@ Think of Ansible like sending one clear checklist to 50 laptops at once so every
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Galaxy** → **site.yml** (`ansible-galaxy install -r`): Third-party roles and collections are installed first.
 2. **site.yml** → **role: common** (`1. common`): Roles run in the order listed.
 3. **site.yml** → **role: app** (`2. app (needs java)`): App's meta/main.yml declares a dependency…

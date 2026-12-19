@@ -1,5 +1,5 @@
 FLOWS["cicd/gitops"] = {
-  "title": "Image bump by pull request, Argo CD sync, and drift self-heal",
+  "title": "Deploying order-service by pull request with Argo CD",
   "nodes": [
     {
       "id": "ci",
@@ -62,7 +62,10 @@ FLOWS["cicd/gitops"] = {
           "from": "ci",
           "to": "pr",
           "label": "open PR: tag 4c1e2a9",
-          "note": "CI never touches the cluster; it proposes a change in Git."
+          "note": "CI never touches the cluster; it proposes a change in Git.",
+          "vars": {
+            "Git_tag": "4c1e2a9"
+          }
         },
         {
           "from": "pr",
@@ -75,14 +78,20 @@ FLOWS["cicd/gitops"] = {
           "from": "argo",
           "to": "repo",
           "label": "poll / webhook: OutOfSync",
-          "note": "Argo CD notices desired ≠ live."
+          "note": "Argo CD notices desired ≠ live.",
+          "vars": {
+            "Status": "OutOfSync"
+          }
         },
         {
           "from": "argo",
           "to": "cluster",
           "label": "sync: apply manifests",
           "kind": "ok",
-          "note": "Rolling update to the new image; health becomes Healthy."
+          "note": "Rolling update to the new image; health becomes Healthy.",
+          "vars": {
+            "Status": "Synced"
+          }
         }
       ]
     },
@@ -94,7 +103,10 @@ FLOWS["cicd/gitops"] = {
           "to": "cluster",
           "label": "replicas 3 → 10 manually",
           "kind": "warn",
-          "note": "A hotfix change made outside Git."
+          "note": "A hotfix change made outside Git.",
+          "vars": {
+            "Live_replicas": "10"
+          }
         },
         {
           "from": "argo",
@@ -107,7 +119,10 @@ FLOWS["cicd/gitops"] = {
           "to": "cluster",
           "label": "selfHeal → replicas 3",
           "kind": "ok",
-          "note": "Git wins."
+          "note": "Git wins.",
+          "vars": {
+            "Live_replicas": "3 (Git wins)"
+          }
         },
         {
           "from": "repo",

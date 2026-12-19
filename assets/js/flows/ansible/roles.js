@@ -73,13 +73,19 @@ FLOWS["ansible/roles"] = {
           "from": "pb",
           "to": "app",
           "label": "2. app (needs java)",
-          "note": "App's meta/main.yml declares a dependency…"
+          "note": "App's meta/main.yml declares a dependency…",
+          "vars": {
+            "Running": "app role"
+          }
         },
         {
           "from": "app",
           "to": "java",
           "label": "dependency runs first",
-          "note": "…so java runs before app's tasks."
+          "note": "…so java runs before app's tasks.",
+          "vars": {
+            "Ran_first": "java"
+          }
         },
         {
           "from": "app",

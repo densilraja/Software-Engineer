@@ -1,14 +1,5 @@
 FLOWS["terraform/modules"] = {
-  "title": "Root module wires child modules together through outputs",
-  "groups": [
-    {
-      "label": "Root module: envs/prod",
-      "x": 40,
-      "y": 40,
-      "w": 920,
-      "h": 440
-    }
-  ],
+  "title": "The food app's root module wiring VPC, database and service modules",
   "nodes": [
     {
       "id": "root",
@@ -66,7 +57,10 @@ FLOWS["terraform/modules"] = {
           "from": "vpc",
           "to": "vpcout",
           "label": "return IDs",
-          "note": "The module exposes outputs."
+          "note": "The module exposes outputs.",
+          "vars": {
+            "Subnets": "3 private"
+          }
         },
         {
           "from": "vpcout",
@@ -85,7 +79,10 @@ FLOWS["terraform/modules"] = {
           "to": "svc",
           "label": "db endpoint",
           "kind": "ok",
-          "note": "Modules never call each other directly; the root wires outputs to inputs."
+          "note": "Modules never call each other directly; the root wires outputs to inputs.",
+          "vars": {
+            "Service": "wired to DB endpoint"
+          }
         }
       ]
     },
@@ -96,7 +93,10 @@ FLOWS["terraform/modules"] = {
           "from": "root",
           "to": "db",
           "label": "ref v2.3.0 → v2.4.0",
-          "note": "Pinned versions make upgrades explicit."
+          "note": "Pinned versions make upgrades explicit.",
+          "vars": {
+            "db_module": "v2.4.0"
+          }
         },
         {
           "at": "db",
@@ -108,7 +108,10 @@ FLOWS["terraform/modules"] = {
           "at": "svc",
           "label": "other modules untouched",
           "kind": "ok",
-          "note": "Only the upgraded module's resources change."
+          "note": "Only the upgraded module's resources change.",
+          "vars": {
+            "Other_modules": "unchanged"
+          }
         }
       ]
     }

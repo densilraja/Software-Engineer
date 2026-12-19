@@ -81,7 +81,10 @@ FLOWS["cicd/commands"] = {
           "from": "gha",
           "to": "img",
           "label": "docker build-push",
-          "note": "Tag with the commit SHA."
+          "note": "Tag with the commit SHA.",
+          "vars": {
+            "Image": "order-service:sha"
+          }
         },
         {
           "from": "img",
@@ -95,7 +98,10 @@ FLOWS["cicd/commands"] = {
           "to": "prod",
           "label": "environment approval",
           "kind": "warn",
-          "note": "A reviewer approves the production job."
+          "note": "A reviewer approves the production job.",
+          "vars": {
+            "Prod": "approved"
+          }
         },
         {
           "from": "gh",

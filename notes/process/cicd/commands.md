@@ -18,7 +18,6 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **git push** → **GitHub Actions** (`on: push main`): The workflow triggers.
 2. **GitHub Actions** → **./mvnw verify** (`build & test`): Build & test
 3. **GitHub Actions** → **ghcr.io image** (`docker build-push`): Tag with the commit SHA.

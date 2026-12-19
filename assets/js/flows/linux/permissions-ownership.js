@@ -1,10 +1,10 @@
 FLOWS["linux/permissions-ownership"] = {
-  "title": "Decoding -rwxr-xr-- (754)",
+  "title": "Who can touch deploy.sh (754)?",
   "nodes": [
     {
       "id": "u",
-      "label": "User: rwx",
-      "sub": "4+2+1 = 7",
+      "label": "Owner deployer: rwx",
+      "sub": "7",
       "icon": "👤",
       "w": 152,
       "h": 62,
@@ -13,8 +13,8 @@ FLOWS["linux/permissions-ownership"] = {
     },
     {
       "id": "g",
-      "label": "Group: r-x",
-      "sub": "4+0+1 = 5",
+      "label": "Group devops: r-x",
+      "sub": "5",
       "icon": "👥",
       "w": 152,
       "h": 62,
@@ -23,8 +23,8 @@ FLOWS["linux/permissions-ownership"] = {
     },
     {
       "id": "o",
-      "label": "Other: r--",
-      "sub": "4+0+0 = 4",
+      "label": "Everyone else: r--",
+      "sub": "4",
       "icon": "🌐",
       "w": 152,
       "h": 62,
@@ -38,19 +38,28 @@ FLOWS["linux/permissions-ownership"] = {
       "steps": [
         {
           "at": "u",
-          "label": "owner matches → 7",
-          "kind": "ok",
-          "note": "Owner can read, write and execute."
+          "label": "owner matches, 7",
+          "note": "The deployer user can read, edit and run the deploy script.",
+          "vars": {
+            "Owner": "rwx"
+          }
         },
         {
           "at": "g",
-          "label": "group matches → 5",
-          "note": "Group members can read and execute."
+          "label": "group matches, 5",
+          "note": "DevOps team members can read and run it, not change it.",
+          "vars": {
+            "Group": "r-x"
+          }
         },
         {
           "at": "o",
-          "label": "everyone else → 4",
-          "note": "Others can only read."
+          "label": "anyone else, 4",
+          "note": "Other users can only read it. The app user cannot change how deploys work.",
+          "kind": "ok",
+          "vars": {
+            "Others": "r--"
+          }
         }
       ]
     }

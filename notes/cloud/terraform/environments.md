@@ -19,12 +19,19 @@ Think of it like a printed birthday card template with blank lines for Name and 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Promote a change**
+
 1. **modules/** → **envs/dev** (`module v1.3`): A module change is first used in dev.
 2. **envs/dev** → **dev account** (`apply dev`): Separate state and AWS account: mistakes stay in dev.
 3. **modules/** → **envs/stage** (`bump to v1.3`): Then promoted to stage.
 4. **envs/stage** → **stage account** (`apply stage`): Apply stage
 5. **modules/** → **envs/prod** (`bump to v1.3`): Finally prod, with approval.
 6. **envs/prod** → **prod account** (`apply prod`): Each environment is sized by its own tfvars.
+
+**Workspace mistake**
+
+7. **envs/dev** (`workspace select prod (forgot)`): With CLI workspaces, the same directory targets any env.
+8. **envs/dev** → **prod account** (`apply dev-sized changes to prod`): Easy to hit the wrong environment, why long-lived envs often use separate directories and accounts.
 
 ## Small example
 

@@ -19,12 +19,18 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Vault**
+
 1. **Engineer** → **Git repo** (`commit encrypted vault.yml`): Only ciphertext ever reaches Git.
 2. **Git repo** → **CI runner** (`checkout`): Checkout
 3. **Vault password** → **CI runner** (`--vault-password-file`): The password comes from a CI secret, never from the repo.
 4. **CI runner** → **db host** (`decrypted in memory, no_log`): Values are used in templates; no_log keeps them out of logs.
+
+**Lookup instead**
+
 5. **CI runner** → **Secrets Manager** (`lookup aws_secret prod/orders/db`): Alternatively, fetch secrets at run time and store nothing in Git.
 6. **Secrets Manager** → **CI runner** (`secret value`): Secret value
+7. **CI runner** → **db host** (`render config`): Rotation happens in the secret manager only.
 
 ## Small example
 

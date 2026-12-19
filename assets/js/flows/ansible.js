@@ -1,5 +1,5 @@
 FLOWS["ansible"] = {
-  "title": "Ansible: agentless configuration over SSH",
+  "title": "Setting up nginx on the food app's web servers with one playbook",
   "nodes": [
     {
       "id": "control",
@@ -105,7 +105,10 @@ FLOWS["ansible"] = {
             "web2"
           ],
           "label": "SSH",
-          "note": "No agent on the targets, only SSH and Python."
+          "note": "No agent on the targets, only SSH and Python.",
+          "vars": {
+            "Hosts": "web1, web2"
+          }
         },
         {
           "from": "web1",
@@ -127,7 +130,10 @@ FLOWS["ansible"] = {
           "to": "control",
           "label": "ok (already installed)",
           "kind": "ok",
-          "note": "Idempotent: modules check current state first."
+          "note": "Idempotent: modules check current state first.",
+          "vars": {
+            "web1": "ok (already there)"
+          }
         },
         {
           "from": "control",
@@ -143,19 +149,28 @@ FLOWS["ansible"] = {
           "to": "handler",
           "label": "changed → notify",
           "kind": "warn",
-          "note": "Only because the config changed, a handler is notified."
+          "note": "Only because the config changed, a handler is notified.",
+          "vars": {
+            "web2": "changed"
+          }
         },
         {
           "from": "handler",
           "to": "web2",
           "label": "service nginx restarted",
-          "note": "Handlers run once at the end of the play, however many tasks notified them."
+          "note": "Handlers run once at the end of the play, however many tasks notified them.",
+          "vars": {
+            "nginx_restarted": "web2 only"
+          }
         },
         {
           "from": "control",
           "to": "db1",
           "label": "play 2: hosts: db",
-          "note": "Another play targets the db group."
+          "note": "Another play targets the db group.",
+          "vars": {
+            "Next": "db play"
+          }
         }
       ]
     }

@@ -19,12 +19,23 @@ Think of Git like an unlimited Undo button plus parallel notebooks for your whol
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Stash**
+
 1. **Working dir** → **Stash** (`git stash push`): Unfinished changes are saved; the working directory is clean.
 2. **Working dir** → **hotfix commit** (`switch main, fix bug, commit`): Urgent work done on a clean tree.
 3. **Stash** → **Working dir** (`git stash pop`): Back to where you were.
+
+**Bisect**
+
 4. **HEAD** → **v2.6.0** (`bisect start: bad=HEAD good=v2.6.0`): 512 commits in between.
 5. **midpoint** → **HEAD** (`test midpoint → bad`): The bug is in the older half.
 6. **midpoint** → **v2.6.0** (`next midpoint → good`): Narrowing down each step.
+7. **midpoint** (`first bad commit: 4c1e2a9 (9 steps)`): Log2(512) = 9 tests instead of 512.
+
+**Cherry-pick**
+
+8. **release/2.8** → **hotfix commit** (`git cherry-pick -x 7d3e10`): Copy just the fix onto the release branch.
+9. **release/2.8** (`new commit, same change`): Customers on 2.8 get the fix without unreleased features.
 
 ## Small example
 

@@ -19,12 +19,19 @@ Think of Terraform like an architect's blueprint that can automatically build, u
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Detect drift**
+
 1. **Console user** → **Security group** (`add 22 from 0.0.0.0/0`): A manual change outside Terraform.
 2. **terraform plan** → **Security group** (`refresh`): Plan reads the real security group.
 3. **Code** → **terraform plan** (`desired: 443 only`): Desired: 443 only
 4. **terraform plan** → **State** (`~ ingress: - port 22`): The diff shows the rule will be removed.
 5. **terraform plan** → **Security group** (`apply → back to code`): Apply restores the declared state.
+
+**Import**
+
 6. **Code** → **terraform plan** (`import { to = aws_s3_bucket.logs }`): Declare which existing object to adopt.
+7. **terraform plan** → **legacy bucket** (`read existing bucket`): Plan -generate-config-out can write the HCL for you.
+8. **terraform plan** → **State** (`add to state`): No changes in AWS, it's now managed by Terraform.
 
 ## Small example
 

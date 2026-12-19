@@ -76,33 +76,48 @@ FLOWS["ansible/variables-facts"] = {
           "from": "def",
           "to": "final",
           "label": "80",
-          "note": "Role defaults are the weakest."
+          "note": "Role defaults are the weakest.",
+          "vars": {
+            "app_port": "80"
+          }
         },
         {
           "from": "gall",
           "to": "final",
           "label": "8000 overrides",
-          "note": "8000 overrides"
+          "note": "8000 overrides",
+          "vars": {
+            "app_port": "8000"
+          }
         },
         {
           "from": "gweb",
           "to": "final",
           "label": "8080 overrides",
-          "note": "More specific group wins over all."
+          "note": "More specific group wins over all.",
+          "vars": {
+            "app_port": "8080"
+          }
         },
         {
           "from": "host",
           "to": "final",
           "label": "9090 overrides",
           "kind": "ok",
-          "note": "Host_vars beat group_vars."
+          "note": "Host_vars beat group_vars.",
+          "vars": {
+            "app_port": "9090"
+          }
         },
         {
           "from": "extra",
           "to": "final",
           "label": "7000 wins",
           "kind": "warn",
-          "note": "Extra vars always win, handy for one-off overrides in CI."
+          "note": "Extra vars always win, handy for one-off overrides in CI.",
+          "vars": {
+            "app_port": "7000"
+          }
         }
       ]
     },
@@ -125,7 +140,10 @@ FLOWS["ansible/variables-facts"] = {
           "at": "when",
           "label": "apt on Ubuntu, dnf on RHEL",
           "kind": "ok",
-          "note": "…so one playbook handles different OS families."
+          "note": "…so one playbook handles different OS families.",
+          "vars": {
+            "Package_tool": "apt or dnf"
+          }
         }
       ]
     }

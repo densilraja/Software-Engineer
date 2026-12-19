@@ -64,7 +64,10 @@ FLOWS["cicd/sonarqube"] = {
           "from": "mvn",
           "to": "sq",
           "label": "upload analysis",
-          "note": "Results and coverage go to SonarQube."
+          "note": "Results and coverage go to SonarQube.",
+          "vars": {
+            "Analysis": "uploaded"
+          }
         },
         {
           "from": "sq",
@@ -85,7 +88,10 @@ FLOWS["cicd/sonarqube"] = {
           "note": "The pipeline moves on to deploy.",
           "kind": "ok",
           "code": "withSonarQubeEnv('sonar') { sh 'mvn -B verify sonar:sonar' }\ntimeout(time: 10, unit: 'MINUTES') { waitForQualityGate abortPipeline: true }",
-          "lang": "groovy"
+          "lang": "groovy",
+          "vars": {
+            "Gate": "passed"
+          }
         }
       ]
     }

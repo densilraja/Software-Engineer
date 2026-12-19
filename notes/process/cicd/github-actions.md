@@ -19,12 +19,20 @@ Think of CI/CD like an automated toll plaza and quality gate: every change gets 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Run**
+
 1. **push to main** → **Workflow ci.yml** (`trigger`): The push event matches on: push branches: [main].
-2. **Workflow ci.yml** → **test (java 17), test (java 21)** (`matrix → 2 parallel jobs`): Each job gets a fresh runner VM.
+2. **Workflow ci.yml** → **test (java 17)**, **test (java 21)** (`matrix → 2 parallel jobs`): Each job gets a fresh runner VM.
 3. **Maven cache** → **test (java 17)** (`restore dependencies`): Cache hit: builds skip downloading the internet.
 4. **test (java 21)** (`mvnw verify ✓`): Both versions pass.
 5. **test (java 17)** → **image job** (`needs satisfied`): The image job waits for all test jobs.
 6. **image job** → **GHCR** (`build & push :sha`): Uses GITHUB_TOKEN with packages: write only for this job.
+
+**Failure**
+
+7. **test (java 21)** (`test fails on 21`): A behaviour change in the newer JDK.
+8. **test (java 21)** → **Workflow ci.yml** (`upload surefire reports`): If: failure() keeps reports as artifacts for debugging.
+9. **image job** (`skipped`): Needs: test blocks the image job; nothing broken gets published.
 
 ## Small example
 

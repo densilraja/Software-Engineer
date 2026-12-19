@@ -73,7 +73,10 @@ FLOWS["git/internals"] = {
           "from": "wd",
           "to": "blob",
           "label": "git add README.md",
-          "note": "Git hashes the content and stores a blob object."
+          "note": "Git hashes the content and stores a blob object.",
+          "vars": {
+            "Blob": "3b18e5"
+          }
         },
         {
           "from": "wd",
@@ -91,7 +94,10 @@ FLOWS["git/internals"] = {
           "from": "tree",
           "to": "commit",
           "label": "commit object",
-          "note": "Points to the root tree…"
+          "note": "Points to the root tree…",
+          "vars": {
+            "Commit": "new"
+          }
         },
         {
           "from": "commit",
@@ -104,7 +110,10 @@ FLOWS["git/internals"] = {
           "to": "commit",
           "label": "branch moves",
           "kind": "ok",
-          "note": "Updating a branch is just writing a new hash into a file."
+          "note": "Updating a branch is just writing a new hash into a file.",
+          "vars": {
+            "main": "moved"
+          }
         }
       ]
     }

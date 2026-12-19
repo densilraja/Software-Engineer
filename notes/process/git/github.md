@@ -18,13 +18,13 @@ Think of Git like an unlimited Undo button plus parallel notebooks for your whol
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **You** → **Your fork / branch** (`gh repo fork --clone; git push -u`): Work on a branch (in a fork if you can't push upstream).
 2. **You** → **Pull request #57** (`gh pr create --reviewer asha`): Open a PR describing the change.
 3. **Pull request #57** → **GitHub Actions** (`checks run`): Required status checks: build, tests, CodeQL.
 4. **GitHub Actions** → **Pull request #57** (`✓ all green`): ✓ all green
 5. **Reviewer** → **Pull request #57** (`gh pr review --approve`): Branch protection requires an approval.
 6. **Pull request #57** → **main** (`gh pr merge --squash --delete-branch`): One clean commit lands on main; issue #42 auto-closes.
+7. **main** → **Release v1.5.0** (`gh release create v1.5.0 --generate-notes`): Tag + release notes + attached artifacts.
 
 ## Small example
 

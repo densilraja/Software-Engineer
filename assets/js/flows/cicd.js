@@ -1,5 +1,5 @@
 FLOWS["cicd"] = {
-  "title": "A CI/CD pipeline from git push to production",
+  "title": "A coupon fix goes from git push to production in the food app",
   "nodes": [
     {
       "id": "dev",
@@ -109,7 +109,11 @@ FLOWS["cicd"] = {
           "from": "dev",
           "to": "repo",
           "label": "push / PR",
-          "note": "Small, frequent merges to main: the core habit of Continuous Integration."
+          "note": "A developer fixes a coupon bug in order-service and opens a pull request. Small, frequent merges to main are the core habit of CI.",
+          "vars": {
+            "Commit": "4f2c1e",
+            "Stage": "push"
+          }
         },
         {
           "from": "repo",
@@ -128,19 +132,28 @@ FLOWS["cicd"] = {
           "to": "scan",
           "label": "tests ✓",
           "kind": "ok",
-          "note": "Fail fast: unit tests first, slower integration tests (Testcontainers) next."
+          "note": "Fail fast: unit tests first, slower integration tests (Testcontainers) next.",
+          "vars": {
+            "Stage": "tests passed"
+          }
         },
         {
           "from": "scan",
           "to": "registry",
           "label": "docker push app:4f2c1e",
-          "note": "Coverage, code smells, dependency CVEs and image scan pass."
+          "note": "Coverage, code smells, dependency CVEs and image scan pass.",
+          "vars": {
+            "Image": "app:4f2c1e"
+          }
         },
         {
           "from": "registry",
           "to": "staging",
           "label": "deploy",
-          "note": "Continuous Delivery: every green build is deployable."
+          "note": "Continuous Delivery: every green build is deployable.",
+          "vars": {
+            "Stage": "staging"
+          }
         },
         {
           "from": "staging",
@@ -153,7 +166,10 @@ FLOWS["cicd"] = {
           "from": "approve",
           "to": "prod",
           "label": "release",
-          "note": "With a manual approval this is Continuous Delivery."
+          "note": "With a manual approval this is Continuous Delivery.",
+          "vars": {
+            "Stage": "prod 10%"
+          }
         },
         {
           "from": "prod",
@@ -166,7 +182,10 @@ FLOWS["cicd"] = {
           "to": "prod",
           "label": "healthy → 100%",
           "kind": "ok",
-          "note": "Traffic shifts fully."
+          "note": "Traffic shifts fully.",
+          "vars": {
+            "Stage": "prod 100%"
+          }
         }
       ]
     },
@@ -196,7 +215,10 @@ FLOWS["cicd"] = {
           "to": "dev",
           "label": "❌ 2 tests failed",
           "kind": "err",
-          "note": "The pipeline stops and the author is notified within minutes, while the change is still fresh in their head."
+          "note": "The pipeline stops and the author is notified within minutes, while the change is still fresh in their head.",
+          "vars": {
+            "Stage": "failed tests"
+          }
         },
         {
           "from": "dev",
@@ -209,14 +231,20 @@ FLOWS["cicd"] = {
           "to": "prod",
           "label": "…pipeline green, released",
           "slow": true,
-          "note": "This time everything passes and the canary starts."
+          "note": "This time everything passes and the canary starts.",
+          "vars": {
+            "Stage": "released"
+          }
         },
         {
           "from": "prod",
           "to": "monitor",
           "label": "5xx rate 4%",
           "kind": "err",
-          "note": "Monitoring catches a problem that tests missed."
+          "note": "Monitoring catches a problem that tests missed.",
+          "vars": {
+            "5xx": "4%"
+          }
         },
         {
           "from": "monitor",
@@ -230,7 +258,10 @@ FLOWS["cicd"] = {
           "to": "prod",
           "label": "app:9a7b3d",
           "kind": "ok",
-          "note": "Service restored."
+          "note": "Service restored.",
+          "vars": {
+            "Live": "app:9a7b3d (rolled back)"
+          }
         }
       ]
     }

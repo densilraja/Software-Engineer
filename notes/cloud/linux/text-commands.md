@@ -18,10 +18,8 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **find** → **xargs -0** (`null-separated paths`): Find emits matching paths safely separated by NUL.
-2. **xargs -0** → **gzip** (`gzip f1 f2 f3`): Xargs invokes gzip once per batch instead of once per file.
-3. **Result**: The workflow finishes cleanly and returns the updated state to the caller.
+1. **find** → **xargs -0** (`find -name "*.log" -mtime +7 -print0`): find lists logs older than 7 days, safely separated even if names have spaces.
+2. **xargs -0** → **gzip** (`gzip in batches`): xargs calls gzip a few times with many files instead of 212 times.
 
 ## Small example
 

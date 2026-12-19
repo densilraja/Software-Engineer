@@ -68,7 +68,10 @@ FLOWS["git/remotes"] = {
           "to": "you",
           "label": "rejected: non-fast-forward",
           "kind": "err",
-          "note": "Origin has Y, which you don't have."
+          "note": "Origin has Y, which you don't have.",
+          "vars": {
+            "Push": "rejected"
+          }
         },
         {
           "from": "origin",
@@ -80,14 +83,20 @@ FLOWS["git/remotes"] = {
           "from": "tracking",
           "to": "you",
           "label": "git rebase origin/main → A-B-Y-X'",
-          "note": "Replay your commit on top (or merge)."
+          "note": "Replay your commit on top (or merge).",
+          "vars": {
+            "History": "A-B-Y-X'"
+          }
         },
         {
           "from": "you",
           "to": "origin",
           "label": "git push",
           "kind": "ok",
-          "note": "Now a fast-forward: accepted."
+          "note": "Now a fast-forward: accepted.",
+          "vars": {
+            "Push": "accepted"
+          }
         }
       ]
     },
@@ -110,7 +119,10 @@ FLOWS["git/remotes"] = {
           "to": "origin",
           "label": "unchanged → overwrite ok",
           "kind": "ok",
-          "note": "If someone had pushed meanwhile it would refuse, protecting their work."
+          "note": "If someone had pushed meanwhile it would refuse, protecting their work.",
+          "vars": {
+            "Force_push": "safe"
+          }
         }
       ]
     }

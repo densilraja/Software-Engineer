@@ -81,7 +81,10 @@ FLOWS["cicd/github-actions"] = {
             "j21"
           ],
           "label": "matrix → 2 parallel jobs",
-          "note": "Each job gets a fresh runner VM."
+          "note": "Each job gets a fresh runner VM.",
+          "vars": {
+            "Jobs": "java17, java21"
+          }
         },
         {
           "from": "cache",
@@ -107,7 +110,10 @@ FLOWS["cicd/github-actions"] = {
           "to": "ghcr",
           "label": "build & push :sha",
           "kind": "ok",
-          "note": "Uses GITHUB_TOKEN with packages: write only for this job."
+          "note": "Uses GITHUB_TOKEN with packages: write only for this job.",
+          "vars": {
+            "Image": "pushed"
+          }
         }
       ]
     },
@@ -118,7 +124,10 @@ FLOWS["cicd/github-actions"] = {
           "at": "j21",
           "label": "test fails on 21",
           "kind": "err",
-          "note": "A behaviour change in the newer JDK."
+          "note": "A behaviour change in the newer JDK.",
+          "vars": {
+            "java21": "failed"
+          }
         },
         {
           "from": "j21",
@@ -130,7 +139,10 @@ FLOWS["cicd/github-actions"] = {
           "at": "img",
           "label": "skipped",
           "kind": "warn",
-          "note": "Needs: test blocks the image job; nothing broken gets published."
+          "note": "Needs: test blocks the image job; nothing broken gets published.",
+          "vars": {
+            "Image": "not published"
+          }
         }
       ]
     }

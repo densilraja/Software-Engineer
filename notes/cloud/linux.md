@@ -18,10 +18,9 @@ Linux is the quiet engine under the hood of the internet. The terminal lets you 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **access.log** → **grep ' 500 '** (`stream lines`): Streams line-by-line without loading the whole file into RAM.
-2. **grep ' 500 '** → **awk '{print $1}'** (`500s only`): Extracts column 1 (client IP).
-3. **awk '{print $1}'** → **sort | uniq -c** (`top 5 IPs`): Sorts, counts duplicates, and reveals the offending IP.
+1. **access.log** → **grep ' 500 '** (`stream lines`): On the order-service server, grep reads the 2 GB log line by line, without loading it into memory.
+2. **grep ' 500 '** → **awk '{print $1}'** (`only 500 errors`): grep ' 500 ' keeps 41,000 lines; awk prints just the client IP column.
+3. **awk '{print $1}'** → **sort | uniq -c** (`sort, uniq -c, sort -rn, head -5`): One IP made 38,000 of them. It is a broken partner integration in a retry loop.
 
 ## Small example
 

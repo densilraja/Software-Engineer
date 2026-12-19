@@ -19,12 +19,20 @@ Think of Git like an unlimited Undo button plus parallel notebooks for your whol
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Git Flow**
+
 1. **feature/*** → **develop** (`merge feature`): Features integrate into develop.
 2. **develop** → **release/2.9** (`cut release branch`): Only bug fixes go into the release branch now.
 3. **release/2.9** → **main** (`merge + tag v2.9.0`): Main holds released versions only.
 4. **release/2.9** → **develop** (`merge fixes back`): Keep develop up to date.
 5. **hotfix/*** → **main** (`urgent fix → v2.9.1`): Hotfixes branch from main and merge into both main and develop.
+
+**Trunk-based**
+
 6. **small branch** → **trunk (main)** (`PR merged same day`): Tiny changes integrate continuously; conflicts stay small.
+7. **trunk (main)** → **Feature flag** (`half-built feature hidden`): Incomplete work ships dark behind a flag.
+8. **small branch** → **trunk (main)** (`next slice merged`): Repeat many times a day across the team.
+9. **Feature flag** → **trunk (main)** (`flag on when ready`): Release is a config change, decoupled from deploy.
 
 ## Small example
 

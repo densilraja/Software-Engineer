@@ -1,5 +1,5 @@
 FLOWS["cicd/blue-green"] = {
-  "title": "Deploy to green, switch, and switch back",
+  "title": "Switching the food app from blue (v1) to green (v2)",
   "nodes": [
     {
       "id": "users",
@@ -69,7 +69,10 @@ FLOWS["cicd/blue-green"] = {
           "from": "router",
           "to": "blue",
           "label": "100%",
-          "note": "Green is idle."
+          "note": "Green is idle.",
+          "vars": {
+            "Live": "blue v1"
+          }
         },
         {
           "from": "ci",
@@ -82,14 +85,20 @@ FLOWS["cicd/blue-green"] = {
           "to": "green",
           "label": "smoke tests on private URL",
           "kind": "ok",
-          "note": "Test the real thing before exposure."
+          "note": "Test the real thing before exposure.",
+          "vars": {
+            "Green": "tested privately"
+          }
         },
         {
           "from": "router",
           "to": "green",
           "label": "switch 100% → green",
           "kind": "ok",
-          "note": "One config change; connections drain from blue."
+          "note": "One config change; connections drain from blue.",
+          "vars": {
+            "Live": "green v2"
+          }
         },
         {
           "from": "green",
@@ -106,14 +115,20 @@ FLOWS["cicd/blue-green"] = {
           "at": "green",
           "label": "error rate spikes",
           "kind": "err",
-          "note": "V2 has a bug in production."
+          "note": "V2 has a bug in production.",
+          "vars": {
+            "Errors": "spiking"
+          }
         },
         {
           "from": "router",
           "to": "blue",
           "label": "switch back → blue",
           "kind": "ok",
-          "note": "Blue is still running v1: rollback in seconds."
+          "note": "Blue is still running v1: rollback in seconds.",
+          "vars": {
+            "Live": "blue v1 (rollback in seconds)"
+          }
         },
         {
           "at": "green",

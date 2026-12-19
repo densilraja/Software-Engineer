@@ -19,12 +19,20 @@ Think of it like opening a brand-new flyover next to the old road. First you sen
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Switch**
+
 1. **Users** → **Router / ALB** (`requests`): Blue serves everyone.
 2. **Router / ALB** → **Blue env** (`100%`): Green is idle.
 3. **Pipeline** → **Green env** (`deploy v2`): Production-identical environment, no user traffic yet.
 4. **Pipeline** → **Green env** (`smoke tests on private URL`): Test the real thing before exposure.
 5. **Router / ALB** → **Green env** (`switch 100% → green`): One config change; connections drain from blue.
 6. **Green env** → **Shared database** (`same DB`): Both versions must work with the schema.
+
+**Rollback**
+
+7. **Green env** (`error rate spikes`): V2 has a bug in production.
+8. **Router / ALB** → **Blue env** (`switch back → blue`): Blue is still running v1: rollback in seconds.
+9. **Green env** (`debug offline`): Fix and redeploy to green later.
 
 ## Small example
 

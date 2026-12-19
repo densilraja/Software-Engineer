@@ -1,5 +1,5 @@
 FLOWS["linux/text-commands"] = {
-  "title": "find + xargs batch operation",
+  "title": "Compressing a week of old order-service logs in one command",
   "nodes": [
     {
       "id": "f",
@@ -39,15 +39,22 @@ FLOWS["linux/text-commands"] = {
         {
           "from": "f",
           "to": "x",
-          "label": "null-separated paths",
-          "note": "Find emits matching paths safely separated by NUL."
+          "label": "find -name \"*.log\" -mtime +7 -print0",
+          "note": "find lists logs older than 7 days, safely separated even if names have spaces.",
+          "vars": {
+            "Files": "212",
+            "Saved": "-"
+          }
         },
         {
           "from": "x",
           "to": "gz",
-          "label": "gzip f1 f2 f3",
+          "label": "gzip in batches",
+          "note": "xargs calls gzip a few times with many files instead of 212 times.",
           "kind": "ok",
-          "note": "Xargs invokes gzip once per batch instead of once per file."
+          "vars": {
+            "Saved": "18 GB"
+          }
         }
       ]
     }

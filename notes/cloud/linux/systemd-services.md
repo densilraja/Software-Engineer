@@ -18,10 +18,9 @@ Think of the Linux shell like a chef's sharp knife: a few short moves get work d
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **systemd** → **orders.service** (`start`): Systemd launches the app as appuser.
-2. **orders.service** (`crash (exit 1)`): Process crashes unexpectedly.
-3. **systemd** → **orders.service** (`restart after 5s`): Systemd restarts it automatically and logs stdout to journald.
+1. **systemd** → **order-service** (`start as appuser`): systemd starts the jar at boot as a non root user.
+2. **order-service** (`crash (exit 1)`): An out of memory error at 9 PM kills the process.
+3. **systemd** → **order-service** (`restart after 5 s`): Restart=on-failure brings it back; journalctl shows why it died.
 
 ## Small example
 

@@ -1,5 +1,5 @@
 FLOWS["cicd/canary"] = {
-  "title": "Argo Rollouts canary with automated analysis",
+  "title": "order-service v2 to 10 percent of orders first",
   "nodes": [
     {
       "id": "users",
@@ -60,7 +60,10 @@ FLOWS["cicd/canary"] = {
           "from": "rollout",
           "to": "router",
           "label": "setWeight 10",
-          "note": "Only 10% of requests reach v2."
+          "note": "Only 10% of requests reach v2.",
+          "vars": {
+            "v2_share": "10%"
+          }
         },
         {
           "from": "router",
@@ -85,14 +88,21 @@ FLOWS["cicd/canary"] = {
           "to": "rollout",
           "label": "0.2% vs 0.2% ✓",
           "kind": "ok",
-          "note": "No difference: proceed."
+          "note": "No difference: proceed.",
+          "vars": {
+            "v2_errors": "0.2%",
+            "v1_errors": "0.2%"
+          }
         },
         {
           "from": "rollout",
           "to": "router",
           "label": "50% → 100%",
           "kind": "ok",
-          "note": "Weights step up until v2 is stable."
+          "note": "Weights step up until v2 is stable.",
+          "vars": {
+            "v2_share": "100%"
+          }
         }
       ]
     },
@@ -110,14 +120,20 @@ FLOWS["cicd/canary"] = {
           "to": "rollout",
           "label": "canary errors 4.8%",
           "kind": "err",
-          "note": "Above the threshold."
+          "note": "Above the threshold.",
+          "vars": {
+            "v2_errors": "4.8%"
+          }
         },
         {
           "from": "rollout",
           "to": "router",
           "label": "abort: weight 0",
           "kind": "warn",
-          "note": "Traffic goes back to v1 automatically."
+          "note": "Traffic goes back to v1 automatically.",
+          "vars": {
+            "v2_share": "0%"
+          }
         },
         {
           "at": "stable",

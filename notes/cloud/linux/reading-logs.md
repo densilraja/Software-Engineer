@@ -18,10 +18,9 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **App** → **app.log** (`append lines`): Application writes structured logs.
-2. **app.log** → **logrotate** (`midnight`): Logrotate renames and compresses yesterday's log.
-3. **logrotate** → **app.log.1.gz** (`prune > 14d`): Disk stays bounded; search archives with zgrep.
+1. **order-service** → **app.log** (`append lines`): The app writes about 2 GB of logs a day on a busy weekend.
+2. **app.log** → **logrotate** (`midnight rotate`): logrotate renames and compresses yesterday's log to about 200 MB.
+3. **logrotate** → **app.log.1.gz** (`delete older than 14 days`): Disk use stays flat. Search old days with zgrep.
 
 ## Small example
 

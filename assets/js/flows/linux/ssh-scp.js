@@ -1,5 +1,5 @@
 FLOWS["linux/ssh-scp"] = {
-  "title": "SSH key auth & port forward",
+  "title": "Checking the private orders database from your laptop",
   "nodes": [
     {
       "id": "l",
@@ -35,21 +35,26 @@ FLOWS["linux/ssh-scp"] = {
   ],
   "scenarios": [
     {
-      "name": "Tunnel to DB",
+      "name": "Tunnel to the DB",
       "steps": [
         {
           "from": "l",
           "to": "b",
-          "label": "SSH key auth",
-          "kind": "ok",
-          "note": "Private key never leaves your laptop; bastion checks public key."
+          "label": "ssh with key to the bastion",
+          "note": "Your private key never leaves the laptop; only the bastion has a public IP.",
+          "vars": {
+            "DB_public": "no"
+          }
         },
         {
           "from": "b",
           "to": "db",
-          "label": "forward :5432",
+          "label": "forward localhost:3306",
+          "note": "An encrypted tunnel lets you open the private database on localhost:3306 to check Ravi's order.",
           "kind": "ok",
-          "note": "Encrypted tunnel exposes private DB safely on localhost:15432."
+          "vars": {
+            "Tunnel": "localhost:3306"
+          }
         }
       ]
     }

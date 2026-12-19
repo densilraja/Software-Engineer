@@ -18,10 +18,9 @@ Think of a restaurant kitchen: the chefs are CPU cores, the orders are threads, 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Operator** → **Java App** (`SIGTERM (15)`): App stops accepting new traffic and drains in-flight requests.
-2. **Java App** (`exit 0`): Closes DB pool and exits cleanly.
-3. **Kernel** → **Java App** (`SIGKILL if hung`): Only if unresponsive after grace period does the kernel terminate it.
+1. **Operator** → **order-service** (`kill -15 (SIGTERM)`): The app stops taking new requests and finishes the 9 orders being placed.
+2. **order-service** (`exit 0`): It closes the database pool and exits cleanly.
+3. **Kernel** → **order-service** (`kill -9 only if stuck`): SIGKILL is the last resort after the grace period. Any orders still in progress would fail.
 
 ## Small example
 

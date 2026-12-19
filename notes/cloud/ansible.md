@@ -18,13 +18,17 @@ Ansible is like a head chef shouting one clear instruction over the intercom to 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Inventory** → **Control node** (`hosts: web`): The inventory lists hosts and groups (static INI/YAML or dynamic from AWS).
 2. **site.yml** → **Control node** (`roles: nginx`): A playbook maps groups of hosts to tasks.
 3. **Ansible Vault** → **Control node** (`decrypt db_password`): Secrets are stored encrypted in git and decrypted at runtime.
-4. **Control node** → **web1, web2** (`SSH`): No agent on the targets, only SSH and Python.
+4. **Control node** → **web1**, **web2** (`SSH`): No agent on the targets, only SSH and Python.
 5. **web1** → **Facts** (`gather_facts`): The setup module collects facts you can use in templates and conditions.
-6. **Control node** → **web1, web2** (`apt: nginx state=present`): Each task runs a module (apt, copy, template, service) which is pushed, executed and removed.
+6. **Control node** → **web1**, **web2** (`apt: nginx state=present`): Each task runs a module (apt, copy, template, service) which is pushed, executed and removed.
+7. **web1** → **Control node** (`ok (already installed)`): Idempotent: modules check current state first.
+8. **Control node** → **web1**, **web2** (`template: nginx.conf.j2`): Jinja2 templates render per host with variables and facts.
+9. **web2** → **Handler** (`changed → notify`): Only because the config changed, a handler is notified.
+10. **Handler** → **web2** (`service nginx restarted`): Handlers run once at the end of the play, however many tasks notified them.
+11. **Control node** → **db1** (`play 2: hosts: db`): Another play targets the db group.
 
 ## Small example
 

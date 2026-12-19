@@ -18,7 +18,6 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **ansible-playbook** → **--syntax-check / lint** (`site.yml --syntax-check; ansible-lint`): Catch mistakes without touching hosts.
 2. **vault password** → **ansible-playbook** (`decrypt secrets in memory`): Decrypt secrets in memory
 3. **ansible-playbook** → **web1** (`--check --diff --limit web1`): Dry run on one host: see exactly what would change.

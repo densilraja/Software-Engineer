@@ -19,12 +19,20 @@ Think of it like writing your shop's daily sales in a physical ledger (disk) ins
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Locked apply**
+
 1. **Alice** → **Lock** (`acquire lock`): Before touching state, Terraform takes a lock.
 2. **Alice** → **S3 state** (`read state`): Latest state: which real IDs are managed.
 3. **Bob** → **Lock** (`acquire lock`): Bob's run fails fast: 'Error acquiring the state lock'.
 4. **Alice** → **AWS** (`apply changes`): Apply changes
 5. **Alice** → **S3 state** (`write new state (v42)`): S3 versioning keeps v41 in case you need to recover.
 6. **Alice** → **Lock** (`release`): Bob can now run, and will see Alice's changes in his plan.
+
+**Lost state**
+
+7. **S3 state** (`state deleted`): Without state Terraform thinks nothing exists.
+8. **Bob** → **AWS** (`plan: +25 to add`): It would try to create duplicates.
+9. **Bob** → **S3 state** (`restore previous version`): Recover from S3 versioning, or re-import resources.
 
 ## Small example
 

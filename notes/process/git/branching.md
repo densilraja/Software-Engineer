@@ -19,12 +19,21 @@ A Git branch is like taking a photocopy of an assignment to try a new answer. If
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Branch & commit**
+
 1. **main** → **C** (`main → C`): HEAD → main → C.
 2. **feature/upi** → **C** (`git switch -c feature/upi`): A new pointer at the same commit; nothing copied.
 3. **HEAD** → **feature/upi** (`HEAD → feature/upi`): HEAD now names the feature branch.
 4. **E** → **C** (`commit E (parent C)`): A new commit…
 5. **feature/upi** → **E** (`feature/upi → E`): …and only the current branch moves.
 6. **D** → **C** (`teammate commits D on main`): History diverges: C has two children.
+7. **main** → **D** (`main → D`): Two independent lines of work.
+
+**Detached HEAD**
+
+8. **HEAD** → **B** (`git checkout B`): HEAD points at a commit, not a branch.
+9. **HEAD** (`commit X here → no branch`): Switching away leaves X unreachable (reflog can still find it).
+10. **HEAD** → **B** (`git switch -c experiment`): Create a branch to keep work done in detached HEAD.
 
 ## Small example
 

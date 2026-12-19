@@ -76,20 +76,29 @@ FLOWS["ansible/templates"] = {
           "to": "dev",
           "label": "env=dev → DEBUG",
           "kind": "ok",
-          "note": "Different output per host…"
+          "note": "Different output per host…",
+          "vars": {
+            "dev_log_level": "DEBUG"
+          }
         },
         {
           "from": "ctl",
           "to": "prod",
           "label": "env=prod → WARN, vcpus×2",
           "kind": "ok",
-          "note": "…from the same template."
+          "note": "…from the same template.",
+          "vars": {
+            "prod_log_level": "WARN"
+          }
         },
         {
           "from": "prod",
           "to": "h",
           "label": "file changed → notify",
-          "note": "If the rendered file differs, the handler restarts the app."
+          "note": "If the rendered file differs, the handler restarts the app.",
+          "vars": {
+            "Restarted": "prod app"
+          }
         }
       ]
     }

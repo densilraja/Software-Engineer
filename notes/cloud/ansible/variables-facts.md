@@ -19,12 +19,19 @@ Think of it like a printed birthday card template with blank lines for Name and 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Precedence**
+
 1. **role defaults** → **Value used on web1** (`80`): Role defaults are the weakest.
 2. **group_vars/all** → **Value used on web1** (`8000 overrides`): 8000 overrides
 3. **group_vars/web** → **Value used on web1** (`8080 overrides`): More specific group wins over all.
 4. **host_vars/web1** → **Value used on web1** (`9090 overrides`): Host_vars beat group_vars.
 5. **-e app_port=7000** → **Value used on web1** (`7000 wins`): Extra vars always win, handy for one-off overrides in CI.
+
+**Facts**
+
 6. **facts (setup)** → **Value used on web1** (`gather at play start`): The setup module collects host details as ansible_facts.
+7. **facts (setup)** → **when: Debian** (`os_family == Debian?`): Facts drive conditionals…
+8. **when: Debian** (`apt on Ubuntu, dnf on RHEL`): …so one playbook handles different OS families.
 
 ## Small example
 

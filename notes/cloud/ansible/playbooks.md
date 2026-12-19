@@ -19,12 +19,22 @@ Think of Ansible like sending one clear checklist to 50 laptops at once so every
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Linear**
+
 1. **site.yml** → **task 1** (`task 1`): Tasks run in order.
 2. **task 1** → **web1** (`all hosts in parallel`): Task 1 runs on web1, web2, web3 before task 2 starts anywhere.
 3. **site.yml** → **task 2** (`task 2`): Task 2
 4. **task 2** → **web2** (`all hosts`): All hosts
 5. **site.yml** → **task 3** (`task 3`): Task 3
 6. **task 3** → **PLAY RECAP** (`summary per host`): Ok / changed / unreachable / failed / skipped.
+
+**serial: 1**
+
+7. **Load balancer** → **web1** (`drain web1`): Delegate_to: lb1 removes web1 from rotation.
+8. **site.yml** → **web1** (`whole play on web1`): All tasks run on just one host…
+9. **Load balancer** → **web1** (`add web1 back`): …then it rejoins the LB.
+10. **site.yml** → **web2** (`next: web2`): Repeat host by host, no downtime.
+11. **site.yml** → **web3** (`then web3`): Max_fail_percentage stops the rollout if hosts fail.
 
 ## Small example
 

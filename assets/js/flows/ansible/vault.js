@@ -61,7 +61,10 @@ FLOWS["ansible/vault"] = {
           "to": "git",
           "label": "commit encrypted vault.yml",
           "note": "Only ciphertext ever reaches Git.",
-          "code": "ansible-vault edit group_vars/prod/vault.yml"
+          "code": "ansible-vault edit group_vars/prod/vault.yml",
+          "vars": {
+            "In_git": "ciphertext only"
+          }
         },
         {
           "from": "git",
@@ -80,7 +83,10 @@ FLOWS["ansible/vault"] = {
           "to": "host",
           "label": "decrypted in memory, no_log",
           "kind": "ok",
-          "note": "Values are used in templates; no_log keeps them out of logs."
+          "note": "Values are used in templates; no_log keeps them out of logs.",
+          "vars": {
+            "On_disk": "never plain text"
+          }
         }
       ]
     },
@@ -104,7 +110,10 @@ FLOWS["ansible/vault"] = {
           "to": "host",
           "label": "render config",
           "kind": "ok",
-          "note": "Rotation happens in the secret manager only."
+          "note": "Rotation happens in the secret manager only.",
+          "vars": {
+            "Rotation": "in secret manager"
+          }
         }
       ]
     }

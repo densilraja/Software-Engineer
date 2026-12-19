@@ -19,12 +19,20 @@ Think of Terraform like an architect's blueprint that can automatically build, u
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Create order**
+
 1. **data.aws_ami** → **AWS** (`read AMI id (data)`): Data sources are read first; they never create anything.
 2. **var.vpc_id** → **aws_security_group.web** (`vpc_id = var.vpc_id`): Inputs flow into resources.
 3. **aws_security_group.web** → **AWS** (`create SG (parallel)`): SG and AMI lookup don't depend on each other, so they run in parallel.
 4. **aws_security_group.web** → **aws_instance.web** (`sg.id → instance`): Aws_security_group.web.id is referenced → implicit dependency.
 5. **data.aws_ami** → **aws_instance.web** (`ami.id → instance`): Ami.id → instance
 6. **aws_instance.web** → **aws_eip.web** (`instance.id → EIP`): Instance is created next, then the EIP that references it.
+
+**Destroy order**
+
+7. **aws_eip.web** (`destroy first`): Destroy walks the graph in reverse.
+8. **aws_eip.web** → **aws_instance.web** (`then instance`): Then instance
+9. **aws_instance.web** → **aws_security_group.web** (`then SG`): An SG can't be deleted while an instance uses it, so the order matters.
 
 ## Small example
 

@@ -78,7 +78,10 @@ FLOWS["ansible/ad-hoc-modules"] = {
           "to": "out",
           "label": "CHANGED",
           "kind": "warn",
-          "note": "Something changed on the host."
+          "note": "Something changed on the host.",
+          "vars": {
+            "Result": "CHANGED (installed)"
+          }
         }
       ]
     },
@@ -102,14 +105,20 @@ FLOWS["ansible/ad-hoc-modules"] = {
           "to": "out",
           "label": "yes → SUCCESS (changed=false)",
           "kind": "ok",
-          "note": "Idempotent: no action, safe to run any number of times."
+          "note": "Idempotent: no action, safe to run any number of times.",
+          "vars": {
+            "Result": "SUCCESS, changed=false"
+          }
         },
         {
           "from": "shell",
           "to": "out",
           "label": "always CHANGED",
           "kind": "err",
-          "note": "Shell/command can't know state, guard them with creates: or changed_when:."
+          "note": "Shell/command can't know state, guard them with creates: or changed_when:.",
+          "vars": {
+            "shell_task": "CHANGED every run"
+          }
         }
       ]
     }

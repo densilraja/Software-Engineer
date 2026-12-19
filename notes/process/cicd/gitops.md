@@ -19,12 +19,19 @@ Think of CI/CD like an automated toll plaza and quality gate: every change gets 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Deploy**
+
 1. **App CI** → **PR to config repo** (`open PR: tag 4c1e2a9`): CI never touches the cluster; it proposes a change in Git.
 2. **PR to config repo** → **Config repo (Git)** (`reviewed + merged`): Deployment history = Git history.
 3. **Argo CD** → **Config repo (Git)** (`poll / webhook: OutOfSync`): Argo CD notices desired ≠ live.
 4. **Argo CD** → **Cluster** (`sync: apply manifests`): Rolling update to the new image; health becomes Healthy.
+
+**Drift**
+
 5. **Engineer** → **Cluster** (`replicas 3 → 10 manually`): A hotfix change made outside Git.
 6. **Argo CD** → **Cluster** (`diff: drift detected`): Live state no longer matches Git.
+7. **Argo CD** → **Cluster** (`selfHeal → replicas 3`): Git wins.
+8. **Config repo (Git)** → **Argo CD** (`git revert = rollback`): Rolling back is reverting a commit.
 
 ## Small example
 

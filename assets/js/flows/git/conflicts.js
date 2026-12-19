@@ -1,5 +1,5 @@
 FLOWS["git/conflicts"] = {
-  "title": "Two branches edit the same line; resolving the conflict",
+  "title": "Two branches change the festival discount on the same line",
   "nodes": [
     {
       "id": "base",
@@ -62,13 +62,19 @@ FLOWS["git/conflicts"] = {
           "from": "ours",
           "to": "base",
           "label": "changed line 42",
-          "note": "Main changed the discount to 10%."
+          "note": "Main changed the discount to 10%.",
+          "vars": {
+            "main": "10%"
+          }
         },
         {
           "from": "theirs",
           "to": "base",
           "label": "changed line 42",
-          "note": "Feature changed the same line to 15%."
+          "note": "Feature changed the same line to 15%.",
+          "vars": {
+            "feature": "15%"
+          }
         },
         {
           "from": "merge",
@@ -81,7 +87,10 @@ FLOWS["git/conflicts"] = {
           "to": "file",
           "label": "CONFLICT: markers written",
           "kind": "err",
-          "note": "Both sides changed the same lines: Git refuses to guess."
+          "note": "Both sides changed the same lines: Git refuses to guess.",
+          "vars": {
+            "Status": "CONFLICT"
+          }
         },
         {
           "at": "file",
@@ -94,7 +103,10 @@ FLOWS["git/conflicts"] = {
           "to": "result",
           "label": "git add + git commit",
           "kind": "ok",
-          "note": "Run tests before pushing: semantic conflicts hide where Git saw none."
+          "note": "Run tests before pushing: semantic conflicts hide where Git saw none.",
+          "vars": {
+            "Status": "resolved (0.85)"
+          }
         }
       ]
     }

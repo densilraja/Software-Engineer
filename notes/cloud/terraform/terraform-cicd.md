@@ -19,12 +19,19 @@ Think of Terraform like an architect's blueprint that can automatically build, u
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Pull request**
+
 1. **Engineer** → **GitHub Actions** (`push branch`): Changes under infra/ trigger the workflow.
 2. **GitHub Actions** → **AWS STS** (`OIDC token → read-only role`): No stored keys: GitHub's signed token is exchanged for temporary credentials.
 3. **GitHub Actions** → **Policy check** (`fmt · validate · plan`): The plan JSON is checked against policies (no public buckets, etc.).
 4. **Policy check** → **PR comment** (`post plan`): Reviewers see exactly what will change.
 5. **Reviewer** → **PR comment** (`approve`): Approve
+
+**Merge**
+
 6. **Reviewer** → **GitHub Actions** (`merge to main`): The prod environment requires approval in GitHub.
+7. **GitHub Actions** → **AWS STS** (`assume apply role`): The role trusts only main branch of this repo.
+8. **GitHub Actions** → **AWS prod** (`terraform apply`): Only CI changes prod; humans don't apply from laptops.
 
 ## Small example
 

@@ -65,7 +65,10 @@ FLOWS["git/undoing"] = {
           "to": "b",
           "label": "git reset --soft HEAD~1",
           "kind": "warn",
-          "note": "The branch pointer moves back; C's changes stay staged."
+          "note": "The branch pointer moves back; C's changes stay staged.",
+          "vars": {
+            "main": "B (C undone)"
+          }
         },
         {
           "at": "c",
@@ -77,7 +80,10 @@ FLOWS["git/undoing"] = {
           "to": "c",
           "label": "git reflog finds C",
           "kind": "ok",
-          "note": "If you regret it: git switch -c rescue ."
+          "note": "If you regret it: git switch -c rescue .",
+          "vars": {
+            "C": "rescued"
+          }
         }
       ]
     },
@@ -101,7 +107,10 @@ FLOWS["git/undoing"] = {
           "from": "main",
           "to": "rev",
           "label": "main → C⁻¹",
-          "note": "History only moves forward."
+          "note": "History only moves forward.",
+          "vars": {
+            "main": "C then revert"
+          }
         },
         {
           "from": "rev",

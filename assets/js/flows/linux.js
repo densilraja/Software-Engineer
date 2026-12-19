@@ -1,10 +1,10 @@
 FLOWS["linux"] = {
-  "title": "Unix pipeline: log → top IPs",
+  "title": "9:05 PM: who is causing all the 500 errors on the order API?",
   "nodes": [
     {
       "id": "log",
       "label": "access.log",
-      "sub": "1M lines",
+      "sub": "nginx, 2 GB",
       "icon": "📄",
       "w": 152,
       "h": 62,
@@ -44,26 +44,38 @@ FLOWS["linux"] = {
   ],
   "scenarios": [
     {
-      "name": "Pipe stream",
+      "name": "Find the top offender",
       "steps": [
         {
           "from": "log",
           "to": "gr",
           "label": "stream lines",
-          "note": "Streams line-by-line without loading the whole file into RAM."
+          "note": "On the order-service server, grep reads the 2 GB log line by line, without loading it into memory.",
+          "vars": {
+            "Lines": "8.2 million",
+            "Matches": "-"
+          }
         },
         {
           "from": "gr",
           "to": "aw",
-          "label": "500s only",
-          "note": "Extracts column 1 (client IP)."
+          "label": "only 500 errors",
+          "note": "grep ' 500 ' keeps 41,000 lines; awk prints just the client IP column.",
+          "vars": {
+            "Matches": "41,000"
+          }
         },
         {
           "from": "aw",
           "to": "sr",
-          "label": "top 5 IPs",
+          "label": "sort, uniq -c, sort -rn, head -5",
+          "note": "One IP made 38,000 of them. It is a broken partner integration in a retry loop.",
           "kind": "ok",
-          "note": "Sorts, counts duplicates, and reveals the offending IP."
+          "vars": {
+            "Top_IP": "203.0.113.7 (38,000)"
+          },
+          "code": "grep ' 500 ' /var/log/nginx/access.log | awk '{print $1}' | sort | uniq -c | sort -rn | head -5",
+          "lang": "bash"
         }
       ]
     }

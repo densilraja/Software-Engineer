@@ -74,7 +74,10 @@ FLOWS["ansible/architecture-inventory"] = {
           "from": "aws",
           "to": "ctl",
           "label": "groups: role_web, role_db",
-          "note": "Hosts are grouped by tags."
+          "note": "Hosts are grouped by tags.",
+          "vars": {
+            "Groups": "role_web, role_db"
+          }
         },
         {
           "from": "ctl",
@@ -93,14 +96,20 @@ FLOWS["ansible/architecture-inventory"] = {
           "to": "res",
           "label": "{changed: true}",
           "kind": "ok",
-          "note": "The module runs, returns JSON, and is removed."
+          "note": "The module runs, returns JSON, and is removed.",
+          "vars": {
+            "web1": "changed"
+          }
         },
         {
           "from": "w2",
           "to": "res",
           "label": "{changed: false}",
           "kind": "ok",
-          "note": "Already in the desired state: nothing done."
+          "note": "Already in the desired state: nothing done.",
+          "vars": {
+            "web2": "ok"
+          }
         }
       ]
     },
@@ -117,7 +126,10 @@ FLOWS["ansible/architecture-inventory"] = {
           "at": "d1",
           "label": "UNREACHABLE",
           "kind": "err",
-          "note": "SSH fails (security group, key, host down)."
+          "note": "SSH fails (security group, key, host down).",
+          "vars": {
+            "db1": "UNREACHABLE"
+          }
         },
         {
           "from": "d1",

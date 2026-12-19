@@ -19,12 +19,18 @@ Think of Ansible like sending one clear checklist to 50 laptops at once so every
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**notify**
+
 1. **template nginx.conf** → **Notified handlers** (`notify: Restart nginx`): A changed task notifies the handler…
 2. **template site.conf** → **Notified handlers** (`notify: Restart nginx`): …another one notifies the same handler.
 3. **copy robots.txt** → **Notified handlers** (`no change → no notify`): Unchanged tasks don't notify.
 4. **Notified handlers** → **Restart nginx** (`run once at end of play`): The handler runs once after all tasks, not twice.
+
+**block / rescue**
+
 5. **template site.conf** (`deploy step fails`): A task inside a block fails (health check never returns 200).
 6. **template site.conf** → **rescue: rollback** (`jump to rescue`): Rescue tasks run like a catch block: switch symlink back to previous release.
+7. **rescue: rollback** (`always: notify chat`): Always runs regardless, like finally.
 
 ## Small example
 

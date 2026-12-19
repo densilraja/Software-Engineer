@@ -1,5 +1,5 @@
 FLOWS["linux/networking-commands"] = {
-  "title": "Step-by-step connection triage",
+  "title": "\"Payment API is unreachable\": checking layer by layer",
   "nodes": [
     {
       "id": "dns",
@@ -49,21 +49,32 @@ FLOWS["linux/networking-commands"] = {
         {
           "from": "dns",
           "to": "tcp",
-          "label": "IP OK",
-          "note": "Confirm hostname resolves to the expected IP."
+          "label": "dig api.paygateway.in, IP OK",
+          "note": "The name resolves to the right IP, so DNS is fine.",
+          "vars": {
+            "DNS": "ok",
+            "TCP": "-",
+            "HTTP": "-"
+          }
         },
         {
           "from": "tcp",
           "to": "http",
-          "label": "port 443 OK",
-          "note": "Confirm firewall/security group allows TCP."
+          "label": "nc -zv ip 443, open",
+          "note": "The port answers, so the firewall and security group are fine.",
+          "vars": {
+            "TCP": "ok"
+          }
         },
         {
           "from": "http",
           "to": "ss",
-          "label": "200 OK",
+          "label": "curl -v, 200 OK",
+          "note": "TLS and HTTP work from the server. The problem is in the app's config (wrong URL), found in 3 minutes.",
           "kind": "ok",
-          "note": "Verify TLS cert and HTTP status code."
+          "vars": {
+            "HTTP": "200"
+          }
         }
       ]
     }

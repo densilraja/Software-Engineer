@@ -94,7 +94,10 @@ FLOWS["terraform/variables-outputs"] = {
           "at": "c2",
           "label": "index 2 gone → destroy",
           "kind": "err",
-          "note": "Removing one middle item recreates two resources!"
+          "note": "Removing one middle item recreates two resources!",
+          "vars": {
+            "Recreated": "2 subnets (bad)"
+          }
         }
       ]
     },
@@ -114,7 +117,10 @@ FLOWS["terraform/variables-outputs"] = {
           "to": "fb",
           "label": "key b removed → destroy",
           "kind": "warn",
-          "note": "Only the removed item is destroyed."
+          "note": "Only the removed item is destroyed.",
+          "vars": {
+            "Recreated": "0, destroyed only b"
+          }
         },
         {
           "from": "input",

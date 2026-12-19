@@ -18,10 +18,9 @@ Think of the Linux shell like a chef's sharp knife: a few short moves get work d
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **/ (root)** → **/etc** (`configs`): NGINX, SSH, systemd and hosts live under /etc.
-2. **/ (root)** → **/var/log** (`logs`): Variable runtime data and logs live in /var.
-3. **/ (root)** → **/opt, /proc** (`apps & state`): Third-party software in /opt; live PIDs in /proc/.
+1. **/ (root)** → **/etc** (`/etc`): nginx config, SSH settings and the systemd unit for order-service.
+2. **/ (root)** → **/var/log** (`/var`): Logs (/var/log/nginx, journal) and MySQL data (/var/lib/mysql).
+3. **/ (root)** → **/opt**, **/proc** (`/opt and /proc`): The app jar lives in /opt/order-service; /proc shows live processes, like the Java PID's memory.
 
 ## Small example
 

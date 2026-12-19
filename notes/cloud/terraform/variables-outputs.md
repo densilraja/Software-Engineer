@@ -19,12 +19,18 @@ Think of it like a printed birthday card template with blank lines for Name and 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**With count**
+
 1. **subnets** → **count[0]** (`index 0 = a`): Unchanged.
 2. **subnets** → **count[1]** (`index 1 now = c`): Index 1 was b, now it's c → replace.
 3. **count[2]** (`index 2 gone → destroy`): Removing one middle item recreates two resources!
+
+**With for_each**
+
 4. **subnets** → **each["a"]** (`key a unchanged`): Instances are keyed by name.
 5. **subnets** → **each["b"]** (`key b removed → destroy`): Only the removed item is destroyed.
 6. **subnets** → **each["c"]** (`key c unchanged`): Nothing else moves.
+7. **each["c"]** → **output subnet_ids** (`for k, s in … : k => s.id`): Outputs expose IDs for other modules.
 
 ## Small example
 

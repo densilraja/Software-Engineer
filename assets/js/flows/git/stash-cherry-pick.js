@@ -83,7 +83,10 @@ FLOWS["git/stash-cherry-pick"] = {
           "to": "wip",
           "label": "git stash pop",
           "kind": "ok",
-          "note": "Back to where you were."
+          "note": "Back to where you were.",
+          "vars": {
+            "WIP": "restored"
+          }
         }
       ]
     },
@@ -114,7 +117,11 @@ FLOWS["git/stash-cherry-pick"] = {
           "at": "mid",
           "label": "first bad commit: 4c1e2a9 (9 steps)",
           "kind": "ok",
-          "note": "Log2(512) = 9 tests instead of 512."
+          "note": "Log2(512) = 9 tests instead of 512.",
+          "vars": {
+            "Bad_commit": "4c1e2a9",
+            "Tests_run": "9"
+          }
         }
       ]
     },
@@ -131,7 +138,10 @@ FLOWS["git/stash-cherry-pick"] = {
           "at": "release",
           "label": "new commit, same change",
           "kind": "ok",
-          "note": "Customers on 2.8 get the fix without unreleased features."
+          "note": "Customers on 2.8 get the fix without unreleased features.",
+          "vars": {
+            "Release_2_8": "fixed"
+          }
         }
       ]
     }

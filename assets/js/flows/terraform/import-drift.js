@@ -1,5 +1,5 @@
 FLOWS["terraform/import-drift"] = {
-  "title": "Drift: console change detected by plan and reverted by apply",
+  "title": "Someone opened SSH in the console; Terraform puts it back",
   "nodes": [
     {
       "id": "code",
@@ -61,7 +61,10 @@ FLOWS["terraform/import-drift"] = {
           "to": "sg",
           "label": "add 22 from 0.0.0.0/0",
           "kind": "err",
-          "note": "A manual change outside Terraform."
+          "note": "A manual change outside Terraform.",
+          "vars": {
+            "Port_22": "open to the world"
+          }
         },
         {
           "from": "tf",
@@ -80,14 +83,20 @@ FLOWS["terraform/import-drift"] = {
           "to": "state",
           "label": "~ ingress: - port 22",
           "kind": "warn",
-          "note": "The diff shows the rule will be removed."
+          "note": "The diff shows the rule will be removed.",
+          "vars": {
+            "Plan": "remove port 22"
+          }
         },
         {
           "from": "tf",
           "to": "sg",
           "label": "apply → back to code",
           "kind": "ok",
-          "note": "Apply restores the declared state."
+          "note": "Apply restores the declared state.",
+          "vars": {
+            "Port_22": "closed"
+          }
         }
       ]
     },
@@ -112,7 +121,10 @@ FLOWS["terraform/import-drift"] = {
           "to": "state",
           "label": "add to state",
           "kind": "ok",
-          "note": "No changes in AWS, it's now managed by Terraform."
+          "note": "No changes in AWS, it's now managed by Terraform.",
+          "vars": {
+            "logs_bucket": "managed by Terraform"
+          }
         }
       ]
     }

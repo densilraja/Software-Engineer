@@ -18,7 +18,6 @@ Think of a circuit breaker in your home fuse board. When the AC short-circuits, 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **main (ours)** → **Base** (`changed line 42`): Main changed the discount to 10%.
 2. **feature (theirs)** → **Base** (`changed line 42`): Feature changed the same line to 15%.
 3. **git merge** → **Base** (`compare both to base`): Git compares each side with the common ancestor.

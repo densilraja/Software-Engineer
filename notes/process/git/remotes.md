@@ -19,12 +19,20 @@ Think of Git like an unlimited Undo button plus parallel notebooks for your whol
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Sync**
+
 1. **Teammate** → **GitHub (origin)** (`push Y`): A teammate pushes first.
 2. **Your clone** → **GitHub (origin)** (`git push (X)`): Your main has X on top of B.
 3. **GitHub (origin)** → **Your clone** (`rejected: non-fast-forward`): Origin has Y, which you don't have.
 4. **GitHub (origin)** → **origin/main** (`git fetch → origin/main = Y`): Fetch downloads Y without touching your branch.
 5. **origin/main** → **Your clone** (`git rebase origin/main → A-B-Y-X'`): Replay your commit on top (or merge).
 6. **Your clone** → **GitHub (origin)** (`git push`): Now a fast-forward: accepted.
+
+**Force push safely**
+
+7. **Your clone** (`rebased own feature branch`): Rewritten history on your private branch needs a force push.
+8. **Your clone** → **--force-with-lease** (`push --force-with-lease`): Git checks the remote still points where you last fetched.
+9. **--force-with-lease** → **GitHub (origin)** (`unchanged → overwrite ok`): If someone had pushed meanwhile it would refuse, protecting their work.
 
 ## Small example
 

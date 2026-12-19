@@ -18,13 +18,14 @@ Think of CI/CD like an automated toll plaza and quality gate: every change gets 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Git server** → **Jenkins controller** (`push webhook`): Multibranch pipelines find the Jenkinsfile on each branch.
 2. **Jenkins controller** → **Kubernetes** (`request agent pod`): The Kubernetes plugin creates a fresh pod per build.
 3. **Jenkins controller** → **Agent pod** (`run stages`): Build & test run in the maven container.
 4. **Agent pod** → **SonarQube** (`parallel: Sonar + dependency check`): Quality stages run in parallel.
 5. **Agent pod** → **Registry** (`kaniko builds & pushes image`): No Docker daemon needed inside the pod.
 6. **Jenkins controller** → **Release manager** (`input: deploy to prod?`): The pipeline pauses for a human decision.
+7. **Release manager** → **Jenkins controller** (`Proceed`): Approved.
+8. **Agent pod** → **Prod cluster** (`helm upgrade with kubeconfig credential`): Credentials are injected only for this step and masked in logs.
 
 ## Small example
 

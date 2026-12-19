@@ -74,7 +74,10 @@ FLOWS["terraform/providers-resources"] = {
           "to": "aws",
           "label": "create SG (parallel)",
           "kind": "ok",
-          "note": "SG and AMI lookup don't depend on each other, so they run in parallel."
+          "note": "SG and AMI lookup don't depend on each other, so they run in parallel.",
+          "vars": {
+            "Created": "security group"
+          }
         },
         {
           "from": "sg",
@@ -86,14 +89,20 @@ FLOWS["terraform/providers-resources"] = {
           "from": "ami",
           "to": "ec2",
           "label": "ami.id → instance",
-          "note": "Ami.id → instance"
+          "note": "Ami.id → instance",
+          "vars": {
+            "Created": "+ instance"
+          }
         },
         {
           "from": "ec2",
           "to": "eip",
           "label": "instance.id → EIP",
           "kind": "ok",
-          "note": "Instance is created next, then the EIP that references it."
+          "note": "Instance is created next, then the EIP that references it.",
+          "vars": {
+            "Created": "+ Elastic IP"
+          }
         }
       ]
     },
@@ -118,7 +127,10 @@ FLOWS["terraform/providers-resources"] = {
           "to": "sg",
           "label": "then SG",
           "kind": "warn",
-          "note": "An SG can't be deleted while an instance uses it, so the order matters."
+          "note": "An SG can't be deleted while an instance uses it, so the order matters.",
+          "vars": {
+            "Destroyed": "all, in reverse"
+          }
         }
       ]
     }

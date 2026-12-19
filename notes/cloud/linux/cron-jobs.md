@@ -18,10 +18,9 @@ Cron is the alarm clock on your phone set to 'ring every weekday at 7:00 AM', ex
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **crond** → **flock** (`30 2 * * *`): Crond triggers at 02:30.
-2. **flock** → **backup.sh** (`lock acquired`): Ensures previous run finished.
-3. **backup.sh** → **backup.log** (`write output`): Output captured for troubleshooting.
+1. **crond** → **flock** (`30 2 * * *`): cron starts the job at 2:30 AM, when order traffic is lowest.
+2. **flock** → **backup.sh** (`lock taken`): flock makes sure last night's run is not still going, so two backups never overlap.
+3. **backup.sh** → **backup.log** (`write output to backup.log`): The dump goes to S3 and the log says how big and how long.
 
 ## Small example
 

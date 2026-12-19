@@ -1,5 +1,5 @@
 FLOWS["linux/cron-jobs"] = {
-  "title": "Cron daemon execution",
+  "title": "Nightly backup of the orders database at 2:30 AM",
   "nodes": [
     {
       "id": "cd",
@@ -24,7 +24,7 @@ FLOWS["linux/cron-jobs"] = {
     {
       "id": "sh",
       "label": "backup.sh",
-      "sub": "runs job",
+      "sub": "mysqldump + S3",
       "icon": "⚙️",
       "w": 152,
       "h": 62,
@@ -44,26 +44,33 @@ FLOWS["linux/cron-jobs"] = {
   ],
   "scenarios": [
     {
-      "name": "02:30 trigger",
+      "name": "2:30 AM run",
       "steps": [
         {
           "from": "cd",
           "to": "fl",
           "label": "30 2 * * *",
-          "note": "Crond triggers at 02:30."
+          "note": "cron starts the job at 2:30 AM, when order traffic is lowest.",
+          "vars": {
+            "Last_backup": "yesterday"
+          }
         },
         {
           "from": "fl",
           "to": "sh",
-          "label": "lock acquired",
-          "note": "Ensures previous run finished."
+          "label": "lock taken",
+          "note": "flock makes sure last night's run is not still going, so two backups never overlap."
         },
         {
           "from": "sh",
           "to": "lg",
-          "label": "write output",
+          "label": "write output to backup.log",
+          "note": "The dump goes to S3 and the log says how big and how long.",
           "kind": "ok",
-          "note": "Output captured for troubleshooting."
+          "vars": {
+            "Last_backup": "today 02:41",
+            "Size": "3.2 GB"
+          }
         }
       ]
     }

@@ -100,7 +100,10 @@ FLOWS["cicd/pipeline-stages"] = {
           "to": "pkg",
           "label": "green",
           "kind": "ok",
-          "note": "Build the artifact once, tagged with the commit SHA."
+          "note": "Build the artifact once, tagged with the commit SHA.",
+          "vars": {
+            "Image": "sha 4f2c1e"
+          }
         },
         {
           "from": "pkg",
@@ -119,7 +122,10 @@ FLOWS["cicd/pipeline-stages"] = {
           "from": "gate",
           "to": "prod",
           "label": "approved",
-          "note": "…and then to production."
+          "note": "…and then to production.",
+          "vars": {
+            "Prod": "deployed"
+          }
         },
         {
           "from": "prod",
@@ -149,14 +155,20 @@ FLOWS["cicd/pipeline-stages"] = {
           "at": "test",
           "label": "2 tests fail",
           "kind": "err",
-          "note": "The pipeline stops here; nothing is packaged or deployed."
+          "note": "The pipeline stops here; nothing is packaged or deployed.",
+          "vars": {
+            "Tests": "2 failed"
+          }
         },
         {
           "from": "test",
           "to": "dev",
           "label": "red build in 3 min",
           "kind": "warn",
-          "note": "Fast feedback while context is fresh; main stays releasable."
+          "note": "Fast feedback while context is fresh; main stays releasable.",
+          "vars": {
+            "Feedback_in": "3 min"
+          }
         }
       ]
     }

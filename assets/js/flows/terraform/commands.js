@@ -56,7 +56,10 @@ FLOWS["terraform/commands"] = {
           "from": "cli",
           "to": "plan",
           "label": "plan -out=tfplan",
-          "note": "Reads state, refreshes from the cloud, writes a plan."
+          "note": "Reads state, refreshes from the cloud, writes a plan.",
+          "vars": {
+            "Plan": "saved to tfplan"
+          }
         },
         {
           "from": "plan",
@@ -69,7 +72,10 @@ FLOWS["terraform/commands"] = {
           "from": "cloud",
           "to": "state",
           "label": "state updated",
-          "note": "…and records the result."
+          "note": "…and records the result.",
+          "vars": {
+            "State": "updated"
+          }
         },
         {
           "from": "cli",
@@ -83,7 +89,10 @@ FLOWS["terraform/commands"] = {
           "to": "cloud",
           "label": "destroy",
           "kind": "err",
-          "note": "Deletes everything in this state."
+          "note": "Deletes everything in this state.",
+          "vars": {
+            "Resources": "0 (destroyed)"
+          }
         }
       ]
     }

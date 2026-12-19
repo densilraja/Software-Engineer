@@ -1,5 +1,5 @@
 FLOWS["terraform/environments"] = {
-  "title": "Same modules, separate state and accounts per environment",
+  "title": "Shipping a VPC module change: dev, then stage, then prod",
   "nodes": [
     {
       "id": "mods",
@@ -76,7 +76,10 @@ FLOWS["terraform/environments"] = {
           "to": "sdev",
           "label": "apply dev",
           "kind": "ok",
-          "note": "Separate state and AWS account: mistakes stay in dev."
+          "note": "Separate state and AWS account: mistakes stay in dev.",
+          "vars": {
+            "dev": "v1.3"
+          }
         },
         {
           "from": "mods",
@@ -89,7 +92,10 @@ FLOWS["terraform/environments"] = {
           "to": "sstage",
           "label": "apply stage",
           "kind": "ok",
-          "note": "Apply stage"
+          "note": "Apply stage",
+          "vars": {
+            "stage": "v1.3"
+          }
         },
         {
           "from": "mods",
@@ -102,7 +108,10 @@ FLOWS["terraform/environments"] = {
           "to": "sprod",
           "label": "apply prod",
           "kind": "ok",
-          "note": "Each environment is sized by its own tfvars."
+          "note": "Each environment is sized by its own tfvars.",
+          "vars": {
+            "prod": "v1.3"
+          }
         }
       ]
     },
@@ -120,7 +129,10 @@ FLOWS["terraform/environments"] = {
           "to": "sprod",
           "label": "apply dev-sized changes to prod",
           "kind": "err",
-          "note": "Easy to hit the wrong environment, why long-lived envs often use separate directories and accounts."
+          "note": "Easy to hit the wrong environment, why long-lived envs often use separate directories and accounts.",
+          "vars": {
+            "Damage": "prod resized by mistake"
+          }
         }
       ]
     }

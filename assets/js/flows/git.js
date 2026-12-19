@@ -1,14 +1,5 @@
 FLOWS["git"] = {
-  "title": "Git: from working directory to a merged pull request",
-  "groups": [
-    {
-      "label": "Your machine",
-      "x": 20,
-      "y": 30,
-      "w": 560,
-      "h": 260
-    }
-  ],
+  "title": "Ravi's teammate adds UPI login: branch, PR, review, merge",
   "nodes": [
     {
       "id": "wd",
@@ -86,7 +77,10 @@ FLOWS["git"] = {
           "from": "main",
           "to": "feature",
           "label": "git switch -c feature/login",
-          "note": "A branch is just a movable pointer to a commit, so creating one is instant."
+          "note": "A branch is just a movable pointer to a commit, so creating one is instant.",
+          "vars": {
+            "Branch": "feature/login"
+          }
         },
         {
           "at": "wd",
@@ -103,7 +97,10 @@ FLOWS["git"] = {
           "from": "stage",
           "to": "local",
           "label": "git commit -m",
-          "note": "A commit snapshot is stored: blobs (file contents) + tree (directory) + commit (author, message, parent pointer), all addressed by SHA hash."
+          "note": "A commit snapshot is stored: blobs (file contents) + tree (directory) + commit (author, message, parent pointer), all addressed by SHA hash.",
+          "vars": {
+            "Commits": "1"
+          }
         },
         {
           "from": "local",
@@ -115,7 +112,10 @@ FLOWS["git"] = {
           "from": "remote",
           "to": "pr",
           "label": "open PR",
-          "note": "The pull request shows the diff against main and triggers CI."
+          "note": "The pull request shows the diff against main and triggers CI.",
+          "vars": {
+            "PR": "#212 open"
+          }
         },
         {
           "from": "pr",
@@ -128,7 +128,10 @@ FLOWS["git"] = {
           "to": "pr",
           "label": "changes requested",
           "kind": "warn",
-          "note": "Feedback arrives."
+          "note": "Feedback arrives.",
+          "vars": {
+            "Review": "changes requested"
+          }
         },
         {
           "from": "wd",
@@ -141,14 +144,20 @@ FLOWS["git"] = {
           "to": "pr",
           "label": "approved ✓",
           "kind": "ok",
-          "note": "Approval plus green CI satisfies the branch protection rules."
+          "note": "Approval plus green CI satisfies the branch protection rules.",
+          "vars": {
+            "Review": "approved"
+          }
         },
         {
           "from": "pr",
           "to": "main",
           "label": "squash & merge",
           "kind": "ok",
-          "note": "Main gets one tidy commit."
+          "note": "Main gets one tidy commit.",
+          "vars": {
+            "main": "merged"
+          }
         }
       ]
     },
@@ -164,7 +173,10 @@ FLOWS["git"] = {
           "from": "remote",
           "to": "local",
           "label": "git fetch origin",
-          "note": "Fetch downloads new commits without touching your files."
+          "note": "Fetch downloads new commits without touching your files.",
+          "vars": {
+            "main": "3 commits ahead"
+          }
         },
         {
           "from": "main",
@@ -182,7 +194,10 @@ FLOWS["git"] = {
           "from": "local",
           "to": "remote",
           "label": "git push --force-with-lease",
-          "note": "Rewritten history needs a force push."
+          "note": "Rewritten history needs a force push.",
+          "vars": {
+            "feature": "rebased"
+          }
         }
       ]
     }

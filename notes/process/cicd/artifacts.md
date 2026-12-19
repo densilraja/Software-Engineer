@@ -19,12 +19,19 @@ Think of CI/CD like an automated toll plaza and quality gate: every change gets 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Promote**
+
 1. **CI build** → **Registry** (`push image`): Built exactly once; identified by content digest.
 2. **Registry** → **cosign + SBOM** (`sign + attach SBOM`): Provenance: which commit, which pipeline.
 3. **Registry** → **dev** (`deploy digest 9f86…`): Only configuration differs per environment.
 4. **Registry** → **staging** (`same digest`): No rebuild: what was tested is what ships.
 5. **Registry** → **prod** (`same digest`): Promotion = pointing prod at the tested digest.
 6. **Admission policy** → **prod** (`signature verified ✓`): Unsigned or tampered images are rejected at deploy time.
+
+**Mutable tag problem**
+
+7. **CI build** → **Registry** (`push orders:latest (again)`): The tag now points to a new image.
+8. **Registry** → **prod** (`node restarts → pulls new :latest`): Prod silently runs untested code; rollback target unknown.
 
 ## Small example
 

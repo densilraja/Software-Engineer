@@ -70,7 +70,10 @@ FLOWS["cicd/jenkins-hands-on"] = {
           "from": "mvn",
           "to": "war",
           "label": "archive",
-          "note": "The WAR is kept as a build artifact."
+          "note": "The WAR is kept as a build artifact.",
+          "vars": {
+            "Artifact": "app.war"
+          }
         },
         {
           "from": "creds",
@@ -85,7 +88,10 @@ FLOWS["cicd/jenkins-hands-on"] = {
           "note": "The WAR is deployed to /app.",
           "kind": "ok",
           "code": "mvn -B clean package\ncurl -sf -u $U:$P -T target/app.war \"http://tomcat-ip:8080/manager/text/deploy?path=/app&update=true\"",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Live": "/app"
+          }
         }
       ]
     }

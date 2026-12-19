@@ -19,12 +19,22 @@ Think of it like opening a brand-new flyover next to the old road. First you sen
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Rolling**
+
 1. **Deployment** → **pod v2 #1** (`create 1 surge pod (4 total)`): MaxSurge 1 lets one extra pod exist; maxUnavailable 0 keeps all 3 old ones serving.
 2. **Service / LB** → **pod v2 #1** (`readiness probe passes → add`): Traffic reaches v2 only once it's ready.
 3. **Deployment** → **pod v1 #1** (`terminate v1 #1 (graceful)`): SIGTERM → stop accepting, finish in-flight requests.
 4. **Deployment** → **pod v2 #2** (`next surge pod`): Repeat one at a time.
 5. **Deployment** → **pod v1 #2** (`terminate v1 #2`): Old and new versions serve together: changes must be backward compatible.
 6. **Deployment** → **pod v2 #3** (`last v2 pod`): Final step.
+7. **Deployment** → **pod v1 #3** (`terminate v1 #3`): Rollout complete with no downtime.
+
+**Bad version**
+
+8. **Deployment** → **pod v2 #1** (`create v2 pod`): A broken image.
+9. **pod v2 #1** (`readiness fails`): The pod never becomes ready.
+10. **Deployment** (`rollout stalls`): Because maxUnavailable is 0, all v1 pods keep serving.
+11. **Deployment** → **pod v1 #1** (`rollout undo → v1`): Users never noticed.
 
 ## Small example
 

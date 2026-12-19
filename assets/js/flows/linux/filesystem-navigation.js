@@ -1,5 +1,5 @@
 FLOWS["linux/filesystem-navigation"] = {
-  "title": "Linux root directory tree",
+  "title": "Where things live on the order-service server",
   "nodes": [
     {
       "id": "r",
@@ -54,19 +54,25 @@ FLOWS["linux/filesystem-navigation"] = {
   ],
   "scenarios": [
     {
-      "name": "Explore FHS",
+      "name": "Explore the folders",
       "steps": [
         {
           "from": "r",
           "to": "etc",
-          "label": "configs",
-          "note": "NGINX, SSH, systemd and hosts live under /etc."
+          "label": "/etc",
+          "note": "nginx config, SSH settings and the systemd unit for order-service.",
+          "vars": {
+            "Looking_for": "config"
+          }
         },
         {
           "from": "r",
           "to": "var",
-          "label": "logs",
-          "note": "Variable runtime data and logs live in /var."
+          "label": "/var",
+          "note": "Logs (/var/log/nginx, journal) and MySQL data (/var/lib/mysql).",
+          "vars": {
+            "Looking_for": "logs and data"
+          }
         },
         {
           "from": "r",
@@ -74,9 +80,9 @@ FLOWS["linux/filesystem-navigation"] = {
             "opt",
             "proc"
           ],
-          "label": "apps & state",
-          "kind": "ok",
-          "note": "Third-party software in /opt; live PIDs in /proc/."
+          "label": "/opt and /proc",
+          "note": "The app jar lives in /opt/order-service; /proc shows live processes, like the Java PID's memory.",
+          "kind": "ok"
         }
       ]
     }

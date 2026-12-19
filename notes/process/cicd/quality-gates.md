@@ -18,13 +18,13 @@ Think of CI/CD like an automated toll plaza and quality gate: every change gets 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Pull request** → **Tests gate** (`run`): All tests pass.
 2. **Pull request** → **Sonar gate** (`analyse`): No new bugs; coverage on new code 86%.
 3. **Pull request** → **SCA gate** (`scan dependencies`): Dependency tree checked against vulnerability databases.
 4. **SCA gate** → **Developer** (`CRITICAL CVE in transitive lib`): The new library version pulls a vulnerable JSON parser.
 5. **Developer** → **Pull request** (`override transitive version`): Fix guidance shows the patched version.
 6. **Pull request** → **Image scan** (`image scan`): Base image and layers clean.
+7. **Image scan** → **Merge allowed** (`all gates green`): Only now can the PR merge.
 
 ## Small example
 

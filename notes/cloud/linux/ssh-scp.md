@@ -18,10 +18,8 @@ Think of the Linux shell like a chef's sharp knife: a few short moves get work d
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Laptop** → **Bastion** (`SSH key auth`): Private key never leaves your laptop; bastion checks public key.
-2. **Bastion** → **Private DB** (`forward :5432`): Encrypted tunnel exposes private DB safely on localhost:15432.
-3. **Result**: The workflow finishes cleanly and returns the updated state to the caller.
+1. **Laptop** → **Bastion** (`ssh with key to the bastion`): Your private key never leaves the laptop; only the bastion has a public IP.
+2. **Bastion** → **Private DB** (`forward localhost:3306`): An encrypted tunnel lets you open the private database on localhost:3306 to check Ravi's order.
 
 ## Small example
 

@@ -18,10 +18,8 @@ Think of the Linux shell like a chef's sharp knife: a few short moves get work d
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **apt / apk** → **Repo Index** (`update + fetch`): Downloads signed package metadata and resolves dependencies.
-2. **Repo Index** → **/usr/bin** (`verify & unpack`): Verifies checksum and installs binaries.
-3. **Result**: The workflow finishes cleanly and returns the updated state to the caller.
+1. **apt / apk** → **Repo Index** (`apt update, apt install openjdk-21-jre`): apt downloads signed package lists and works out dependencies.
+2. **Repo Index** → **/usr/bin** (`verify and unpack`): Checksums are verified and the JRE is installed. java -version shows 21.
 
 ## Small example
 

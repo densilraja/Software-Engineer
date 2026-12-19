@@ -19,12 +19,20 @@ Think of Ansible like sending one clear checklist to 50 laptops at once so every
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Run a task**
+
 1. **Inventory** → **EC2 API** (`list instances`): Dynamic inventory asks the cloud which hosts exist right now.
 2. **EC2 API** → **Control node** (`groups: role_web, role_db`): Hosts are grouped by tags.
 3. **Control node** → **web1** (`SSH: copy apt module`): For each task, the module (Python) is copied to the host…
 4. **Control node** → **web2** (`SSH: in parallel (forks)`): …on several hosts in parallel.
 5. **web1** → **Results** (`{changed: true}`): The module runs, returns JSON, and is removed.
 6. **web2** → **Results** (`{changed: false}`): Already in the desired state: nothing done.
+
+**Unreachable host**
+
+7. **Control node** → **db1** (`SSH connect`): SSH connect
+8. **db1** (`UNREACHABLE`): SSH fails (security group, key, host down).
+9. **db1** → **Results** (`removed from rest of play`): Other hosts continue; the recap shows unreachable=1.
 
 ## Small example
 

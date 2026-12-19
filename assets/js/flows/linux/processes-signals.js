@@ -1,5 +1,5 @@
 FLOWS["linux/processes-signals"] = {
-  "title": "Graceful shutdown: SIGTERM vs SIGKILL",
+  "title": "Stopping order-service without breaking orders in progress",
   "nodes": [
     {
       "id": "op",
@@ -13,8 +13,8 @@ FLOWS["linux/processes-signals"] = {
     },
     {
       "id": "app",
-      "label": "Java App",
-      "sub": "shutdown hook",
+      "label": "order-service",
+      "sub": "java PID 4211",
       "icon": "☕",
       "w": 152,
       "h": 62,
@@ -39,21 +39,29 @@ FLOWS["linux/processes-signals"] = {
         {
           "from": "op",
           "to": "app",
-          "label": "SIGTERM (15)",
-          "note": "App stops accepting new traffic and drains in-flight requests."
+          "label": "kill -15 (SIGTERM)",
+          "note": "The app stops taking new requests and finishes the 9 orders being placed.",
+          "vars": {
+            "In_flight": "9",
+            "State": "draining"
+          }
         },
         {
           "at": "app",
           "label": "exit 0",
+          "note": "It closes the database pool and exits cleanly.",
           "kind": "ok",
-          "note": "Closes DB pool and exits cleanly."
+          "vars": {
+            "In_flight": "0",
+            "State": "stopped"
+          }
         },
         {
           "from": "k",
           "to": "app",
-          "label": "SIGKILL if hung",
-          "kind": "err",
-          "note": "Only if unresponsive after grace period does the kernel terminate it."
+          "label": "kill -9 only if stuck",
+          "note": "SIGKILL is the last resort after the grace period. Any orders still in progress would fail.",
+          "kind": "warn"
         }
       ]
     }

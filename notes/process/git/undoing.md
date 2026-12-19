@@ -19,12 +19,19 @@ Think of a circuit breaker in your home fuse board. When the AC short-circuits, 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Local: reset**
+
 1. **main** → **C** (`main → C (not pushed)`): A local mistake.
 2. **main** → **B** (`git reset --soft HEAD~1`): The branch pointer moves back; C's changes stay staged.
 3. **C** (`C unreachable`): No branch points to it any more.
 4. **reflog** → **C** (`git reflog finds C`): If you regret it: git switch -c rescue .
+
+**Shared: revert**
+
 5. **origin/main** → **C** (`C already pushed`): Teammates may have it.
 6. **C⁻¹** → **C** (`git revert C`): A new commit with the inverse changes.
+7. **main** → **C⁻¹** (`main → C⁻¹`): History only moves forward.
+8. **C⁻¹** → **origin/main** (`normal push`): No force-push, nobody's history breaks.
 
 ## Small example
 

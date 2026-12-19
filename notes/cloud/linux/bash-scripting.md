@@ -18,10 +18,9 @@ Think of the Linux shell like a chef's sharp knife: a few short moves get work d
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **script.sh** → **for loop** (`start`): Strict mode armed before iterating.
-2. **for loop** → **check_url()** (`call with "$u"`): Quoted variable prevents word splitting.
-3. **check_url()** → **exit code** (`0 OK`): Exits 0 if all URLs respond 2xx.
+1. **healthcheck.sh** → **for loop** (`set -euo pipefail, then loop`): Strict mode stops on the first error. The loop goes over order, menu and payment URLs.
+2. **for loop** → **check_url()** (`check "$url"`): Quoting "$url" stops the value being split on spaces.
+3. **check_url()** → **exit code** (`exit 0, all 200`): All three answered 200. If one fails, the script exits 1 and cron's mail or the monitor alerts on call.
 
 ## Small example
 

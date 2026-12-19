@@ -19,12 +19,22 @@ Think of it like opening a brand-new flyover next to the old road. First you sen
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Green path**
+
 1. **git push** → **Build** (`trigger`): Every push runs the pipeline.
 2. **Build** → **Unit + static** (`compiled`): Cheapest checks first for fast feedback.
 3. **Unit + static** → **Package** (`green`): Build the artifact once, tagged with the commit SHA.
 4. **Package** → **Deploy staging** (`promote image`): The same image goes to staging…
 5. **Deploy staging** → **Approval gate** (`smoke tests pass`): Continuous delivery waits for a click; continuous deployment skips this gate.
 6. **Approval gate** → **Deploy prod** (`approved`): …and then to production.
+7. **Deploy prod** → **Verify** (`watch error rate & latency`): Automated checks decide to continue or roll back.
+
+**Fail fast**
+
+8. **git push** → **Build** (`trigger`): Another change.
+9. **Build** → **Unit + static** (`compiled`): Tests run.
+10. **Unit + static** (`2 tests fail`): The pipeline stops here; nothing is packaged or deployed.
+11. **Unit + static** → **Developer** (`red build in 3 min`): Fast feedback while context is fresh; main stays releasable.
 
 ## Small example
 

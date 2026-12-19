@@ -18,10 +18,9 @@ Linux permissions are like hostel room keys: Owner (`u`) is you, Group (`g`) is 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **User: rwx** (`owner matches → 7`): Owner can read, write and execute.
-2. **Group: r-x** (`group matches → 5`): Group members can read and execute.
-3. **Other: r--** (`everyone else → 4`): Others can only read.
+1. **Owner deployer: rwx** (`owner matches, 7`): The deployer user can read, edit and run the deploy script.
+2. **Group devops: r-x** (`group matches, 5`): DevOps team members can read and run it, not change it.
+3. **Everyone else: r--** (`anyone else, 4`): Other users can only read it. The app user cannot change how deploys work.
 
 ## Small example
 

@@ -18,13 +18,13 @@ Think of Git like an unlimited Undo button plus parallel notebooks for your whol
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **git commit** → **pre-commit hook** (`commit with an AWS key`): The hook runs before the commit is created.
 2. **pre-commit hook** → **git commit** (`gitleaks: secret found`): Commit blocked locally; the secret never enters history.
 3. **git commit** → **Pull request** (`fixed → push → open PR`): Description links the issue.
 4. **Pull request** → **Status checks** (`run checks`): CI enforces the same rules (hooks can be skipped).
 5. **Pull request** → **Branch protection** (`approved + checks green`): Protection rules satisfied.
 6. **Branch protection** → **main** (`squash and merge`): One clean commit on main; issue #123 closes.
+7. **main** → **Tag v2.9.0** (`git tag -a v2.9.0 && push`): The tag triggers a release pipeline that publishes artifacts and notes.
 
 ## Small example
 

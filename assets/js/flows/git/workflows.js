@@ -88,7 +88,10 @@ FLOWS["git/workflows"] = {
           "to": "main",
           "label": "merge + tag v2.9.0",
           "kind": "ok",
-          "note": "Main holds released versions only."
+          "note": "Main holds released versions only.",
+          "vars": {
+            "Tag": "v2.9.0"
+          }
         },
         {
           "from": "rel",
@@ -101,7 +104,10 @@ FLOWS["git/workflows"] = {
           "to": "main",
           "label": "urgent fix → v2.9.1",
           "kind": "warn",
-          "note": "Hotfixes branch from main and merge into both main and develop."
+          "note": "Hotfixes branch from main and merge into both main and develop.",
+          "vars": {
+            "Tag": "v2.9.1"
+          }
         }
       ]
     },
@@ -133,7 +139,10 @@ FLOWS["git/workflows"] = {
           "to": "trunk",
           "label": "flag on when ready",
           "kind": "ok",
-          "note": "Release is a config change, decoupled from deploy."
+          "note": "Release is a config change, decoupled from deploy.",
+          "vars": {
+            "Feature": "on via flag"
+          }
         }
       ]
     }

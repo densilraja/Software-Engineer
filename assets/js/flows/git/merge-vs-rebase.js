@@ -87,7 +87,10 @@ FLOWS["git/merge-vs-rebase"] = {
           "to": "e",
           "label": "parent 2: E",
           "kind": "ok",
-          "note": "History shows exactly what happened; no hashes change."
+          "note": "History shows exactly what happened; no hashes change.",
+          "vars": {
+            "History": "merge commit M"
+          }
         }
       ]
     },
@@ -115,7 +118,10 @@ FLOWS["git/merge-vs-rebase"] = {
           "at": "e2",
           "label": "linear history",
           "kind": "ok",
-          "note": "Main can now fast-forward to E'."
+          "note": "Main can now fast-forward to E'.",
+          "vars": {
+            "History": "linear"
+          }
         },
         {
           "at": "d",

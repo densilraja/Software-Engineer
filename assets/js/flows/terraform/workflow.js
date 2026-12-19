@@ -93,7 +93,10 @@ FLOWS["terraform/workflow"] = {
           "label": "diff code vs reality",
           "kind": "ok",
           "note": "The plan lists create (+), update (~), replace (-/+) and destroy (-).",
-          "code": "terraform plan -out=tfplan"
+          "code": "terraform plan -out=tfplan",
+          "vars": {
+            "Plan": "+3 ~0 -0"
+          }
         }
       ]
     },
@@ -125,13 +128,19 @@ FLOWS["terraform/workflow"] = {
           "to": "state",
           "label": "save new IDs",
           "kind": "ok",
-          "note": "State records each resource's real ID and attributes."
+          "note": "State records each resource's real ID and attributes.",
+          "vars": {
+            "State": "3 resources"
+          }
         },
         {
           "at": "aws",
           "label": "plan again → No changes",
           "kind": "ok",
-          "note": "Code, state and reality now match."
+          "note": "Code, state and reality now match.",
+          "vars": {
+            "Plan": "No changes"
+          }
         }
       ]
     }

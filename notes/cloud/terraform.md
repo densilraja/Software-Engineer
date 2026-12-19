@@ -19,12 +19,28 @@ Terraform is a recipe written in code for your entire cloud setup. Instead of cl
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**First apply**
+
 1. **main.tf** → **terraform CLI** (`terraform init`): Init reads required_providers and the backend block.
 2. **Registry** → **terraform CLI** (`download hashicorp/aws`): Provider plugins and modules are downloaded into .terraform and pinned in .terraform.lock.hcl.
 3. **terraform CLI** → **State (S3)** (`configure S3 backend`): Remote state so the whole team (and CI) share one source of truth.
 4. **terraform CLI** → **DynamoDB lock** (`acquire lock`): Locking prevents two people applying at the same time and corrupting state.
 5. **State (S3)** → **terraform CLI** (`current state (empty)`): Nothing exists yet.
 6. **terraform CLI** → **AWS provider** (`refresh`): The provider reads real infrastructure to detect drift (changes made outside Terraform).
+7. **terraform CLI** (`build dependency graph`): References like aws_subnet.a.id create a DAG, so Terraform knows to create the VPC before the subnet and runs independent resources in parallel.
+8. **terraform CLI** → **Plan** (`diff desired vs actual`): Plan: 5 to add, 0 to change, 0 to destroy.
+9. **Plan** → **AWS provider** (`terraform apply`): Apply executes exactly the saved plan.
+10. **AWS provider** → **AWS APIs** (`CreateVpc, RunInstances…`): The provider translates resources into API calls.
+11. **AWS APIs** → **State (S3)** (`ids + attributes`): Results (vpc-0ab…, i-07c…) are written to state, which maps code to real resources.
+12. **terraform CLI** → **DynamoDB lock** (`release lock`): Done.
+
+**Change + drift**
+
+13. **main.tf** (`instance_type t3.micro → t3.small`): You edit the desired state.
+14. **terraform CLI** → **AWS provider** (`refresh`): Someone also added a tag in the console (drift).
+15. **terraform CLI** → **Plan** (`~ update in-place`): Plan shows the type change and that the manual tag will be removed.
+16. **Plan** → **AWS APIs** (`apply`): Use lifecycle { create_before_destroy = true } to avoid downtime on replacement.
+17. **AWS APIs** → **State (S3)** (`updated`): State matches reality again.
 
 ## Small example
 
