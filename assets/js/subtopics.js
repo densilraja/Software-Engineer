@@ -465,6 +465,24 @@ window.SUBTOPICS = {
       "level": "Advanced"
     },
     {
+      "id": "caching-redis",
+      "title": "Caching with @Cacheable and Redis",
+      "summary": "Cache-aside in one annotation: TTLs, keys, eviction and pitfalls",
+      "level": "Intermediate"
+    },
+    {
+      "id": "async-scheduling",
+      "title": "@Async and @Scheduled",
+      "summary": "Background work and cron jobs with proper thread pools",
+      "level": "Intermediate"
+    },
+    {
+      "id": "spring-batch",
+      "title": "Spring Batch",
+      "summary": "Chunked reader, processor, writer jobs with restart and skip",
+      "level": "Advanced"
+    },
+    {
       "id": "commands",
       "title": "Spring Boot Commands Cheat Sheet",
       "summary": "Create, run, configure, package, containerize and inspect a Spring Boot app from the command line.",
@@ -1825,6 +1843,12 @@ window.SUBTOPICS = {
       "title": "Kafka Connect & CDC",
       "summary": "Source/sink connectors, Debezium change data capture and schema registry.",
       "level": "Advanced"
+    },
+    {
+      "id": "spring-kafka",
+      "title": "Spring for Apache Kafka",
+      "summary": "KafkaTemplate, @KafkaListener, retries, DLT and exactly-once in Spring Boot",
+      "level": "Intermediate"
     },
     {
       "id": "commands",
