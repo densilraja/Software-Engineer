@@ -530,7 +530,10 @@
 
   if (mdEl) {
     new MutationObserver(() => {
-      if (mdEl.dataset.tabbed === "1") return;
+      // app.js replaces #md-content for every lesson, so the flag must be
+      // cleared once our tab bar is gone, or only the first lesson gets tabs.
+      if (mdEl.querySelector(":scope > .lms-note-tabs")) return;
+      delete mdEl.dataset.tabbed;
       if (mdEl.querySelector("h2")) enhanceNotesWithTabs();
     }).observe(mdEl, { childList: true });
   }
@@ -838,7 +841,14 @@
     else homeView.classList.add("hidden");
   });
 
-  if (!location.hash || location.hash === "#" || location.hash === "#tab=home") {
-    setTimeout(() => showHome(false), 30);
+  // app.js runs first and replaces an empty hash with the default lesson, so
+  // look at the URL the page was actually opened with.
+  let startHash = location.hash;
+  try {
+    const nav = performance.getEntriesByType("navigation")[0];
+    if (nav && nav.name) startHash = new URL(nav.name).hash;
+  } catch {}
+  if (!startHash || startHash === "#" || startHash === "#tab=home") {
+    setTimeout(() => showHome(true), 30);
   }
 })();

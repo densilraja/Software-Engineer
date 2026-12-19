@@ -303,9 +303,9 @@ function domainMetrics(topicId, categoryId, stepIdx, totalSteps, step, nodesCoun
 
 function buildLessonFromLegacy(key, topic, sub, moduleMeta, notePath) {
   const flowFile = path.join(root, "assets/js/flows", key + ".js");
-  eval(fs.readFileSync(flowFile, "utf8"));
+  eval(fs.readFileSync(flowFile, "utf8").replace(/\r\n/g, "\n"));
   const flow = FLOWS[key];
-  const mdText = fs.readFileSync(path.join(root, notePath), "utf8");
+  const mdText = fs.readFileSync(path.join(root, notePath), "utf8").replace(/\r\n/g, "\n");
   const parsed = parseMarkdown(mdText);
 
   const isOverview = sub.id === "overview";
