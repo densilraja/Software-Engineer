@@ -4791,6 +4791,24 @@ window.SUBTOPICS = {
       "title": "Tasks, Build Cache & Multi-Project Builds",
       "summary": "Why Gradle skips up-to-date tasks and how remote build cache cuts CI time in half.",
       "level": "Intermediate"
+    },
+    {
+      "id": "dependencies-catalogs",
+      "title": "Dependencies, Configurations & Version Catalogs",
+      "summary": "implementation vs api, BOMs with platform(), and libs.versions.toml",
+      "level": "Intermediate"
+    },
+    {
+      "id": "multi-project",
+      "title": "Multi-Project Builds & Convention Plugins",
+      "summary": "settings.gradle.kts, project dependencies and shared build logic in build-logic",
+      "level": "Intermediate"
+    },
+    {
+      "id": "commands",
+      "title": "Gradle Commands",
+      "summary": "The wrapper, tasks, tests, dependencies, caches and troubleshooting",
+      "level": "Beginner"
     }
   ],
   "gcp": [
@@ -4810,6 +4828,24 @@ window.SUBTOPICS = {
       "id": "aws-azure-gcp-map",
       "title": "AWS vs Azure vs GCP Cheat Sheet",
       "summary": "One-screen mapping of compute, storage, DB, networking, IAM and K8s across all 3 clouds.",
+      "level": "Beginner"
+    },
+    {
+      "id": "vpc-networking",
+      "title": "GCP VPC, Firewall & Load Balancing",
+      "summary": "Global VPCs, regional subnets, firewall rules with tags, Cloud NAT and the global HTTPS load balancer",
+      "level": "Intermediate"
+    },
+    {
+      "id": "pubsub-functions",
+      "title": "Pub/Sub, Cloud Functions & Scheduler",
+      "summary": "Event-driven GCP: topics and subscriptions, push vs pull, DLQ, and functions triggered by events",
+      "level": "Intermediate"
+    },
+    {
+      "id": "commands",
+      "title": "GCP Commands (gcloud)",
+      "summary": "Auth, projects, compute, GKE, Cloud Run, storage, SQL, IAM and logs",
       "level": "Beginner"
     }
   ]
