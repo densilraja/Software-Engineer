@@ -19,12 +19,27 @@ Prometheus is a vigilant nurse who walks past every patient (server) every 15 se
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Scrape & query**
+
 1. **Service discovery** → **Prometheus** (`targets list`): Prometheus discovers what to scrape (pods with annotations, EC2 tags, static configs).
 2. **Prometheus** → **Spring Boot app** (`GET /metrics`): Pull model: every scrape_interval (15 s) Prometheus HTTP-GETs each target.
-3. **Spring Boot app** → **Prometheus** (`http_server_requests_seconds_count{uri="/orders"} 1027`): Plain-text exposition format: metric name, labels, value.
+3. **Spring Boot app** → **Prometheus** (`http_server_requests_seconds_count{uri="/orders"} 1027`): Each pod reports how many orders it has handled so far, for example 1027 since it started at noon.
 4. **Prometheus** → **node_exporter** (`GET /metrics`): Exporters translate systems (Linux, MySQL, Redis) into Prometheus metrics.
 5. **node_exporter** → **Prometheus** (`node_cpu_seconds_total …`): Counters only go up; Prometheus computes rates at query time.
 6. **Batch job** → **Pushgateway** (`push on finish`): Jobs that finish before a scrape push to the Pushgateway, which is then scraped.
+7. **Prometheus** → **Pushgateway** (`GET /metrics`): Use it only for batch jobs, not as a general push pipeline.
+8. **Prometheus** (`store in TSDB`): Each unique name + label set is a time series.
+9. **Grafana** → **Prometheus** (`rate(http_requests_total[5m])`): PromQL query from a dashboard panel.
+10. **Prometheus** → **Grafana** (`time series`): Results are drawn as graphs.
+
+**Alerting**
+
+11. **Alert rules** → **Prometheus** (`error ratio > 5% for 5m`): The payment partner starts timing out at 8:05 PM. 7 out of every 100 checkouts fail, above the 5% rule.
+12. **Prometheus** (`PENDING`): The condition became true; it must stay true for the 'for' duration to avoid flapping.
+13. **Prometheus** (`FIRING`): Five minutes later it's still true.
+14. **Prometheus** → **Alertmanager** (`alert`): Prometheus only sends alerts.
+15. **Alertmanager** (`dedupe · group · inhibit`): Grouping turns 50 pod alerts into one notification; inhibition hides symptoms when the root cause (node down) is already alerting.
+16. **Alertmanager** → **Slack / PagerDuty** (`page on-call`): Routed by labels (team=payments, severity=critical).
 
 ## Small example
 

@@ -19,12 +19,24 @@ Grafana is the TV screen on the hospital wall. It doesn't store the readings its
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Alerting**
+
 1. **Grafana Alerting** → **Prometheus** (`eval every 1m`): Grafana-managed alert rules query any data source on a schedule.
 2. **Prometheus** → **Grafana Alerting** (`error rate 7%`): Threshold crossed for the pending period.
 3. **Grafana Alerting** → **Slack / Email** (`notification policy → #payments-oncall`): Notification policies route by labels to contact points, with grouping and mute timings.
 4. **Slack / Email** → **Grafana** (`link to panel`): The alert links straight to the dashboard panel with the right time range.
+
+**Debug a latency spike**
+
 5. **Engineer** → **Grafana** (`open 'Orders API' dashboard`): Dashboards are JSON, so keep them in git (provisioning or Terraform).
 6. **Variables** → **Grafana** (`$env=prod $service=orders`): Template variables let one dashboard serve every service and environment.
+7. **Grafana** → **Prometheus** (`histogram_quantile(0.99, …)`): Each panel sends its query to a data source.
+8. **Prometheus** → **Grafana** (`p99 = 2.4 s ⚠`): The p99 latency panel shows a spike at 14:05 (RED method: Rate, Errors, Duration).
+9. **Engineer** → **Grafana** (`Explore → split view`): Jump from the metric to logs for the same time range and labels.
+10. **Grafana** → **Loki** (`{app="orders"} |= "timeout"`): LogQL: Loki indexes only labels, not full text, which keeps it cheap.
+11. **Loki** → **Grafana** (`traceId=9f2c…`): A log line carries a trace id.
+12. **Grafana** → **Tempo** (`trace 9f2c`): Click through to the distributed trace.
+13. **Tempo** → **Grafana** (`db span 2.1 s`): The trace shows a slow database call.
 
 ## Small example
 

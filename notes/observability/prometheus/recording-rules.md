@@ -19,9 +19,14 @@ Think of Prometheus like a security guard recording the temperature of every roo
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Recording rule**
+
 1. **Raw series** → **Recording rule** (`heavy query`): Sum(rate(...)) by service over thousands of series.
 2. **Recording rule** → **service:http_errors:ratio_rate5m** (`store result as new series`): Computed once per interval, named level:metric:operation.
 3. **Dashboards & alerts** → **service:http_errors:ratio_rate5m** (`query the cheap series`): Dashboards load instantly; alerts stay consistent.
+
+**Scale out**
+
 4. **Prometheus A** → **Thanos / Mimir** (`remote_write / sidecar upload`): Each cluster's Prometheus ships data to long-term storage.
 5. **Prometheus B** → **Thanos / Mimir** (`remote_write`): Remote_write
 6. **Dashboards & alerts** → **Thanos / Mimir** (`global query, 1 year retention`): One view across clusters, deduplicated HA pairs.

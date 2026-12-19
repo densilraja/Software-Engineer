@@ -17,9 +17,8 @@ Running a production server without observability is like driving at night with 
 
 ## How it works
 
-Follow along with the animation above, each numbered step matches one move in the diagram:
-
-1. **Prometheus** → **Grafana** (`p95 spike!`): Prometheus alert fires: checkout p95 latency jumped to 2.5 s.
+Follow along with the animation above: each numbered step matches one move in the diagram:
+1. **Prometheus** → **Grafana** (`p95 spike!`): At 8:05 PM Prometheus fires: checkout p95 latency jumped from 0.4 s to 2.5 s while Ravi is paying for order #48213.
 2. **Grafana** → **Jaeger / Tempo** (`open trace`): Exemplar links straight to a slow distributed trace: payments took 2.1 s.
 3. **Grafana** → **ELK / Loki** (`filter traceId`): JSON logs for that traceId reveal: 'DB connection pool exhausted'.
 

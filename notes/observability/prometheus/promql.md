@@ -19,12 +19,18 @@ Think of Prometheus like a security guard recording the temperature of every roo
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**p99**
+
 1. **Raw series** → **rate()** (`rate(_bucket[5m])`): Rate of each histogram bucket.
 2. **rate()** → **sum by (service)** (`sum by (le)`): Keep the le label, the quantile needs it.
 3. **sum by (service)** → **p99 latency** (`histogram_quantile(0.99, …)`): Estimated 99th percentile across all pods.
+
+**Error ratio**
+
 4. **Raw series** → **Selector** (`pick orders series`): Label matchers select the series; [5m] makes a range vector.
 5. **Selector** → **rate()** (`rate(...[5m])`): Turn ever-growing counters into requests per second.
 6. **rate()** → **sum by (service)** (`sum by (service)`): Rate first, then sum across pods.
+7. **sum by (service)** → **Error ratio** (`5xx rate / total rate`): A single number you can graph and alert on.
 
 ## Small example
 

@@ -18,7 +18,6 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Prometheus** → **Spring Boot** (`GET /prometheus`): Prometheus pulls JVM, HikariCP and HTTP metrics every 15s.
 2. **Spring Boot** → **Prometheus** (`text exposition`): Micrometer formats counters, gauges and timers.
 3. **Prometheus** → **Grafana** (`PromQL query`): Grafana visualizes RED metrics and error budgets.

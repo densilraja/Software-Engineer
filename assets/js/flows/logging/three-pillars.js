@@ -55,7 +55,12 @@ FLOWS["logging/three-pillars"] = {
           ],
           "label": "correlate traceId",
           "kind": "ok",
-          "note": "One HTTP request emits a metric increment, a span, and structured logs sharing traceId."
+          "note": "One HTTP request emits a metric increment, a span, and structured logs sharing traceId.",
+          "vars": {
+            "Metric": "checkouts +1",
+            "Span": "checkout 0.18s",
+            "Log": "order 48213 placed"
+          }
         }
       ]
     }

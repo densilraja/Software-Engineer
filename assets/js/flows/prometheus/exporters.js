@@ -66,38 +66,56 @@ FLOWS["prometheus/exporters"] = {
           "from": "pgx",
           "to": "pg",
           "label": "query stats",
-          "note": "The exporter reads the DB's internal stats…"
+          "note": "The exporter reads the DB's internal stats…",
+          "vars": {
+            "Source": "orders database stats"
+          }
         },
         {
           "from": "prom",
           "to": "pgx",
           "label": "scrape",
-          "note": "…and exposes them as Prometheus metrics."
+          "note": "…and exposes them as Prometheus metrics.",
+          "vars": {
+            "Active_connections": "18"
+          }
         },
         {
           "from": "prom",
           "to": "app",
           "label": "scrape /actuator/prometheus",
-          "note": "Your own code exposes RED metrics directly."
+          "note": "Your own code exposes RED metrics directly.",
+          "vars": {
+            "Checkouts_per_min": "2,280"
+          }
         },
         {
           "from": "prom",
           "to": "bb",
           "label": "/probe?target=https://shop",
-          "note": "Blackbox checks from the outside: up, latency, TLS expiry."
+          "note": "Blackbox checks from the outside: up, latency, TLS expiry.",
+          "vars": {
+            "Site_up": "yes, TLS expires in 41 days"
+          }
         },
         {
           "from": "job",
           "to": "pgw",
           "label": "push last_success_timestamp",
-          "note": "Short jobs push before exiting…"
+          "note": "Short jobs push before exiting…",
+          "vars": {
+            "Backup_finished": "2:14 AM"
+          }
         },
         {
           "from": "prom",
           "to": "pgw",
           "label": "scrape",
           "kind": "ok",
-          "note": "…and Prometheus scrapes the gateway."
+          "note": "…and Prometheus scrapes the gateway.",
+          "vars": {
+            "Last_backup_age": "6h"
+          }
         }
       ]
     }

@@ -70,21 +70,30 @@ FLOWS["prometheus/recording-rules"] = {
           "from": "raw",
           "to": "rule",
           "label": "heavy query",
-          "note": "Sum(rate(...)) by service over thousands of series."
+          "note": "Sum(rate(...)) by service over thousands of series.",
+          "vars": {
+            "Series_scanned": "12,000"
+          }
         },
         {
           "from": "rule",
           "to": "agg",
           "label": "store result as new series",
           "kind": "ok",
-          "note": "Computed once per interval, named level:metric:operation."
+          "note": "Computed once per interval, named level:metric:operation.",
+          "vars": {
+            "Saved_as": "service:checkout_errors:ratio_rate5m"
+          }
         },
         {
           "from": "dash",
           "to": "agg",
           "label": "query the cheap series",
           "kind": "ok",
-          "note": "Dashboards load instantly; alerts stay consistent."
+          "note": "Dashboards load instantly; alerts stay consistent.",
+          "vars": {
+            "Dashboard_load": "0.2s (was 6s)"
+          }
         }
       ]
     },
@@ -95,20 +104,29 @@ FLOWS["prometheus/recording-rules"] = {
           "from": "p1",
           "to": "lt",
           "label": "remote_write / sidecar upload",
-          "note": "Each cluster's Prometheus ships data to long-term storage."
+          "note": "Each cluster's Prometheus ships data to long-term storage.",
+          "vars": {
+            "Cluster": "Mumbai"
+          }
         },
         {
           "from": "p2",
           "to": "lt",
           "label": "remote_write",
-          "note": "Remote_write"
+          "note": "Remote_write",
+          "vars": {
+            "Cluster": "Bengaluru"
+          }
         },
         {
           "from": "dash",
           "to": "lt",
           "label": "global query, 1 year retention",
           "kind": "ok",
-          "note": "One view across clusters, deduplicated HA pairs."
+          "note": "One view across clusters, deduplicated HA pairs.",
+          "vars": {
+            "Retention": "1 year, all cities"
+          }
         }
       ]
     }

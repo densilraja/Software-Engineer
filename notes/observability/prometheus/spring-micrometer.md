@@ -18,7 +18,6 @@ Think of Prometheus like a security guard recording the temperature of every roo
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **HTTP request** → **CheckoutService** (`checkout()`): Business code runs inside a Timer.
 2. **CheckoutService** → **Micrometer** (`timer.record(); failures.increment()`): Custom meters register with the registry.
 3. **Auto metrics** → **Micrometer** (`built-in binders`): Actuator auto-registers JVM, HTTP server, datasource metrics.

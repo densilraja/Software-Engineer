@@ -50,20 +50,29 @@ FLOWS["logging/distributed-tracing"] = {
           "from": "gw",
           "to": "ord",
           "label": "traceparent: 4bf9",
-          "note": "Gateway starts trace 4bf9 and forwards the header."
+          "note": "Gateway starts trace 4bf9 and forwards the header.",
+          "vars": {
+            "Trace": "4bf9 (Ravi's checkout)"
+          }
         },
         {
           "from": "ord",
           "to": "pay",
           "label": "traceparent: 4bf9",
-          "note": "Orders creates child span B and calls Payments (span C)."
+          "note": "Orders creates child span B and calls Payments (span C).",
+          "vars": {
+            "Spans": "gateway, orders, payments"
+          }
         },
         {
           "from": "pay",
           "to": "jg",
           "label": "export spans",
           "kind": "ok",
-          "note": "All 3 spans assemble into a single latency waterfall."
+          "note": "All 3 spans assemble into a single latency waterfall.",
+          "vars": {
+            "Total": "2.4s, payments 2.1s"
+          }
         }
       ]
     }

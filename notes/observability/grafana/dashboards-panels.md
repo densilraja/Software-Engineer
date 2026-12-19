@@ -18,7 +18,6 @@ Think of Grafana like the live scoreboard at a cricket stadium: pulling live num
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Query** → **RPS panel** (`rate per uri`): A panel runs one or more queries.
 2. **Transform** → **Error % stat** (`5xx / total`): Transformations or PromQL compute derived values.
 3. **Unit & thresholds** → **Error % stat** (`percent, thresholds`): Units and thresholds make the number readable at a glance.

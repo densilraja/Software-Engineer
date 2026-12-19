@@ -18,7 +18,6 @@ Plain-text logs are messy handwritten diary notes. Structured JSON logs are neat
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Filter** → **Service** (`bind MDC`): Filter attaches traceId to the current thread's MDC.
 2. **Service** → **Logback** (`log event`): Service logs once without manually passing traceId everywhere.
 3. **Logback** → **stdout** (`{"traceId":...}`): Logback outputs single-line JSON; filter calls MDC.clear() on exit.

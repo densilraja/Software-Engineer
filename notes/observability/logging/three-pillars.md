@@ -18,10 +18,7 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Order Service** → **Metric, Trace Span, Log Line** (`correlate traceId`): One HTTP request emits a metric increment, a span, and structured logs sharing traceId.
-2. **Result**: The workflow finishes cleanly and returns the updated state to the caller.
-3. **Result**: The workflow finishes cleanly and returns the updated state to the caller.
+1. **Order Service** → **Metric**, **Trace Span**, **Log Line** (`correlate traceId`): One HTTP request emits a metric increment, a span, and structured logs sharing traceId.
 
 ## Small example
 

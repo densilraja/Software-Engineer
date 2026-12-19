@@ -18,8 +18,7 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **SLI** → **SLO / Budget** (`1.8% > 0.1%`): Error rate burns through the 30-day budget rapidly.
+1. **SLI** → **SLO / Budget** (`1.8% > 0.1%`): The promise is 99.9% of checkouts succeed in a month. Tonight 1.8% are failing, so the month's error budget is burning fast.
 2. **SLO / Budget** → **Alertmanager** (`FIRING (for 5m)`): Prometheus fires after 5m to filter transient blips.
 3. **Alertmanager** → **On-Call** (`page + runbook`): Alertmanager groups duplicates and pages on-call with a runbook link.
 

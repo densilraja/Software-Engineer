@@ -18,7 +18,6 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **DEBUG** (`discarded`): DEBUG/TRACE are skipped with near-zero cost.
 2. **INFO / WARN** → **Log Store** (`store`): INFO and WARN are written to stdout.
 3. **ERROR** → **Log Store** (`store + page`): ERROR triggers monitoring alerts.

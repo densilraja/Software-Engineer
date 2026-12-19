@@ -19,12 +19,19 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Collect**
+
 1. **Gateway** → **orders** (`traceparent: 00-abc…`): Context propagates through headers.
 2. **orders** → **payments** (`same traceId abc`): Each service adds child spans.
 3. **payments** → **OTel Collector** (`export spans (OTLP)`): Export spans (OTLP)
 4. **OTel Collector** → **Tempo** (`errors + slow`): Tail sampling keeps the interesting ones.
+
+**Investigate**
+
 5. **p99 panel** (`p99 jumps to 2s`): A latency spike on the dashboard.
 6. **p99 panel** → **Tempo** (`click exemplar → trace abc`): Exemplars attach trace IDs to metric samples.
+7. **Tempo** (`payments span = 1.9s`): The waterfall shows where time went.
+8. **Tempo** → **Loki** (`logs for traceId abc`): 'Connection pool exhausted', root cause in three clicks.
 
 ## Small example
 

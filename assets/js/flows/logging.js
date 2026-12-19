@@ -1,5 +1,5 @@
 FLOWS["logging"] = {
-  "title": "Debugging an incident across all three pillars",
+  "title": "Ravi's checkout got slow: metrics, then trace, then logs",
   "nodes": [
     {
       "id": "app",
@@ -61,20 +61,29 @@ FLOWS["logging"] = {
           "to": "gr",
           "label": "p95 spike!",
           "kind": "err",
-          "note": "Prometheus alert fires: checkout p95 latency jumped to 2.5 s."
+          "note": "At 8:05 PM Prometheus fires: checkout p95 latency jumped from 0.4 s to 2.5 s while Ravi is paying for order #48213.",
+          "vars": {
+            "Alert": "checkout p95 2.5s"
+          }
         },
         {
           "from": "gr",
           "to": "jg",
           "label": "open trace",
-          "note": "Exemplar links straight to a slow distributed trace: payments took 2.1 s."
+          "note": "Exemplar links straight to a slow distributed trace: payments took 2.1 s.",
+          "vars": {
+            "Trace": "order #48213, payment span 2.3s"
+          }
         },
         {
           "from": "gr",
           "to": "es",
           "label": "filter traceId",
           "kind": "ok",
-          "note": "JSON logs for that traceId reveal: 'DB connection pool exhausted'."
+          "note": "JSON logs for that traceId reveal: 'DB connection pool exhausted'.",
+          "vars": {
+            "Log": "\"DB connection pool exhausted\""
+          }
         }
       ]
     }

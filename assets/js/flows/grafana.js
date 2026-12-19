@@ -1,5 +1,5 @@
 FLOWS["grafana"] = {
-  "title": "Grafana: one dashboard over metrics, logs and traces",
+  "title": "One Grafana dashboard to find why checkout got slow at 8:05 PM",
   "nodes": [
     {
       "id": "user",
@@ -76,27 +76,39 @@ FLOWS["grafana"] = {
           "from": "alert",
           "to": "prom",
           "label": "eval every 1m",
-          "note": "Grafana-managed alert rules query any data source on a schedule."
+          "note": "Grafana-managed alert rules query any data source on a schedule.",
+          "vars": {
+            "Rule": "checkout errors > 5%"
+          }
         },
         {
           "from": "prom",
           "to": "alert",
           "label": "error rate 7%",
           "kind": "err",
-          "note": "Threshold crossed for the pending period."
+          "note": "Threshold crossed for the pending period.",
+          "vars": {
+            "Error_rate": "7%"
+          }
         },
         {
           "from": "alert",
           "to": "oncall",
           "label": "notification policy → #payments-oncall",
           "kind": "err",
-          "note": "Notification policies route by labels to contact points, with grouping and mute timings."
+          "note": "Notification policies route by labels to contact points, with grouping and mute timings.",
+          "vars": {
+            "Sent_to": "#payments-oncall"
+          }
         },
         {
           "from": "oncall",
           "to": "grafana",
           "label": "link to panel",
-          "note": "The alert links straight to the dashboard panel with the right time range."
+          "note": "The alert links straight to the dashboard panel with the right time range.",
+          "vars": {
+            "Opened": "Orders API panel"
+          }
         }
       ]
     },
@@ -107,13 +119,19 @@ FLOWS["grafana"] = {
           "from": "user",
           "to": "grafana",
           "label": "open 'Orders API' dashboard",
-          "note": "Dashboards are JSON, so keep them in git (provisioning or Terraform)."
+          "note": "Dashboards are JSON, so keep them in git (provisioning or Terraform).",
+          "vars": {
+            "Dashboard": "Orders API"
+          }
         },
         {
           "from": "vars",
           "to": "grafana",
           "label": "$env=prod $service=orders",
-          "note": "Template variables let one dashboard serve every service and environment."
+          "note": "Template variables let one dashboard serve every service and environment.",
+          "vars": {
+            "Filter": "prod, order-service"
+          }
         },
         {
           "from": "grafana",
@@ -126,7 +144,10 @@ FLOWS["grafana"] = {
           "to": "grafana",
           "label": "p99 = 2.4 s ⚠",
           "kind": "warn",
-          "note": "The p99 latency panel shows a spike at 14:05 (RED method: Rate, Errors, Duration)."
+          "note": "The p99 latency panel shows a spike at 14:05 (RED method: Rate, Errors, Duration).",
+          "vars": {
+            "p99_checkout": "2.4s at 8:05 PM"
+          }
         },
         {
           "from": "user",
@@ -138,13 +159,19 @@ FLOWS["grafana"] = {
           "from": "grafana",
           "to": "loki",
           "label": "{app=\"orders\"} |= \"timeout\"",
-          "note": "LogQL: Loki indexes only labels, not full text, which keeps it cheap."
+          "note": "LogQL: Loki indexes only labels, not full text, which keeps it cheap.",
+          "vars": {
+            "Logs": "timeout lines"
+          }
         },
         {
           "from": "loki",
           "to": "grafana",
           "label": "traceId=9f2c…",
-          "note": "A log line carries a trace id."
+          "note": "A log line carries a trace id.",
+          "vars": {
+            "Trace": "9f2c (order #48213)"
+          }
         },
         {
           "from": "grafana",
@@ -157,7 +184,10 @@ FLOWS["grafana"] = {
           "to": "grafana",
           "label": "db span 2.1 s",
           "kind": "err",
-          "note": "The trace shows a slow database call."
+          "note": "The trace shows a slow database call.",
+          "vars": {
+            "Slow_part": "payment DB call 2.1s"
+          }
         }
       ]
     }

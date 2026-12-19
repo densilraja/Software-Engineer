@@ -71,40 +71,59 @@ FLOWS["grafana/alerting"] = {
           "from": "rule",
           "to": "ds",
           "label": "evaluate every 1m",
-          "note": "Any data source can back a Grafana alert."
+          "note": "Any data source can back a Grafana alert.",
+          "vars": {
+            "Rule": "checkout errors > 5%"
+          }
         },
         {
           "from": "rule",
           "to": "state",
           "label": "5.4% > 5%",
           "kind": "warn",
-          "note": "Condition true → Pending."
+          "note": "Condition true → Pending.",
+          "vars": {
+            "Errors": "5.4%",
+            "State": "Pending"
+          }
         },
         {
           "from": "state",
           "to": "policy",
           "label": "Firing with labels",
-          "note": "After the pending period the alert fires with its labels."
+          "note": "After the pending period the alert fires with its labels.",
+          "vars": {
+            "State": "Firing"
+          }
         },
         {
           "from": "policy",
           "to": "pd",
           "label": "severity=critical → page",
           "kind": "ok",
-          "note": "Policies route by labels."
+          "note": "Policies route by labels.",
+          "vars": {
+            "Paged": "payments on-call"
+          }
         },
         {
           "from": "policy",
           "to": "slack",
           "label": "also notify team channel",
           "kind": "ok",
-          "note": "Continue-matching sends to several contact points."
+          "note": "Continue-matching sends to several contact points.",
+          "vars": {
+            "Slack": "#payments"
+          }
         },
         {
           "from": "mute",
           "to": "policy",
           "label": "suppress warnings on weekends",
-          "note": "Mute timings and silences reduce noise."
+          "note": "Mute timings and silences reduce noise.",
+          "vars": {
+            "Weekend_warnings": "muted"
+          }
         }
       ]
     }

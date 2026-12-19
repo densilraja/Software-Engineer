@@ -69,38 +69,56 @@ FLOWS["grafana/data-sources"] = {
           "from": "user",
           "to": "graf",
           "label": "GET /d/orders",
-          "note": "GET /d/orders"
+          "note": "GET /d/orders",
+          "vars": {
+            "Opened": "/d/orders"
+          }
         },
         {
           "from": "graf",
           "to": "gdb",
           "label": "load dashboard JSON",
-          "note": "Grafana's own DB holds dashboard definitions, not data."
+          "note": "Grafana's own DB holds dashboard definitions, not data.",
+          "vars": {
+            "Loaded": "dashboard layout only"
+          }
         },
         {
           "from": "graf",
           "to": "prom",
           "label": "PromQL for metric panels",
-          "note": "Each panel's query goes to its data source (server-side, credentials stay in Grafana)."
+          "note": "Each panel's query goes to its data source (server-side, credentials stay in Grafana).",
+          "vars": {
+            "Orders_per_sec": "38"
+          }
         },
         {
           "from": "graf",
           "to": "loki",
           "label": "LogQL for logs panel",
-          "note": "LogQL for logs panel"
+          "note": "LogQL for logs panel",
+          "vars": {
+            "Error_logs": "214 lines"
+          }
         },
         {
           "from": "graf",
           "to": "cw",
           "label": "ALB metrics",
-          "note": "Mixed sources on one dashboard."
+          "note": "Mixed sources on one dashboard.",
+          "vars": {
+            "Load_balancer_5xx": "31"
+          }
         },
         {
           "from": "graf",
           "to": "user",
           "label": "rendered panels",
           "kind": "ok",
-          "note": "Data is fetched live every refresh."
+          "note": "Data is fetched live every refresh.",
+          "vars": {
+            "Refresh": "every 30s"
+          }
         }
       ]
     }

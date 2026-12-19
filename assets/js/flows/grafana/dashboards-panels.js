@@ -70,32 +70,47 @@ FLOWS["grafana/dashboards-panels"] = {
           "from": "q",
           "to": "rate",
           "label": "rate per uri",
-          "note": "A panel runs one or more queries."
+          "note": "A panel runs one or more queries.",
+          "vars": {
+            "Orders_per_sec": "38"
+          }
         },
         {
           "from": "tx",
           "to": "err",
           "label": "5xx / total",
-          "note": "Transformations or PromQL compute derived values."
+          "note": "Transformations or PromQL compute derived values.",
+          "vars": {
+            "Error_pct": "7%"
+          }
         },
         {
           "from": "opts",
           "to": "err",
           "label": "percent, thresholds",
-          "note": "Units and thresholds make the number readable at a glance."
+          "note": "Units and thresholds make the number readable at a glance.",
+          "vars": {
+            "Colour": "red (over 5%)"
+          }
         },
         {
           "from": "q",
           "to": "lat",
           "label": "histogram buckets",
-          "note": "Heatmaps show the full latency distribution."
+          "note": "Heatmaps show the full latency distribution.",
+          "vars": {
+            "Slowest_checkouts": "2.4s"
+          }
         },
         {
           "from": "err",
           "to": "logs",
           "label": "click → logs, same time range",
           "kind": "ok",
-          "note": "Data links let you drill down from a red number to the cause."
+          "note": "Data links let you drill down from a red number to the cause.",
+          "vars": {
+            "Drill_down": "logs 8:00 to 8:15 PM"
+          }
         }
       ]
     }

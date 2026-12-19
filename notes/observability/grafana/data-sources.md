@@ -18,7 +18,6 @@ Think of Grafana like the live scoreboard at a cricket stadium: pulling live num
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Browser** → **Grafana server** (`GET /d/orders`): GET /d/orders
 2. **Grafana server** → **Grafana DB** (`load dashboard JSON`): Grafana's own DB holds dashboard definitions, not data.
 3. **Grafana server** → **Prometheus/Mimir** (`PromQL for metric panels`): Each panel's query goes to its data source (server-side, credentials stay in Grafana).

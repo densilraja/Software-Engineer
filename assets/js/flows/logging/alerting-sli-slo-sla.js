@@ -51,20 +51,29 @@ FLOWS["logging/alerting-sli-slo-sla"] = {
           "to": "slo",
           "label": "1.8% > 0.1%",
           "kind": "err",
-          "note": "Error rate burns through the 30-day budget rapidly."
+          "note": "The promise is 99.9% of checkouts succeed in a month. Tonight 1.8% are failing, so the month's error budget is burning fast.",
+          "vars": {
+            "Failed_checkouts": "1.8% (budget 0.1%)"
+          }
         },
         {
           "from": "slo",
           "to": "am",
           "label": "FIRING (for 5m)",
           "kind": "err",
-          "note": "Prometheus fires after 5m to filter transient blips."
+          "note": "Prometheus fires after 5m to filter transient blips.",
+          "vars": {
+            "Alert": "FIRING after 5m"
+          }
         },
         {
           "from": "am",
           "to": "on",
           "label": "page + runbook",
-          "note": "Alertmanager groups duplicates and pages on-call with a runbook link."
+          "note": "Alertmanager groups duplicates and pages on-call with a runbook link.",
+          "vars": {
+            "Paged": "on-call + runbook link"
+          }
         }
       ]
     }

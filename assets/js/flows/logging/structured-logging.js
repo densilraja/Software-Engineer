@@ -50,20 +50,29 @@ FLOWS["logging/structured-logging"] = {
           "from": "f",
           "to": "s",
           "label": "bind MDC",
-          "note": "Filter attaches traceId to the current thread's MDC."
+          "note": "Filter attaches traceId to the current thread's MDC.",
+          "vars": {
+            "MDC": "traceId 4bf9, orderId 48213"
+          }
         },
         {
           "from": "s",
           "to": "lb",
           "label": "log event",
-          "note": "Service logs once without manually passing traceId everywhere."
+          "note": "Service logs once without manually passing traceId everywhere.",
+          "vars": {
+            "Log": "\"payment started\""
+          }
         },
         {
           "from": "lb",
           "to": "out",
           "label": "{\"traceId\":...}",
           "kind": "ok",
-          "note": "Logback outputs single-line JSON; filter calls MDC.clear() on exit."
+          "note": "Logback outputs single-line JSON; filter calls MDC.clear() on exit.",
+          "vars": {
+            "Output": "{\"traceId\":\"4bf9\",\"orderId\":\"48213\"}"
+          }
         }
       ]
     }

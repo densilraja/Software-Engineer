@@ -18,7 +18,6 @@ Think of Prometheus like a security guard recording the temperature of every roo
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **postgres_exporter** → **PostgreSQL** (`query stats`): The exporter reads the DB's internal stats…
 2. **Prometheus** → **postgres_exporter** (`scrape`): …and exposes them as Prometheus metrics.
 3. **Prometheus** → **Spring app** (`scrape /actuator/prometheus`): Your own code exposes RED metrics directly.

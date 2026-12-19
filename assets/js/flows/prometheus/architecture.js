@@ -81,13 +81,19 @@ FLOWS["prometheus/architecture"] = {
           "from": "sd",
           "to": "prom",
           "label": "current targets",
-          "note": "Prometheus watches the platform for targets."
+          "note": "Prometheus watches the platform for targets.",
+          "vars": {
+            "Targets": "orders pod + node"
+          }
         },
         {
           "from": "prom",
           "to": "app1",
           "label": "GET /actuator/prometheus",
-          "note": "It pulls metrics over HTTP."
+          "note": "It pulls metrics over HTTP.",
+          "vars": {
+            "Orders_today": "1027"
+          }
         },
         {
           "from": "prom",
@@ -100,14 +106,20 @@ FLOWS["prometheus/architecture"] = {
           "to": "tsdb",
           "label": "append samples",
           "kind": "ok",
-          "note": "Each series gets a new (timestamp, value) sample; up=1 recorded."
+          "note": "Each series gets a new (timestamp, value) sample; up=1 recorded.",
+          "vars": {
+            "up": "1"
+          }
         },
         {
           "from": "graf",
           "to": "prom",
           "label": "PromQL query",
           "kind": "ok",
-          "note": "Dashboards query the HTTP API."
+          "note": "Dashboards query the HTTP API.",
+          "vars": {
+            "Dashboard": "Orders per minute"
+          }
         }
       ]
     },
@@ -118,27 +130,39 @@ FLOWS["prometheus/architecture"] = {
           "at": "app1",
           "label": "pod crashes",
           "kind": "err",
-          "note": "Pod crashes"
+          "note": "Pod crashes",
+          "vars": {
+            "Pod": "crashed at 9:12 PM"
+          }
         },
         {
           "from": "prom",
           "to": "app1",
           "label": "scrape fails → up=0",
           "kind": "warn",
-          "note": "Pull model: Prometheus itself notices the target is down."
+          "note": "Pull model: Prometheus itself notices the target is down.",
+          "vars": {
+            "up": "0"
+          }
         },
         {
           "from": "prom",
           "to": "am",
           "label": "alert TargetDown firing",
-          "note": "Rule condition held for the 'for' duration."
+          "note": "Rule condition held for the 'for' duration.",
+          "vars": {
+            "Alert": "TargetDown firing"
+          }
         },
         {
           "from": "am",
           "to": "pd",
           "label": "grouped notification",
           "kind": "ok",
-          "note": "Alertmanager routes it to the owning team."
+          "note": "Alertmanager routes it to the owning team.",
+          "vars": {
+            "Paged": "orders team"
+          }
         }
       ]
     }

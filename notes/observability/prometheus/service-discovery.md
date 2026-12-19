@@ -18,7 +18,6 @@ Think of Prometheus like a security guard recording the temperature of every roo
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **kubernetes_sd** → **K8s API** (`watch pods`): Prometheus watches the API server.
 2. **kubernetes_sd** → **relabel_configs** (`target + __meta_kubernetes_*`): Each pod arrives with namespace, labels and annotations as meta labels.
 3. **relabel_configs** → **orders pod** (`keep (annotation true) → namespace, app labels`): Matching targets are kept; meta labels become real labels.

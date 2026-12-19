@@ -68,13 +68,19 @@ FLOWS["grafana/tempo-traces"] = {
           "from": "gw",
           "to": "ord",
           "label": "traceparent: 00-abc…",
-          "note": "Context propagates through headers."
+          "note": "Context propagates through headers.",
+          "vars": {
+            "Trace": "abc (Ravi's checkout)"
+          }
         },
         {
           "from": "ord",
           "to": "pay",
           "label": "same traceId abc",
-          "note": "Each service adds child spans."
+          "note": "Each service adds child spans.",
+          "vars": {
+            "Spans": "gateway, orders, payments"
+          }
         },
         {
           "from": "pay",
@@ -87,7 +93,10 @@ FLOWS["grafana/tempo-traces"] = {
           "to": "tempo",
           "label": "errors + slow",
           "kind": "ok",
-          "note": "Tail sampling keeps the interesting ones."
+          "note": "Tail sampling keeps the interesting ones.",
+          "vars": {
+            "Kept": "slow and failed traces"
+          }
         }
       ]
     },
@@ -98,26 +107,38 @@ FLOWS["grafana/tempo-traces"] = {
           "at": "metric",
           "label": "p99 jumps to 2s",
           "kind": "warn",
-          "note": "A latency spike on the dashboard."
+          "note": "A latency spike on the dashboard.",
+          "vars": {
+            "p99_checkout": "2s"
+          }
         },
         {
           "from": "metric",
           "to": "tempo",
           "label": "click exemplar → trace abc",
-          "note": "Exemplars attach trace IDs to metric samples."
+          "note": "Exemplars attach trace IDs to metric samples.",
+          "vars": {
+            "Trace": "abc"
+          }
         },
         {
           "at": "tempo",
           "label": "payments span = 1.9s",
           "kind": "err",
-          "note": "The waterfall shows where time went."
+          "note": "The waterfall shows where time went.",
+          "vars": {
+            "Slow_span": "payments 1.9s"
+          }
         },
         {
           "from": "tempo",
           "to": "logs",
           "label": "logs for traceId abc",
           "kind": "ok",
-          "note": "'Connection pool exhausted', root cause in three clicks."
+          "note": "'Connection pool exhausted', root cause in three clicks.",
+          "vars": {
+            "Root_cause": "connection pool exhausted"
+          }
         }
       ]
     }

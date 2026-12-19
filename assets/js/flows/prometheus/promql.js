@@ -62,20 +62,29 @@ FLOWS["prometheus/promql"] = {
           "from": "raw",
           "to": "rate",
           "label": "rate(_bucket[5m])",
-          "note": "Rate of each histogram bucket."
+          "note": "Rate of each histogram bucket.",
+          "vars": {
+            "Step": "bucket rates"
+          }
         },
         {
           "from": "rate",
           "to": "sum",
           "label": "sum by (le)",
-          "note": "Keep the le label, the quantile needs it."
+          "note": "Keep the le label, the quantile needs it.",
+          "vars": {
+            "Step": "summed across pods"
+          }
         },
         {
           "from": "sum",
           "to": "p99",
           "label": "histogram_quantile(0.99, …)",
           "kind": "ok",
-          "note": "Estimated 99th percentile across all pods."
+          "note": "Estimated 99th percentile across all pods.",
+          "vars": {
+            "p99_checkout": "0.9s"
+          }
         }
       ]
     },
@@ -86,26 +95,38 @@ FLOWS["prometheus/promql"] = {
           "from": "raw",
           "to": "sel",
           "label": "pick orders series",
-          "note": "Label matchers select the series; [5m] makes a range vector."
+          "note": "Label matchers select the series; [5m] makes a range vector.",
+          "vars": {
+            "Series": "order-service only"
+          }
         },
         {
           "from": "sel",
           "to": "rate",
           "label": "rate(...[5m])",
-          "note": "Turn ever-growing counters into requests per second."
+          "note": "Turn ever-growing counters into requests per second.",
+          "vars": {
+            "Requests_per_sec": "380"
+          }
         },
         {
           "from": "rate",
           "to": "sum",
           "label": "sum by (service)",
-          "note": "Rate first, then sum across pods."
+          "note": "Rate first, then sum across pods.",
+          "vars": {
+            "Total": "380/s, failed 27/s"
+          }
         },
         {
           "from": "sum",
           "to": "ratio",
           "label": "5xx rate / total rate",
           "kind": "ok",
-          "note": "A single number you can graph and alert on."
+          "note": "A single number you can graph and alert on.",
+          "vars": {
+            "Error_ratio": "7.1%"
+          }
         }
       ]
     }

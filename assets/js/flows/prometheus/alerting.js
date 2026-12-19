@@ -69,31 +69,46 @@ FLOWS["prometheus/alerting"] = {
           "to": "pend",
           "label": "condition true",
           "kind": "warn",
-          "note": "The alert is pending until it has held for 5 minutes."
+          "note": "The alert is pending until it has held for 5 minutes.",
+          "vars": {
+            "Alert": "pending (checkout errors 7%)"
+          }
         },
         {
           "from": "pend",
           "to": "prom",
           "label": "still true after 5m → firing",
-          "note": "Brief spikes never page anyone."
+          "note": "Brief spikes never page anyone.",
+          "vars": {
+            "Alert": "firing after 5m"
+          }
         },
         {
           "from": "prom",
           "to": "am",
           "label": "send 12 alerts (one per pod)",
-          "note": "Send 12 alerts (one per pod)"
+          "note": "Send 12 alerts (one per pod)",
+          "vars": {
+            "Alerts_received": "12"
+          }
         },
         {
           "at": "am",
           "label": "group into 1 notification",
-          "note": "Grouped by alertname + service, after group_wait 30s."
+          "note": "Grouped by alertname + service, after group_wait 30s.",
+          "vars": {
+            "Notifications": "1"
+          }
         },
         {
           "from": "am",
           "to": "page",
           "label": "route severity=page",
           "kind": "ok",
-          "note": "On-call gets one page with runbook and dashboard links."
+          "note": "On-call gets one page with runbook and dashboard links.",
+          "vars": {
+            "Paged": "on-call engineer"
+          }
         }
       ]
     },
@@ -105,20 +120,29 @@ FLOWS["prometheus/alerting"] = {
           "to": "inh",
           "label": "warnings suppressed",
           "kind": "warn",
-          "note": "ClusterDown is firing, so symptom warnings in that cluster are inhibited."
+          "note": "ClusterDown is firing, so symptom warnings in that cluster are inhibited.",
+          "vars": {
+            "Suppressed": "warnings in down cluster"
+          }
         },
         {
           "from": "silence",
           "to": "am",
           "label": "mute during deploy",
-          "note": "Planned work: create a silence."
+          "note": "Planned work: create a silence.",
+          "vars": {
+            "Silence": "2h during 3 PM deploy"
+          }
         },
         {
           "from": "am",
           "to": "slack",
           "label": "only unmatched warnings",
           "kind": "ok",
-          "note": "Less noise, more signal."
+          "note": "Less noise, more signal.",
+          "vars": {
+            "Slack_messages": "only real ones"
+          }
         }
       ]
     }

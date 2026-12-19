@@ -61,20 +61,29 @@ FLOWS["grafana/loki-logs"] = {
           "from": "pod",
           "to": "alloy",
           "label": "tail container logs",
-          "note": "The agent reads log files on each node."
+          "note": "The agent reads log files on each node.",
+          "vars": {
+            "Line": "\"payment timeout order=48213\""
+          }
         },
         {
           "from": "alloy",
           "to": "loki",
           "label": "{namespace=shop, app=orders, level=error}",
-          "note": "Only a few bounded labels are attached and indexed."
+          "note": "Only a few bounded labels are attached and indexed.",
+          "vars": {
+            "Labels": "shop, orders, error"
+          }
         },
         {
           "from": "loki",
           "to": "s3",
           "label": "store compressed chunks",
           "kind": "ok",
-          "note": "Log content isn't indexed, that's why it's cheap."
+          "note": "Log content isn't indexed, that's why it's cheap.",
+          "vars": {
+            "Stored": "compressed in S3"
+          }
         }
       ]
     },
@@ -85,7 +94,10 @@ FLOWS["grafana/loki-logs"] = {
           "from": "graf",
           "to": "loki",
           "label": "{app=\"orders\"} |= \"ERROR\" | json",
-          "note": "Labels choose streams; filters and parsers scan the lines."
+          "note": "Labels choose streams; filters and parsers scan the lines.",
+          "vars": {
+            "Search": "ERROR in order-service"
+          }
         },
         {
           "from": "loki",
@@ -98,14 +110,20 @@ FLOWS["grafana/loki-logs"] = {
           "to": "graf",
           "label": "lines + parsed fields",
           "kind": "ok",
-          "note": "Lines + parsed fields"
+          "note": "Lines + parsed fields",
+          "vars": {
+            "Matches": "214 lines"
+          }
         },
         {
           "from": "graf",
           "to": "tempo",
           "label": "traceId → open trace",
           "kind": "ok",
-          "note": "A derived field links each log line to its trace."
+          "note": "A derived field links each log line to its trace.",
+          "vars": {
+            "Trace": "opened for order #48213"
+          }
         }
       ]
     }

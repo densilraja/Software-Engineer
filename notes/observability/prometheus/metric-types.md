@@ -19,12 +19,19 @@ Think of Prometheus like a security guard recording the temperature of every roo
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **orders service** → **Counter** (`inc() per request`): Counters only go up (reset on restart).
+**Types**
+
+1. **orders service** → **Counter** (`inc() per request`): Every placed order adds 1 to the counter. Ravi's order is number 48213 today.
 2. **Counter** → **PromQL** (`rate(x[5m])`): Always query counters with rate()/increase().
-3. **orders service** → **Gauge** (`set(17)`): Gauges are current values.
+3. **orders service** → **Gauge** (`set(17)`): A gauge holds a current value that goes up and down, like the number of riders online right now.
 4. **Gauge** → **PromQL** (`raw value`): Raw value
 5. **orders service** → **Histogram** (`observe(0.18s)`): Increments every bucket with le ≥ 0.18, plus _sum and _count.
 6. **Histogram** → **PromQL** (`histogram_quantile(0.99, …)`): Buckets aggregate across pods, unlike summaries.
+
+**Cardinality**
+
+7. **orders service** → **user_id label** (`label user_id=…`): Each unique label value creates a new time series.
+8. **user_id label** (`memory explodes`): Keep labels bounded: method, status, route template.
 
 ## Small example
 

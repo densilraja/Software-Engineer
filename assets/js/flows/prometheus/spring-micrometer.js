@@ -71,26 +71,39 @@ FLOWS["prometheus/spring-micrometer"] = {
           "from": "req",
           "to": "code",
           "label": "checkout()",
-          "note": "Business code runs inside a Timer."
+          "note": "Business code runs inside a Timer.",
+          "vars": {
+            "Request": "Ravi's checkout #48213"
+          }
         },
         {
           "from": "code",
           "to": "mm",
           "label": "timer.record(); failures.increment()",
           "note": "Custom meters register with the registry.",
-          "code": "Timer.builder(\"checkout_duration\")\n  .publishPercentileHistogram()\n  .register(registry);"
+          "code": "Timer.builder(\"checkout_duration\")\n  .publishPercentileHistogram()\n  .register(registry);",
+          "vars": {
+            "checkout_time": "0.18s",
+            "failures": "0"
+          }
         },
         {
           "from": "jvm",
           "to": "mm",
           "label": "built-in binders",
-          "note": "Actuator auto-registers JVM, HTTP server, datasource metrics."
+          "note": "Actuator auto-registers JVM, HTTP server, datasource metrics.",
+          "vars": {
+            "Extra": "JVM heap, Hikari pool"
+          }
         },
         {
           "from": "mm",
           "to": "ep",
           "label": "render text format",
-          "note": "The registry exposes everything in Prometheus format."
+          "note": "The registry exposes everything in Prometheus format.",
+          "vars": {
+            "Endpoint": "/actuator/prometheus"
+          }
         },
         {
           "from": "prom",
@@ -103,7 +116,10 @@ FLOWS["prometheus/spring-micrometer"] = {
           "to": "prom",
           "label": "histogram_quantile(0.95, …)",
           "kind": "ok",
-          "note": "Latency, throughput and error dashboards for the service."
+          "note": "Latency, throughput and error dashboards for the service.",
+          "vars": {
+            "p95_checkout": "0.4s"
+          }
         }
       ]
     }

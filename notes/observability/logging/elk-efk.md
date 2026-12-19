@@ -18,7 +18,6 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **K8s Pods** → **Fluent Bit** (`tail /var/log`): Fluent Bit reads container stdout without touching app code.
 2. **Fluent Bit** → **Elasticsearch** (`bulk JSON`): Batches parsed JSON documents into daily Elasticsearch indexes.
 3. **Elasticsearch** → **Kibana** (`query results`): Engineers search across all pods in milliseconds.

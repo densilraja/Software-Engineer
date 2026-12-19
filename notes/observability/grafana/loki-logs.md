@@ -19,12 +19,18 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Ingest**
+
 1. **orders pod** → **Alloy / Promtail** (`tail container logs`): The agent reads log files on each node.
 2. **Alloy / Promtail** → **Loki** (`{namespace=shop, app=orders, level=error}`): Only a few bounded labels are attached and indexed.
 3. **Loki** → **S3 chunks** (`store compressed chunks`): Log content isn't indexed, that's why it's cheap.
+
+**Query**
+
 4. **Grafana Explore** → **Loki** (`{app="orders"} |= "ERROR" | json`): Labels choose streams; filters and parsers scan the lines.
 5. **Loki** → **S3 chunks** (`fetch matching chunks in parallel`): Fetch matching chunks in parallel
 6. **Loki** → **Grafana Explore** (`lines + parsed fields`): Lines + parsed fields
+7. **Grafana Explore** → **Tempo** (`traceId → open trace`): A derived field links each log line to its trace.
 
 ## Small example
 

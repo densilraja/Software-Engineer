@@ -19,12 +19,19 @@ Think of it like a CCTV camera and bell in a jewellery shop. The bell rings the 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Page**
+
 1. **Prometheus** → **Pending** (`condition true`): The alert is pending until it has held for 5 minutes.
 2. **Pending** → **Prometheus** (`still true after 5m → firing`): Brief spikes never page anyone.
 3. **Prometheus** → **Alertmanager** (`send 12 alerts (one per pod)`): Send 12 alerts (one per pod)
 4. **Alertmanager** (`group into 1 notification`): Grouped by alertname + service, after group_wait 30s.
 5. **Alertmanager** → **PagerDuty** (`route severity=page`): On-call gets one page with runbook and dashboard links.
+
+**Inhibit & silence**
+
 6. **Alertmanager** → **Inhibited** (`warnings suppressed`): ClusterDown is firing, so symptom warnings in that cluster are inhibited.
+7. **Silence** → **Alertmanager** (`mute during deploy`): Planned work: create a silence.
+8. **Alertmanager** → **Slack #alerts** (`only unmatched warnings`): Less noise, more signal.
 
 ## Small example
 

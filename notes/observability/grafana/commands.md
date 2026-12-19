@@ -18,7 +18,6 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Script / CI** → **Grafana API** (`Authorization: Bearer glsa_…`): Service-account token, never an admin password.
 2. **Grafana API** → **Data source** (`POST /api/datasources`): Create Prometheus data source.
 3. **Grafana API** → **Dashboard** (`POST /api/dashboards/db (overwrite)`): Import dashboard JSON from Git.

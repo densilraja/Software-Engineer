@@ -1,5 +1,5 @@
 FLOWS["prometheus"] = {
-  "title": "Prometheus: scrape, store, query and alert",
+  "title": "Watching the food app's order-service during the 8 PM dinner rush",
   "nodes": [
     {
       "id": "app",
@@ -95,7 +95,10 @@ FLOWS["prometheus"] = {
           "from": "sd",
           "to": "prom",
           "label": "targets list",
-          "note": "Prometheus discovers what to scrape (pods with annotations, EC2 tags, static configs)."
+          "note": "Prometheus discovers what to scrape (pods with annotations, EC2 tags, static configs).",
+          "vars": {
+            "Targets": "3 order-service pods"
+          }
         },
         {
           "from": "prom",
@@ -107,7 +110,10 @@ FLOWS["prometheus"] = {
           "from": "app",
           "to": "prom",
           "label": "http_server_requests_seconds_count{uri=\"/orders\"} 1027",
-          "note": "Plain-text exposition format: metric name, labels, value."
+          "note": "Each pod reports how many orders it has handled so far, for example 1027 since it started at noon.",
+          "vars": {
+            "Orders_counter": "1027"
+          }
         },
         {
           "from": "prom",
@@ -119,13 +125,19 @@ FLOWS["prometheus"] = {
           "from": "node",
           "to": "prom",
           "label": "node_cpu_seconds_total …",
-          "note": "Counters only go up; Prometheus computes rates at query time."
+          "note": "Counters only go up; Prometheus computes rates at query time.",
+          "vars": {
+            "Node_CPU": "62%"
+          }
         },
         {
           "from": "batch",
           "to": "push",
           "label": "push on finish",
-          "note": "Jobs that finish before a scrape push to the Pushgateway, which is then scraped."
+          "note": "Jobs that finish before a scrape push to the Pushgateway, which is then scraped.",
+          "vars": {
+            "Job": "nightly payout report"
+          }
         },
         {
           "from": "prom",
@@ -136,20 +148,29 @@ FLOWS["prometheus"] = {
         {
           "at": "prom",
           "label": "store in TSDB",
-          "note": "Each unique name + label set is a time series."
+          "note": "Each unique name + label set is a time series.",
+          "vars": {
+            "Series_stored": "4,800"
+          }
         },
         {
           "from": "grafana",
           "to": "prom",
           "label": "rate(http_requests_total[5m])",
-          "note": "PromQL query from a dashboard panel."
+          "note": "PromQL query from a dashboard panel.",
+          "vars": {
+            "Query": "orders per second"
+          }
         },
         {
           "from": "prom",
           "to": "grafana",
           "label": "time series",
           "kind": "ok",
-          "note": "Results are drawn as graphs."
+          "note": "Results are drawn as graphs.",
+          "vars": {
+            "Orders_per_sec": "38"
+          }
         }
       ]
     },
@@ -160,19 +181,28 @@ FLOWS["prometheus"] = {
           "from": "rules",
           "to": "prom",
           "label": "error ratio > 5% for 5m",
-          "note": "Alert rules are PromQL expressions evaluated every evaluation_interval."
+          "note": "The payment partner starts timing out at 8:05 PM. 7 out of every 100 checkouts fail, above the 5% rule.",
+          "vars": {
+            "Error_ratio": "7% (limit 5%)"
+          }
         },
         {
           "at": "prom",
           "label": "PENDING",
           "kind": "warn",
-          "note": "The condition became true; it must stay true for the 'for' duration to avoid flapping."
+          "note": "The condition became true; it must stay true for the 'for' duration to avoid flapping.",
+          "vars": {
+            "Alert": "PENDING"
+          }
         },
         {
           "at": "prom",
           "label": "FIRING",
           "kind": "err",
-          "note": "Five minutes later it's still true."
+          "note": "Five minutes later it's still true.",
+          "vars": {
+            "Alert": "FIRING at 8:10 PM"
+          }
         },
         {
           "from": "prom",
@@ -184,14 +214,20 @@ FLOWS["prometheus"] = {
         {
           "at": "am",
           "label": "dedupe · group · inhibit",
-          "note": "Grouping turns 50 pod alerts into one notification; inhibition hides symptoms when the root cause (node down) is already alerting."
+          "note": "Grouping turns 50 pod alerts into one notification; inhibition hides symptoms when the root cause (node down) is already alerting.",
+          "vars": {
+            "Notifications": "1 (not 50)"
+          }
         },
         {
           "from": "am",
           "to": "slack",
           "label": "page on-call",
           "kind": "err",
-          "note": "Routed by labels (team=payments, severity=critical)."
+          "note": "Routed by labels (team=payments, severity=critical).",
+          "vars": {
+            "Paged": "payments on-call"
+          }
         }
       ]
     }

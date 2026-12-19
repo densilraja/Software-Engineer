@@ -19,12 +19,20 @@ Think of Prometheus like a security guard recording the temperature of every roo
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Scrape cycle**
+
 1. **Service discovery** → **Prometheus** (`current targets`): Prometheus watches the platform for targets.
 2. **Prometheus** → **orders pod** (`GET /actuator/prometheus`): It pulls metrics over HTTP.
 3. **Prometheus** → **node_exporter** (`GET /metrics`): Same for exporters.
 4. **Prometheus** → **TSDB** (`append samples`): Each series gets a new (timestamp, value) sample; up=1 recorded.
 5. **Grafana** → **Prometheus** (`PromQL query`): Dashboards query the HTTP API.
+
+**Alert**
+
 6. **orders pod** (`pod crashes`): Pod crashes
+7. **Prometheus** → **orders pod** (`scrape fails → up=0`): Pull model: Prometheus itself notices the target is down.
+8. **Prometheus** → **Alertmanager** (`alert TargetDown firing`): Rule condition held for the 'for' duration.
+9. **Alertmanager** → **On-call** (`grouped notification`): Alertmanager routes it to the owning team.
 
 ## Small example
 

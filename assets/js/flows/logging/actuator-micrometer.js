@@ -40,21 +40,30 @@ FLOWS["logging/actuator-micrometer"] = {
           "from": "pr",
           "to": "sb",
           "label": "GET /prometheus",
-          "note": "Prometheus pulls JVM, HikariCP and HTTP metrics every 15s."
+          "note": "Prometheus pulls JVM, HikariCP and HTTP metrics every 15s.",
+          "vars": {
+            "Scraped": "JVM, Hikari, HTTP"
+          }
         },
         {
           "from": "sb",
           "to": "pr",
           "label": "text exposition",
           "kind": "ok",
-          "note": "Micrometer formats counters, gauges and timers."
+          "note": "Micrometer formats counters, gauges and timers.",
+          "vars": {
+            "Checkouts_total": "48213"
+          }
         },
         {
           "from": "pr",
           "to": "gr",
           "label": "PromQL query",
           "kind": "ok",
-          "note": "Grafana visualizes RED metrics and error budgets."
+          "note": "Grafana visualizes RED metrics and error budgets.",
+          "vars": {
+            "Panel": "checkouts per minute"
+          }
         }
       ]
     }

@@ -18,7 +18,6 @@ Imagine tracking a courier parcel across 5 hubs using ONE tracking number (`trac
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Gateway** → **Orders** (`traceparent: 4bf9`): Gateway starts trace 4bf9 and forwards the header.
 2. **Orders** → **Payments** (`traceparent: 4bf9`): Orders creates child span B and calls Payments (span C).
 3. **Payments** → **Jaeger / Tempo** (`export spans`): All 3 spans assemble into a single latency waterfall.

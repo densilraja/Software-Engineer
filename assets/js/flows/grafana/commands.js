@@ -50,27 +50,39 @@ FLOWS["grafana/commands"] = {
           "from": "ci",
           "to": "api",
           "label": "Authorization: Bearer glsa_…",
-          "note": "Service-account token, never an admin password."
+          "note": "Service-account token, never an admin password.",
+          "vars": {
+            "Auth": "service account token"
+          }
         },
         {
           "from": "api",
           "to": "ds",
           "label": "POST /api/datasources",
-          "note": "Create Prometheus data source."
+          "note": "Create Prometheus data source.",
+          "vars": {
+            "Data_source": "Prometheus added"
+          }
         },
         {
           "from": "api",
           "to": "dash",
           "label": "POST /api/dashboards/db (overwrite)",
           "kind": "ok",
-          "note": "Import dashboard JSON from Git."
+          "note": "Import dashboard JSON from Git.",
+          "vars": {
+            "Dashboard": "Orders API imported"
+          }
         },
         {
           "from": "api",
           "to": "ann",
           "label": "POST /api/annotations",
           "kind": "ok",
-          "note": "Mark each deploy on all graphs."
+          "note": "Mark each deploy on all graphs.",
+          "vars": {
+            "Annotation": "deploy v2.3 at 3 PM"
+          }
         }
       ]
     }
