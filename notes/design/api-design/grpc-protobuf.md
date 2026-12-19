@@ -18,10 +18,9 @@ REST JSON is writing a full English sentence on paper. gRPC with Protobuf is sen
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Order Svc** → **HTTP/2** (`encode proto`): Struct is serialized to compact binary using field tags 1, 2.
-2. **HTTP/2** → **Inventory Svc** (`Reserve()`): Multiplexed over a single persistent HTTP/2 stream.
-3. **Inventory Svc** → **Order Svc** (`ok=true (2 ms)`): Low latency and minimal CPU parsing overhead.
+1. **order-service** → **HTTP/2** (`encode HoldRequest`): {restaurant 101, dish 9031, qty 2} becomes about 12 bytes of binary.
+2. **HTTP/2** → **restaurant-service** (`Hold()`): Sent over one long lived HTTP/2 connection with many calls multiplexed.
+3. **restaurant-service** → **order-service** (`ok=true, 2 ms`): Fast and cheap to parse. Good for busy internal calls.
 
 ## Small example
 

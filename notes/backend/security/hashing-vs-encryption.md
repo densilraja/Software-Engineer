@@ -18,10 +18,8 @@ Encryption is locking a letter in a box: with the right key, you can read it bac
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Password** → **BCrypt + Salt** (`signup`): Random salt is generated and combined with the password.
-2. **BCrypt + Salt** → **$2a$12$...** (`store hash`): Even if the DB leaks, attackers cannot reverse the hash.
-3. **Result**: The workflow finishes cleanly and returns the updated state to the caller.
+1. **Password** → **BCrypt + Salt** (`signup`): A random salt is added and BCrypt runs 4,096 rounds (cost 12), about 250 ms on purpose.
+2. **BCrypt + Salt** → **$2a$12$...** (`store hash only`): Only the hash is saved. If the database leaks, attackers cannot turn it back into Ravi@2026, and the salt stops lookup tables.
 
 ## Small example
 

@@ -1,10 +1,10 @@
 FLOWS["api-design/versioning"] = {
-  "title": "Routing v1 and v2 during migration",
+  "title": "Moving the order API from v1 to v2 without breaking old apps",
   "nodes": [
     {
       "id": "c1",
-      "label": "Old App",
-      "sub": "/v1/orders",
+      "label": "Old app 5.2",
+      "sub": "v1",
       "icon": "📱",
       "w": 152,
       "h": 62,
@@ -33,9 +33,9 @@ FLOWS["api-design/versioning"] = {
     },
     {
       "id": "c2",
-      "label": "New App",
-      "sub": "/v2/orders",
-      "icon": "💻",
+      "label": "New app 6.0",
+      "sub": "v2",
+      "icon": "📱",
       "w": 152,
       "h": 62,
       "x": 260,
@@ -54,27 +54,29 @@ FLOWS["api-design/versioning"] = {
   ],
   "scenarios": [
     {
-      "name": "Parallel versions",
+      "name": "Both versions at once",
       "steps": [
         {
           "from": "c1",
           "to": "gw",
           "label": "GET /v1/orders",
-          "note": "Legacy mobile client still calls v1."
+          "note": "30 percent of users have not updated yet.",
+          "vars": {
+            "v1_traffic": "30%"
+          }
         },
         {
           "from": "gw",
           "to": "v1",
-          "label": "serve + Sunset",
-          "kind": "warn",
-          "note": "V1 works while warning about deprecation."
+          "label": "serve + Sunset header",
+          "note": "v1 still works and says it ends on 1 March."
         },
         {
           "from": "c2",
           "to": "v2",
           "label": "GET /v2/orders",
-          "kind": "ok",
-          "note": "Updated clients use the new contract."
+          "note": "The new app uses v2, where amount is in paise instead of rupees.",
+          "kind": "ok"
         }
       ]
     }

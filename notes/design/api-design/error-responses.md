@@ -18,10 +18,9 @@ Think of a circuit breaker in your home fuse board. When the AC short-circuits, 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Client** → **Controller** (`POST /users`): Invalid email triggers MethodArgumentNotValidException.
-2. **Controller** → **Advice** (`throw`): Global handler catches the exception.
-3. **Advice** → **Client** (`400 ProblemDetail`): Consistent JSON envelope + traceId returned.
+1. **Ravi's app** → **UserController** (`POST /users phone=98765`): Only 5 digits, so @Valid fails.
+2. **UserController** → **@RestControllerAdvice** (`MethodArgumentNotValidException`): One global handler catches it.
+3. **@RestControllerAdvice** → **Ravi's app** (`400 ProblemDetail`): Same JSON shape for every error: title, detail, field "phone: must be 10 digits", and a traceId. The app shows the message under the field.
 
 ## Small example
 

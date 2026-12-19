@@ -1,11 +1,11 @@
 FLOWS["api-design/idempotency"] = {
-  "title": "Retrying a payment safely",
+  "title": "Ravi's payment, a network drop, and no double charge",
   "nodes": [
     {
       "id": "c",
-      "label": "Client",
-      "sub": "key=uuid-1",
-      "icon": "💻",
+      "label": "Ravi's app",
+      "sub": "Pay ₹598",
+      "icon": "📱",
       "w": 152,
       "h": 62,
       "x": 170,
@@ -33,7 +33,7 @@ FLOWS["api-design/idempotency"] = {
     },
     {
       "id": "pg",
-      "label": "Card Gateway",
+      "label": "UPI / card gateway",
       "sub": "charges card",
       "icon": "💳",
       "w": 152,
@@ -44,40 +44,49 @@ FLOWS["api-design/idempotency"] = {
   ],
   "scenarios": [
     {
-      "name": "Timeout + retry",
+      "name": "Timeout and retry",
       "steps": [
         {
           "from": "c",
           "to": "api",
-          "label": "POST charge (uuid-1)",
-          "note": "First attempt."
+          "label": "POST /payments (key 7f3a)",
+          "note": "Ravi taps Pay. The app makes a unique key for this attempt.",
+          "vars": {
+            "Charged": "₹0",
+            "Key": "7f3a"
+          }
         },
         {
           "from": "api",
           "to": "pg",
-          "label": "charge $50",
-          "kind": "ok",
-          "note": "Card is charged $50; response saved under uuid-1."
+          "label": "charge ₹598",
+          "note": "The money is taken. The response is saved under key 7f3a.",
+          "vars": {
+            "Charged": "₹598"
+          }
         },
         {
           "from": "api",
           "to": "c",
-          "label": "network drop!",
-          "kind": "err",
-          "note": "Client never sees the 200 OK."
+          "label": "connection drops",
+          "note": "Ravi enters a lift and never sees the success screen.",
+          "kind": "warn"
         },
         {
           "from": "c",
           "to": "api",
-          "label": "retry (uuid-1)",
-          "note": "Client retries with the SAME key."
+          "label": "retry, same key 7f3a",
+          "note": "The app retries automatically with the same key."
         },
         {
           "from": "api",
           "to": "st",
-          "label": "key exists!",
+          "label": "key exists",
+          "note": "The saved response is returned. No second charge. Ravi sees \"Paid\".",
           "kind": "ok",
-          "note": "Cached 200 OK returned immediately, no double charge!"
+          "vars": {
+            "Charged": "₹598 (once)"
+          }
         }
       ]
     }

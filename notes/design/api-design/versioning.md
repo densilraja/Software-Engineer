@@ -18,10 +18,9 @@ Think of an API like a clear restaurant menu: customers know exactly what to ask
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Old App** → **Gateway** (`GET /v1/orders`): Legacy mobile client still calls v1.
-2. **Gateway** → **v1 Handler** (`serve + Sunset`): V1 works while warning about deprecation.
-3. **New App** → **v2 Handler** (`GET /v2/orders`): Updated clients use the new contract.
+1. **Old app 5.2** → **Gateway** (`GET /v1/orders`): 30 percent of users have not updated yet.
+2. **Gateway** → **v1 Handler** (`serve + Sunset header`): v1 still works and says it ends on 1 March.
+3. **New app 6.0** → **v2 Handler** (`GET /v2/orders`): The new app uses v2, where amount is in paise instead of rupees.
 
 ## Small example
 

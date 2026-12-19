@@ -18,11 +18,10 @@ Think of an API like a clear restaurant menu: customers know exactly what to ask
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Client** → **/v1/orders** (`POST (create)`): Creates order 42 and returns 201 Created.
-2. **Client** → **/v1/orders/42** (`GET (read)`): Fetches order 42 safely without side effects.
-3. **Client** → **/v1/orders/42** (`PATCH (update)`): Updates just the shipping address.
-4. **Client** → **/v1/orders/42** (`DELETE (remove)`): Deletes order 42 and returns 204 No Content.
+1. **Ravi's app** → **/v1/orders** (`POST (create)`): Creates order 48213, returns 201 Created.
+2. **Ravi's app** → **/v1/orders/48213** (`GET (read)`): Reads it, no side effects. Safe to retry and cache.
+3. **Ravi's app** → **/v1/orders/48213** (`PATCH (update)`): Ravi fixes his flat number in the address.
+4. **Ravi's app** → **/v1/orders/48213** (`DELETE (cancel)`): He cancels before the restaurant accepts. 204 No Content.
 
 ## Small example
 

@@ -1,5 +1,5 @@
 FLOWS["api-design/openapi-swagger"] = {
-  "title": "Contract-first OpenAPI workflow",
+  "title": "Backend and app teams agree on the order API first",
   "nodes": [
     {
       "id": "spec",
@@ -23,7 +23,7 @@ FLOWS["api-design/openapi-swagger"] = {
     },
     {
       "id": "be",
-      "label": "Java Server",
+      "label": "Spring Boot server",
       "sub": "interfaces",
       "icon": "☕",
       "w": 152,
@@ -33,7 +33,7 @@ FLOWS["api-design/openapi-swagger"] = {
     },
     {
       "id": "fe",
-      "label": "TS Client",
+      "label": "React / mobile client",
       "sub": "typed SDK",
       "icon": "💻",
       "w": 152,
@@ -49,8 +49,11 @@ FLOWS["api-design/openapi-swagger"] = {
         {
           "from": "spec",
           "to": "gen",
-          "label": "review & merge",
-          "note": "Both teams approve the YAML spec first."
+          "label": "review and merge openapi.yaml",
+          "note": "Both teams review the contract for /orders before any code.",
+          "vars": {
+            "Contract": "v1.4 approved"
+          }
         },
         {
           "from": "gen",
@@ -59,8 +62,8 @@ FLOWS["api-design/openapi-swagger"] = {
             "fe"
           ],
           "label": "generate code",
-          "kind": "ok",
-          "note": "Server stubs and typed frontend client stay 100% in sync."
+          "note": "Server interfaces and a typed client are generated, so a renamed field breaks the build, not production.",
+          "kind": "ok"
         }
       ]
     }

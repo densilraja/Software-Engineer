@@ -1,10 +1,10 @@
 FLOWS["spring-cloud/circuit-breaker"] = {
-  "title": "Closed → open → half-open",
+  "title": "payment-service is failing: open the breaker, protect checkout",
   "nodes": [
     {
       "id": "order",
-      "label": "order-service",
-      "sub": "@CircuitBreaker",
+      "label": "checkout",
+      "sub": "order-service",
       "icon": "🧾",
       "x": 120,
       "y": 260,
@@ -52,22 +52,28 @@ FLOWS["spring-cloud/circuit-breaker"] = {
         {
           "from": "order",
           "to": "cb",
-          "label": "charge()",
-          "note": "Every call passes through the breaker, which records success or failure."
+          "label": "charge(₹598)",
+          "note": "Every payment call passes through the breaker, which counts results.",
+          "vars": {
+            "State": "CLOSED",
+            "Failures": "0/10"
+          }
         },
         {
           "from": "cb",
           "to": "pay",
           "label": "call",
-          "kind": "ok",
-          "note": "CLOSED: calls go through normally."
+          "note": "Calls go through normally."
         },
         {
           "from": "pay",
           "to": "cb",
-          "label": "5 of 10 failed",
-          "kind": "err",
-          "note": "Failures in the last 10 calls reach the 50% threshold."
+          "label": "5 of last 10 failed",
+          "note": "The bank gateway is having trouble. 50 percent failures hits the threshold.",
+          "kind": "warn",
+          "vars": {
+            "Failures": "5/10"
+          }
         }
       ]
     },
@@ -76,39 +82,47 @@ FLOWS["spring-cloud/circuit-breaker"] = {
       "steps": [
         {
           "at": "cb",
-          "label": "OPEN for 30s",
+          "label": "OPEN for 30 s",
+          "note": "No calls reach payment-service now, giving it time to recover.",
           "kind": "err",
-          "note": "The breaker opens. No calls reach payment-service now, giving it time to recover."
+          "vars": {
+            "State": "OPEN"
+          }
         },
         {
           "from": "cb",
           "to": "fallback",
           "label": "fail fast",
-          "kind": "warn",
-          "note": "Callers get the fallback immediately instead of waiting for timeouts and piling up threads."
+          "note": "Ravi instantly sees \"Card payments are slow, try UPI or cash\" instead of a spinner for 30 seconds."
         },
         {
           "from": "cb",
           "to": "metrics",
           "label": "state=OPEN",
-          "note": "The state change is visible in metrics and logs, so you can alert on it."
+          "note": "The change shows in metrics, so on call gets an alert."
         }
       ]
     },
     {
-      "name": "Half-open",
+      "name": "Half open",
       "steps": [
         {
           "at": "cb",
           "label": "HALF_OPEN",
-          "note": "After the wait, a few trial calls are let through."
+          "note": "After 30 seconds, 3 trial calls are allowed.",
+          "vars": {
+            "State": "HALF_OPEN"
+          }
         },
         {
           "from": "cb",
           "to": "pay",
           "label": "3 trial calls",
+          "note": "They succeed, so the breaker closes and card payments are back.",
           "kind": "ok",
-          "note": "If they succeed the breaker closes again; if they fail it goes back to OPEN."
+          "vars": {
+            "State": "CLOSED"
+          }
         }
       ]
     }

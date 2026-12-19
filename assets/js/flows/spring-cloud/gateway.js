@@ -1,11 +1,11 @@
 FLOWS["spring-cloud/gateway"] = {
-  "title": "Route, filter, rate limit, forward",
+  "title": "Spring Cloud Gateway in front of the food app",
   "nodes": [
     {
       "id": "client",
-      "label": "Client",
+      "label": "Ravi's app",
       "sub": "browser/app",
-      "icon": "👥",
+      "icon": "📱",
       "x": 90,
       "y": 260,
       "w": 120
@@ -67,35 +67,39 @@ FLOWS["spring-cloud/gateway"] = {
         {
           "from": "client",
           "to": "gw",
-          "label": "GET /orders/42",
-          "note": "The request matches the Path=/orders/** predicate."
+          "label": "GET /orders/48213",
+          "note": "Matches the route Path=/orders/**.",
+          "vars": {
+            "Tokens_left": "20"
+          }
         },
         {
           "from": "gw",
           "to": "auth",
           "label": "validate JWT",
-          "kind": "ok",
-          "note": "A global filter checks the token once, so services don't each repeat it."
+          "note": "Checked once at the edge."
         },
         {
           "from": "gw",
           "to": "redis",
           "label": "token bucket",
-          "kind": "ok",
-          "note": "RequestRateLimiter checks the caller's bucket in Redis."
+          "note": "RequestRateLimiter checks Ravi's bucket in Redis.",
+          "vars": {
+            "Tokens_left": "19"
+          }
         },
         {
           "from": "gw",
           "to": "eureka",
           "label": "resolve lb://order-service",
-          "note": "The route target is a service name."
+          "note": "The target is a service name."
         },
         {
           "from": "gw",
           "to": "orders",
           "label": "forward + X-Request-Id",
-          "kind": "ok",
-          "note": "Filters can add headers, rewrite paths or set timeouts."
+          "note": "A request id is added so logs from every service can be joined.",
+          "kind": "ok"
         }
       ]
     },
@@ -106,22 +110,26 @@ FLOWS["spring-cloud/gateway"] = {
           "from": "client",
           "to": "gw",
           "label": "burst of 500",
-          "kind": "warn",
-          "note": "A client sends a burst."
+          "note": "A broken app version loops on the tracking screen.",
+          "vars": {
+            "Tokens_left": "20"
+          }
         },
         {
           "from": "gw",
           "to": "redis",
           "label": "bucket empty",
-          "kind": "err",
-          "note": "No tokens left."
+          "note": "No tokens left.",
+          "vars": {
+            "Tokens_left": "0"
+          }
         },
         {
           "from": "gw",
           "to": "client",
-          "label": "429 Too Many Requests",
-          "kind": "err",
-          "note": "The gateway rejects it before it reaches any service."
+          "label": "429",
+          "note": "Rejected at the gateway before any service is touched.",
+          "kind": "warn"
         }
       ]
     }

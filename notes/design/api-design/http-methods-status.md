@@ -19,10 +19,15 @@ Think of an API like a clear restaurant menu: customers know exactly what to ask
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Client** → **API** (`POST /orders`): Valid payload.
-2. **API** → **Client** (`201 Created`): Includes Location header.
-3. **Client** → **API** (`burst GET`): Too many calls.
-4. **API** → **Client** (`429 + Retry-After`): Client backs off before retrying.
+**Success (201)**
+
+1. **Ravi's app** → **order API** (`POST /orders`): A valid order.
+2. **order API** → **Ravi's app** (`201 Created + Location`): The new order exists at /orders/48213.
+
+**Rate limit (429)**
+
+3. **Ravi's app** → **order API** (`30 refreshes in 5 s`): The tracking screen is refreshing too often.
+4. **order API** → **Ravi's app** (`429 + Retry-After: 10`): The app waits 10 seconds before trying again.
 
 ## Small example
 

@@ -18,12 +18,11 @@ OAuth2 is giving a hotel valet a special valet key: it opens the car door and st
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Client App** → **Browser** (`redirect + challenge`): App redirects browser with SHA-256(code_verifier).
-2. **Browser** → **Auth Server** (`login + consent`): User authenticates directly at the Identity Provider.
-3. **Auth Server** → **Client App** (`auth code`): Short-lived one-time code returns via callback URL.
-4. **Client App** → **Auth Server** (`code + verifier`): App proves it initiated the flow and receives access + ID tokens.
-5. **Client App** → **Resource API** (`Bearer access_token`): App calls the API on the user's behalf.
+1. **Food app** → **Ravi's browser** (`redirect with code challenge`): The app sends Ravi to Google with a hash of a secret it keeps.
+2. **Ravi's browser** → **Google** (`login + consent`): Ravi signs in on Google's own page. The food app never sees his Google password.
+3. **Google** → **Food app** (`one time code`): Google redirects back with a short lived code.
+4. **Food app** → **Google** (`code + verifier`): The app proves it started the flow and gets an ID token (who Ravi is) and an access token.
+5. **Food app** → **Food app API** (`Bearer access token`): Ravi is signed in to the food app.
 
 ## Small example
 

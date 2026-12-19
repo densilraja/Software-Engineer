@@ -19,10 +19,15 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Attacker** → **API** (`malicious input`): Input is glued directly into the SQL string.
-2. **API** → **Database** (`WHERE 1=1`): DB treats input as SQL code and dumps every user!
-3. **Attacker** → **API** (`malicious input`): Input is bound strictly as a literal parameter.
-4. **API** → **Database** (`bind ? = literal`): DB searches for that literal string, 0 rows leaked.
+**String concatenation (bad)**
+
+1. **Attacker** → **search API** (`name = x' OR '1'='1`): The attacker types SQL into the search box.
+2. **search API** → **Database** (`WHERE name = 'x' OR '1'='1'`): The input becomes part of the SQL, so the query returns every row, including private ones.
+
+**PreparedStatement (safe)**
+
+3. **Attacker** → **search API** (`same input`): The same attack.
+4. **search API** → **Database** (`bind ? = literal text`): The input is only ever data. The DB looks for a dish literally named that and finds none.
 
 ## Small example
 

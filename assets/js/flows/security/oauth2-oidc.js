@@ -1,9 +1,9 @@
 FLOWS["security/oauth2-oidc"] = {
-  "title": "Authorization Code + PKCE flow",
+  "title": "\"Continue with Google\" on the food app",
   "nodes": [
     {
       "id": "u",
-      "label": "Browser",
+      "label": "Ravi's browser",
       "sub": "user",
       "icon": "👤",
       "w": 152,
@@ -13,8 +13,8 @@ FLOWS["security/oauth2-oidc"] = {
     },
     {
       "id": "app",
-      "label": "Client App",
-      "sub": "code_verifier",
+      "label": "Food app",
+      "sub": "client",
       "icon": "💻",
       "w": 152,
       "h": 62,
@@ -23,8 +23,8 @@ FLOWS["security/oauth2-oidc"] = {
     },
     {
       "id": "idp",
-      "label": "Auth Server",
-      "sub": "Google / Keycloak",
+      "label": "Google",
+      "sub": "identity provider",
       "icon": "🔑",
       "w": 152,
       "h": 62,
@@ -33,7 +33,7 @@ FLOWS["security/oauth2-oidc"] = {
     },
     {
       "id": "api",
-      "label": "Resource API",
+      "label": "Food app API",
       "sub": "protected",
       "icon": "🖥️",
       "w": 152,
@@ -49,33 +49,39 @@ FLOWS["security/oauth2-oidc"] = {
         {
           "from": "app",
           "to": "u",
-          "label": "redirect + challenge",
-          "note": "App redirects browser with SHA-256(code_verifier)."
+          "label": "redirect with code challenge",
+          "note": "The app sends Ravi to Google with a hash of a secret it keeps.",
+          "vars": {
+            "Logged_in": "no"
+          }
         },
         {
           "from": "u",
           "to": "idp",
           "label": "login + consent",
-          "note": "User authenticates directly at the Identity Provider."
+          "note": "Ravi signs in on Google's own page. The food app never sees his Google password."
         },
         {
           "from": "idp",
           "to": "app",
-          "label": "auth code",
-          "note": "Short-lived one-time code returns via callback URL."
+          "label": "one time code",
+          "note": "Google redirects back with a short lived code."
         },
         {
           "from": "app",
           "to": "idp",
           "label": "code + verifier",
-          "note": "App proves it initiated the flow and receives access + ID tokens."
+          "note": "The app proves it started the flow and gets an ID token (who Ravi is) and an access token.",
+          "vars": {
+            "Logged_in": "yes"
+          }
         },
         {
           "from": "app",
           "to": "api",
-          "label": "Bearer access_token",
-          "kind": "ok",
-          "note": "App calls the API on the user's behalf."
+          "label": "Bearer access token",
+          "note": "Ravi is signed in to the food app.",
+          "kind": "ok"
         }
       ]
     }

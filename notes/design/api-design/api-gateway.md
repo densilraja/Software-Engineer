@@ -18,10 +18,9 @@ An API Gateway is the main security gate of a tech park. Every visitor shows the
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Clients** → **API Gateway** (`HTTPS + JWT`): All external traffic enters through the gateway.
-2. **API Gateway** (`auth + rate limit OK`): Invalid tokens and abusive traffic are blocked at the edge.
-3. **API Gateway** → **Orders Svc, Payments Svc** (`route by path`): Forwarded to the matching internal microservice.
+1. **Food app clients** → **API Gateway** (`HTTPS + JWT`): All outside traffic enters at api.foodapp.in.
+2. **API Gateway** (`auth + rate limit`): Bad tokens and bots are stopped here. Today it blocked 41,000 scraper requests.
+3. **API Gateway** → **order-service**, **payment-service** (`route by path`): /orders/** goes to order-service, /payments/** to payment-service. Apps never know internal addresses.
 
 ## Small example
 

@@ -1,5 +1,5 @@
 FLOWS["elasticsearch/shards-replicas"] = {
-  "title": "Shards spread data, replicas survive node loss",
+  "title": "A search node dies during dinner and search keeps working",
   "nodes": [
     {
       "id": "n1",
@@ -35,8 +35,8 @@ FLOWS["elasticsearch/shards-replicas"] = {
     },
     {
       "id": "client",
-      "label": "Client",
-      "sub": "search/index",
+      "label": "catalog-service",
+      "sub": "searches",
       "icon": "👥",
       "x": 150,
       "y": 420,
@@ -50,21 +50,25 @@ FLOWS["elasticsearch/shards-replicas"] = {
         {
           "from": "client",
           "to": "n1",
-          "label": "search",
-          "note": "3 primary shards with 1 replica each: 6 shard copies spread so no node holds both copies of the same shard."
+          "label": "search \"pizza\"",
+          "note": "3 primary shards, 1 replica each, spread over 3 nodes.",
+          "vars": {
+            "Health": "green",
+            "Nodes": "3"
+          }
         },
         {
           "from": "n1",
           "to": "n2",
           "label": "query shard 1",
-          "note": "Searches fan out to one copy of every shard; replicas also add read capacity."
+          "note": "The search fans out to one copy of every shard."
         },
         {
           "from": "n1",
           "to": "n3",
           "label": "query shard 2",
-          "kind": "ok",
-          "note": "Results are merged on the coordinating node."
+          "note": "Results are merged on node 1.",
+          "kind": "ok"
         }
       ]
     },
@@ -74,22 +78,28 @@ FLOWS["elasticsearch/shards-replicas"] = {
         {
           "at": "n2",
           "label": "down",
+          "note": "Node 2's VM fails at 8:30 PM. Its primary P1 and replica R2 are gone.",
           "kind": "err",
-          "note": "Primary P1 and replica R2 are lost with the node."
+          "vars": {
+            "Health": "yellow",
+            "Nodes": "2"
+          }
         },
         {
           "from": "master",
           "to": "n1",
-          "label": "promote R1 → P1",
-          "kind": "warn",
-          "note": "The master promotes the replica of shard 1 on node 1 to primary. Cluster health goes yellow (no replica for some shards)."
+          "label": "promote R1 to P1",
+          "note": "The replica of shard 1 on node 1 becomes the primary. Searches still return everything."
         },
         {
           "from": "master",
           "to": "n3",
           "label": "rebuild replicas",
+          "note": "New replicas are copied to the remaining nodes.",
           "kind": "ok",
-          "note": "New replicas are copied to the remaining nodes and health returns to green. No data was lost."
+          "vars": {
+            "Health": "green"
+          }
         }
       ]
     }

@@ -1,5 +1,5 @@
 FLOWS["spring-cloud/openfeign"] = {
-  "title": "An interface becomes an HTTP client",
+  "title": "order-service charges Ravi with a Feign client",
   "nodes": [
     {
       "id": "svc",
@@ -50,8 +50,11 @@ FLOWS["spring-cloud/openfeign"] = {
         {
           "from": "svc",
           "to": "feign",
-          "label": "payments.charge(req)",
-          "note": "You call a Java method on an interface.",
+          "label": "payments.charge(₹598, #48213)",
+          "note": "A normal Java method call on an interface.",
+          "vars": {
+            "Result": "-"
+          },
           "code": "PaymentResponse r = paymentClient.charge(new ChargeRequest(orderId, amount));"
         },
         {
@@ -64,39 +67,47 @@ FLOWS["spring-cloud/openfeign"] = {
           "from": "lb",
           "to": "pay",
           "label": "POST /payments",
-          "note": "The JSON request goes to one instance."
+          "note": "JSON goes to one instance."
         },
         {
           "from": "pay",
           "to": "feign",
           "label": "201 + JSON",
+          "note": "The response becomes a PaymentResponse object.",
           "kind": "ok",
-          "note": "The response body is decoded into PaymentResponse."
+          "vars": {
+            "Result": "PAID"
+          }
         }
       ]
     },
     {
-      "name": "Error response",
+      "name": "Card declined",
       "steps": [
         {
           "from": "pay",
           "to": "feign",
           "label": "402 Payment Required",
-          "kind": "warn",
-          "note": "The service rejects the card."
+          "note": "Ravi's card is declined.",
+          "vars": {
+            "Result": "-"
+          }
         },
         {
           "from": "feign",
           "to": "decoder",
           "label": "decode error",
-          "note": "A custom ErrorDecoder turns status codes into your own exceptions."
+          "note": "A custom ErrorDecoder maps 402 to a business exception."
         },
         {
           "from": "decoder",
           "to": "svc",
           "label": "CardDeclinedException",
-          "kind": "err",
-          "note": "The caller handles a meaningful exception instead of a raw HTTP error."
+          "note": "The service shows \"Card declined, try UPI\" instead of a raw HTTP error.",
+          "kind": "ok",
+          "vars": {
+            "Result": "CARD_DECLINED"
+          }
         }
       ]
     }

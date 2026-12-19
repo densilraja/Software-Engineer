@@ -1,11 +1,11 @@
 FLOWS["security/sessions-vs-tokens"] = {
-  "title": "Session lookup vs stateless JWT",
+  "title": "Logging Ravi out: session vs JWT",
   "nodes": [
     {
       "id": "c",
-      "label": "Client",
+      "label": "Ravi's app",
       "sub": "request",
-      "icon": "💻",
+      "icon": "📱",
       "w": 152,
       "h": 62,
       "x": 170,
@@ -34,43 +34,52 @@ FLOWS["security/sessions-vs-tokens"] = {
   ],
   "scenarios": [
     {
-      "name": "Session",
+      "name": "Server session",
       "steps": [
         {
           "from": "c",
           "to": "api",
           "label": "Cookie: sid=abc",
-          "note": "Browser sends opaque session ID."
+          "note": "The app sends an opaque session id.",
+          "vars": {
+            "Logout_takes_effect": "-"
+          }
         },
         {
           "from": "api",
           "to": "r",
           "label": "GET sess:abc",
-          "note": "Server fetches user object from Redis."
+          "note": "The server looks up Ravi in Redis."
         },
         {
           "from": "r",
           "to": "api",
-          "label": "{user:alice}",
+          "label": "{user: ravi}",
+          "note": "Deleting this key logs Ravi out on the next request.",
           "kind": "ok",
-          "note": "Deleting this key logs Alice out immediately."
+          "vars": {
+            "Logout_takes_effect": "instantly"
+          }
         }
       ]
     },
     {
-      "name": "JWT",
+      "name": "Stateless JWT",
       "steps": [
         {
           "from": "c",
           "to": "api",
-          "label": "Bearer <jwt>",
-          "note": "Client sends signed JWT."
+          "label": "Bearer token",
+          "note": "The app sends a signed JWT."
         },
         {
           "at": "api",
-          "label": "verify signature",
-          "kind": "ok",
-          "note": "Verified locally with public key, no Redis call."
+          "label": "verify signature locally",
+          "note": "No Redis call, fast. But a stolen token works until it expires, so keep it short (15 minutes).",
+          "kind": "warn",
+          "vars": {
+            "Logout_takes_effect": "at expiry"
+          }
         }
       ]
     }

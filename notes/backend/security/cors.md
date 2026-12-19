@@ -18,10 +18,9 @@ CORS is a bank rule: a random website (`evil.com`) sitting open in another brows
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Browser** → **API** (`OPTIONS /items/1`): Browser asks permission before sending DELETE with Authorization.
-2. **API** → **Browser** (`Allow-Origin: app.com`): Server approves origin, method and headers.
-3. **Browser** → **API** (`DELETE /items/1`): Browser now sends the actual request.
+1. **Browser** → **api.foodapp.in** (`OPTIONS /dishes/9031`): The restaurant owner deletes a dish. The browser first asks the API if partner.foodapp.in may send DELETE with a token.
+2. **api.foodapp.in** → **Browser** (`Allow-Origin: partner.foodapp.in`): The API allows that origin, the DELETE method and the Authorization header.
+3. **Browser** → **api.foodapp.in** (`DELETE /dishes/9031`): Only now is the real request sent. A random site would be blocked by the browser.
 
 ## Small example
 

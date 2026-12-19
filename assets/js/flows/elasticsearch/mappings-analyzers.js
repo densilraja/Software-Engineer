@@ -1,9 +1,9 @@
 FLOWS["elasticsearch/mappings-analyzers"] = {
-  "title": "text vs keyword, and how analyzers shape matches",
+  "title": "Dish name is text, cuisine is keyword",
   "nodes": [
     {
       "id": "json",
-      "label": "Product JSON",
+      "label": "Dish JSON",
       "sub": "title, brand, price",
       "icon": "📄",
       "x": 110,
@@ -21,8 +21,8 @@ FLOWS["elasticsearch/mappings-analyzers"] = {
     },
     {
       "id": "text",
-      "label": "title: text",
-      "sub": "analyzed",
+      "label": "name: text",
+      "sub": "full text",
       "icon": "📝",
       "x": 620,
       "y": 110,
@@ -30,8 +30,8 @@ FLOWS["elasticsearch/mappings-analyzers"] = {
     },
     {
       "id": "kw",
-      "label": "brand: keyword",
-      "sub": "exact value",
+      "label": "cuisine: keyword",
+      "sub": "exact",
       "icon": "🏷️",
       "x": 620,
       "y": 260,
@@ -40,7 +40,7 @@ FLOWS["elasticsearch/mappings-analyzers"] = {
     {
       "id": "num",
       "label": "price: scaled_float",
-      "sub": "range queries",
+      "sub": "ranges",
       "icon": "🔢",
       "x": 620,
       "y": 410,
@@ -63,40 +63,43 @@ FLOWS["elasticsearch/mappings-analyzers"] = {
         {
           "from": "json",
           "to": "map",
-          "label": "PUT products",
-          "note": "Define field types up front instead of trusting dynamic mapping."
+          "label": "PUT dishes with mapping",
+          "note": "Define types up front instead of letting Elasticsearch guess.",
+          "vars": {
+            "name": "text",
+            "cuisine": "keyword"
+          }
         },
         {
           "from": "map",
           "to": "text",
           "label": "english analyzer",
-          "note": "Text fields are split into words and stemmed for full-text search."
+          "note": "\"Biryanis\" and \"biryani\" match each other."
         },
         {
           "from": "map",
           "to": "kw",
           "label": "not analyzed",
-          "note": "Keyword fields store the whole value: perfect for filters, sorting and aggregations."
+          "note": "\"North Indian\" is kept as one exact value for filters and facets."
         },
         {
           "from": "map",
           "to": "num",
           "label": "numeric",
-          "note": "Numbers and dates support ranges and sorting."
+          "note": "Price supports \"under ₹300\" filters and sorting."
         },
         {
           "from": "search",
           "to": "text",
-          "label": "match: \"running shoe\"",
-          "kind": "ok",
-          "note": "match analyzes the query, so 'shoe' finds 'Shoes'."
+          "label": "match: \"veg biryanis\"",
+          "note": "match analyzes the query, so it finds Veg Biryani.",
+          "kind": "ok"
         },
         {
           "from": "search",
           "to": "kw",
-          "label": "term: \"Nike\"",
-          "kind": "ok",
-          "note": "term looks for the exact value, case included."
+          "label": "term: \"North Indian\"",
+          "note": "term looks for the exact value."
         }
       ]
     },
@@ -106,9 +109,9 @@ FLOWS["elasticsearch/mappings-analyzers"] = {
         {
           "from": "search",
           "to": "text",
-          "label": "term: \"Running Shoes\"",
-          "kind": "err",
-          "note": "A term query on a text field finds nothing: the index only has lowercase single words."
+          "label": "term: \"Veg Biryani\"",
+          "note": "term on a text field finds nothing, because the index only has \"veg\" and \"biryani\". Use match.",
+          "kind": "err"
         }
       ]
     }

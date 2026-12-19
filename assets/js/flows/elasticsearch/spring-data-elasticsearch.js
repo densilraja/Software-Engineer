@@ -1,9 +1,9 @@
 FLOWS["elasticsearch/spring-data-elasticsearch"] = {
-  "title": "Keep the search index in sync with the database",
+  "title": "Restaurant edits a dish, search catches up",
   "nodes": [
     {
       "id": "api",
-      "label": "ProductController",
+      "label": "MenuController",
       "sub": "save / search",
       "icon": "🌐",
       "x": 110,
@@ -12,7 +12,7 @@ FLOWS["elasticsearch/spring-data-elasticsearch"] = {
     },
     {
       "id": "svc",
-      "label": "ProductService",
+      "label": "MenuService",
       "sub": "@Transactional",
       "icon": "☕",
       "x": 350,
@@ -21,8 +21,8 @@ FLOWS["elasticsearch/spring-data-elasticsearch"] = {
     },
     {
       "id": "pg",
-      "label": "PostgreSQL",
-      "sub": "source of truth",
+      "label": "MySQL",
+      "sub": "menus",
       "icon": "🗄️",
       "x": 600,
       "y": 110,
@@ -63,33 +63,40 @@ FLOWS["elasticsearch/spring-data-elasticsearch"] = {
         {
           "from": "api",
           "to": "svc",
-          "label": "PUT /products/42",
-          "note": "A product is edited."
+          "label": "PUT /dishes/9031 price ₹329",
+          "note": "Biryani House lowers a price.",
+          "vars": {
+            "MySQL": "₹329",
+            "Search": "₹349"
+          }
         },
         {
           "from": "svc",
           "to": "pg",
-          "label": "UPDATE product",
-          "note": "Write to the database first."
+          "label": "UPDATE dish",
+          "note": "Database first."
         },
         {
           "from": "svc",
           "to": "evt",
-          "label": "ProductChanged(42)",
-          "note": "Publish an event in the same transaction (outbox) so the index update can't be lost."
+          "label": "DishChanged(9031)",
+          "note": "An event in the same transaction (outbox) so the change is never missed."
         },
         {
           "from": "evt",
           "to": "idx",
           "label": "consume",
-          "note": "An indexer listens for changes."
+          "note": "The indexer listens for changes."
         },
         {
           "from": "idx",
           "to": "es",
-          "label": "save(ProductDoc)",
+          "label": "save(DishDoc)",
+          "note": "Search shows ₹329 about a second later.",
           "kind": "ok",
-          "note": "It writes a search-shaped document. The index is updated within about a second (refresh interval)."
+          "vars": {
+            "Search": "₹329"
+          }
         }
       ]
     },
@@ -99,9 +106,9 @@ FLOWS["elasticsearch/spring-data-elasticsearch"] = {
         {
           "from": "api",
           "to": "es",
-          "label": "findByTitle(\"shoe\")",
-          "kind": "ok",
-          "note": "Searches go straight to Elasticsearch; details pages can still read Postgres."
+          "label": "findByName(\"biryani\")",
+          "note": "Search goes to Elasticsearch. The dish details page can still read MySQL.",
+          "kind": "ok"
         }
       ]
     }

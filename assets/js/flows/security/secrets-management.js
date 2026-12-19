@@ -1,9 +1,9 @@
 FLOWS["security/secrets-management"] = {
-  "title": "Runtime secret injection",
+  "title": "order-service gets the payment gateway key at startup",
   "nodes": [
     {
       "id": "pod",
-      "label": "App Pod",
+      "label": "order-service pod",
       "sub": "IAM role / OIDC",
       "icon": "📦",
       "w": 152,
@@ -35,27 +35,29 @@ FLOWS["security/secrets-management"] = {
   ],
   "scenarios": [
     {
-      "name": "Boot & fetch",
+      "name": "Boot and fetch",
       "steps": [
         {
           "from": "pod",
           "to": "sm",
-          "label": "auth via IAM",
-          "note": "Pod proves its identity without any static password."
+          "label": "authenticate with IAM role",
+          "note": "The pod proves who it is. No key in git, the image or env files.",
+          "vars": {
+            "Secret_on_disk": "no"
+          }
         },
         {
           "from": "sm",
           "to": "pod",
-          "label": "DB password",
-          "kind": "ok",
-          "note": "Secret is injected into memory/tmpfs and access is audited."
+          "label": "payment API key + DB password",
+          "note": "The secret is delivered into memory and the access is audited."
         },
         {
           "from": "pod",
           "to": "db",
           "label": "connect",
-          "kind": "ok",
-          "note": "App connects cleanly using rotated credentials."
+          "note": "When the secret is rotated every 30 days, new pods get the new one automatically.",
+          "kind": "ok"
         }
       ]
     }

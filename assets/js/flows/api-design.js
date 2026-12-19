@@ -1,11 +1,11 @@
 FLOWS["api-design"] = {
-  "title": "Modern API request lifecycle",
+  "title": "The life of Ravi's POST /v1/orders call",
   "nodes": [
     {
       "id": "c",
-      "label": "Client",
+      "label": "Ravi's app",
       "sub": "web / mobile",
-      "icon": "💻",
+      "icon": "📱",
       "w": 152,
       "h": 62,
       "x": 120,
@@ -23,7 +23,7 @@ FLOWS["api-design"] = {
     },
     {
       "id": "svc",
-      "label": "Order API",
+      "label": "order API",
       "sub": "validate + idem",
       "icon": "🖥️",
       "w": 152,
@@ -50,27 +50,37 @@ FLOWS["api-design"] = {
         {
           "from": "c",
           "to": "gw",
-          "label": "POST /v1/orders",
-          "note": "Client sends request with Bearer token and Idempotency-Key."
+          "label": "POST /v1/orders + Idempotency-Key",
+          "note": "The app sends the cart (2 Chicken Biryani), a Bearer token and a unique key for this tap.",
+          "vars": {
+            "Order": "-",
+            "Status_code": "-"
+          }
         },
         {
           "from": "gw",
           "to": "svc",
-          "label": "route & check",
-          "note": "Gateway validates JWT, checks rate limit, attaches X-Request-Id."
+          "label": "auth, rate limit, X-Request-Id",
+          "note": "The gateway checks the token and limit and adds a request id for tracing."
         },
         {
           "from": "svc",
           "to": "db",
-          "label": "INSERT order",
-          "note": "Service saves order and records the idempotency key."
+          "label": "INSERT order + idempotency key",
+          "note": "The order and the key are saved together.",
+          "vars": {
+            "Order": "#48213"
+          }
         },
         {
           "from": "svc",
           "to": "c",
-          "label": "201 Created",
+          "label": "201 Created, Location: /v1/orders/48213",
+          "note": "The app shows the order screen using the returned JSON.",
           "kind": "ok",
-          "note": "Returns Location header and created resource JSON."
+          "vars": {
+            "Status_code": "201"
+          }
         }
       ]
     }

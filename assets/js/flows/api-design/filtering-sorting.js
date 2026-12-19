@@ -1,11 +1,11 @@
 FLOWS["api-design/filtering-sorting"] = {
-  "title": "Validated filter & sort",
+  "title": "Ravi's order history: delivered orders, newest first",
   "nodes": [
     {
       "id": "c",
-      "label": "Client",
-      "sub": "query params",
-      "icon": "💻",
+      "label": "Ravi's app",
+      "sub": "order history",
+      "icon": "📱",
       "w": 152,
       "h": 62,
       "x": 170,
@@ -40,21 +40,27 @@ FLOWS["api-design/filtering-sorting"] = {
         {
           "from": "c",
           "to": "api",
-          "label": "?status=PAID&sort=-date",
-          "note": "Client asks for paid orders newest first."
+          "label": "?status=DELIVERED&sort=-createdAt",
+          "note": "Show only delivered orders, newest first.",
+          "vars": {
+            "Filter": "DELIVERED",
+            "Sort": "-createdAt"
+          }
         },
         {
           "at": "api",
-          "label": "validate allowlist",
-          "kind": "ok",
-          "note": "Only indexed, approved columns are permitted."
+          "label": "check allow list",
+          "note": "Only approved, indexed fields can be filtered or sorted. sort=password would be rejected."
         },
         {
           "from": "api",
           "to": "db",
-          "label": "SELECT ... ORDER BY",
+          "label": "SELECT ... ORDER BY created_at DESC",
+          "note": "Uses the (user_id, status, created_at) index. 12 ms.",
           "kind": "ok",
-          "note": "Fast index-backed query executes safely."
+          "vars": {
+            "Rows": "37"
+          }
         }
       ]
     }

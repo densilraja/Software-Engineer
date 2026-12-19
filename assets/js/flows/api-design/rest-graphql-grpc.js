@@ -1,9 +1,9 @@
 FLOWS["api-design/rest-graphql-grpc"] = {
-  "title": "Hybrid API architecture",
+  "title": "Which API style where, in the food app",
   "nodes": [
     {
       "id": "mob",
-      "label": "Mobile / Web",
+      "label": "Phones + web",
       "sub": "external",
       "icon": "📱",
       "w": 152,
@@ -23,7 +23,7 @@ FLOWS["api-design/rest-graphql-grpc"] = {
     },
     {
       "id": "s1",
-      "label": "Orders",
+      "label": "order-service",
       "sub": "gRPC",
       "icon": "🖥️",
       "w": 152,
@@ -33,7 +33,7 @@ FLOWS["api-design/rest-graphql-grpc"] = {
     },
     {
       "id": "s2",
-      "label": "Users",
+      "label": "user-service",
       "sub": "gRPC",
       "icon": "🖥️",
       "w": 152,
@@ -44,13 +44,17 @@ FLOWS["api-design/rest-graphql-grpc"] = {
   ],
   "scenarios": [
     {
-      "name": "External + internal",
+      "name": "Outside and inside",
       "steps": [
         {
           "from": "mob",
           "to": "gw",
           "label": "REST / GraphQL",
-          "note": "Browser-friendly JSON contract at the edge."
+          "note": "Clients use JSON over HTTPS that browsers and phones handle easily.",
+          "vars": {
+            "Outside": "REST/GraphQL",
+            "Inside": "gRPC"
+          }
         },
         {
           "from": "gw",
@@ -58,9 +62,9 @@ FLOWS["api-design/rest-graphql-grpc"] = {
             "s1",
             "s2"
           ],
-          "label": "gRPC fan-out",
-          "kind": "ok",
-          "note": "Fast binary HTTP/2 calls between internal services."
+          "label": "gRPC fan out",
+          "note": "Inside the data centre, services talk gRPC: binary, typed and fast.",
+          "kind": "ok"
         }
       ]
     }

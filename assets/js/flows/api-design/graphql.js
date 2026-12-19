@@ -1,11 +1,11 @@
 FLOWS["api-design/graphql"] = {
-  "title": "GraphQL query + DataLoader",
+  "title": "The order history screen: 20 orders and their restaurants in one query",
   "nodes": [
     {
       "id": "c",
-      "label": "Client",
-      "sub": "POST /graphql",
-      "icon": "💻",
+      "label": "Ravi's app",
+      "sub": "GraphQL",
+      "icon": "📱",
       "w": 152,
       "h": 62,
       "x": 120,
@@ -50,21 +50,27 @@ FLOWS["api-design/graphql"] = {
         {
           "from": "c",
           "to": "gql",
-          "label": "order { customer }",
-          "note": "Client asks for 20 orders and their customers in one request."
+          "label": "orders(last: 20) { restaurant { name } }",
+          "note": "One request asks for exactly the fields the screen needs.",
+          "vars": {
+            "SQL_queries": "0"
+          }
         },
         {
           "from": "gql",
           "to": "dl",
-          "label": "20 load(id)",
-          "note": "DataLoader coalesces 20 calls into one batch."
+          "label": "20 x load(restaurantId)",
+          "note": "Each order's resolver asks for its restaurant. DataLoader collects them."
         },
         {
           "from": "dl",
           "to": "db",
-          "label": "WHERE id IN (...)",
+          "label": "WHERE id IN (...20 ids)",
+          "note": "One SQL query instead of 20. The N+1 problem is gone.",
           "kind": "ok",
-          "note": "1 SQL query instead of 20, N+1 eliminated."
+          "vars": {
+            "SQL_queries": "2"
+          }
         }
       ]
     }

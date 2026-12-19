@@ -18,12 +18,11 @@ An idempotency key is like a unique coupon number on a payment. If your network 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Client** → **Payments API** (`POST charge (uuid-1)`): First attempt.
-2. **Payments API** → **Card Gateway** (`charge $50`): Card is charged $50; response saved under uuid-1.
-3. **Payments API** → **Client** (`network drop!`): Client never sees the 200 OK.
-4. **Client** → **Payments API** (`retry (uuid-1)`): Client retries with the SAME key.
-5. **Payments API** → **Idem Store** (`key exists!`): Cached 200 OK returned immediately, no double charge!
+1. **Ravi's app** → **Payments API** (`POST /payments (key 7f3a)`): Ravi taps Pay. The app makes a unique key for this attempt.
+2. **Payments API** → **UPI / card gateway** (`charge ₹598`): The money is taken. The response is saved under key 7f3a.
+3. **Payments API** → **Ravi's app** (`connection drops`): Ravi enters a lift and never sees the success screen.
+4. **Ravi's app** → **Payments API** (`retry, same key 7f3a`): The app retries automatically with the same key.
+5. **Payments API** → **Idem Store** (`key exists`): The saved response is returned. No second charge. Ravi sees "Paid".
 
 ## Small example
 

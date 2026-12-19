@@ -1,10 +1,10 @@
 FLOWS["elasticsearch/inverted-index"] = {
-  "title": "Text → tokens → inverted index → fast lookups",
+  "title": "Why \"chicken biryani\" search is instant on 184,000 dishes",
   "nodes": [
     {
       "id": "doc",
-      "label": "Documents",
-      "sub": "3 product titles",
+      "label": "Dish names",
+      "sub": "184,000 dishes",
       "icon": "📄",
       "x": 110,
       "y": 260,
@@ -54,33 +54,43 @@ FLOWS["elasticsearch/inverted-index"] = {
         {
           "from": "doc",
           "to": "an",
-          "label": "\"Nike Running Shoes\"",
-          "note": "Each text field goes through an analyzer."
+          "label": "\"Hyderabadi Chicken Biryani\"",
+          "note": "Each dish name goes through an analyzer.",
+          "vars": {
+            "Terms": "-"
+          }
         },
         {
           "from": "an",
           "to": "idx",
-          "label": "nike, running, shoes",
-          "note": "Tokens are lowercased (and optionally stemmed: running → run) and stored with the ids of documents that contain them."
+          "label": "hyderabadi, chicken, biryani",
+          "note": "Lowercased words are stored with the list of dishes that contain them.",
+          "vars": {
+            "Terms": "3"
+          }
         },
         {
           "from": "q",
           "to": "an",
           "label": "same analyzer",
-          "note": "The query text is analyzed the same way."
+          "note": "Ravi's search \"Chicken BIRYANI\" is lowercased the same way."
         },
         {
           "from": "an",
           "to": "idx",
-          "label": "look up running, shoes",
-          "note": "Each term is a direct lookup in a sorted dictionary, not a scan of every document."
+          "label": "look up chicken, biryani",
+          "note": "Each word is a direct lookup, like the index at the back of a book."
         },
         {
           "from": "idx",
           "to": "res",
-          "label": "intersect + score (BM25)",
+          "label": "intersect + score",
+          "note": "Dishes with both words come first, ranked by relevance, in about 20 ms.",
           "kind": "ok",
-          "note": "Matching doc ids are combined and ranked by relevance."
+          "vars": {
+            "Matches": "2,140",
+            "Time": "20 ms"
+          }
         }
       ]
     },
@@ -90,9 +100,12 @@ FLOWS["elasticsearch/inverted-index"] = {
         {
           "from": "q",
           "to": "doc",
-          "label": "LIKE '%shoes%'",
+          "label": "WHERE name LIKE '%biryani%'",
+          "note": "A leading wildcard cannot use an index, so MySQL scans all 184,000 rows every search.",
           "kind": "err",
-          "note": "A leading wildcard can't use a B-tree index, so the database scans every row and can't rank by relevance."
+          "vars": {
+            "Time": "900 ms"
+          }
         }
       ]
     }

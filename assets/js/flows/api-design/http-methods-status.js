@@ -1,11 +1,11 @@
 FLOWS["api-design/http-methods-status"] = {
-  "title": "Choosing HTTP status codes",
+  "title": "Status codes the food app API returns",
   "nodes": [
     {
       "id": "c",
-      "label": "Client",
+      "label": "Ravi's app",
       "sub": "request",
-      "icon": "💻",
+      "icon": "📱",
       "w": 152,
       "h": 62,
       "x": 260,
@@ -13,7 +13,7 @@ FLOWS["api-design/http-methods-status"] = {
     },
     {
       "id": "api",
-      "label": "API",
+      "label": "order API",
       "sub": "dispatcher",
       "icon": "🖥️",
       "w": 152,
@@ -30,14 +30,20 @@ FLOWS["api-design/http-methods-status"] = {
           "from": "c",
           "to": "api",
           "label": "POST /orders",
-          "note": "Valid payload."
+          "note": "A valid order.",
+          "vars": {
+            "Code": "-"
+          }
         },
         {
           "from": "api",
           "to": "c",
-          "label": "201 Created",
+          "label": "201 Created + Location",
+          "note": "The new order exists at /orders/48213.",
           "kind": "ok",
-          "note": "Includes Location header."
+          "vars": {
+            "Code": "201"
+          }
         }
       ]
     },
@@ -47,15 +53,21 @@ FLOWS["api-design/http-methods-status"] = {
         {
           "from": "c",
           "to": "api",
-          "label": "burst GET",
-          "note": "Too many calls."
+          "label": "30 refreshes in 5 s",
+          "note": "The tracking screen is refreshing too often.",
+          "vars": {
+            "Code": "-"
+          }
         },
         {
           "from": "api",
           "to": "c",
-          "label": "429 + Retry-After",
-          "kind": "err",
-          "note": "Client backs off before retrying."
+          "label": "429 + Retry-After: 10",
+          "note": "The app waits 10 seconds before trying again.",
+          "kind": "warn",
+          "vars": {
+            "Code": "429"
+          }
         }
       ]
     }

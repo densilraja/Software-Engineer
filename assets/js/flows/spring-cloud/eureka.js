@@ -1,5 +1,5 @@
 FLOWS["spring-cloud/eureka"] = {
-  "title": "Register, heartbeat, discover, load balance",
+  "title": "order-service finds restaurant-service instances by name",
   "nodes": [
     {
       "id": "eureka",
@@ -21,8 +21,8 @@ FLOWS["spring-cloud/eureka"] = {
     },
     {
       "id": "inv1",
-      "label": "inventory-service #1",
-      "sub": "10.0.1.5:8081",
+      "label": "restaurant-service #1",
+      "sub": "10.0.3.11",
       "icon": "📦",
       "x": 800,
       "y": 230,
@@ -30,8 +30,8 @@ FLOWS["spring-cloud/eureka"] = {
     },
     {
       "id": "inv2",
-      "label": "inventory-service #2",
-      "sub": "10.0.1.6:8081",
+      "label": "restaurant-service #2",
+      "sub": "10.0.4.27",
       "icon": "📦",
       "x": 800,
       "y": 420,
@@ -54,46 +54,50 @@ FLOWS["spring-cloud/eureka"] = {
           "from": "inv1",
           "to": "eureka",
           "label": "register",
-          "note": "Each instance registers its name, host and port when it starts."
+          "note": "Instance 1 registers when it starts.",
+          "vars": {
+            "Registered": "1"
+          }
         },
         {
           "from": "inv2",
           "to": "eureka",
           "label": "register",
-          "note": "A second instance registers under the same name."
+          "note": "Instance 2 registers under the same name.",
+          "vars": {
+            "Registered": "2"
+          }
         },
         {
           "from": "inv1",
           "to": "eureka",
-          "label": "heartbeat every 30s",
-          "kind": "ok",
-          "note": "Instances renew their lease with heartbeats."
+          "label": "heartbeat every 30 s",
+          "note": "Heartbeats keep the lease alive."
         },
         {
           "from": "order",
           "to": "eureka",
           "label": "fetch registry",
-          "note": "Clients download and cache the registry, refreshing every 30 seconds."
+          "note": "order-service downloads and caches the list every 30 s."
         },
         {
           "from": "order",
           "to": "lb",
-          "label": "http://inventory-service",
-          "note": "The caller uses the logical name, not an IP."
+          "label": "http://restaurant-service",
+          "note": "The code uses the name only, never an IP."
         },
         {
           "from": "lb",
           "to": "inv1",
           "label": "round robin",
-          "kind": "ok",
-          "note": "Spring Cloud LoadBalancer picks an instance from the cached list."
+          "note": "Ravi's \"accept order\" call goes to #1."
         },
         {
           "from": "lb",
           "to": "inv2",
           "label": "next call",
-          "kind": "ok",
-          "note": "The next call goes to the other instance."
+          "note": "Priya's goes to #2.",
+          "kind": "ok"
         }
       ]
     },
@@ -103,22 +107,28 @@ FLOWS["spring-cloud/eureka"] = {
         {
           "at": "inv2",
           "label": "crash",
+          "note": "Instance 2 dies.",
           "kind": "err",
-          "note": "Instance 2 stops sending heartbeats."
+          "vars": {
+            "Registered": "2 (one dead)"
+          }
         },
         {
           "from": "lb",
           "to": "inv2",
           "label": "stale list",
-          "kind": "err",
-          "note": "Until the lease expires (90s) and caches refresh, some calls still go to the dead instance. Retries and health checks cover this gap."
+          "note": "Until the lease expires (90 s) some calls still go there and fail. Retries on another instance hide it.",
+          "kind": "warn"
         },
         {
           "from": "eureka",
           "to": "order",
           "label": "evicted",
+          "note": "After eviction only healthy instances are listed.",
           "kind": "ok",
-          "note": "After eviction, the registry and the client caches only list instance 1."
+          "vars": {
+            "Registered": "1"
+          }
         }
       ]
     }

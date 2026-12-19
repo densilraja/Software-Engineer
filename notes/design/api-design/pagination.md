@@ -18,10 +18,9 @@ Offset pagination is saying 'skip the first 200 people in line, then give me 10.
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Client** → **API** (`GET ?after=100&limit=20`): Client passes opaque cursor from previous page.
-2. **API** → **DB Index** (`index seek < 100`): B+ tree jumps directly to 100 and reads 21 rows (to compute hasNext).
-3. **API** → **Client** (`20 items + nextCursor`): Constant speed whether on page 1 or page 10,000.
+1. **Ravi's app** → **API** (`GET /orders?after=48100&limit=20`): The app sends the cursor it got from the last page.
+2. **API** → **DB Index** (`index seek < 48100`): The index jumps straight there and reads 21 rows (one extra tells if there is a next page).
+3. **API** → **Ravi's app** (`20 orders + nextCursor 47990`): Same speed on page 1 or page 20, unlike OFFSET which gets slower the further you scroll.
 
 ## Small example
 

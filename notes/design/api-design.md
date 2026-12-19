@@ -18,11 +18,10 @@ An API is a restaurant menu. It tells you clearly what you can order, what extra
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Client** → **API Gateway** (`POST /v1/orders`): Client sends request with Bearer token and Idempotency-Key.
-2. **API Gateway** → **Order API** (`route & check`): Gateway validates JWT, checks rate limit, attaches X-Request-Id.
-3. **Order API** → **Database** (`INSERT order`): Service saves order and records the idempotency key.
-4. **Order API** → **Client** (`201 Created`): Returns Location header and created resource JSON.
+1. **Ravi's app** → **API Gateway** (`POST /v1/orders + Idempotency-Key`): The app sends the cart (2 Chicken Biryani), a Bearer token and a unique key for this tap.
+2. **API Gateway** → **order API** (`auth, rate limit, X-Request-Id`): The gateway checks the token and limit and adds a request id for tracing.
+3. **order API** → **Database** (`INSERT order + idempotency key`): The order and the key are saved together.
+4. **order API** → **Ravi's app** (`201 Created, Location: /v1/orders/48213`): The app shows the order screen using the returned JSON.
 
 ## Small example
 

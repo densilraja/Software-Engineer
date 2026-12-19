@@ -18,10 +18,8 @@ Think of an API like a clear restaurant menu: customers know exactly what to ask
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **openapi.yaml** → **Generator** (`review & merge`): Both teams approve the YAML spec first.
-2. **Generator** → **Java Server, TS Client** (`generate code`): Server stubs and typed frontend client stay 100% in sync.
-3. **Result**: The workflow finishes cleanly and returns the updated state to the caller.
+1. **openapi.yaml** → **Generator** (`review and merge openapi.yaml`): Both teams review the contract for /orders before any code.
+2. **Generator** → **Spring Boot server**, **React / mobile client** (`generate code`): Server interfaces and a typed client are generated, so a renamed field breaks the build, not production.
 
 ## Small example
 

@@ -1,10 +1,10 @@
 FLOWS["api-design/api-gateway"] = {
-  "title": "API Gateway edge flow",
+  "title": "One front door for the food app's services",
   "nodes": [
     {
       "id": "c",
-      "label": "Clients",
-      "sub": "web / mobile",
+      "label": "Food app clients",
+      "sub": "phones + web",
       "icon": "👥",
       "w": 152,
       "h": 62,
@@ -23,7 +23,7 @@ FLOWS["api-design/api-gateway"] = {
     },
     {
       "id": "o",
-      "label": "Orders Svc",
+      "label": "order-service",
       "sub": "/v1/orders",
       "icon": "🖥️",
       "w": 152,
@@ -33,7 +33,7 @@ FLOWS["api-design/api-gateway"] = {
     },
     {
       "id": "p",
-      "label": "Payments Svc",
+      "label": "payment-service",
       "sub": "/v1/pay",
       "icon": "🖥️",
       "w": 152,
@@ -44,19 +44,24 @@ FLOWS["api-design/api-gateway"] = {
   ],
   "scenarios": [
     {
-      "name": "Route & protect",
+      "name": "Route and protect",
       "steps": [
         {
           "from": "c",
           "to": "gw",
           "label": "HTTPS + JWT",
-          "note": "All external traffic enters through the gateway."
+          "note": "All outside traffic enters at api.foodapp.in.",
+          "vars": {
+            "Rejected_today": "0"
+          }
         },
         {
           "at": "gw",
-          "label": "auth + rate limit OK",
-          "kind": "ok",
-          "note": "Invalid tokens and abusive traffic are blocked at the edge."
+          "label": "auth + rate limit",
+          "note": "Bad tokens and bots are stopped here. Today it blocked 41,000 scraper requests.",
+          "vars": {
+            "Rejected_today": "41,000"
+          }
         },
         {
           "from": "gw",
@@ -65,8 +70,8 @@ FLOWS["api-design/api-gateway"] = {
             "p"
           ],
           "label": "route by path",
-          "kind": "ok",
-          "note": "Forwarded to the matching internal microservice."
+          "note": "/orders/** goes to order-service, /payments/** to payment-service. Apps never know internal addresses.",
+          "kind": "ok"
         }
       ]
     }

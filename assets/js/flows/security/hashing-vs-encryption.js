@@ -1,10 +1,10 @@
 FLOWS["security/hashing-vs-encryption"] = {
-  "title": "Hashing vs Encryption",
+  "title": "Storing Ravi's password safely",
   "nodes": [
     {
       "id": "pw",
       "label": "Password",
-      "sub": "plaintext",
+      "sub": "Ravi@2026",
       "icon": "🔤",
       "w": 152,
       "h": 62,
@@ -41,14 +41,21 @@ FLOWS["security/hashing-vs-encryption"] = {
           "from": "pw",
           "to": "bc",
           "label": "signup",
-          "note": "Random salt is generated and combined with the password."
+          "note": "A random salt is added and BCrypt runs 4,096 rounds (cost 12), about 250 ms on purpose.",
+          "vars": {
+            "Stored": "-",
+            "Reversible": "no"
+          }
         },
         {
           "from": "bc",
           "to": "h",
-          "label": "store hash",
+          "label": "store hash only",
+          "note": "Only the hash is saved. If the database leaks, attackers cannot turn it back into Ravi@2026, and the salt stops lookup tables.",
           "kind": "ok",
-          "note": "Even if the DB leaks, attackers cannot reverse the hash."
+          "vars": {
+            "Stored": "$2a$12$Kx..."
+          }
         }
       ]
     }

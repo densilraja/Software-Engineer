@@ -18,10 +18,9 @@ Think of an API like a clear restaurant menu: customers know exactly what to ask
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Client** → **API** (`?status=PAID&sort=-date`): Client asks for paid orders newest first.
-2. **API** (`validate allowlist`): Only indexed, approved columns are permitted.
-3. **API** → **Database** (`SELECT ... ORDER BY`): Fast index-backed query executes safely.
+1. **Ravi's app** → **API** (`?status=DELIVERED&sort=-createdAt`): Show only delivered orders, newest first.
+2. **API** (`check allow list`): Only approved, indexed fields can be filtered or sorted. sort=password would be rejected.
+3. **API** → **Database** (`SELECT ... ORDER BY created_at DESC`): Uses the (user_id, status, created_at) index. 12 ms.
 
 ## Small example
 

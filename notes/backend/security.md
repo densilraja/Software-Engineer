@@ -18,11 +18,10 @@ Application security is like locking your house: a main gate guard (WAF), a lock
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Client** → **TLS / WAF** (`HTTPS + Bearer`): TLS encrypts the payload and headers in transit; WAF blocks obvious probes.
-2. **TLS / WAF** → **Auth Filter** (`verify token`): SecurityFilterChain verifies the JWT signature, expiry and required role.
-3. **Auth Filter** → **API Service** (`ROLE_USER OK`): Only authorized requests reach controller business logic.
-4. **API Service** → **Database** (`prepared stmt`): Parameterized queries prevent SQL injection using a least-privilege DB account.
+1. **Ravi's app** → **TLS / WAF** (`HTTPS + Bearer token`): TLS encrypts the request on public Wi-Fi. The WAF blocks known attack patterns.
+2. **TLS / WAF** → **Auth Filter** (`verify JWT`): Spring Security checks the signature, expiry and roles.
+3. **Auth Filter** → **order-service** (`USER, owns order #48213`): Only an authorised request reaches the controller, and the service checks Ravi owns this order.
+4. **order-service** → **Database** (`prepared statement`): The query uses bound parameters, so input can never become SQL. The DB user can only read and write orders.
 
 ## Small example
 

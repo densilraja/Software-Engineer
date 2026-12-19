@@ -1,10 +1,10 @@
 FLOWS["security/spring-security"] = {
-  "title": "Spring SecurityFilterChain",
+  "title": "Ravi's request through the Spring Security filter chain",
   "nodes": [
     {
       "id": "req",
-      "label": "HTTP Request",
-      "sub": "Bearer JWT",
+      "label": "GET /orders/48213",
+      "sub": "Ravi",
       "icon": "📨",
       "w": 152,
       "h": 62,
@@ -49,21 +49,29 @@ FLOWS["security/spring-security"] = {
         {
           "from": "req",
           "to": "f1",
-          "label": "parse header",
-          "note": "JwtFilter extracts and verifies the Bearer token."
+          "label": "read Bearer header",
+          "note": "JwtFilter takes the token and checks the signature and expiry.",
+          "vars": {
+            "Principal": "-",
+            "Authorities": "-"
+          }
         },
         {
           "from": "f1",
           "to": "ctx",
           "label": "setAuthentication",
-          "note": "Populates user identity and roles for the current thread."
+          "note": "Ravi and his role USER are stored for this request's thread.",
+          "vars": {
+            "Principal": "ravi",
+            "Authorities": "ROLE_USER"
+          }
         },
         {
           "from": "f1",
           "to": "ctrl",
           "label": "chain.doFilter",
-          "kind": "ok",
-          "note": "AuthorizationFilter and @PreAuthorize verify access; controller runs."
+          "note": "The authorization filter and @PreAuthorize(\"hasRole('USER')\") allow it. The controller runs.",
+          "kind": "ok"
         }
       ]
     }

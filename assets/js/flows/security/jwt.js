@@ -1,11 +1,11 @@
 FLOWS["security/jwt"] = {
-  "title": "Access token expiry & refresh rotation",
+  "title": "Ravi's access token expires while tracking his order",
   "nodes": [
     {
       "id": "c",
-      "label": "Client",
+      "label": "Ravi's app",
       "sub": "SPA / mobile",
-      "icon": "💻",
+      "icon": "📱",
       "w": 152,
       "h": 62,
       "x": 260,
@@ -13,7 +13,7 @@ FLOWS["security/jwt"] = {
     },
     {
       "id": "api",
-      "label": "API",
+      "label": "order-service",
       "sub": "verifies RS256",
       "icon": "🖥️",
       "w": 152,
@@ -50,34 +50,39 @@ FLOWS["security/jwt"] = {
         {
           "from": "c",
           "to": "api",
-          "label": "expired JWT",
-          "note": "Access token passed its 15-minute exp claim."
+          "label": "GET /orders/48213 with expired JWT",
+          "note": "The 15 minute access token ran out while Ravi waited for his food.",
+          "vars": {
+            "Access_token": "expired"
+          }
         },
         {
           "from": "api",
           "to": "c",
-          "label": "401 expired",
-          "kind": "err",
-          "note": "API rejects the expired access token."
+          "label": "401 token expired",
+          "note": "The API rejects it."
         },
         {
           "from": "c",
           "to": "as",
-          "label": "POST /refresh",
-          "note": "Client sends HttpOnly refresh token."
+          "label": "POST /auth/refresh",
+          "note": "The app sends the refresh token from an HttpOnly cookie."
         },
         {
           "from": "as",
           "to": "db",
-          "label": "rotate token",
-          "note": "Old refresh token is revoked; a fresh pair is stored."
+          "label": "rotate refresh token",
+          "note": "The old refresh token is revoked and a new pair is stored. Reusing the old one later would be detected as theft."
         },
         {
           "from": "as",
           "to": "c",
-          "label": "new JWT + RT",
+          "label": "new JWT + refresh token",
+          "note": "The app retries the tracking call. Ravi never noticed.",
           "kind": "ok",
-          "note": "Client retries the original API request smoothly."
+          "vars": {
+            "Access_token": "valid 15 min"
+          }
         }
       ]
     }

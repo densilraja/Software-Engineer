@@ -18,10 +18,9 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **HTTP Request** → **JwtFilter** (`parse header`): JwtFilter extracts and verifies the Bearer token.
-2. **JwtFilter** → **SecurityContext** (`setAuthentication`): Populates user identity and roles for the current thread.
-3. **JwtFilter** → **Controller** (`chain.doFilter`): AuthorizationFilter and @PreAuthorize verify access; controller runs.
+1. **GET /orders/48213** → **JwtFilter** (`read Bearer header`): JwtFilter takes the token and checks the signature and expiry.
+2. **JwtFilter** → **SecurityContext** (`setAuthentication`): Ravi and his role USER are stored for this request's thread.
+3. **JwtFilter** → **Controller** (`chain.doFilter`): The authorization filter and @PreAuthorize("hasRole('USER')") allow it. The controller runs.
 
 ## Small example
 

@@ -18,12 +18,11 @@ A JWT is a signed college ID card in a clear plastic sleeve. Anyone can *read* y
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Client** → **API** (`expired JWT`): Access token passed its 15-minute exp claim.
-2. **API** → **Client** (`401 expired`): API rejects the expired access token.
-3. **Client** → **Auth Server** (`POST /refresh`): Client sends HttpOnly refresh token.
-4. **Auth Server** → **Refresh Store** (`rotate token`): Old refresh token is revoked; a fresh pair is stored.
-5. **Auth Server** → **Client** (`new JWT + RT`): Client retries the original API request smoothly.
+1. **Ravi's app** → **order-service** (`GET /orders/48213 with expired JWT`): The 15 minute access token ran out while Ravi waited for his food.
+2. **order-service** → **Ravi's app** (`401 token expired`): The API rejects it.
+3. **Ravi's app** → **Auth Server** (`POST /auth/refresh`): The app sends the refresh token from an HttpOnly cookie.
+4. **Auth Server** → **Refresh Store** (`rotate refresh token`): The old refresh token is revoked and a new pair is stored. Reusing the old one later would be detected as theft.
+5. **Auth Server** → **Ravi's app** (`new JWT + refresh token`): The app retries the tracking call. Ravi never noticed.
 
 ## Small example
 

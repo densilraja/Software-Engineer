@@ -18,10 +18,9 @@ REST is a fixed thali: you get dal, rice, roti, and sweet even if you only wante
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Client** → **Resolvers** (`order { customer }`): Client asks for 20 orders and their customers in one request.
-2. **Resolvers** → **DataLoader** (`20 load(id)`): DataLoader coalesces 20 calls into one batch.
-3. **DataLoader** → **Database** (`WHERE id IN (...)`): 1 SQL query instead of 20, N+1 eliminated.
+1. **Ravi's app** → **Resolvers** (`orders(last: 20) { restaurant { name } }`): One request asks for exactly the fields the screen needs.
+2. **Resolvers** → **DataLoader** (`20 x load(restaurantId)`): Each order's resolver asks for its restaurant. DataLoader collects them.
+3. **DataLoader** → **Database** (`WHERE id IN (...20 ids)`): One SQL query instead of 20. The N+1 problem is gone.
 
 ## Small example
 

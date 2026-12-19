@@ -19,11 +19,16 @@ A session is a valet parking slip: just a number; the real car details sit in th
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Client** → **API** (`Cookie: sid=abc`): Browser sends opaque session ID.
-2. **API** → **Redis** (`GET sess:abc`): Server fetches user object from Redis.
-3. **Redis** → **API** (`{user:alice}`): Deleting this key logs Alice out immediately.
-4. **Client** → **API** (`Bearer <jwt>`): Client sends signed JWT.
-5. **API** (`verify signature`): Verified locally with public key, no Redis call.
+**Server session**
+
+1. **Ravi's app** → **API** (`Cookie: sid=abc`): The app sends an opaque session id.
+2. **API** → **Redis** (`GET sess:abc`): The server looks up Ravi in Redis.
+3. **Redis** → **API** (`{user: ravi}`): Deleting this key logs Ravi out on the next request.
+
+**Stateless JWT**
+
+4. **Ravi's app** → **API** (`Bearer token`): The app sends a signed JWT.
+5. **API** (`verify signature locally`): No Redis call, fast. But a stolen token works until it expires, so keep it short (15 minutes).
 
 ## Small example
 

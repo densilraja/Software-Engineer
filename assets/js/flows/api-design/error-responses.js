@@ -1,11 +1,11 @@
 FLOWS["api-design/error-responses"] = {
-  "title": "Centralized @ControllerAdvice",
+  "title": "Ravi enters a bad phone number at signup",
   "nodes": [
     {
       "id": "c",
-      "label": "Client",
-      "sub": "bad email",
-      "icon": "💻",
+      "label": "Ravi's app",
+      "sub": "signup",
+      "icon": "📱",
       "w": 152,
       "h": 62,
       "x": 170,
@@ -13,7 +13,7 @@ FLOWS["api-design/error-responses"] = {
     },
     {
       "id": "ctrl",
-      "label": "Controller",
+      "label": "UserController",
       "sub": "@Valid fails",
       "icon": "🖥️",
       "w": 152,
@@ -23,7 +23,7 @@ FLOWS["api-design/error-responses"] = {
     },
     {
       "id": "adv",
-      "label": "Advice",
+      "label": "@RestControllerAdvice",
       "sub": "ProblemDetail",
       "icon": "🛡️",
       "w": 152,
@@ -39,22 +39,27 @@ FLOWS["api-design/error-responses"] = {
         {
           "from": "c",
           "to": "ctrl",
-          "label": "POST /users",
-          "note": "Invalid email triggers MethodArgumentNotValidException."
+          "label": "POST /users phone=98765",
+          "note": "Only 5 digits, so @Valid fails.",
+          "vars": {
+            "Status": "-"
+          }
         },
         {
           "from": "ctrl",
           "to": "adv",
-          "label": "throw",
-          "kind": "err",
-          "note": "Global handler catches the exception."
+          "label": "MethodArgumentNotValidException",
+          "note": "One global handler catches it."
         },
         {
           "from": "adv",
           "to": "c",
           "label": "400 ProblemDetail",
+          "note": "Same JSON shape for every error: title, detail, field \"phone: must be 10 digits\", and a traceId. The app shows the message under the field.",
           "kind": "ok",
-          "note": "Consistent JSON envelope + traceId returned."
+          "vars": {
+            "Status": "400"
+          }
         }
       ]
     }

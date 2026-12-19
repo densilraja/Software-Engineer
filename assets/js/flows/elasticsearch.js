@@ -1,10 +1,10 @@
 FLOWS["elasticsearch"] = {
-  "title": "Index a product, then search it",
+  "title": "\"biryani near me\": indexing dishes and searching them",
   "nodes": [
     {
       "id": "app",
       "label": "catalog-service",
-      "sub": "Spring Data ES",
+      "sub": "food app",
       "icon": "🛍️",
       "x": 110,
       "y": 260,
@@ -46,8 +46,8 @@ FLOWS["elasticsearch"] = {
     },
     {
       "id": "db",
-      "label": "PostgreSQL",
-      "sub": "source of truth",
+      "label": "MySQL",
+      "sub": "menus",
       "icon": "🗄️",
       "x": 110,
       "y": 450,
@@ -56,32 +56,39 @@ FLOWS["elasticsearch"] = {
   ],
   "scenarios": [
     {
-      "name": "Index",
+      "name": "Index a dish",
       "steps": [
         {
           "from": "db",
           "to": "app",
-          "label": "product saved",
-          "note": "The database stays the source of truth. Search gets a copy."
+          "label": "dish saved: Hyderabadi Chicken Biryani",
+          "note": "Biryani House adds a new dish. MySQL stays the source of truth; search gets a copy.",
+          "vars": {
+            "Dish_id": "9031",
+            "Indexed": "no"
+          }
         },
         {
           "from": "app",
           "to": "coord",
-          "label": "PUT products/_doc/42",
-          "note": "The document is sent as JSON."
+          "label": "PUT dishes/_doc/9031",
+          "note": "The dish is sent as JSON with name, restaurant, price and location."
         },
         {
           "from": "coord",
           "to": "s0",
-          "label": "hash(id) % shards",
-          "note": "The document id decides which primary shard stores it."
+          "label": "hash(9031) % shards = 0",
+          "note": "The id decides which primary shard stores it."
         },
         {
           "from": "s0",
           "to": "r0",
           "label": "replicate",
+          "note": "The text is split into words (hyderabadi, chicken, biryani) and a replica copy is kept on another node.",
           "kind": "ok",
-          "note": "The primary analyses the text into terms, updates its inverted index and copies the change to replicas."
+          "vars": {
+            "Indexed": "yes, searchable in 1 s"
+          }
         }
       ]
     },
@@ -91,27 +98,35 @@ FLOWS["elasticsearch"] = {
         {
           "from": "app",
           "to": "coord",
-          "label": "match: \"running shoes\"",
-          "note": "A full-text query goes to any node."
+          "label": "match: \"chiken biryani\"",
+          "note": "Ravi types with a spelling mistake. Fuzzy matching still works.",
+          "vars": {
+            "Query": "chiken biryani",
+            "Hits": "-"
+          }
         },
         {
           "from": "coord",
           "to": "s0",
           "label": "query phase",
-          "note": "Every shard (primary or replica) finds its best matches and scores them."
+          "note": "Every shard finds its best matches in parallel."
         },
         {
           "from": "coord",
           "to": "s1",
           "label": "query phase",
-          "note": "Shards search in parallel."
+          "note": "Including the other shard."
         },
         {
           "from": "coord",
           "to": "app",
-          "label": "top 10 by score",
+          "label": "top 10 by score, 38 ms",
+          "note": "Results are merged and ranked. Biryani House is first because it is close and highly rated.",
           "kind": "ok",
-          "note": "The coordinating node merges results, fetches the top documents and returns them in milliseconds."
+          "vars": {
+            "Hits": "214",
+            "Took": "38 ms"
+          }
         }
       ]
     }

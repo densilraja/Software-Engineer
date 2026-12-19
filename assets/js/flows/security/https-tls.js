@@ -1,11 +1,11 @@
 FLOWS["security/https-tls"] = {
-  "title": "TLS 1.3 1-RTT handshake",
+  "title": "Ravi's app connects to api.foodapp.in on café Wi-Fi",
   "nodes": [
     {
       "id": "c",
-      "label": "Browser",
+      "label": "Ravi's phone",
       "sub": "root CA store",
-      "icon": "💻",
+      "icon": "📱",
       "w": 152,
       "h": 62,
       "x": 260,
@@ -13,7 +13,7 @@ FLOWS["security/https-tls"] = {
     },
     {
       "id": "s",
-      "label": "Server",
+      "label": "api.foodapp.in",
       "sub": "cert + priv key",
       "icon": "🖥️",
       "w": 152,
@@ -29,27 +29,32 @@ FLOWS["security/https-tls"] = {
         {
           "from": "c",
           "to": "s",
-          "label": "ClientHello + keyShare",
-          "note": "Browser proposes TLS 1.3 ciphers and sends its ECDHE public share."
+          "label": "ClientHello + key share",
+          "note": "The phone proposes TLS 1.3 ciphers and sends its half of the key exchange.",
+          "vars": {
+            "Encrypted": "no"
+          }
         },
         {
           "from": "s",
           "to": "c",
-          "label": "ServerHello + Cert",
-          "note": "Server sends its key share, signed certificate and Finished."
+          "label": "ServerHello + certificate",
+          "note": "The server sends its half, a certificate for api.foodapp.in signed by a trusted CA, and Finished."
         },
         {
           "at": "c",
-          "label": "verify CA + derive key",
-          "kind": "ok",
-          "note": "Browser verifies the cert chain and derives the shared symmetric AES key."
+          "label": "verify certificate, derive key",
+          "note": "The phone checks the certificate chain. Someone on the café Wi-Fi cannot fake it."
         },
         {
           "from": "c",
           "to": "s",
-          "label": "Encrypted GET /",
+          "label": "encrypted GET /orders",
+          "note": "From now on, the order details and token are unreadable to anyone on the network.",
           "kind": "ok",
-          "note": "All HTTP data now travels encrypted with AES-GCM."
+          "vars": {
+            "Encrypted": "yes (AES-GCM)"
+          }
         }
       ]
     }

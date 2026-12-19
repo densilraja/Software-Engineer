@@ -18,10 +18,8 @@ Think of an API like a clear restaurant menu: customers know exactly what to ask
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Mobile / Web** → **Gateway / BFF** (`REST / GraphQL`): Browser-friendly JSON contract at the edge.
-2. **Gateway / BFF** → **Orders, Users** (`gRPC fan-out`): Fast binary HTTP/2 calls between internal services.
-3. **Result**: The workflow finishes cleanly and returns the updated state to the caller.
+1. **Phones + web** → **Gateway / BFF** (`REST / GraphQL`): Clients use JSON over HTTPS that browsers and phones handle easily.
+2. **Gateway / BFF** → **order-service**, **user-service** (`gRPC fan out`): Inside the data centre, services talk gRPC: binary, typed and fast.
 
 ## Small example
 

@@ -18,10 +18,9 @@ Hardcoding a password in Git is like taping your ATM PIN onto the front of your 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **App Pod** → **Secrets Manager** (`auth via IAM`): Pod proves its identity without any static password.
-2. **Secrets Manager** → **App Pod** (`DB password`): Secret is injected into memory/tmpfs and access is audited.
-3. **App Pod** → **Database** (`connect`): App connects cleanly using rotated credentials.
+1. **order-service pod** → **Secrets Manager** (`authenticate with IAM role`): The pod proves who it is. No key in git, the image or env files.
+2. **Secrets Manager** → **order-service pod** (`payment API key + DB password`): The secret is delivered into memory and the access is audited.
+3. **order-service pod** → **Database** (`connect`): When the secret is rotated every 30 days, new pods get the new one automatically.
 
 ## Small example
 

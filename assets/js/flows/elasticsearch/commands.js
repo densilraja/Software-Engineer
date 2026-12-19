@@ -1,5 +1,5 @@
 FLOWS["elasticsearch/commands"] = {
-  "title": "curl the REST API",
+  "title": "Hands-on: index a dish and search it with curl",
   "nodes": [
     {
       "id": "you",
@@ -30,7 +30,7 @@ FLOWS["elasticsearch/commands"] = {
     },
     {
       "id": "idx",
-      "label": "products index",
+      "label": "dishes index",
       "sub": "docs + mapping",
       "icon": "📇",
       "x": 850,
@@ -46,29 +46,34 @@ FLOWS["elasticsearch/commands"] = {
           "from": "you",
           "to": "es",
           "label": "GET _cat/indices?v",
-          "note": "List indices with doc counts and size.",
+          "note": "See the dishes index with its document count and size.",
+          "vars": {
+            "Docs": "184,220"
+          },
           "code": "curl -s localhost:9200/_cat/indices?v"
         },
         {
           "from": "es",
           "to": "health",
           "label": "GET _cluster/health",
-          "kind": "ok",
-          "note": "Green means all primaries and replicas are allocated."
+          "note": "Green: every primary and replica shard is placed."
         },
         {
           "from": "you",
           "to": "idx",
-          "label": "PUT products/_doc/1",
-          "note": "Index a document.",
+          "label": "PUT dishes/_doc/9031",
+          "note": "Add the new biryani dish.",
+          "vars": {
+            "Docs": "184,221"
+          },
           "code": "curl -XPUT localhost:9200/products/_doc/1 -H 'Content-Type: application/json' -d '{\"title\":\"Nike Running Shoes\"}'"
         },
         {
           "from": "you",
           "to": "idx",
-          "label": "GET products/_search",
-          "kind": "ok",
-          "note": "Search it."
+          "label": "GET dishes/_search?q=biryani",
+          "note": "Search it. It appears within a second.",
+          "kind": "ok"
         }
       ]
     }

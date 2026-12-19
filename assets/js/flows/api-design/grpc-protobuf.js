@@ -1,9 +1,9 @@
 FLOWS["api-design/grpc-protobuf"] = {
-  "title": "gRPC binary call over HTTP/2",
+  "title": "order-service asks restaurant-service to hold portions over gRPC",
   "nodes": [
     {
       "id": "a",
-      "label": "Order Svc",
+      "label": "order-service",
       "sub": "generated stub",
       "icon": "☕",
       "w": 152,
@@ -23,7 +23,7 @@ FLOWS["api-design/grpc-protobuf"] = {
     },
     {
       "id": "b",
-      "label": "Inventory Svc",
+      "label": "restaurant-service",
       "sub": "gRPC server",
       "icon": "🖥️",
       "w": 152,
@@ -39,21 +39,28 @@ FLOWS["api-design/grpc-protobuf"] = {
         {
           "from": "a",
           "to": "h2",
-          "label": "encode proto",
-          "note": "Struct is serialized to compact binary using field tags 1, 2."
+          "label": "encode HoldRequest",
+          "note": "{restaurant 101, dish 9031, qty 2} becomes about 12 bytes of binary.",
+          "vars": {
+            "Size": "12 bytes",
+            "Latency": "-"
+          }
         },
         {
           "from": "h2",
           "to": "b",
-          "label": "Reserve()",
-          "note": "Multiplexed over a single persistent HTTP/2 stream."
+          "label": "Hold()",
+          "note": "Sent over one long lived HTTP/2 connection with many calls multiplexed."
         },
         {
           "from": "b",
           "to": "a",
-          "label": "ok=true (2 ms)",
+          "label": "ok=true, 2 ms",
+          "note": "Fast and cheap to parse. Good for busy internal calls.",
           "kind": "ok",
-          "note": "Low latency and minimal CPU parsing overhead."
+          "vars": {
+            "Latency": "2 ms"
+          }
         }
       ]
     }

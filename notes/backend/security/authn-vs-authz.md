@@ -19,11 +19,16 @@ At an airport, showing your Aadhaar/passport at the gate is **Authentication** (
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **User** → **AuthN** (`valid JWT`): Identity verified as Alice (ROLE_USER).
-2. **AuthN** → **AuthZ** (`check ADMIN`): Endpoint requires ROLE_ADMIN.
-3. **AuthZ** → **User** (`403 Forbidden`): Alice is known, but not allowed here.
-4. **User** → **AuthN** (`no header`): Caller presents no credentials.
-5. **AuthN** → **User** (`401 Unauthorized`): Rejected before authorization even runs.
+**Wrong role (403)**
+
+1. **Ravi** → **AuthN** (`valid JWT`): Authentication: who are you? Ravi, role USER.
+2. **AuthN** → **AuthZ** (`needs ADMIN`): Authorisation: may you do this? The page needs ADMIN.
+3. **AuthZ** → **Ravi** (`403 Forbidden`): We know who Ravi is, he just is not allowed here.
+
+**Missing token (401)**
+
+4. **Ravi** → **AuthN** (`no Authorization header`): His session expired and the app forgot to send a token.
+5. **AuthN** → **Ravi** (`401 Unauthorized`): We do not know who this is, so authorisation never runs.
 
 ## Small example
 

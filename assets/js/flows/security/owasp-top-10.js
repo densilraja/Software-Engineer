@@ -1,10 +1,10 @@
 FLOWS["security/owasp-top-10"] = {
-  "title": "SQL injection blocked vs vulnerable",
+  "title": "SQL injection on the restaurant search",
   "nodes": [
     {
       "id": "att",
       "label": "Attacker",
-      "sub": "' OR 1=1--",
+      "sub": "search box",
       "icon": "👾",
       "w": 152,
       "h": 62,
@@ -13,7 +13,7 @@ FLOWS["security/owasp-top-10"] = {
     },
     {
       "id": "api",
-      "label": "API",
+      "label": "search API",
       "sub": "query builder",
       "icon": "🖥️",
       "w": 152,
@@ -35,39 +35,47 @@ FLOWS["security/owasp-top-10"] = {
   ],
   "scenarios": [
     {
-      "name": "String concat (BAD)",
+      "name": "String concatenation (bad)",
       "steps": [
         {
           "from": "att",
           "to": "api",
-          "label": "malicious input",
-          "kind": "err",
-          "note": "Input is glued directly into the SQL string."
+          "label": "name = x' OR '1'='1",
+          "note": "The attacker types SQL into the search box.",
+          "vars": {
+            "Rows_leaked": "0"
+          }
         },
         {
           "from": "api",
           "to": "db",
-          "label": "WHERE 1=1",
+          "label": "WHERE name = 'x' OR '1'='1'",
+          "note": "The input becomes part of the SQL, so the query returns every row, including private ones.",
           "kind": "err",
-          "note": "DB treats input as SQL code and dumps every user!"
+          "vars": {
+            "Rows_leaked": "all"
+          }
         }
       ]
     },
     {
-      "name": "PreparedStatement (SAFE)",
+      "name": "PreparedStatement (safe)",
       "steps": [
         {
           "from": "att",
           "to": "api",
-          "label": "malicious input",
-          "note": "Input is bound strictly as a literal parameter."
+          "label": "same input",
+          "note": "The same attack.",
+          "vars": {
+            "Rows_leaked": "0"
+          }
         },
         {
           "from": "api",
           "to": "db",
-          "label": "bind ? = literal",
-          "kind": "ok",
-          "note": "DB searches for that literal string, 0 rows leaked."
+          "label": "bind ? = literal text",
+          "note": "The input is only ever data. The DB looks for a dish literally named that and finds none.",
+          "kind": "ok"
         }
       ]
     }

@@ -1,11 +1,11 @@
 FLOWS["api-design/rest-principles"] = {
-  "title": "Mapping CRUD to REST URIs",
+  "title": "Order #48213 through its REST lifecycle",
   "nodes": [
     {
       "id": "c",
-      "label": "Client",
+      "label": "Ravi's app",
       "sub": "HTTP verbs",
-      "icon": "💻",
+      "icon": "📱",
       "w": 152,
       "h": 62,
       "x": 170,
@@ -23,8 +23,8 @@ FLOWS["api-design/rest-principles"] = {
     },
     {
       "id": "i",
-      "label": "/v1/orders/42",
-      "sub": "single resource",
+      "label": "/v1/orders/48213",
+      "sub": "one order",
       "icon": "📄",
       "w": 152,
       "h": 62,
@@ -40,27 +40,36 @@ FLOWS["api-design/rest-principles"] = {
           "from": "c",
           "to": "r",
           "label": "POST (create)",
-          "kind": "ok",
-          "note": "Creates order 42 and returns 201 Created."
+          "note": "Creates order 48213, returns 201 Created.",
+          "vars": {
+            "Order": "#48213",
+            "State": "created"
+          }
         },
         {
           "from": "c",
           "to": "i",
           "label": "GET (read)",
-          "note": "Fetches order 42 safely without side effects."
+          "note": "Reads it, no side effects. Safe to retry and cache."
         },
         {
           "from": "c",
           "to": "i",
           "label": "PATCH (update)",
-          "note": "Updates just the shipping address."
+          "note": "Ravi fixes his flat number in the address.",
+          "vars": {
+            "State": "address updated"
+          }
         },
         {
           "from": "c",
           "to": "i",
-          "label": "DELETE (remove)",
+          "label": "DELETE (cancel)",
+          "note": "He cancels before the restaurant accepts. 204 No Content.",
           "kind": "ok",
-          "note": "Deletes order 42 and returns 204 No Content."
+          "vars": {
+            "State": "cancelled"
+          }
         }
       ]
     }

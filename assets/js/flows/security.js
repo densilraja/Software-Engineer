@@ -1,11 +1,11 @@
 FLOWS["security"] = {
-  "title": "Defense-in-depth request path",
+  "title": "Ravi checks his order: every layer that protects that request",
   "nodes": [
     {
       "id": "c",
-      "label": "Client",
-      "sub": "browser/app",
-      "icon": "💻",
+      "label": "Ravi's app",
+      "sub": "Bearer token",
+      "icon": "📱",
       "w": 152,
       "h": 62,
       "x": 120,
@@ -33,7 +33,7 @@ FLOWS["security"] = {
     },
     {
       "id": "api",
-      "label": "API Service",
+      "label": "order-service",
       "sub": "param SQL",
       "icon": "🖥️",
       "w": 152,
@@ -60,28 +60,31 @@ FLOWS["security"] = {
         {
           "from": "c",
           "to": "tls",
-          "label": "HTTPS + Bearer",
-          "note": "TLS encrypts the payload and headers in transit; WAF blocks obvious probes."
+          "label": "HTTPS + Bearer token",
+          "note": "TLS encrypts the request on public Wi-Fi. The WAF blocks known attack patterns.",
+          "vars": {
+            "User": "ravi",
+            "Role": "USER"
+          }
         },
         {
           "from": "tls",
           "to": "auth",
-          "label": "verify token",
-          "note": "SecurityFilterChain verifies the JWT signature, expiry and required role."
+          "label": "verify JWT",
+          "note": "Spring Security checks the signature, expiry and roles."
         },
         {
           "from": "auth",
           "to": "api",
-          "label": "ROLE_USER OK",
-          "kind": "ok",
-          "note": "Only authorized requests reach controller business logic."
+          "label": "USER, owns order #48213",
+          "note": "Only an authorised request reaches the controller, and the service checks Ravi owns this order."
         },
         {
           "from": "api",
           "to": "db",
-          "label": "prepared stmt",
-          "kind": "ok",
-          "note": "Parameterized queries prevent SQL injection using a least-privilege DB account."
+          "label": "prepared statement",
+          "note": "The query uses bound parameters, so input can never become SQL. The DB user can only read and write orders.",
+          "kind": "ok"
         }
       ]
     }

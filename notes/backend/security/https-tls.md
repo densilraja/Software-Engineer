@@ -18,11 +18,10 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Browser** → **Server** (`ClientHello + keyShare`): Browser proposes TLS 1.3 ciphers and sends its ECDHE public share.
-2. **Server** → **Browser** (`ServerHello + Cert`): Server sends its key share, signed certificate and Finished.
-3. **Browser** (`verify CA + derive key`): Browser verifies the cert chain and derives the shared symmetric AES key.
-4. **Browser** → **Server** (`Encrypted GET /`): All HTTP data now travels encrypted with AES-GCM.
+1. **Ravi's phone** → **api.foodapp.in** (`ClientHello + key share`): The phone proposes TLS 1.3 ciphers and sends its half of the key exchange.
+2. **api.foodapp.in** → **Ravi's phone** (`ServerHello + certificate`): The server sends its half, a certificate for api.foodapp.in signed by a trusted CA, and Finished.
+3. **Ravi's phone** (`verify certificate, derive key`): The phone checks the certificate chain. Someone on the café Wi-Fi cannot fake it.
+4. **Ravi's phone** → **api.foodapp.in** (`encrypted GET /orders`): From now on, the order details and token are unreadable to anyone on the network.
 
 ## Small example
 

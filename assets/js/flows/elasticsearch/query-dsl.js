@@ -1,11 +1,11 @@
 FLOWS["elasticsearch/query-dsl"] = {
-  "title": "bool query: must, filter, should, plus aggregations",
+  "title": "Ravi's search: biryani, veg only, under ₹300, with facets",
   "nodes": [
     {
       "id": "ui",
-      "label": "Search page",
-      "sub": "q + filters",
-      "icon": "🖥️",
+      "label": "Search screen",
+      "sub": "food app",
+      "icon": "📱",
       "x": 100,
       "y": 260,
       "w": 130
@@ -56,45 +56,51 @@ FLOWS["elasticsearch/query-dsl"] = {
   ],
   "scenarios": [
     {
-      "name": "Shop search",
+      "name": "Food search",
       "steps": [
         {
           "from": "ui",
           "to": "bool",
-          "label": "\"running shoes\", Nike, < ₹5000",
-          "note": "The UI sends free text and filters."
+          "label": "\"biryani\", veg, under ₹300",
+          "note": "Free text plus filters from the chips Ravi tapped.",
+          "vars": {
+            "Text": "biryani",
+            "Filters": "veg, <₹300"
+          }
         },
         {
           "from": "bool",
           "to": "must",
-          "label": "match title",
-          "note": "Full-text clauses go in must (or should) and affect the score."
+          "label": "match name",
+          "note": "Free text goes in must and affects the score."
         },
         {
           "from": "bool",
           "to": "filter",
-          "label": "brand=Nike, price<5000",
-          "note": "Yes/no conditions go in filter: faster, cacheable and not scored."
+          "label": "veg=true, price<300",
+          "note": "Yes or no conditions go in filter: cached and not scored."
         },
         {
           "from": "bool",
           "to": "aggs",
-          "label": "terms: brand, range: price",
-          "note": "Aggregations compute facet counts over the matching documents in the same request."
+          "label": "terms: cuisine, range: price",
+          "note": "Counts for the sidebar."
         },
         {
           "from": "must",
           "to": "out",
-          "label": "top hits by _score",
-          "kind": "ok",
-          "note": "Hits come back sorted by relevance."
+          "label": "top hits by score",
+          "note": "86 dishes, best match first.",
+          "vars": {
+            "Hits": "86"
+          }
         },
         {
           "from": "aggs",
           "to": "out",
-          "label": "brand counts",
-          "kind": "ok",
-          "note": "The facet sidebar shows counts like Nike (120), Puma (85)."
+          "label": "Hyderabadi (40), Lucknowi (22)",
+          "note": "The facet chips show counts.",
+          "kind": "ok"
         }
       ]
     }

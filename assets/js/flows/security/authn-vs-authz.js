@@ -1,9 +1,9 @@
 FLOWS["security/authn-vs-authz"] = {
-  "title": "AuthN then AuthZ",
+  "title": "Ravi tries the admin refunds page",
   "nodes": [
     {
       "id": "u",
-      "label": "User",
+      "label": "Ravi",
       "sub": "GET /admin",
       "icon": "👤",
       "w": 152,
@@ -33,8 +33,8 @@ FLOWS["security/authn-vs-authz"] = {
     },
     {
       "id": "res",
-      "label": "Resource",
-      "sub": "admin data",
+      "label": "/admin/refunds",
+      "sub": "admin only",
       "icon": "🗄️",
       "w": 152,
       "h": 62,
@@ -50,21 +50,28 @@ FLOWS["security/authn-vs-authz"] = {
           "from": "u",
           "to": "an",
           "label": "valid JWT",
-          "kind": "ok",
-          "note": "Identity verified as Alice (ROLE_USER)."
+          "note": "Authentication: who are you? Ravi, role USER.",
+          "vars": {
+            "Who": "ravi",
+            "Role": "USER",
+            "Result": "-"
+          }
         },
         {
           "from": "an",
           "to": "az",
-          "label": "check ADMIN",
-          "note": "Endpoint requires ROLE_ADMIN."
+          "label": "needs ADMIN",
+          "note": "Authorisation: may you do this? The page needs ADMIN."
         },
         {
           "from": "az",
           "to": "u",
           "label": "403 Forbidden",
+          "note": "We know who Ravi is, he just is not allowed here.",
           "kind": "err",
-          "note": "Alice is known, but not allowed here."
+          "vars": {
+            "Result": "403"
+          }
         }
       ]
     },
@@ -74,15 +81,22 @@ FLOWS["security/authn-vs-authz"] = {
         {
           "from": "u",
           "to": "an",
-          "label": "no header",
-          "note": "Caller presents no credentials."
+          "label": "no Authorization header",
+          "note": "His session expired and the app forgot to send a token.",
+          "vars": {
+            "Who": "unknown",
+            "Result": "-"
+          }
         },
         {
           "from": "an",
           "to": "u",
           "label": "401 Unauthorized",
+          "note": "We do not know who this is, so authorisation never runs.",
           "kind": "err",
-          "note": "Rejected before authorization even runs."
+          "vars": {
+            "Result": "401"
+          }
         }
       ]
     }
