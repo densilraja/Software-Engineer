@@ -1,5 +1,5 @@
 FLOWS["jpa-hibernate/caching-levels"] = {
-  "title": "1st-level per session, 2nd-level shared, query cache for result ids",
+  "title": "Two customers open Chicken Biryani: 1st-level, 2nd-level and stale price",
   "nodes": [
     {
       "id": "req",
@@ -58,8 +58,12 @@ FLOWS["jpa-hibernate/caching-levels"] = {
         {
           "from": "req",
           "to": "l1",
-          "label": "find(Product 7)",
-          "note": "Session 1 checks its own 1st-level cache. Empty."
+          "label": "find(Dish 7: Chicken Biryani)",
+          "note": "Session 1 checks its own 1st-level cache. Empty.",
+          "vars": {
+            "Who": "Ravi",
+            "Dish": "Chicken Biryani"
+          }
         },
         {
           "from": "l1",
@@ -71,27 +75,40 @@ FLOWS["jpa-hibernate/caching-levels"] = {
           "from": "l2",
           "to": "db",
           "label": "miss → SELECT",
-          "note": "Still a miss, so the row is read from the database and put in both caches."
+          "note": "Still a miss, so the row is read from the database and put in both caches.",
+          "vars": {
+            "SQL": "1 SELECT",
+            "Price": "₹299"
+          }
         },
         {
           "from": "req",
           "to": "l1",
           "label": "find(Product 7) again",
           "kind": "ok",
-          "note": "Same session: answered from the 1st-level cache, no SQL."
+          "note": "Same session: answered from the 1st-level cache, no SQL.",
+          "vars": {
+            "SQL": "no new query"
+          }
         },
         {
           "from": "req2",
           "to": "l1b",
           "label": "find(Product 7)",
-          "note": "A different request has its own empty 1st-level cache."
+          "note": "A different request has its own empty 1st-level cache.",
+          "vars": {
+            "Who": "Priya"
+          }
         },
         {
           "from": "l1b",
           "to": "l2",
           "label": "2nd-level hit",
           "kind": "ok",
-          "note": "The shared cache answers, so the database is skipped."
+          "note": "The shared cache answers, so the database is skipped.",
+          "vars": {
+            "SQL": "none (shared cache)"
+          }
         }
       ]
     },
@@ -102,14 +119,20 @@ FLOWS["jpa-hibernate/caching-levels"] = {
           "at": "db",
           "label": "UPDATE by another app",
           "kind": "warn",
-          "note": "Another service updates the table directly, bypassing Hibernate."
+          "note": "Another service updates the table directly, bypassing Hibernate.",
+          "vars": {
+            "Real_price": "₹279 (offer set by admin tool)"
+          }
         },
         {
           "from": "l2",
           "to": "req2",
           "label": "old price",
           "kind": "err",
-          "note": "The 2nd-level cache still holds the old value until it expires. Cache only data that rarely changes or that only this app writes."
+          "note": "The 2nd-level cache still holds the old value until it expires. Cache only data that rarely changes or that only this app writes.",
+          "vars": {
+            "Priya_sees": "₹299 (old)"
+          }
         }
       ]
     }

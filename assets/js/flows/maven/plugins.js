@@ -62,32 +62,48 @@ FLOWS["maven/plugins"] = {
           "from": "phases",
           "to": "comp",
           "label": "compile",
-          "note": "Maven-compiler-plugin compiles with annotation processors."
+          "note": "Maven-compiler-plugin compiles with annotation processors.",
+          "vars": {
+            "Compiled": "order-service classes"
+          }
         },
         {
           "from": "phases",
           "to": "sure",
           "label": "test",
-          "note": "Unit tests run; a failure stops the build."
+          "note": "Unit tests run; a failure stops the build.",
+          "vars": {
+            "Unit_tests": "214 passed"
+          }
         },
         {
           "from": "phases",
           "to": "boot",
           "label": "package",
-          "note": "Spring-boot-maven-plugin repackages into an executable JAR."
+          "note": "Spring-boot-maven-plugin repackages into an executable JAR.",
+          "vars": {
+            "Jar": "executable"
+          }
         },
         {
           "from": "phases",
           "to": "fail",
           "label": "integration-test, verify",
-          "note": "Integration tests run against the packaged app; JaCoCo enforces coverage."
+          "note": "Integration tests run against the packaged app; JaCoCo enforces coverage.",
+          "vars": {
+            "IT": "12 passed",
+            "Coverage": "82%"
+          }
         },
         {
           "from": "fail",
           "to": "out",
           "label": "all gates passed",
           "kind": "ok",
-          "note": "All gates passed"
+          "note": "All gates passed",
+          "vars": {
+            "Build": "SUCCESS"
+          }
         }
       ]
     }

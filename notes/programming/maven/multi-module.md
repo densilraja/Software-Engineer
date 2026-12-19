@@ -19,9 +19,14 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Full build**
+
 1. **shop-parent** → **shop-common** (`1. build first`): The reactor sorts modules: common has no internal deps.
 2. **shop-common** → **orders-service** (`2. orders (needs common)`): 2.
 3. **shop-common** → **payments-service** (`3. payments (needs common)`): With -T, orders and payments build in parallel.
+
+**-pl orders-service -am**
+
 4. **shop-parent** → **shop-common** (`also-make dependency`): Only what orders-service needs…
 5. **shop-common** → **orders-service** (`build orders`): Build orders
 6. **payments-service** (`skipped`): …payments is not built: faster local loops.

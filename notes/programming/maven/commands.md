@@ -18,13 +18,13 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **./mvnw …** → **target/classes** (`compile`): Fast check that code compiles.
 2. **./mvnw …** → **test reports** (`test -Dtest=OrderServiceTest#placesOrder`): Run one test method.
 3. **./mvnw …** → **target/*.jar** (`clean package -DskipTests`): Build the jar quickly (tests compiled, not run).
 4. **./mvnw …** → **Running app** (`spring-boot:run -Dspring-boot.run.profiles=dev`): Start the app from source.
 5. **./mvnw …** → **~/.m2** (`install`): Make it available to other local projects.
 6. **~/.m2** → **Remote repo** (`deploy`): Publish for everyone.
+7. **./mvnw …** → **dependency:tree** (`dependency:tree -Dincludes=…`): Find who pulls in a library.
 
 ## Small example
 

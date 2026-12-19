@@ -1,5 +1,5 @@
 FLOWS["jpa-hibernate/entity-lifecycle"] = {
-  "title": "Transient → managed → detached → removed",
+  "title": "Life of Ravi's Order entity: transient, managed, detached, removed",
   "nodes": [
     {
       "id": "code",
@@ -60,52 +60,77 @@ FLOWS["jpa-hibernate/entity-lifecycle"] = {
           "to": "transient",
           "label": "new Order()",
           "note": "A new object knows nothing about Hibernate. It has no id and no row.",
-          "code": "Order o = new Order(\"book\", 499);"
+          "code": "Order o = new Order(\"book\", 499);",
+          "vars": {
+            "State": "transient",
+            "id": "null"
+          }
         },
         {
           "from": "transient",
           "to": "managed",
           "label": "em.persist(o)",
           "note": "persist() makes it managed. The INSERT is queued, not sent yet.",
-          "code": "em.persist(o);"
+          "code": "em.persist(o);",
+          "vars": {
+            "State": "managed (INSERT queued)"
+          }
         },
         {
           "from": "managed",
           "to": "db",
           "label": "flush: INSERT",
           "kind": "ok",
-          "note": "At flush or commit the INSERT goes to the database and the id is set."
+          "note": "At flush or commit the INSERT goes to the database and the id is set.",
+          "vars": {
+            "id": "48213"
+          }
         },
         {
           "at": "managed",
           "label": "o.setPrice(399)",
-          "note": "Changes to a managed entity are tracked automatically."
+          "note": "Changes to a managed entity are tracked automatically.",
+          "vars": {
+            "Total": "₹598 (tracked)"
+          }
         },
         {
           "from": "managed",
           "to": "detached",
           "label": "tx ends / em.clear()",
-          "note": "When the persistence context closes, the object is detached. Changes are no longer tracked."
+          "note": "When the persistence context closes, the object is detached. Changes are no longer tracked.",
+          "vars": {
+            "State": "detached"
+          }
         },
         {
           "from": "detached",
           "to": "managed",
           "label": "em.merge(o)",
           "note": "merge() copies a detached object's state onto a managed copy and returns that copy.",
-          "code": "Order managed = em.merge(detached); // use the returned object"
+          "code": "Order managed = em.merge(detached); // use the returned object",
+          "vars": {
+            "State": "managed again"
+          }
         },
         {
           "from": "managed",
           "to": "removed",
           "label": "em.remove(o)",
-          "note": "remove() marks it for deletion."
+          "note": "remove() marks it for deletion.",
+          "vars": {
+            "State": "removed"
+          }
         },
         {
           "from": "removed",
           "to": "db",
           "label": "flush: DELETE",
           "kind": "ok",
-          "note": "The DELETE runs at flush."
+          "note": "The DELETE runs at flush.",
+          "vars": {
+            "Row": "deleted"
+          }
         }
       ]
     },
@@ -116,14 +141,20 @@ FLOWS["jpa-hibernate/entity-lifecycle"] = {
           "at": "detached",
           "label": "o.setStatus(PAID)",
           "kind": "warn",
-          "note": "Changing a detached object does nothing to the database."
+          "note": "Changing a detached object does nothing to the database.",
+          "vars": {
+            "Database": "still PLACED"
+          }
         },
         {
           "from": "detached",
           "to": "managed",
           "label": "o.getItems()",
           "kind": "err",
-          "note": "Touching a lazy collection on a detached entity throws LazyInitializationException."
+          "note": "Touching a lazy collection on a detached entity throws LazyInitializationException.",
+          "vars": {
+            "Error": "LazyInitializationException"
+          }
         }
       ]
     }

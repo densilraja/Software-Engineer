@@ -1,5 +1,5 @@
 FLOWS["maven"] = {
-  "title": "./mvnw clean verify: POM → dependencies → compile → test → package",
+  "title": "Building order-service: ./mvnw clean verify on a new laptop",
   "nodes": [
     {
       "id": "dev",
@@ -68,19 +68,28 @@ FLOWS["maven"] = {
           "from": "dev",
           "to": "pom",
           "label": "read POM",
-          "note": "Maven reads coordinates, dependencies and plugins (plus the parent POM)."
+          "note": "Maven reads coordinates, dependencies and plugins (plus the parent POM).",
+          "vars": {
+            "Project": "order-service 1.5.0"
+          }
         },
         {
           "from": "pom",
           "to": "m2",
           "label": "resolve dependencies",
-          "note": "Look in the local cache first…"
+          "note": "Look in the local cache first…",
+          "vars": {
+            "Cached": "12 of 87 jars"
+          }
         },
         {
           "from": "central",
           "to": "m2",
           "label": "download missing jars",
-          "note": "…download what's missing, including transitive dependencies."
+          "note": "…download what's missing, including transitive dependencies.",
+          "vars": {
+            "Downloaded": "75 jars"
+          }
         },
         {
           "from": "m2",
@@ -92,14 +101,20 @@ FLOWS["maven"] = {
           "from": "compile",
           "to": "test",
           "label": "classes → run unit tests",
-          "note": "Phases run in order: validate, compile, test…"
+          "note": "Phases run in order: validate, compile, test…",
+          "vars": {
+            "Tests": "214 passed"
+          }
         },
         {
           "from": "test",
           "to": "jar",
           "label": "package + repackage",
           "kind": "ok",
-          "note": "…then package builds the executable JAR."
+          "note": "…then package builds the executable JAR.",
+          "vars": {
+            "Jar": "orders-1.5.0.jar (48 MB)"
+          }
         }
       ]
     },
@@ -116,13 +131,19 @@ FLOWS["maven"] = {
           "at": "test",
           "label": "1 test failed",
           "kind": "err",
-          "note": "Surefire fails the build at the test phase."
+          "note": "Surefire fails the build at the test phase.",
+          "vars": {
+            "Failed": "OrderServiceTest.totalIncludesDelivery"
+          }
         },
         {
           "at": "jar",
           "label": "no jar produced",
           "kind": "warn",
-          "note": "Later phases don't run."
+          "note": "Later phases don't run.",
+          "vars": {
+            "Jar": "not built"
+          }
         }
       ]
     }

@@ -50,26 +50,38 @@ FLOWS["maven/repositories"] = {
           "from": "build",
           "to": "local",
           "label": "guava 33 cached?",
-          "note": "Local cache first."
+          "note": "Local cache first.",
+          "vars": {
+            "Local": "miss"
+          }
         },
         {
           "from": "build",
           "to": "nexus",
           "label": "miss → ask mirror",
-          "note": "Settings.xml mirrors all requests to the company repo."
+          "note": "Settings.xml mirrors all requests to the company repo.",
+          "vars": {
+            "Asked": "company Nexus"
+          }
         },
         {
           "from": "nexus",
           "to": "central",
           "label": "proxy download",
-          "note": "Nexus fetches from Central once and caches it for everybody."
+          "note": "Nexus fetches from Central once and caches it for everybody.",
+          "vars": {
+            "Downloaded": "once for the whole team"
+          }
         },
         {
           "from": "nexus",
           "to": "local",
           "label": "jar + checksum",
           "kind": "ok",
-          "note": "Jar + checksum"
+          "note": "Jar + checksum",
+          "vars": {
+            "Local": "guava 33 cached"
+          }
         }
       ]
     },
@@ -80,14 +92,20 @@ FLOWS["maven/repositories"] = {
           "from": "build",
           "to": "nexus",
           "label": "mvn deploy shop-common 2.0.0",
-          "note": "Credentials come from in settings.xml."
+          "note": "Credentials come from in settings.xml.",
+          "vars": {
+            "Published": "shop-common 2.0.0"
+          }
         },
         {
           "from": "team",
           "to": "nexus",
           "label": "depend on shop-common:2.0.0",
           "kind": "ok",
-          "note": "Releases are immutable; SNAPSHOTs can be redeployed."
+          "note": "Releases are immutable; SNAPSHOTs can be redeployed.",
+          "vars": {
+            "Payments_team": "uses 2.0.0"
+          }
         }
       ]
     }

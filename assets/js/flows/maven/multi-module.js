@@ -1,5 +1,5 @@
 FLOWS["maven/multi-module"] = {
-  "title": "Reactor builds modules in dependency order; -pl -am builds just what you need",
+  "title": "Food app repo: shop-common, orders and payments in one reactor build",
   "nodes": [
     {
       "id": "parent",
@@ -42,20 +42,29 @@ FLOWS["maven/multi-module"] = {
           "from": "parent",
           "to": "common",
           "label": "1. build first",
-          "note": "The reactor sorts modules: common has no internal deps."
+          "note": "The reactor sorts modules: common has no internal deps.",
+          "vars": {
+            "Built": "shop-common"
+          }
         },
         {
           "from": "common",
           "to": "orders",
           "label": "2. orders (needs common)",
-          "note": "2."
+          "note": "2.",
+          "vars": {
+            "Built": "orders-service"
+          }
         },
         {
           "from": "common",
           "to": "pay",
           "label": "3. payments (needs common)",
           "kind": "ok",
-          "note": "With -T, orders and payments build in parallel."
+          "note": "With -T, orders and payments build in parallel.",
+          "vars": {
+            "Built": "payments-service"
+          }
         }
       ]
     },
@@ -66,20 +75,30 @@ FLOWS["maven/multi-module"] = {
           "from": "parent",
           "to": "common",
           "label": "also-make dependency",
-          "note": "Only what orders-service needs…"
+          "note": "Only what orders-service needs…",
+          "vars": {
+            "Built": "shop-common"
+          }
         },
         {
           "from": "common",
           "to": "orders",
           "label": "build orders",
           "kind": "ok",
-          "note": "Build orders"
+          "note": "Build orders",
+          "vars": {
+            "Built": "orders-service"
+          }
         },
         {
           "at": "pay",
           "label": "skipped",
           "kind": "warn",
-          "note": "…payments is not built: faster local loops."
+          "note": "…payments is not built: faster local loops.",
+          "vars": {
+            "Skipped": "payments",
+            "Time": "40s (was 2m)"
+          }
         }
       ]
     }

@@ -18,13 +18,13 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **mvn install** → **validate** (`start of default lifecycle`): Asking for a phase runs all earlier phases.
-2. **validate** → **compile**: Compile phase → compiler:compile goal.
-3. **compile** → **test**: Test phase → surefire:test.
-4. **test** → **package**: Package → jar:jar (+ spring-boot:repackage).
-5. **package** → **verify**: Verify → failsafe:verify, jacoco:check.
+2. **validate** → **compile** (`compile`): Compile phase → compiler:compile goal.
+3. **compile** → **test** (`test`): Test phase → surefire:test.
+4. **test** → **package** (`package`): Package → jar:jar (+ spring-boot:repackage).
+5. **package** → **verify** (`verify`): Verify → failsafe:verify, jacoco:check.
 6. **verify** → **install** (`copy to local repo`): Install stops here; deploy is not run.
+7. **deploy** (`only with mvn deploy`): Deploy would upload to the remote repository.
 
 ## Small example
 

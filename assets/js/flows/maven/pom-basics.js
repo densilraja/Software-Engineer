@@ -61,19 +61,28 @@ FLOWS["maven/pom-basics"] = {
           "from": "super",
           "to": "eff",
           "label": "default dirs, Central repo",
-          "note": "Every POM inherits Maven's super POM."
+          "note": "Every POM inherits Maven's super POM.",
+          "vars": {
+            "Repo": "Maven Central"
+          }
         },
         {
           "from": "parent",
           "to": "eff",
           "label": "dependency & plugin versions",
-          "note": "The parent adds managed versions and plugin setup."
+          "note": "The parent adds managed versions and plugin setup.",
+          "vars": {
+            "Spring_Boot": "3.5 versions managed"
+          }
         },
         {
           "from": "pom",
           "to": "eff",
           "label": "GAV, dependencies, overrides",
-          "note": "Your POM adds and overrides."
+          "note": "Your POM adds and overrides.",
+          "vars": {
+            "Artifact": "com.shop:orders:1.5.0"
+          }
         },
         {
           "from": "eff",
@@ -86,7 +95,10 @@ FLOWS["maven/pom-basics"] = {
           "to": "target",
           "label": "write output",
           "kind": "ok",
-          "note": "Inspect the merged result with mvn help:effective-pom."
+          "note": "Inspect the merged result with mvn help:effective-pom.",
+          "vars": {
+            "Output": "target/orders-1.5.0.jar"
+          }
         }
       ]
     }

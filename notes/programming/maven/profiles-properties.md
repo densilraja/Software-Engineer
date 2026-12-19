@@ -18,7 +18,6 @@ Think of it like a printed birthday card template with blank lines for Name and 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **./mvnw -Pci verify** → **profile ci** (`-Pci (or env.CI exists)`): Profiles turn on extra build configuration.
 2. **<properties>** → **resources** (`filter ${project.version}`): Resource filtering writes build values into files.
 3. **settings.xml** → **Build** (`mirror + server credentials`): Machine-level settings stay out of the POM.

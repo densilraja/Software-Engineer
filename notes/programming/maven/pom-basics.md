@@ -18,7 +18,6 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Super POM** → **Effective POM** (`default dirs, Central repo`): Every POM inherits Maven's super POM.
 2. **spring-boot-starter-parent** → **Effective POM** (`dependency & plugin versions`): The parent adds managed versions and plugin setup.
 3. **your pom.xml** → **Effective POM** (`GAV, dependencies, overrides`): Your POM adds and overrides.

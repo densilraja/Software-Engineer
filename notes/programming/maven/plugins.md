@@ -18,7 +18,6 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Lifecycle phases** → **compiler** (`compile`): Maven-compiler-plugin compiles with annotation processors.
 2. **Lifecycle phases** → **surefire** (`test`): Unit tests run; a failure stops the build.
 3. **Lifecycle phases** → **spring-boot** (`package`): Spring-boot-maven-plugin repackages into an executable JAR.

@@ -1,5 +1,5 @@
 FLOWS["jpa-hibernate/dirty-checking-flush"] = {
-  "title": "No save() needed: snapshots, dirty checking and flush",
+  "title": "Restaurant puts Chicken Biryani on offer: no save() needed",
   "nodes": [
     {
       "id": "svc",
@@ -50,34 +50,49 @@ FLOWS["jpa-hibernate/dirty-checking-flush"] = {
         {
           "from": "svc",
           "to": "entity",
-          "label": "load price=500",
-          "note": "Loading an entity also stores a snapshot of its loaded values."
+          "label": "load price=299",
+          "note": "Loading an entity also stores a snapshot of its loaded values.",
+          "vars": {
+            "Price": "₹299"
+          }
         },
         {
           "from": "entity",
           "to": "snap",
           "label": "copy values",
-          "note": "The snapshot is what Hibernate compares against later."
+          "note": "The snapshot is what Hibernate compares against later.",
+          "vars": {
+            "Snapshot": "₹299"
+          }
         },
         {
           "from": "svc",
           "to": "entity",
-          "label": "setPrice(450)",
+          "label": "setPrice(279)",
           "note": "You only change the field.",
-          "code": "product.setPrice(450); // no repository.save()"
+          "code": "product.setPrice(450); // no repository.save()",
+          "vars": {
+            "Price": "₹279 (in memory)"
+          }
         },
         {
           "from": "session",
           "to": "snap",
           "label": "compare at flush",
-          "note": "Before commit (or before a query that needs fresh data) Hibernate compares every managed entity with its snapshot."
+          "note": "Before commit (or before a query that needs fresh data) Hibernate compares every managed entity with its snapshot.",
+          "vars": {
+            "Dirty": "yes"
+          }
         },
         {
           "from": "session",
           "to": "db",
-          "label": "UPDATE price=450",
+          "label": "UPDATE price=279",
           "kind": "ok",
-          "note": "Only dirty entities get an UPDATE."
+          "note": "Only dirty entities get an UPDATE.",
+          "vars": {
+            "SQL": "1 UPDATE"
+          }
         }
       ]
     },
@@ -88,21 +103,30 @@ FLOWS["jpa-hibernate/dirty-checking-flush"] = {
           "from": "svc",
           "to": "session",
           "label": "JPQL query",
-          "note": "With FlushMode.AUTO, a query that touches the products table triggers a flush first."
+          "note": "With FlushMode.AUTO, a query that touches the products table triggers a flush first.",
+          "vars": {
+            "Query": "dishes under ₹280"
+          }
         },
         {
           "from": "session",
           "to": "db",
           "label": "UPDATE then SELECT",
           "kind": "ok",
-          "note": "So the query sees your own pending change."
+          "note": "So the query sees your own pending change.",
+          "vars": {
+            "Result": "includes Chicken Biryani ₹279"
+          }
         },
         {
           "from": "svc",
           "to": "session",
           "label": "readOnly = true",
           "kind": "ok",
-          "note": "For read-only transactions Hibernate can skip snapshots and dirty checking, saving memory and CPU."
+          "note": "For read-only transactions Hibernate can skip snapshots and dirty checking, saving memory and CPU.",
+          "vars": {
+            "Snapshots": "skipped (read only)"
+          }
         }
       ]
     }

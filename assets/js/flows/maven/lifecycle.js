@@ -80,44 +80,65 @@ FLOWS["maven/lifecycle"] = {
           "from": "cmd",
           "to": "validate",
           "label": "start of default lifecycle",
-          "note": "Asking for a phase runs all earlier phases."
+          "note": "Asking for a phase runs all earlier phases.",
+          "vars": {
+            "Phase": "validate"
+          }
         },
         {
           "from": "validate",
           "to": "compile",
-          "label": "",
-          "note": "Compile phase → compiler:compile goal."
+          "label": "compile",
+          "note": "Compile phase → compiler:compile goal.",
+          "vars": {
+            "Phase": "compile"
+          }
         },
         {
           "from": "compile",
           "to": "test",
-          "label": "",
-          "note": "Test phase → surefire:test."
+          "label": "test",
+          "note": "Test phase → surefire:test.",
+          "vars": {
+            "Phase": "test (214 passed)"
+          }
         },
         {
           "from": "test",
           "to": "package",
-          "label": "",
-          "note": "Package → jar:jar (+ spring-boot:repackage)."
+          "label": "package",
+          "note": "Package → jar:jar (+ spring-boot:repackage).",
+          "vars": {
+            "Phase": "package (jar built)"
+          }
         },
         {
           "from": "package",
           "to": "verify",
-          "label": "",
-          "note": "Verify → failsafe:verify, jacoco:check."
+          "label": "verify",
+          "note": "Verify → failsafe:verify, jacoco:check.",
+          "vars": {
+            "Phase": "verify (coverage 82%)"
+          }
         },
         {
           "from": "verify",
           "to": "install",
           "label": "copy to local repo",
           "kind": "ok",
-          "note": "Install stops here; deploy is not run."
+          "note": "Install stops here; deploy is not run.",
+          "vars": {
+            "Phase": "install (in ~/.m2)"
+          }
         },
         {
           "at": "deploy",
           "label": "only with mvn deploy",
           "kind": "warn",
-          "note": "Deploy would upload to the remote repository."
+          "note": "Deploy would upload to the remote repository.",
+          "vars": {
+            "Deploy": "not run"
+          }
         }
       ]
     }

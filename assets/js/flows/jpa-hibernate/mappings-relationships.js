@@ -1,5 +1,5 @@
 FLOWS["jpa-hibernate/mappings-relationships"] = {
-  "title": "Customer 1—N Order N—M Product, and who owns the foreign key",
+  "title": "Ravi, his orders and the dishes in them: who owns the foreign key",
   "nodes": [
     {
       "id": "customer",
@@ -61,33 +61,48 @@ FLOWS["jpa-hibernate/mappings-relationships"] = {
           "to": "order",
           "label": "@ManyToOne customer",
           "note": "The side with the foreign key column is the owning side. Here that is Order.",
-          "code": "@ManyToOne(fetch = FetchType.LAZY)\n@JoinColumn(name = \"customer_id\")\nprivate Customer customer;"
+          "code": "@ManyToOne(fetch = FetchType.LAZY)\n@JoinColumn(name = \"customer_id\")\nprivate Customer customer;",
+          "vars": {
+            "Owner": "Order.customer"
+          }
         },
         {
           "from": "order",
           "to": "orders",
           "label": "customer_id column",
-          "note": "Hibernate writes the FK from the owning side only."
+          "note": "Hibernate writes the FK from the owning side only.",
+          "vars": {
+            "customer_id": "Ravi's id"
+          }
         },
         {
           "from": "customer",
           "to": "order",
           "label": "mappedBy=\"customer\"",
           "note": "The Customer side is the inverse side. It mirrors the relation but never writes the FK.",
-          "code": "@OneToMany(mappedBy = \"customer\", cascade = CascadeType.ALL, orphanRemoval = true)\nprivate List<Order> orders = new ArrayList<>();"
+          "code": "@OneToMany(mappedBy = \"customer\", cascade = CascadeType.ALL, orphanRemoval = true)\nprivate List<Order> orders = new ArrayList<>();",
+          "vars": {
+            "Inverse": "Customer.orders"
+          }
         },
         {
           "from": "order",
           "to": "product",
           "label": "@ManyToMany",
-          "note": "Order and Product are many-to-many."
+          "note": "Order and Product are many-to-many.",
+          "vars": {
+            "Order_48213": "Chicken Biryani, Raita"
+          }
         },
         {
           "from": "product",
           "to": "join",
           "label": "order_product rows",
           "kind": "ok",
-          "note": "A join table holds pairs of order_id and product_id."
+          "note": "A join table holds pairs of order_id and product_id.",
+          "vars": {
+            "Join_rows": "2"
+          }
         }
       ]
     },
@@ -99,14 +114,20 @@ FLOWS["jpa-hibernate/mappings-relationships"] = {
           "to": "order",
           "label": "customer.getOrders().add(o)",
           "kind": "warn",
-          "note": "Adding only to the inverse list does not set order.customer."
+          "note": "Adding only to the inverse list does not set order.customer.",
+          "vars": {
+            "Ravi.orders": "has the new order"
+          }
         },
         {
           "from": "order",
           "to": "orders",
           "label": "customer_id = NULL",
           "kind": "err",
-          "note": "The FK stays NULL. Always set both sides, ideally in a helper method like addOrder()."
+          "note": "The FK stays NULL. Always set both sides, ideally in a helper method like addOrder().",
+          "vars": {
+            "customer_id": "NULL (bug)"
+          }
         }
       ]
     }

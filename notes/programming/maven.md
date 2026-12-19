@@ -19,12 +19,20 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Build**
+
 1. **./mvnw verify** → **pom.xml** (`read POM`): Maven reads coordinates, dependencies and plugins (plus the parent POM).
 2. **pom.xml** → **~/.m2 cache** (`resolve dependencies`): Look in the local cache first…
 3. **Maven Central** → **~/.m2 cache** (`download missing jars`): …download what's missing, including transitive dependencies.
 4. **~/.m2 cache** → **compile** (`classpath`): Classpath
 5. **compile** → **test** (`classes → run unit tests`): Phases run in order: validate, compile, test…
 6. **test** → **orders-1.5.0.jar** (`package + repackage`): …then package builds the executable JAR.
+
+**Test failure**
+
+7. **compile** → **test** (`run tests`): Run tests
+8. **test** (`1 test failed`): Surefire fails the build at the test phase.
+9. **orders-1.5.0.jar** (`no jar produced`): Later phases don't run.
 
 ## Small example
 

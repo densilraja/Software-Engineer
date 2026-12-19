@@ -1,5 +1,5 @@
 FLOWS["jpa-hibernate"] = {
-  "title": "From repository call to SQL: what Hibernate does in between",
+  "title": "Rider picks up Ravi's order: from repository call to SQL",
   "nodes": [
     {
       "id": "svc",
@@ -66,21 +66,27 @@ FLOWS["jpa-hibernate"] = {
         {
           "from": "svc",
           "to": "repo",
-          "label": "findById(42)",
-          "note": "The service asks the repository for order 42 inside a transaction.",
-          "code": "Order o = orderRepo.findById(42L).orElseThrow();"
+          "label": "findById(48213)",
+          "note": "The rider app marks Ravi's order as picked up. The service asks the repository for order 48213 inside a transaction.",
+          "code": "Order o = orderRepo.findById(42L).orElseThrow();",
+          "vars": {
+            "Order": "48213"
+          }
         },
         {
           "from": "repo",
           "to": "em",
-          "label": "em.find(Order, 42)",
+          "label": "em.find(Order, 48213)",
           "note": "Spring Data turns the method into an EntityManager call."
         },
         {
           "from": "em",
           "to": "pc",
           "label": "already loaded?",
-          "note": "Hibernate first checks the persistence context. Nothing there yet."
+          "note": "Hibernate first checks the persistence context. Nothing there yet.",
+          "vars": {
+            "In_context": "no"
+          }
         },
         {
           "from": "em",
@@ -91,29 +97,41 @@ FLOWS["jpa-hibernate"] = {
         {
           "from": "pool",
           "to": "db",
-          "label": "SELECT ... WHERE id=42",
-          "note": "One SELECT runs. The row becomes a managed Order object."
+          "label": "SELECT ... WHERE id=48213",
+          "note": "One SELECT runs. The row becomes a managed Order object.",
+          "vars": {
+            "SQL_count": "1"
+          }
         },
         {
           "from": "em",
           "to": "pc",
           "label": "store + snapshot",
           "kind": "ok",
-          "note": "The entity and a snapshot of its values are kept in the persistence context."
+          "note": "The entity and a snapshot of its values are kept in the persistence context.",
+          "vars": {
+            "Status": "PREPARING (snapshot kept)"
+          }
         },
         {
           "from": "svc",
           "to": "em",
-          "label": "o.setStatus(PAID)",
+          "label": "o.setStatus(OUT_FOR_DELIVERY)",
           "note": "You just change a field. No save() call is needed for a managed entity.",
-          "code": "o.setStatus(Status.PAID);   // no save() needed"
+          "code": "o.setStatus(Status.PAID);   // no save() needed",
+          "vars": {
+            "Status": "OUT_FOR_DELIVERY (in memory)"
+          }
         },
         {
           "from": "em",
           "to": "db",
           "label": "commit: UPDATE orders",
           "kind": "ok",
-          "note": "At commit Hibernate compares with the snapshot (dirty checking) and sends one UPDATE."
+          "note": "At commit Hibernate compares with the snapshot (dirty checking) and sends one UPDATE.",
+          "vars": {
+            "SQL_count": "2 (UPDATE)"
+          }
         }
       ]
     },
@@ -123,7 +141,7 @@ FLOWS["jpa-hibernate"] = {
         {
           "from": "svc",
           "to": "em",
-          "label": "findById(42) again",
+          "label": "findById(48213) again",
           "note": "Same transaction, same id."
         },
         {
@@ -131,7 +149,10 @@ FLOWS["jpa-hibernate"] = {
           "to": "pc",
           "label": "cache hit",
           "kind": "ok",
-          "note": "Returned from the persistence context. No SQL at all."
+          "note": "Returned from the persistence context. No SQL at all.",
+          "vars": {
+            "SQL_count": "2 (no new query)"
+          }
         },
         {
           "from": "em",
@@ -144,7 +165,10 @@ FLOWS["jpa-hibernate"] = {
           "to": "em",
           "label": "hit: no SELECT",
           "kind": "ok",
-          "note": "If the entity is cached there, the database is skipped."
+          "note": "If the entity is cached there, the database is skipped.",
+          "vars": {
+            "SQL_count": "0 in the new tx"
+          }
         }
       ]
     }

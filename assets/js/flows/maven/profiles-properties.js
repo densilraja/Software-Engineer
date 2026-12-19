@@ -60,26 +60,38 @@ FLOWS["maven/profiles-properties"] = {
           "from": "cmd",
           "to": "prof",
           "label": "-Pci (or env.CI exists)",
-          "note": "Profiles turn on extra build configuration."
+          "note": "Profiles turn on extra build configuration.",
+          "vars": {
+            "Profile": "ci"
+          }
         },
         {
           "from": "props",
           "to": "res",
           "label": "filter ${project.version}",
-          "note": "Resource filtering writes build values into files."
+          "note": "Resource filtering writes build values into files.",
+          "vars": {
+            "version.txt": "1.5.0"
+          }
         },
         {
           "from": "settings",
           "to": "build",
           "label": "mirror + server credentials",
-          "note": "Machine-level settings stay out of the POM."
+          "note": "Machine-level settings stay out of the POM.",
+          "vars": {
+            "Mirror": "company Nexus"
+          }
         },
         {
           "from": "prof",
           "to": "build",
           "label": "coverage + rules enforced",
           "kind": "ok",
-          "note": "Same code, different build behaviour."
+          "note": "Same code, different build behaviour.",
+          "vars": {
+            "Coverage_rule": "80% enforced"
+          }
         }
       ]
     }

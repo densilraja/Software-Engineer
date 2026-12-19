@@ -19,10 +19,15 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Resolve**
+
 1. **Your build** → **~/.m2/repository** (`guava 33 cached?`): Local cache first.
 2. **Your build** → **Nexus / GitHub Packages** (`miss → ask mirror`): Settings.xml mirrors all requests to the company repo.
 3. **Nexus / GitHub Packages** → **Maven Central** (`proxy download`): Nexus fetches from Central once and caches it for everybody.
 4. **Nexus / GitHub Packages** → **~/.m2/repository** (`jar + checksum`): Jar + checksum
+
+**Publish**
+
 5. **Your build** → **Nexus / GitHub Packages** (`mvn deploy shop-common 2.0.0`): Credentials come from in settings.xml.
 6. **Other team's build** → **Nexus / GitHub Packages** (`depend on shop-common:2.0.0`): Releases are immutable; SNAPSHOTs can be redeployed.
 

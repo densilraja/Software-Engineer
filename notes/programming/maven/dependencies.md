@@ -19,12 +19,19 @@ Think of Maven like a movie producer's checklist: it downloads the right props (
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Nearest wins**
+
 1. **orders** → **lib-A** (`compile dep`): You declare A and B.
 2. **lib-A** → **guava 31** (`needs guava 31`): Transitive dependency, depth 2.
 3. **orders** → **lib-B** (`compile dep`): Compile dep
-4. **lib-B** → **lib-C**: Step 4
+4. **lib-B** → **lib-C** (`depends on lib-C`): lib-B pulls in lib-C, which is one level deeper.
 5. **lib-C** → **guava 33** (`needs guava 33`): Deeper in the tree (depth 3).
 6. **guava 31** (`Maven picks 31`): Nearest wins.
+
+**Fix**
+
+7. **dependencyManagement** → **orders** (`manage guava 33.3.1`): DependencyManagement (or a BOM) fixes the version for the whole tree.
+8. **orders** → **guava 33** (`everyone uses 33`): Verify with mvn dependency:tree -Dverbose.
 
 ## Small example
 

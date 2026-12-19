@@ -1,5 +1,5 @@
 FLOWS["jpa-hibernate/lazy-vs-eager"] = {
-  "title": "Lazy proxies load on first touch, eager loads up front",
+  "title": "Showing Ravi's order screen: lazy items, eager customer",
   "nodes": [
     {
       "id": "svc",
@@ -59,32 +59,48 @@ FLOWS["jpa-hibernate/lazy-vs-eager"] = {
           "from": "svc",
           "to": "db",
           "label": "SELECT order",
-          "note": "Loading the order runs one query."
+          "note": "Loading the order runs one query.",
+          "vars": {
+            "SQL": "1 (order 48213)"
+          }
         },
         {
           "from": "db",
           "to": "cust",
           "label": "JOIN customer (EAGER)",
-          "note": "ManyToOne and OneToOne default to EAGER, so the customer is fetched right away even if you never use it."
+          "note": "ManyToOne and OneToOne default to EAGER, so the customer is fetched right away even if you never use it.",
+          "vars": {
+            "Customer": "Ravi (loaded with order)"
+          }
         },
         {
           "from": "order",
           "to": "proxy",
           "label": "items = proxy",
-          "note": "OneToMany defaults to LAZY. Hibernate puts an empty proxy collection there."
+          "note": "OneToMany defaults to LAZY. Hibernate puts an empty proxy collection there.",
+          "vars": {
+            "Items": "not loaded yet"
+          }
         },
         {
           "from": "svc",
           "to": "proxy",
           "label": "order.getItems().size()",
-          "note": "The first real use of the collection triggers loading."
+          "note": "The first real use of the collection triggers loading.",
+          "vars": {
+            "Asked": "items.size()"
+          }
         },
         {
           "from": "proxy",
           "to": "db",
           "label": "SELECT items",
           "kind": "ok",
-          "note": "A second query runs only when the items are needed."
+          "note": "A second query runs only when the items are needed.",
+          "vars": {
+            "SQL": "2",
+            "Items": "2 Chicken Biryani"
+          }
         }
       ]
     },
@@ -96,7 +112,10 @@ FLOWS["jpa-hibernate/lazy-vs-eager"] = {
           "to": "proxy",
           "label": "serialize items",
           "kind": "err",
-          "note": "The transaction is over, so the session is closed: LazyInitializationException."
+          "note": "The transaction is over, so the session is closed: LazyInitializationException.",
+          "vars": {
+            "Error": "LazyInitializationException"
+          }
         },
         {
           "from": "svc",
@@ -104,7 +123,10 @@ FLOWS["jpa-hibernate/lazy-vs-eager"] = {
           "label": "JOIN FETCH / DTO",
           "kind": "ok",
           "note": "Fix it by fetching what you need in the query (JOIN FETCH, @EntityGraph) or returning a DTO.",
-          "code": "@Query(\"select o from Order o join fetch o.items where o.id = :id\")\nOptional<Order> findWithItems(Long id);"
+          "code": "@Query(\"select o from Order o join fetch o.items where o.id = :id\")\nOptional<Order> findWithItems(Long id);",
+          "vars": {
+            "SQL": "1 with JOIN FETCH"
+          }
         }
       ]
     }

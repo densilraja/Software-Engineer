@@ -1,5 +1,5 @@
 FLOWS["jpa-hibernate/n-plus-one"] = {
-  "title": "1 query for orders + N queries for customers",
+  "title": "Restaurant dashboard shows tonight's 100 orders and who placed them",
   "nodes": [
     {
       "id": "app",
@@ -52,33 +52,48 @@ FLOWS["jpa-hibernate/n-plus-one"] = {
           "to": "hib",
           "label": "findAll()",
           "note": "Load 100 orders.",
-          "code": "List<Order> orders = orderRepo.findAll();\nfor (Order o : orders) o.getCustomer().getName();"
+          "code": "List<Order> orders = orderRepo.findAll();\nfor (Order o : orders) o.getCustomer().getName();",
+          "vars": {
+            "Orders": "100"
+          }
         },
         {
           "from": "hib",
           "to": "db",
           "label": "1 × SELECT orders",
-          "note": "One query returns 100 rows."
+          "note": "One query returns 100 rows.",
+          "vars": {
+            "Queries": "1"
+          }
         },
         {
           "from": "app",
           "to": "hib",
           "label": "o.getCustomer() × 100",
-          "note": "The loop touches each lazy customer."
+          "note": "The loop touches each lazy customer.",
+          "vars": {
+            "Loop": "customer names"
+          }
         },
         {
           "from": "hib",
           "to": "db",
           "label": "100 × SELECT customer",
           "kind": "err",
-          "note": "Each touch fires its own query: 1 + N = 101 round trips."
+          "note": "Each touch fires its own query: 1 + N = 101 round trips.",
+          "vars": {
+            "Queries": "101"
+          }
         },
         {
           "from": "db",
           "to": "log",
           "label": "101 statements",
           "kind": "err",
-          "note": "Fast on your laptop with 5 rows, slow in production with thousands."
+          "note": "Fast on your laptop with 5 rows, slow in production with thousands.",
+          "vars": {
+            "Page_load": "3.2s"
+          }
         }
       ]
     },
@@ -90,21 +105,30 @@ FLOWS["jpa-hibernate/n-plus-one"] = {
           "to": "fix",
           "label": "join fetch customer",
           "note": "Tell JPA to load the customers in the same query.",
-          "code": "@Query(\"select o from Order o join fetch o.customer\")\nList<Order> findAllWithCustomer();"
+          "code": "@Query(\"select o from Order o join fetch o.customer\")\nList<Order> findAllWithCustomer();",
+          "vars": {
+            "Fix": "join fetch customer"
+          }
         },
         {
           "from": "fix",
           "to": "db",
           "label": "1 × SELECT ... JOIN",
           "kind": "ok",
-          "note": "One query, one round trip."
+          "note": "One query, one round trip.",
+          "vars": {
+            "Queries": "1"
+          }
         },
         {
           "from": "db",
           "to": "log",
           "label": "1 statement",
           "kind": "ok",
-          "note": "Measure it: enable statistics or a test that asserts the query count."
+          "note": "Measure it: enable statistics or a test that asserts the query count.",
+          "vars": {
+            "Page_load": "0.1s"
+          }
         }
       ]
     }
