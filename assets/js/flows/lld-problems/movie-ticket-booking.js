@@ -63,7 +63,10 @@ FLOWS["lld-problems/movie-ticket-booking"] = {
           "from": "user",
           "to": "catalog",
           "label": "Bengaluru, today",
-          "note": "Movies and shows are listed for the city and date."
+          "note": "Movies and shows are listed for the city and date.",
+          "vars": {
+            "City": "Bengaluru"
+          }
         },
         {
           "from": "user",
@@ -76,27 +79,39 @@ FLOWS["lld-problems/movie-ticket-booking"] = {
           "to": "lock",
           "label": "lock F7, F8 for user",
           "kind": "ok",
-          "note": "The lock provider locks all chosen seats or none, with a timeout."
+          "note": "The lock provider locks all chosen seats or none, with a timeout.",
+          "vars": {
+            "Locked": "F7, F8 (10 min)"
+          }
         },
         {
           "from": "lock",
           "to": "booking",
           "label": "booking CREATED",
-          "note": "A booking is created holding the seats."
+          "note": "A booking is created holding the seats.",
+          "vars": {
+            "Booking": "CREATED"
+          }
         },
         {
           "from": "booking",
           "to": "pay",
           "label": "pay ₹500",
           "kind": "ok",
-          "note": "Payment must finish while the lock is still valid."
+          "note": "Payment must finish while the lock is still valid.",
+          "vars": {
+            "Paid": "₹500"
+          }
         },
         {
           "from": "pay",
           "to": "booking",
           "label": "CONFIRMED",
           "kind": "ok",
-          "note": "The booking is confirmed, seats become booked and the locks are released."
+          "note": "The booking is confirmed, seats become booked and the locks are released.",
+          "vars": {
+            "Booking": "CONFIRMED"
+          }
         }
       ]
     }

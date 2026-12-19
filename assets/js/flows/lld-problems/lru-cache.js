@@ -63,7 +63,10 @@ FLOWS["lld-problems/lru-cache"] = {
           "from": "client",
           "to": "map",
           "label": "get(B)",
-          "note": "The map finds B's node in O(1)."
+          "note": "The map finds B's node in O(1).",
+          "vars": {
+            "Order": "A, B, C (C newest)"
+          }
         },
         {
           "from": "map",
@@ -77,27 +80,39 @@ FLOWS["lld-problems/lru-cache"] = {
           "to": "head",
           "label": "move to front",
           "kind": "ok",
-          "note": "B is unlinked and re-linked at the head in O(1) because each node knows its neighbours."
+          "note": "B is unlinked and re-linked at the head in O(1) because each node knows its neighbours.",
+          "vars": {
+            "Order": "A, C, B"
+          }
         },
         {
           "from": "client",
           "to": "map",
           "label": "put(D) when full",
-          "note": "The cache already holds 3 items."
+          "note": "The cache already holds 3 items.",
+          "vars": {
+            "Size": "3 (full)"
+          }
         },
         {
           "from": "tail",
           "to": "evicted",
           "label": "remove tail",
           "kind": "warn",
-          "note": "The least recently used item at the tail is removed from both the list and the map."
+          "note": "The least recently used item at the tail is removed from both the list and the map.",
+          "vars": {
+            "Evicted": "A"
+          }
         },
         {
           "from": "map",
           "to": "head",
           "label": "insert D at head",
           "kind": "ok",
-          "note": "D becomes the most recent item."
+          "note": "D becomes the most recent item.",
+          "vars": {
+            "Order": "C, B, D"
+          }
         }
       ]
     }

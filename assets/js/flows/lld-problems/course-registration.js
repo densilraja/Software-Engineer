@@ -70,34 +70,49 @@ FLOWS["lld-problems/course-registration"] = {
           "to": "prereq",
           "label": "completed CS201?",
           "kind": "ok",
-          "note": "Prerequisites must be passed."
+          "note": "Prerequisites must be passed.",
+          "vars": {
+            "Prereq": "passed"
+          }
         },
         {
           "from": "svc",
           "to": "clash",
           "label": "time clash?",
           "kind": "ok",
-          "note": "The section's slots must not overlap the student's other sections."
+          "note": "The section's slots must not overlap the student's other sections.",
+          "vars": {
+            "Clash": "none"
+          }
         },
         {
           "from": "svc",
           "to": "section",
           "label": "take seat",
           "kind": "warn",
-          "note": "Seats are taken atomically. This section is full."
+          "note": "Seats are taken atomically. This section is full.",
+          "vars": {
+            "Seats_left": "0"
+          }
         },
         {
           "from": "section",
           "to": "wait",
           "label": "add to waitlist #4",
-          "note": "Full sections put the student on a FIFO waitlist."
+          "note": "Full sections put the student on a FIFO waitlist.",
+          "vars": {
+            "Waitlist": "#4"
+          }
         },
         {
           "from": "wait",
           "to": "student",
           "label": "seat freed → enrolled",
           "kind": "ok",
-          "note": "When someone drops, the first waitlisted student is enrolled automatically (if still eligible)."
+          "note": "When someone drops, the first waitlisted student is enrolled automatically (if still eligible).",
+          "vars": {
+            "Status": "enrolled"
+          }
         }
       ]
     }

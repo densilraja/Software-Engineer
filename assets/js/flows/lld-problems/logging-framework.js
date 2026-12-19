@@ -71,7 +71,10 @@ FLOWS["lld-problems/logging-framework"] = {
           "to": "drop",
           "label": "filtered",
           "kind": "warn",
-          "note": "The message is dropped before any formatting work is done."
+          "note": "The message is dropped before any formatting work is done.",
+          "vars": {
+            "DEBUG": "dropped"
+          }
         },
         {
           "from": "app",
@@ -83,21 +86,30 @@ FLOWS["lld-problems/logging-framework"] = {
           "from": "logger",
           "to": "fmt",
           "label": "format once",
-          "note": "It is formatted with timestamp, level and thread."
+          "note": "It is formatted with timestamp, level and thread.",
+          "vars": {
+            "Line": "\"12:05 ERROR payment failed\""
+          }
         },
         {
           "from": "fmt",
           "to": "console",
           "label": "write",
           "kind": "ok",
-          "note": "Each appender has its own minimum level. The console takes everything."
+          "note": "Each appender has its own minimum level. The console takes everything.",
+          "vars": {
+            "Console": "written"
+          }
         },
         {
           "from": "fmt",
           "to": "file",
           "label": "write",
           "kind": "ok",
-          "note": "The file appender accepts WARN and ERROR, so this one is written to disk too."
+          "note": "The file appender accepts WARN and ERROR, so this one is written to disk too.",
+          "vars": {
+            "File": "written"
+          }
         }
       ]
     }

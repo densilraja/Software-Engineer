@@ -70,34 +70,49 @@ FLOWS["lld-problems/snake-and-ladder"] = {
           "from": "dice",
           "to": "board",
           "label": "1 → 4",
-          "note": "The board moves her token."
+          "note": "The board moves her token.",
+          "vars": {
+            "Asha": "4"
+          }
         },
         {
           "from": "board",
           "to": "ladder",
           "label": "ladder at 4",
           "kind": "ok",
-          "note": "A jumps map says 4 → 25, so she climbs."
+          "note": "A jumps map says 4 → 25, so she climbs.",
+          "vars": {
+            "Asha": "25 (ladder)"
+          }
         },
         {
           "from": "queue",
           "to": "dice",
           "label": "Ravi rolls 5",
-          "note": "Asha goes to the back of the queue; Ravi plays."
+          "note": "Asha goes to the back of the queue; Ravi plays.",
+          "vars": {
+            "Turn": "Ravi"
+          }
         },
         {
           "from": "board",
           "to": "snake",
           "label": "lands on 62 → 19",
           "kind": "err",
-          "note": "Snakes are in the same jumps map, just pointing down."
+          "note": "Snakes are in the same jumps map, just pointing down.",
+          "vars": {
+            "Ravi": "19 (snake)"
+          }
         },
         {
           "from": "board",
           "to": "win",
           "label": "exact 100 wins",
           "kind": "ok",
-          "note": "A roll that would go past 100 doesn't move the token. Reaching exactly 100 wins."
+          "note": "A roll that would go past 100 doesn't move the token. Reaching exactly 100 wins.",
+          "vars": {
+            "Rule": "exact 100"
+          }
         }
       ]
     }

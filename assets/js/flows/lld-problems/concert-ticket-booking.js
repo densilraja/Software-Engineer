@@ -69,7 +69,10 @@ FLOWS["lld-problems/concert-ticket-booking"] = {
           "to": "seat",
           "label": "CAS AVAILABLE→HELD",
           "kind": "ok",
-          "note": "An atomic compare-and-set lets exactly one request win."
+          "note": "An atomic compare-and-set lets exactly one request win.",
+          "vars": {
+            "A12": "HELD by Fan 1"
+          }
         },
         {
           "from": "fan2",
@@ -82,7 +85,10 @@ FLOWS["lld-problems/concert-ticket-booking"] = {
           "to": "fan2",
           "label": "seat taken",
           "kind": "err",
-          "note": "The CAS fails, so Fan 2 is asked to pick another seat."
+          "note": "The CAS fails, so Fan 2 is asked to pick another seat.",
+          "vars": {
+            "Fan_2": "pick another seat"
+          }
         },
         {
           "from": "fan1",
@@ -95,14 +101,20 @@ FLOWS["lld-problems/concert-ticket-booking"] = {
           "to": "ticket",
           "label": "BOOKED + QR",
           "kind": "ok",
-          "note": "The seat becomes BOOKED and a ticket is issued."
+          "note": "The seat becomes BOOKED and a ticket is issued.",
+          "vars": {
+            "A12": "BOOKED, QR sent"
+          }
         },
         {
           "from": "sweeper",
           "to": "seat",
           "label": "release expired holds",
           "kind": "warn",
-          "note": "Holds that weren't paid in time go back to AVAILABLE."
+          "note": "Holds that weren't paid in time go back to AVAILABLE.",
+          "vars": {
+            "Expired_holds": "back to AVAILABLE"
+          }
         }
       ]
     }

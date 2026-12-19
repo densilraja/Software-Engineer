@@ -73,45 +73,66 @@ FLOWS["lld-problems"] = {
           "from": "req",
           "to": "ent",
           "label": "5 min of questions",
-          "note": "Clarify scope first: what must work, what is out of scope, how many users, any concurrency."
+          "note": "Clarify scope first: what must work, what is out of scope, how many users, any concurrency.",
+          "vars": {
+            "Time_used": "5 min"
+          }
         },
         {
           "from": "ent",
           "to": "rel",
           "label": "find the nouns",
-          "note": "Nouns in the requirements become classes: ParkingLot, Floor, Spot, Vehicle, Ticket."
+          "note": "Nouns in the requirements become classes: ParkingLot, Floor, Spot, Vehicle, Ticket.",
+          "vars": {
+            "Classes": "ParkingLot, Floor, Spot, Ticket"
+          }
         },
         {
           "from": "rel",
           "to": "pat",
           "label": "who owns whom",
-          "note": "Draw has-a and is-a links, and turn fixed sets of values into enums."
+          "note": "Draw has-a and is-a links, and turn fixed sets of values into enums.",
+          "vars": {
+            "Enums": "VehicleType, SpotType"
+          }
         },
         {
           "from": "pat",
           "to": "code",
           "label": "pick 1 or 2 patterns",
           "kind": "ok",
-          "note": "Use a pattern only where something varies: State for lifecycles, Strategy for rules, Observer for notifications."
+          "note": "Use a pattern only where something varies: State for lifecycles, Strategy for rules, Observer for notifications.",
+          "vars": {
+            "Patterns": "Strategy, State"
+          }
         },
         {
           "from": "code",
           "to": "edge",
           "label": "make it work, then safe",
-          "note": "Write the main flow end to end, then handle errors and two users acting at the same time."
+          "note": "Write the main flow end to end, then handle errors and two users acting at the same time.",
+          "vars": {
+            "Time_used": "35 min"
+          }
         },
         {
           "at": "edge",
           "label": "two users, one seat",
           "kind": "warn",
-          "note": "Most machine coding rounds have one concurrency trap. Call it out and lock the right thing."
+          "note": "Most machine coding rounds have one concurrency trap. Call it out and lock the right thing.",
+          "vars": {
+            "Trap": "two cars, one spot"
+          }
         },
         {
           "from": "edge",
           "to": "ext",
           "label": "discuss growth",
           "kind": "ok",
-          "note": "Finish by showing how a new requirement fits without rewriting classes (Open/Closed)."
+          "note": "Finish by showing how a new requirement fits without rewriting classes (Open/Closed).",
+          "vars": {
+            "Time_used": "45 min"
+          }
         }
       ]
     }

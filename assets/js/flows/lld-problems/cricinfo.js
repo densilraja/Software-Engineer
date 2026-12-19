@@ -64,7 +64,10 @@ FLOWS["lld-problems/cricinfo"] = {
           "from": "scorer",
           "to": "match",
           "label": "ball: Kohli, 4 runs",
-          "note": "The scorer enters what happened on the ball."
+          "note": "The scorer enters what happened on the ball.",
+          "vars": {
+            "Ball": "Kohli 4 runs"
+          }
         },
         {
           "from": "match",
@@ -77,27 +80,40 @@ FLOWS["lld-problems/cricinfo"] = {
           "to": "over",
           "label": "add ball 17.3",
           "kind": "ok",
-          "note": "The ball is added to the current over; legal balls count towards six."
+          "note": "The ball is added to the current over; legal balls count towards six.",
+          "vars": {
+            "Over": "17.3"
+          }
         },
         {
           "from": "over",
           "to": "stats",
           "label": "update batter + bowler",
           "kind": "ok",
-          "note": "Batter runs and balls, bowler runs conceded, team total and run rate update."
+          "note": "Batter runs and balls, bowler runs conceded, team total and run rate update.",
+          "vars": {
+            "Score": "152/3",
+            "Kohli": "74 (51)"
+          }
         },
         {
           "from": "stats",
           "to": "fans",
           "label": "BallRecorded event",
           "kind": "ok",
-          "note": "Scorecard, commentary and push notifications all observe the event."
+          "note": "Scorecard, commentary and push notifications all observe the event.",
+          "vars": {
+            "Updated": "scorecard, commentary, push"
+          }
         },
         {
           "at": "over",
           "label": "wide: not a legal ball",
           "kind": "warn",
-          "note": "Wides and no-balls add a run but don't count as one of the six balls."
+          "note": "Wides and no-balls add a run but don't count as one of the six balls.",
+          "vars": {
+            "Wide": "+1 run, ball not counted"
+          }
         }
       ]
     }

@@ -63,14 +63,20 @@ FLOWS["lld-problems/chess"] = {
           "from": "player",
           "to": "game",
           "label": "move e2 e4",
-          "note": "The game checks it's White's turn and there is a white piece on e2."
+          "note": "The game checks it's White's turn and there is a white piece on e2.",
+          "vars": {
+            "Turn": "White"
+          }
         },
         {
           "from": "game",
           "to": "piece",
           "label": "pawn rule",
           "kind": "ok",
-          "note": "Each piece class knows its own movement: a pawn may move two squares from its start rank."
+          "note": "Each piece class knows its own movement: a pawn may move two squares from its start rank.",
+          "vars": {
+            "Pawn": "2 squares ok"
+          }
         },
         {
           "from": "piece",
@@ -83,14 +89,21 @@ FLOWS["lld-problems/chess"] = {
           "from": "game",
           "to": "check",
           "label": "would own king be in check?",
-          "note": "The move is simulated; if it leaves your own king attacked, it is illegal."
+          "note": "The move is simulated; if it leaves your own king attacked, it is illegal.",
+          "vars": {
+            "Own_king_safe": "yes"
+          }
         },
         {
           "from": "game",
           "to": "history",
           "label": "record 1. e4",
           "kind": "ok",
-          "note": "The move is recorded and the turn passes to Black."
+          "note": "The move is recorded and the turn passes to Black.",
+          "vars": {
+            "Moves": "1. e4",
+            "Turn": "Black"
+          }
         },
         {
           "at": "check",

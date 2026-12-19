@@ -63,21 +63,30 @@ FLOWS["lld-problems/airline-management"] = {
           "from": "pax",
           "to": "search",
           "label": "BLR → DEL, 24 Dec",
-          "note": "Search returns flight instances for that date (a schedule creates daily flights)."
+          "note": "Search returns flight instances for that date (a schedule creates daily flights).",
+          "vars": {
+            "Route": "BLR to DEL, 24 Dec"
+          }
         },
         {
           "from": "search",
           "to": "flight",
           "label": "6E-201 ₹5,400",
           "kind": "ok",
-          "note": "Fare depends on fare class and seats left."
+          "note": "Fare depends on fare class and seats left.",
+          "vars": {
+            "Flight": "6E-201, ₹5,400"
+          }
         },
         {
           "from": "pax",
           "to": "seat",
           "label": "hold 12C",
           "kind": "ok",
-          "note": "The seat is held for the passenger with an expiry, under a per-flight lock."
+          "note": "The seat is held for the passenger with an expiry, under a per-flight lock.",
+          "vars": {
+            "Seat_12C": "HELD (10 min)"
+          }
         },
         {
           "from": "pax",
@@ -90,13 +99,20 @@ FLOWS["lld-problems/airline-management"] = {
           "to": "booking",
           "label": "PNR ABC123",
           "kind": "ok",
-          "note": "The booking (PNR) is created and the seat becomes BOOKED."
+          "note": "The booking (PNR) is created and the seat becomes BOOKED.",
+          "vars": {
+            "PNR": "ABC123",
+            "Seat_12C": "BOOKED"
+          }
         },
         {
           "at": "seat",
           "label": "hold expired",
           "kind": "warn",
-          "note": "If payment doesn't finish in time, the hold is released for others."
+          "note": "If payment doesn't finish in time, the hold is released for others.",
+          "vars": {
+            "If_unpaid": "12C free again"
+          }
         }
       ]
     }

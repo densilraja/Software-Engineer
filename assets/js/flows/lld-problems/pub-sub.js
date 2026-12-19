@@ -71,21 +71,30 @@ FLOWS["lld-problems/pub-sub"] = {
           "to": "topic",
           "label": "append, offset 42",
           "kind": "ok",
-          "note": "The message is stored with a sequence number (offset)."
+          "note": "The message is stored with a sequence number (offset).",
+          "vars": {
+            "Offset": "42"
+          }
         },
         {
           "from": "topic",
           "to": "s1",
           "label": "deliver",
           "kind": "ok",
-          "note": "Each subscriber reads from its own offset on its own thread."
+          "note": "Each subscriber reads from its own offset on its own thread.",
+          "vars": {
+            "Sub_1": "at 42"
+          }
         },
         {
           "from": "topic",
           "to": "s2",
           "label": "catch up 39..42",
           "kind": "ok",
-          "note": "A subscriber that fell behind reads several messages to catch up."
+          "note": "A subscriber that fell behind reads several messages to catch up.",
+          "vars": {
+            "Sub_2": "39 to 42"
+          }
         },
         {
           "from": "topic",
@@ -98,7 +107,10 @@ FLOWS["lld-problems/pub-sub"] = {
           "at": "s3",
           "label": "crash, restart at offset",
           "kind": "ok",
-          "note": "On restart it resumes from its committed offset, so nothing is lost."
+          "note": "On restart it resumes from its committed offset, so nothing is lost.",
+          "vars": {
+            "Sub_3": "resumes at its offset"
+          }
         }
       ]
     }

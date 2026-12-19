@@ -64,7 +64,10 @@ FLOWS["lld-problems/elevator"] = {
           "from": "hall",
           "to": "ctrl",
           "label": "request(7, UP)",
-          "note": "Someone on floor 7 wants to go up."
+          "note": "Someone on floor 7 wants to go up.",
+          "vars": {
+            "Call": "floor 7 UP"
+          }
         },
         {
           "from": "ctrl",
@@ -78,26 +81,38 @@ FLOWS["lld-problems/elevator"] = {
           "to": "e1",
           "label": "assign",
           "kind": "ok",
-          "note": "Elevator 1 is below 7 and already going up: lowest cost."
+          "note": "Elevator 1 is below 7 and already going up: lowest cost.",
+          "vars": {
+            "Assigned": "Elevator 1"
+          }
         },
         {
           "from": "e1",
           "to": "stops",
           "label": "add 7",
-          "note": "The stop is added to the up-set, kept sorted."
+          "note": "The stop is added to the up-set, kept sorted.",
+          "vars": {
+            "Stops": "5, 7"
+          }
         },
         {
           "from": "car",
           "to": "e1",
           "label": "press 10",
-          "note": "Inside the car, a passenger presses 10."
+          "note": "Inside the car, a passenger presses 10.",
+          "vars": {
+            "Stops": "5, 7, 10"
+          }
         },
         {
           "from": "e1",
           "to": "stops",
           "label": "serve 5 → 7 → 10",
           "kind": "ok",
-          "note": "LOOK algorithm: serve all stops in the current direction, then reverse. No zig-zagging."
+          "note": "LOOK algorithm: serve all stops in the current direction, then reverse. No zig-zagging.",
+          "vars": {
+            "Served": "5, 7, 10"
+          }
         }
       ]
     }

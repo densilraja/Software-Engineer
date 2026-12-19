@@ -63,7 +63,10 @@ FLOWS["lld-problems/car-rental"] = {
           "from": "user",
           "to": "search",
           "label": "SUV, Goa, 12-15 Jan",
-          "note": "Search filters by location and type."
+          "note": "Search filters by location and type.",
+          "vars": {
+            "Search": "SUV, Goa, 12-15 Jan"
+          }
         },
         {
           "from": "search",
@@ -76,27 +79,39 @@ FLOWS["lld-problems/car-rental"] = {
           "to": "car",
           "label": "KA-05 free",
           "kind": "ok",
-          "note": "Only cars with no overlapping booking are shown."
+          "note": "Only cars with no overlapping booking are shown.",
+          "vars": {
+            "Free": "KA-05"
+          }
         },
         {
           "from": "user",
           "to": "price",
           "label": "quote",
-          "note": "3 days × daily rate + insurance + weekend surcharge (pricing strategy)."
+          "note": "3 days × daily rate + insurance + weekend surcharge (pricing strategy).",
+          "vars": {
+            "Quote": "3 days, ₹7,800"
+          }
         },
         {
           "from": "price",
           "to": "pay",
           "label": "pay deposit",
           "kind": "ok",
-          "note": "The deposit is taken."
+          "note": "The deposit is taken.",
+          "vars": {
+            "Deposit": "paid"
+          }
         },
         {
           "from": "pay",
           "to": "res",
           "label": "confirm (locked check)",
           "kind": "ok",
-          "note": "The overlap check is repeated under a lock per car when saving, so two people can't book the same dates."
+          "note": "The overlap check is repeated under a lock per car when saving, so two people can't book the same dates.",
+          "vars": {
+            "Booking": "confirmed"
+          }
         }
       ]
     }

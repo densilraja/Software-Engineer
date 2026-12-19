@@ -62,13 +62,19 @@ FLOWS["lld-problems/stack-overflow"] = {
           "from": "asker",
           "to": "q",
           "label": "ask(title, body, [java])",
-          "note": "A user posts a question with tags."
+          "note": "A user posts a question with tags.",
+          "vars": {
+            "Question": "1, tag java"
+          }
         },
         {
           "from": "helper",
           "to": "a",
           "label": "answer(q, text)",
-          "note": "Another user answers it."
+          "note": "Another user answers it.",
+          "vars": {
+            "Answers": "1"
+          }
         },
         {
           "from": "asker",
@@ -81,21 +87,30 @@ FLOWS["lld-problems/stack-overflow"] = {
           "to": "rep",
           "label": "+10 to answerer",
           "kind": "ok",
-          "note": "The answer's author gains reputation."
+          "note": "The answer's author gains reputation.",
+          "vars": {
+            "Rep": "+10"
+          }
         },
         {
           "from": "asker",
           "to": "a",
           "label": "accept",
           "kind": "ok",
-          "note": "The asker accepts the answer: +15 reputation and the answer is pinned."
+          "note": "The asker accepts the answer: +15 reputation and the answer is pinned.",
+          "vars": {
+            "Rep": "+25 total, accepted"
+          }
         },
         {
           "from": "helper",
           "to": "vote",
           "label": "upvote own answer",
           "kind": "err",
-          "note": "Voting on your own post is rejected."
+          "note": "Voting on your own post is rejected.",
+          "vars": {
+            "Self_vote": "rejected"
+          }
         }
       ]
     }

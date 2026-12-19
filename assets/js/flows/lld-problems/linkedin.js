@@ -61,33 +61,48 @@ FLOWS["lld-problems/linkedin"] = {
           "to": "asha",
           "label": "request → accepted",
           "kind": "ok",
-          "note": "A connection is a two-way edge once the request is accepted."
+          "note": "A connection is a two-way edge once the request is accepted.",
+          "vars": {
+            "1st_degree": "Asha"
+          }
         },
         {
           "from": "you",
           "to": "ravi",
           "label": "connected",
           "kind": "ok",
-          "note": "Your first-degree connections."
+          "note": "Your first-degree connections.",
+          "vars": {
+            "1st_degree": "Asha, Ravi"
+          }
         },
         {
           "from": "asha",
           "to": "meena",
           "label": "Asha knows Meena",
-          "note": "Meena is a second-degree connection: a friend of a friend."
+          "note": "Meena is a second-degree connection: a friend of a friend.",
+          "vars": {
+            "2nd_degree": "Meena"
+          }
         },
         {
           "from": "meena",
           "to": "cto",
           "label": "3rd degree",
-          "note": "Breadth-first search finds the degree, stopping at 3 to keep it cheap."
+          "note": "Breadth-first search finds the degree, stopping at 3 to keep it cheap.",
+          "vars": {
+            "3rd_degree": "CTO"
+          }
         },
         {
           "from": "you",
           "to": "jobs",
           "label": "apply to Acme",
           "kind": "ok",
-          "note": "Job postings show which of your connections work there, using the same graph."
+          "note": "Job postings show which of your connections work there, using the same graph.",
+          "vars": {
+            "Connections_at_Acme": "1"
+          }
         }
       ]
     }

@@ -63,14 +63,20 @@ FLOWS["lld-problems/atm"] = {
           "from": "user",
           "to": "atm",
           "label": "insert card",
-          "note": "Idle → CardInserted. Other buttons are ignored in this state."
+          "note": "Idle → CardInserted. Other buttons are ignored in this state.",
+          "vars": {
+            "State": "CardInserted"
+          }
         },
         {
           "from": "atm",
           "to": "bank",
           "label": "verify PIN",
           "kind": "ok",
-          "note": "PIN is checked by the bank. Three wrong tries block the card."
+          "note": "PIN is checked by the bank. Three wrong tries block the card.",
+          "vars": {
+            "State": "Authenticated"
+          }
         },
         {
           "from": "user",
@@ -83,7 +89,10 @@ FLOWS["lld-problems/atm"] = {
           "to": "bank",
           "label": "debit 3700",
           "kind": "ok",
-          "note": "The account is debited first, with a transaction id so a retry can't debit twice."
+          "note": "The account is debited first, with a transaction id so a retry can't debit twice.",
+          "vars": {
+            "Balance": "-₹3,700 (txn id saved)"
+          }
         },
         {
           "from": "atm",
@@ -96,21 +105,30 @@ FLOWS["lld-problems/atm"] = {
           "to": "d500",
           "label": "1×2000, pass 1700",
           "kind": "ok",
-          "note": "One ₹2000 note, the rest is passed on."
+          "note": "One ₹2000 note, the rest is passed on.",
+          "vars": {
+            "Left": "₹1,700"
+          }
         },
         {
           "from": "d500",
           "to": "d100",
           "label": "3×500, pass 200",
           "kind": "ok",
-          "note": "Three ₹500 notes."
+          "note": "Three ₹500 notes.",
+          "vars": {
+            "Left": "₹200"
+          }
         },
         {
           "from": "d100",
           "to": "user",
           "label": "2×100, done",
           "kind": "ok",
-          "note": "Two ₹100 notes. Cash is dispensed and the card returned; the ATM goes back to Idle."
+          "note": "Two ₹100 notes. Cash is dispensed and the card returned; the ATM goes back to Idle.",
+          "vars": {
+            "Notes": "1x2000, 3x500, 2x100"
+          }
         }
       ]
     }

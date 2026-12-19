@@ -53,14 +53,21 @@ FLOWS["lld-problems/digital-wallet"] = {
           "from": "a",
           "to": "svc",
           "label": "send 300 to B (req r-77)",
-          "note": "Every request carries a unique id."
+          "note": "Every request carries a unique id.",
+          "vars": {
+            "A": "₹1000",
+            "B": "₹200"
+          }
         },
         {
           "from": "svc",
           "to": "idem",
           "label": "seen r-77?",
           "kind": "ok",
-          "note": "First time, so continue. A retry with the same id returns the first result."
+          "note": "First time, so continue. A retry with the same id returns the first result.",
+          "vars": {
+            "Request": "r-77 new"
+          }
         },
         {
           "at": "svc",
@@ -72,21 +79,30 @@ FLOWS["lld-problems/digital-wallet"] = {
           "to": "a",
           "label": "debit 300 → 700",
           "kind": "ok",
-          "note": "Balance is checked and debited (BigDecimal, never double)."
+          "note": "Balance is checked and debited (BigDecimal, never double).",
+          "vars": {
+            "A": "₹700"
+          }
         },
         {
           "from": "svc",
           "to": "b",
           "label": "credit 300 → 500",
           "kind": "ok",
-          "note": "Credit inside the same locked section."
+          "note": "Credit inside the same locked section.",
+          "vars": {
+            "B": "₹500"
+          }
         },
         {
           "from": "svc",
           "to": "txn",
           "label": "record both entries",
           "kind": "ok",
-          "note": "Two entries that sum to zero, for history and audits."
+          "note": "Two entries that sum to zero, for history and audits.",
+          "vars": {
+            "Entries": "2 (sum 0)"
+          }
         }
       ]
     }

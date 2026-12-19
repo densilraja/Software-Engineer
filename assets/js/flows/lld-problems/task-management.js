@@ -69,7 +69,10 @@ FLOWS["lld-problems/task-management"] = {
           "to": "task",
           "label": "status TODO",
           "kind": "ok",
-          "note": "It starts in TODO."
+          "note": "It starts in TODO.",
+          "vars": {
+            "Status": "TODO"
+          }
         },
         {
           "from": "svc",
@@ -82,20 +85,29 @@ FLOWS["lld-problems/task-management"] = {
           "to": "dev",
           "label": "🔔 you have a task",
           "kind": "ok",
-          "note": "Email, push or in-app, chosen by the user's preferences."
+          "note": "Email, push or in-app, chosen by the user's preferences.",
+          "vars": {
+            "Dev": "notified"
+          }
         },
         {
           "from": "dev",
           "to": "svc",
           "label": "move to IN_PROGRESS → DONE",
-          "note": "Only allowed transitions are accepted."
+          "note": "Only allowed transitions are accepted.",
+          "vars": {
+            "Status": "DONE"
+          }
         },
         {
           "from": "svc",
           "to": "hist",
           "label": "record change",
           "kind": "ok",
-          "note": "Every change is logged for history and audits."
+          "note": "Every change is logged for history and audits.",
+          "vars": {
+            "History": "3 changes"
+          }
         }
       ]
     }

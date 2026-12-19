@@ -63,7 +63,10 @@ FLOWS["lld-problems/coffee-vending-machine"] = {
           "from": "user",
           "to": "menu",
           "label": "Cappuccino ₹120",
-          "note": "Each drink is a recipe: amounts of coffee, milk and water."
+          "note": "Each drink is a recipe: amounts of coffee, milk and water.",
+          "vars": {
+            "Price": "₹120"
+          }
         },
         {
           "from": "user",
@@ -76,26 +79,38 @@ FLOWS["lld-problems/coffee-vending-machine"] = {
           "to": "pay",
           "label": "total ₹140",
           "kind": "ok",
-          "note": "The decorated drink reports its own total price."
+          "note": "The decorated drink reports its own total price.",
+          "vars": {
+            "Price": "₹140"
+          }
         },
         {
           "from": "pay",
           "to": "inv",
           "label": "reserve ingredients",
-          "note": "Ingredients are checked and deducted together, so the machine never starts a drink it can't finish."
+          "note": "Ingredients are checked and deducted together, so the machine never starts a drink it can't finish.",
+          "vars": {
+            "Milk_left": "180 ml"
+          }
         },
         {
           "from": "inv",
           "to": "brew",
           "label": "brew",
           "kind": "ok",
-          "note": "The cup is made."
+          "note": "The cup is made.",
+          "vars": {
+            "Cup": "ready"
+          }
         },
         {
           "at": "inv",
           "label": "milk < 200 ml",
           "kind": "warn",
-          "note": "Low stock notifies the maintenance team (Observer)."
+          "note": "Low stock notifies the maintenance team (Observer).",
+          "vars": {
+            "Alert": "milk low"
+          }
         }
       ]
     }

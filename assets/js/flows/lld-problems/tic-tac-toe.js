@@ -69,13 +69,21 @@ FLOWS["lld-problems/tic-tac-toe"] = {
           "to": "board",
           "label": "place X",
           "kind": "ok",
-          "note": "The board records the mark."
+          "note": "The board records the mark.",
+          "vars": {
+            "Board": "X at 0,0"
+          }
         },
         {
           "from": "game",
           "to": "count",
           "label": "row0+1, col0+1, diag+1",
-          "note": "Instead of scanning the board, keep counters: +1 for X, -1 for O."
+          "note": "Instead of scanning the board, keep counters: +1 for X, -1 for O.",
+          "vars": {
+            "row0": "1",
+            "col0": "1",
+            "diag": "1"
+          }
         },
         {
           "from": "o",
@@ -88,13 +96,20 @@ FLOWS["lld-problems/tic-tac-toe"] = {
           "to": "result",
           "label": "row0 = +3",
           "kind": "ok",
-          "note": "When any counter reaches +n or -n, that player wins. Each move is O(1)."
+          "note": "When any counter reaches +n or -n, that player wins. Each move is O(1).",
+          "vars": {
+            "row0": "3",
+            "Winner": "X"
+          }
         },
         {
           "at": "game",
           "label": "9 moves, no winner",
           "kind": "warn",
-          "note": "If the board fills with no winner it's a draw."
+          "note": "If the board fills with no winner it's a draw.",
+          "vars": {
+            "Draw": "if 9 moves, no winner"
+          }
         }
       ]
     }

@@ -63,7 +63,10 @@ FLOWS["lld-problems/ride-sharing"] = {
           "from": "rider",
           "to": "svc",
           "label": "request(pickup, drop, SEDAN)",
-          "note": "The rider requests a ride type."
+          "note": "The rider requests a ride type.",
+          "vars": {
+            "Ride": "SEDAN requested"
+          }
         },
         {
           "from": "svc",
@@ -76,27 +79,39 @@ FLOWS["lld-problems/ride-sharing"] = {
           "to": "driver",
           "label": "nearest SEDAN",
           "kind": "ok",
-          "note": "The driver is reserved atomically so no other ride gets them."
+          "note": "The driver is reserved atomically so no other ride gets them.",
+          "vars": {
+            "Driver": "reserved"
+          }
         },
         {
           "from": "svc",
           "to": "ride",
           "label": "REQUESTED → ACCEPTED",
           "kind": "ok",
-          "note": "The ride moves through allowed states only."
+          "note": "The ride moves through allowed states only.",
+          "vars": {
+            "State": "ACCEPTED"
+          }
         },
         {
           "from": "ride",
           "to": "fare",
           "label": "COMPLETED: 12 km, 28 min",
-          "note": "At completion, a fare strategy computes the price (with surge if any)."
+          "note": "At completion, a fare strategy computes the price (with surge if any).",
+          "vars": {
+            "Trip": "12 km, 28 min"
+          }
         },
         {
           "from": "fare",
           "to": "rider",
           "label": "₹318",
           "kind": "ok",
-          "note": "The rider pays and both rate each other; the driver becomes AVAILABLE again."
+          "note": "The rider pays and both rate each other; the driver becomes AVAILABLE again.",
+          "vars": {
+            "Fare": "₹318"
+          }
         }
       ]
     }

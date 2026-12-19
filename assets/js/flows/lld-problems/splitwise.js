@@ -55,14 +55,22 @@ FLOWS["lld-problems/splitwise"] = {
           "from": "payer",
           "to": "split",
           "label": "EQUAL among 3",
-          "note": "The expense says who paid and how to split it."
+          "note": "The expense says who paid and how to split it.",
+          "vars": {
+            "Expense": "₹3,000 by Asha"
+          }
         },
         {
           "from": "split",
           "to": "bal",
           "label": "+2000 Asha, -1000 Ravi, -1000 Meena",
           "kind": "ok",
-          "note": "Each split changes the net balance of every person involved. Nets always sum to zero."
+          "note": "Each split changes the net balance of every person involved. Nets always sum to zero.",
+          "vars": {
+            "Asha": "+2000",
+            "Ravi": "-1000",
+            "Meena": "-1000"
+          }
         },
         {
           "from": "bal",
@@ -75,13 +83,19 @@ FLOWS["lld-problems/splitwise"] = {
           "to": "settle",
           "label": "largest debtor pays largest creditor",
           "kind": "ok",
-          "note": "Repeatedly match the biggest negative with the biggest positive balance; this gives at most n-1 payments."
+          "note": "Repeatedly match the biggest negative with the biggest positive balance; this gives at most n-1 payments.",
+          "vars": {
+            "Payments": "fewest possible"
+          }
         },
         {
           "at": "split",
           "label": "percent ≠ 100",
           "kind": "err",
-          "note": "Invalid splits (percentages not summing to 100, exact amounts not matching the total) are rejected."
+          "note": "Invalid splits (percentages not summing to 100, exact amounts not matching the total) are rejected.",
+          "vars": {
+            "Invalid": "percent not 100"
+          }
         }
       ]
     }

@@ -76,27 +76,39 @@ FLOWS["lld-problems/library-management"] = {
           "to": "copy",
           "label": "copy #3 AVAILABLE",
           "kind": "ok",
-          "note": "One available copy is picked and marked LOANED."
+          "note": "One available copy is picked and marked LOANED.",
+          "vars": {
+            "Copy_3": "LOANED"
+          }
         },
         {
           "from": "lib",
           "to": "loan",
           "label": "due 1 Jan",
           "kind": "ok",
-          "note": "A loan records member, copy and due date."
+          "note": "A loan records member, copy and due date.",
+          "vars": {
+            "Due": "1 Jan"
+          }
         },
         {
           "from": "member",
           "to": "lib",
           "label": "return 4 Jan",
-          "note": "Returned three days late."
+          "note": "Returned three days late.",
+          "vars": {
+            "Returned": "4 Jan (3 days late)"
+          }
         },
         {
           "from": "loan",
           "to": "fine",
           "label": "3 × ₹5 = ₹15",
           "kind": "warn",
-          "note": "A fine is added. If someone reserved the book, they are notified it's ready."
+          "note": "A fine is added. If someone reserved the book, they are notified it's ready.",
+          "vars": {
+            "Fine": "₹15"
+          }
         }
       ]
     }

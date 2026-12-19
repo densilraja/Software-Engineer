@@ -65,40 +65,58 @@ FLOWS["lld-problems/restaurant-management"] = {
           "to": "table",
           "label": "seat at table 6",
           "kind": "ok",
-          "note": "A free table with enough seats is assigned (or a reservation is used)."
+          "note": "A free table with enough seats is assigned (or a reservation is used).",
+          "vars": {
+            "Table_6": "occupied"
+          }
         },
         {
           "from": "waiter",
           "to": "order",
           "label": "2 dosa, 1 coffee",
-          "note": "The order is linked to the table."
+          "note": "The order is linked to the table.",
+          "vars": {
+            "Order": "2 dosa, 1 coffee"
+          }
         },
         {
           "from": "order",
           "to": "kitchen",
           "label": "send KOT",
-          "note": "Each item becomes a kitchen command in a queue."
+          "note": "Each item becomes a kitchen command in a queue.",
+          "vars": {
+            "Kitchen_queue": "3 items"
+          }
         },
         {
           "from": "kitchen",
           "to": "waiter",
           "label": "dosa ready",
           "kind": "ok",
-          "note": "The kitchen marks items ready and the waiter is notified."
+          "note": "The kitchen marks items ready and the waiter is notified.",
+          "vars": {
+            "Ready": "dosa"
+          }
         },
         {
           "from": "order",
           "to": "bill",
           "label": "generate bill",
           "kind": "ok",
-          "note": "Subtotal + 5% GST + optional service charge; split by guest if asked."
+          "note": "Subtotal + 5% GST + optional service charge; split by guest if asked.",
+          "vars": {
+            "Bill": "₹294 (incl. 5% GST)"
+          }
         },
         {
           "from": "bill",
           "to": "table",
           "label": "table free",
           "kind": "ok",
-          "note": "After payment the table goes back to available."
+          "note": "After payment the table goes back to available.",
+          "vars": {
+            "Table_6": "free"
+          }
         }
       ]
     }

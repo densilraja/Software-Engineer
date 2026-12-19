@@ -63,7 +63,10 @@ FLOWS["lld-problems/hotel-management"] = {
           "from": "guest",
           "to": "desk",
           "label": "deluxe, 20-22 Dec",
-          "note": "The guest asks for a room type and dates."
+          "note": "The guest asks for a room type and dates.",
+          "vars": {
+            "Ask": "deluxe, 20-22 Dec"
+          }
         },
         {
           "from": "desk",
@@ -76,27 +79,39 @@ FLOWS["lld-problems/hotel-management"] = {
           "to": "rooms",
           "label": "room 305",
           "kind": "ok",
-          "note": "Room 305 is free for both nights."
+          "note": "Room 305 is free for both nights.",
+          "vars": {
+            "Room": "305 free"
+          }
         },
         {
           "from": "desk",
           "to": "cal",
           "label": "reserve nights",
           "kind": "ok",
-          "note": "Both nights are marked booked in one synchronized step."
+          "note": "Both nights are marked booked in one synchronized step.",
+          "vars": {
+            "Room_305": "booked 2 nights"
+          }
         },
         {
           "from": "guest",
           "to": "bill",
           "label": "checkout",
-          "note": "At checkout, room charges plus minibar and room service are added."
+          "note": "At checkout, room charges plus minibar and room service are added.",
+          "vars": {
+            "Bill": "₹9,400"
+          }
         },
         {
           "from": "bill",
           "to": "hk",
           "label": "room → CLEANING",
           "kind": "ok",
-          "note": "The room goes to cleaning and then back to available."
+          "note": "The room goes to cleaning and then back to available.",
+          "vars": {
+            "Room_305": "CLEANING"
+          }
         }
       ]
     }

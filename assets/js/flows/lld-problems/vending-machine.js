@@ -63,40 +63,60 @@ FLOWS["lld-problems/vending-machine"] = {
           "from": "user",
           "to": "idle",
           "label": "insert ₹20",
-          "note": "In IdleState only inserting money is allowed."
+          "note": "In IdleState only inserting money is allowed.",
+          "vars": {
+            "Balance": "₹20",
+            "State": "Idle"
+          }
         },
         {
           "from": "idle",
           "to": "money",
           "label": "state → HasMoney",
           "kind": "ok",
-          "note": "The machine switches state. Each state class handles the buttons differently."
+          "note": "The machine switches state. Each state class handles the buttons differently.",
+          "vars": {
+            "State": "HasMoney"
+          }
         },
         {
           "from": "user",
           "to": "money",
           "label": "insert ₹10, select A2",
-          "note": "Balance is ₹30. A2 costs ₹25."
+          "note": "Balance is ₹30. A2 costs ₹25.",
+          "vars": {
+            "Balance": "₹30"
+          }
         },
         {
           "from": "money",
           "to": "inv",
           "label": "price + stock?",
           "kind": "ok",
-          "note": "The item is in stock and the balance is enough."
+          "note": "The item is in stock and the balance is enough.",
+          "vars": {
+            "A2": "in stock, ₹25"
+          }
         },
         {
           "from": "money",
           "to": "disp",
           "label": "state → Dispense",
-          "note": "The machine moves to dispensing."
+          "note": "The machine moves to dispensing.",
+          "vars": {
+            "State": "Dispense"
+          }
         },
         {
           "from": "disp",
           "to": "change",
           "label": "return ₹5",
           "kind": "ok",
-          "note": "The item drops, change is returned and the machine goes back to Idle."
+          "note": "The item drops, change is returned and the machine goes back to Idle.",
+          "vars": {
+            "Change": "₹5",
+            "State": "Idle"
+          }
         }
       ]
     },
@@ -114,7 +134,11 @@ FLOWS["lld-problems/vending-machine"] = {
           "to": "inv",
           "label": "count = 0",
           "kind": "err",
-          "note": "Sold out. The machine stays in HasMoney so the customer can choose something else or cancel for a refund."
+          "note": "Sold out. The machine stays in HasMoney so the customer can choose something else or cancel for a refund.",
+          "vars": {
+            "B1": "sold out",
+            "State": "HasMoney"
+          }
         }
       ]
     }
