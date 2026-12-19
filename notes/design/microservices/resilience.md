@@ -19,12 +19,22 @@ Think of microservices like a food court instead of one giant kitchen: each stal
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Product page** → **order-service** (`GET stock`): Normal traffic.
-2. **order-service** → **Circuit breaker** (`call through breaker`): The breaker is CLOSED: calls pass.
-3. **Circuit breaker** → **inventory-service** (`request`): Inventory has a problem.
-4. **inventory-service** → **Circuit breaker** (`timeout after 800 ms`): The time limiter stops the wait (no thread pile-up).
-5. **Circuit breaker** (`failure rate 60% ≥ 50% → OPEN`): After enough failures in the sliding window the circuit opens.
-6. **order-service** → **Circuit breaker** (`next call`): Another request arrives.
+**Breaker opens**
+
+1. **Menu page** → **menu-service** (`GET menu`): Thousands of people open restaurant menus at 8 PM.
+2. **menu-service** → **Circuit breaker** (`call through breaker`): The breaker is CLOSED, so calls pass straight through.
+3. **Circuit breaker** → **stock-service** (`live stock?`): stock-service has a slow database query after a bad deploy.
+4. **stock-service** → **Circuit breaker** (`timeout after 800 ms`): The time limiter gives up after 800 ms so threads do not pile up.
+5. **Circuit breaker** (`60% of last 50 calls failed: OPEN`): Over the 50 percent threshold, so the breaker opens.
+6. **menu-service** → **Circuit breaker** (`next menu request`): Another user opens the menu.
+7. **Circuit breaker** → **Fallback** (`skip the call, use cached stock`): No call is made. The menu loads in 40 ms with stock from 2 minutes ago and a small "availability may vary" note.
+
+**Recovers**
+
+8. **Circuit breaker** (`after 30 s: HALF_OPEN`): The breaker lets a few trial calls through.
+9. **Circuit breaker** → **stock-service** (`3 trial calls`): Is stock-service healthy again? The team rolled back the bad deploy.
+10. **stock-service** → **Circuit breaker** (`200 OK x3`): Yes.
+11. **Circuit breaker** (`CLOSED`): Live stock is back on every menu.
 
 ## Small example
 

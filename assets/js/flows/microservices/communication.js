@@ -1,93 +1,106 @@
 FLOWS["microservices/communication"] = {
-  "title": "A synchronous chain fails; the event-driven version doesn't",
+  "title": "Placing an order: a chain of calls vs events",
   "nodes": [
     {
       "id": "client",
-      "label": "Client",
-      "sub": "place order",
-      "icon": "🧑",
-      "x": 90,
-      "y": 250
+      "label": "Ravi's app",
+      "sub": "Place order",
+      "icon": "📱",
+      "x": 110,
+      "y": 260
     },
     {
       "id": "order",
-      "label": "Order service",
-      "sub": "",
-      "icon": "🛒",
-      "w": 160,
-      "x": 320,
-      "y": 250
+      "label": "order-service",
+      "sub": "orders",
+      "icon": "🧾",
+      "x": 360,
+      "y": 260
     },
     {
       "id": "inv",
-      "label": "Inventory",
-      "sub": "gRPC",
-      "icon": "📦",
-      "x": 580,
+      "label": "restaurant-service",
+      "sub": "accept?",
+      "icon": "🍛",
+      "x": 640,
       "y": 80
     },
     {
       "id": "pay",
-      "label": "Payment",
-      "sub": "REST",
+      "label": "payment-service",
+      "sub": "UPI",
       "icon": "💳",
-      "x": 580,
-      "y": 250
+      "x": 640,
+      "y": 220
     },
     {
       "id": "email",
-      "label": "Email",
-      "sub": "slow / down",
+      "label": "email-service",
+      "sub": "receipt",
       "icon": "✉️",
-      "x": 580,
-      "y": 420
+      "x": 640,
+      "y": 360
     },
     {
       "id": "broker",
-      "label": "Broker",
+      "label": "Kafka",
       "sub": "OrderPlaced",
-      "icon": "📬",
-      "x": 850,
-      "y": 250
+      "icon": "📨",
+      "x": 360,
+      "y": 450
     }
   ],
   "scenarios": [
     {
-      "name": "All synchronous",
+      "name": "Everything synchronous",
       "steps": [
         {
           "from": "client",
           "to": "order",
           "label": "POST /orders",
-          "note": "The order service calls every dependency in sequence."
+          "note": "order-service calls every other service one after another and waits for each.",
+          "vars": {
+            "Wait": "0 ms",
+            "Result": "waiting"
+          }
         },
         {
           "from": "order",
           "to": "inv",
-          "label": "Reserve (20 ms)",
-          "kind": "ok",
-          "note": "GRPC call succeeds."
+          "label": "accept order (40 ms)",
+          "note": "The restaurant accepts.",
+          "vars": {
+            "Wait": "40 ms"
+          }
         },
         {
           "from": "order",
           "to": "pay",
-          "label": "Charge (300 ms)",
-          "kind": "ok",
-          "note": "Payment succeeds."
+          "label": "charge ₹598 (300 ms)",
+          "note": "Payment succeeds.",
+          "vars": {
+            "Wait": "340 ms"
+          }
         },
         {
           "from": "order",
           "to": "email",
-          "label": "Send receipt…",
-          "kind": "err",
-          "note": "The email service is down: timeout after 5 s."
+          "label": "send receipt...",
+          "note": "The email provider is down today. The call hangs until its 5 second timeout.",
+          "kind": "warn",
+          "vars": {
+            "Wait": "5340 ms"
+          }
         },
         {
           "from": "order",
           "to": "client",
-          "label": "500 after 5.3 s",
+          "label": "500 error after 5.3 s",
+          "note": "Ravi paid, but sees an error, because a receipt email failed. He orders again and gets charged twice.",
           "kind": "err",
-          "note": "A non-essential dependency failed the whole order."
+          "vars": {
+            "Result": "FAILED (but money taken)"
+          }
         }
       ]
     },
@@ -98,40 +111,50 @@ FLOWS["microservices/communication"] = {
           "from": "client",
           "to": "order",
           "label": "POST /orders",
-          "note": "Only steps that must succeed now stay synchronous."
+          "note": "Now only the steps Ravi must wait for stay synchronous.",
+          "vars": {
+            "Wait": "0 ms",
+            "Result": "waiting"
+          }
         },
         {
           "from": "order",
           "to": "pay",
-          "label": "Charge",
-          "kind": "ok",
-          "note": "The user needs the payment result now."
+          "label": "charge ₹598",
+          "note": "Ravi needs to know the payment worked, so this call stays.",
+          "vars": {
+            "Wait": "300 ms"
+          }
         },
         {
           "from": "order",
           "to": "broker",
           "label": "publish OrderPlaced",
-          "note": "Everything else reacts to the event."
+          "note": "Everything else reacts to one event."
         },
         {
           "from": "order",
           "to": "client",
-          "label": "201 in 350 ms",
+          "label": "201 confirmed in 350 ms",
+          "note": "Ravi sees the confirmation quickly, even though email is down.",
           "kind": "ok",
-          "note": "Fast and independent of email."
+          "vars": {
+            "Wait": "350 ms",
+            "Result": "CONFIRMED"
+          }
         },
         {
           "from": "broker",
           "to": "email",
-          "label": "deliver when back up",
-          "kind": "warn",
-          "note": "The receipt is sent later; nothing is lost."
+          "label": "receipt sent when email is back",
+          "note": "The event waits in Kafka. When the email service recovers 10 minutes later, the receipt goes out. Nothing is lost."
         },
         {
           "from": "broker",
           "to": "inv",
-          "label": "update stock projections",
-          "note": "New consumers can subscribe without changing the order service."
+          "label": "restaurant gets the order",
+          "note": "Other services subscribe to the same event without order-service knowing about them.",
+          "kind": "ok"
         }
       ]
     }

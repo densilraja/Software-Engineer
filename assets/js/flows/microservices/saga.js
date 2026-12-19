@@ -1,58 +1,54 @@
 FLOWS["microservices/saga"] = {
-  "title": "An orchestrated order saga with compensation",
+  "title": "Ravi's order across services, and what happens when biryani sells out",
   "nodes": [
     {
       "id": "orch",
-      "label": "Order saga orchestrator",
-      "sub": "state machine",
+      "label": "Order saga",
+      "sub": "orchestrator",
       "icon": "🎼",
-      "w": 220,
       "x": 170,
-      "y": 250
+      "y": 260,
+      "w": 200
     },
     {
       "id": "order",
-      "label": "Order service",
-      "sub": "PENDING → …",
+      "label": "order-service",
+      "sub": "#48213",
       "icon": "🧾",
-      "w": 160,
       "x": 600,
       "y": 60
     },
     {
       "id": "pay",
-      "label": "Payment service",
+      "label": "payment-service",
       "sub": "charge / refund",
       "icon": "💳",
-      "w": 170,
       "x": 600,
       "y": 190
     },
     {
       "id": "inv",
-      "label": "Inventory service",
-      "sub": "reserve / release",
-      "icon": "📦",
-      "w": 180,
+      "label": "restaurant-service",
+      "sub": "hold / release",
+      "icon": "🍛",
       "x": 600,
       "y": 320
     },
     {
       "id": "ship",
-      "label": "Shipping service",
-      "sub": "schedule",
-      "icon": "🚚",
-      "w": 170,
+      "label": "delivery-service",
+      "sub": "assign rider",
+      "icon": "🛵",
       "x": 600,
       "y": 450
     },
     {
       "id": "user",
-      "label": "Customer",
-      "sub": "sees status",
-      "icon": "🧑",
-      "x": 900,
-      "y": 250
+      "label": "Ravi",
+      "sub": "the app",
+      "icon": "📱",
+      "x": 880,
+      "y": 260
     }
   ],
   "scenarios": [
@@ -62,95 +58,116 @@ FLOWS["microservices/saga"] = {
         {
           "from": "orch",
           "to": "order",
-          "label": "create order (PENDING)",
-          "note": "Each step is a local transaction in one service."
+          "label": "create order PENDING",
+          "note": "Each step is a small local transaction in one service.",
+          "vars": {
+            "Order": "#48213",
+            "Status": "PENDING",
+            "Money": "₹0"
+          }
         },
         {
           "from": "orch",
           "to": "pay",
-          "label": "ChargePayment",
-          "kind": "ok",
-          "note": "Payment succeeds."
+          "label": "charge ₹598",
+          "note": "Payment succeeds.",
+          "vars": {
+            "Money": "₹598 charged"
+          }
         },
         {
           "from": "orch",
           "to": "inv",
-          "label": "ReserveStock",
-          "kind": "ok",
-          "note": "Stock reserved."
+          "label": "hold 2 biryanis",
+          "note": "The kitchen accepts.",
+          "vars": {
+            "Status": "ACCEPTED"
+          }
         },
         {
           "from": "orch",
           "to": "ship",
-          "label": "ScheduleDelivery",
-          "kind": "ok",
-          "note": "Delivery booked."
+          "label": "assign a rider",
+          "note": "Rider Arjun, 1.5 km away, accepts."
         },
         {
           "from": "orch",
           "to": "order",
-          "label": "mark CONFIRMED",
-          "kind": "ok",
-          "note": "The saga completes."
+          "label": "CONFIRMED",
+          "note": "The saga finishes.",
+          "vars": {
+            "Status": "CONFIRMED"
+          }
         },
         {
           "from": "order",
           "to": "user",
-          "label": "Order confirmed",
-          "kind": "ok",
-          "note": "Eventually consistent: the user saw PENDING briefly."
+          "label": "\"Order confirmed, ETA 35 min\"",
+          "note": "Ravi saw PENDING for about a second, then CONFIRMED. That short gap is eventual consistency.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Failure & compensation",
+      "name": "Sold out, so undo",
       "steps": [
         {
           "from": "orch",
           "to": "order",
-          "label": "create order (PENDING)",
-          "note": "Step 1 done."
+          "label": "create order PENDING",
+          "note": "Meera orders the last Mutton Biryani at 10:40 PM.",
+          "vars": {
+            "Order": "#48290",
+            "Status": "PENDING",
+            "Money": "₹0"
+          }
         },
         {
           "from": "orch",
           "to": "pay",
-          "label": "ChargePayment ₹2,499",
-          "kind": "ok",
-          "note": "Step 2 done."
+          "label": "charge ₹379",
+          "note": "Payment succeeds.",
+          "vars": {
+            "Money": "₹379 charged"
+          }
         },
         {
           "from": "orch",
           "to": "inv",
-          "label": "ReserveStock",
-          "note": "Step 3…"
+          "label": "hold 1 mutton biryani",
+          "note": "But the restaurant sold its last portion a second ago."
         },
         {
           "from": "inv",
           "to": "orch",
-          "label": "OutOfStock",
-          "kind": "err",
-          "note": "The step fails; no distributed rollback exists."
+          "label": "SOLD OUT",
+          "note": "This step fails. There is no rollback across services.",
+          "kind": "err"
         },
         {
           "from": "orch",
           "to": "pay",
-          "label": "RefundPayment (compensate)",
-          "kind": "warn",
-          "note": "Completed steps are undone in reverse order."
+          "label": "refund ₹379 (compensate)",
+          "note": "Finished steps are undone in reverse order.",
+          "vars": {
+            "Money": "₹379 refunded"
+          }
         },
         {
           "from": "orch",
           "to": "order",
-          "label": "CancelOrder (compensate)",
-          "kind": "warn",
-          "note": "The order is marked CANCELLED."
+          "label": "CANCELLED (compensate)",
+          "note": "The order is marked cancelled.",
+          "vars": {
+            "Status": "CANCELLED"
+          }
         },
         {
           "from": "order",
           "to": "user",
-          "label": "Sorry, out of stock. Refunded.",
-          "kind": "ok",
-          "note": "The system ends in a consistent state."
+          "label": "\"Sold out. Refund started.\"",
+          "note": "Meera is not charged for food she will never get. Everything ends consistent.",
+          "kind": "ok"
         }
       ]
     }

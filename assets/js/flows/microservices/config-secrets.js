@@ -1,130 +1,136 @@
 FLOWS["microservices/config-secrets"] = {
-  "title": "Startup config, a live refresh and a dynamic DB credential",
+  "title": "Changing the max discount during a sale without a redeploy",
   "nodes": [
     {
       "id": "git",
-      "label": "Config repo (git)",
-      "sub": "order-service-prod.yml",
+      "label": "Config repo",
+      "sub": "git",
       "icon": "📁",
-      "w": 200,
-      "x": 130,
-      "y": 90
+      "x": 120,
+      "y": 120
     },
     {
       "id": "cfg",
       "label": "Config Server",
-      "sub": "Spring Cloud Config",
-      "icon": "🗂️",
-      "w": 180,
-      "x": 450,
-      "y": 90
+      "sub": "Spring Cloud",
+      "icon": "⚙️",
+      "x": 380,
+      "y": 120
     },
     {
       "id": "svc",
-      "label": "order-service pod",
-      "sub": "@RefreshScope",
-      "icon": "🛒",
-      "w": 180,
-      "x": 450,
-      "y": 300
+      "label": "order-service pods",
+      "sub": "x12",
+      "icon": "🧾",
+      "x": 640,
+      "y": 260
     },
     {
       "id": "bus",
       "label": "Spring Cloud Bus",
-      "sub": "refresh event",
+      "sub": "Kafka",
       "icon": "📣",
-      "w": 170,
-      "x": 130,
-      "y": 300
+      "x": 380,
+      "y": 400
     },
     {
       "id": "vault",
       "label": "Vault",
-      "sub": "database secrets engine",
+      "sub": "secrets",
       "icon": "🔐",
-      "w": 190,
-      "x": 820,
-      "y": 300
+      "x": 880,
+      "y": 100
     },
     {
       "id": "db",
-      "label": "PostgreSQL",
-      "sub": "user v-order-7f3a",
-      "icon": "🐘",
-      "w": 170,
-      "x": 820,
-      "y": 460
+      "label": "orders DB",
+      "sub": "MySQL",
+      "icon": "🗄️",
+      "x": 880,
+      "y": 420
     }
   ],
   "scenarios": [
     {
-      "name": "Startup",
+      "name": "Pod starts",
       "steps": [
         {
           "from": "svc",
           "to": "cfg",
           "label": "GET /order-service/prod",
-          "note": "On boot the service imports its config."
+          "note": "A new order-service pod starts and asks for its settings.",
+          "vars": {
+            "max_discount": "20%",
+            "DB_user": "none"
+          }
         },
         {
           "from": "cfg",
           "to": "git",
-          "label": "read files",
-          "note": "Config is versioned and reviewed like code."
+          "label": "read order-service-prod.yml",
+          "note": "Settings live in git, reviewed like code."
         },
         {
           "from": "cfg",
           "to": "svc",
           "label": "properties",
-          "kind": "ok",
-          "note": "Shared defaults merged with service- and profile-specific files."
+          "note": "The pod gets max_discount 20 percent and other settings."
         },
         {
           "from": "svc",
           "to": "vault",
-          "label": "login with K8s service account",
-          "note": "No static password in the image or env."
+          "label": "login with Kubernetes account",
+          "note": "It asks Vault for a database password. There is no password in the image or in env files."
         },
         {
           "from": "vault",
           "to": "db",
-          "label": "CREATE ROLE v-order-7f3a (TTL 1h)",
-          "note": "Dynamic secret: a fresh DB user just for this pod."
+          "label": "create user v-order-7f3a, 1 hour",
+          "note": "Vault creates a fresh DB user just for this pod.",
+          "vars": {
+            "DB_user": "v-order-7f3a (1h)"
+          }
         },
         {
           "from": "vault",
           "to": "svc",
-          "label": "username/password + lease",
-          "kind": "ok",
-          "note": "Renewed while the pod runs, revoked when it stops."
+          "label": "username + password",
+          "note": "The pod connects. When it stops, the user is revoked.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Live refresh",
+      "name": "Flash sale at 9 PM",
       "steps": [
         {
           "at": "git",
-          "label": "commit: discount.max = 25",
-          "note": "An operator changes a value."
+          "label": "commit: max_discount 30%",
+          "note": "Marketing starts a 9 PM flash sale. An engineer changes one line in git.",
+          "vars": {
+            "max_discount": "30% (in git)"
+          }
         },
         {
           "from": "bus",
           "to": "svc",
-          "label": "RefreshRemoteApplicationEvent",
-          "note": "The bus broadcasts to all instances."
+          "label": "refresh event to all 12 pods",
+          "note": "One message tells every pod to reload."
         },
         {
           "from": "svc",
           "to": "cfg",
-          "label": "re-fetch config",
-          "note": "@RefreshScope beans are rebuilt with new values."
+          "label": "fetch new config",
+          "note": "@RefreshScope beans rebuild with the new value."
         },
         {
           "at": "svc",
-          "label": "discount.max = 25 without restart",
+          "label": "max_discount = 30%, no restart",
+          "note": "Coupons give 30 percent off within seconds. No redeploy, no downtime.",
           "kind": "ok",
-          "note": "No redeploy needed."
+          "vars": {
+            "max_discount": "30% (live)"
+          }
         }
       ]
     }

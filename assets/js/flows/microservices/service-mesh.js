@@ -1,144 +1,130 @@
 FLOWS["microservices/service-mesh"] = {
-  "title": "mTLS between sidecars and a 90/10 canary",
+  "title": "Mesh sidecars: secure calls and a safe 10% rollout of payment v2",
   "nodes": [
     {
-      "id": "cp",
-      "label": "Control plane",
-      "sub": "Istiod: config + certs",
-      "icon": "🧠",
-      "w": 200,
-      "x": 500,
-      "y": 60
+      "id": "order",
+      "label": "order-service",
+      "sub": "app",
+      "icon": "🧾",
+      "x": 140,
+      "y": 140
     },
     {
-      "id": "app1",
-      "label": "order app",
-      "sub": "plain HTTP to localhost",
-      "icon": "🛒",
-      "w": 160,
-      "x": 110,
-      "y": 300
-    },
-    {
-      "id": "env1",
+      "id": "sc1",
       "label": "Envoy sidecar",
       "sub": "order pod",
       "icon": "🛡️",
-      "w": 160,
-      "x": 330,
-      "y": 300
+      "x": 140,
+      "y": 380
     },
     {
-      "id": "env2",
-      "label": "Envoy (payment v1)",
-      "sub": "90%",
+      "id": "sc2",
+      "label": "Envoy sidecar",
+      "sub": "payment v1 pod",
       "icon": "🛡️",
-      "w": 180,
-      "x": 660,
-      "y": 220
+      "x": 520,
+      "y": 380
     },
     {
-      "id": "env3",
-      "label": "Envoy (payment v2)",
-      "sub": "10% canary",
-      "icon": "🛡️",
-      "w": 180,
-      "x": 660,
-      "y": 420
-    },
-    {
-      "id": "v1",
+      "id": "pay1",
       "label": "payment v1",
-      "sub": "",
+      "sub": "90%",
       "icon": "💳",
-      "x": 890,
-      "y": 220
+      "x": 520,
+      "y": 140
     },
     {
-      "id": "v2",
+      "id": "pay2",
       "label": "payment v2",
-      "sub": "new",
-      "icon": "🆕",
-      "x": 890,
-      "y": 420
+      "sub": "10%",
+      "icon": "💳",
+      "x": 840,
+      "y": 140
+    },
+    {
+      "id": "cp",
+      "label": "Istio control plane",
+      "sub": "rules + certs",
+      "icon": "🧭",
+      "x": 840,
+      "y": 380
     }
   ],
   "scenarios": [
     {
-      "name": "mTLS & routing",
+      "name": "mTLS between services",
       "steps": [
         {
-          "from": "cp",
-          "to": [
-            "env1",
-            "env2",
-            "env3"
-          ],
-          "label": "certs + routes (90/10)",
-          "note": "The control plane pushes identities and VirtualService rules to every proxy."
+          "at": "cp",
+          "label": "push certs + routes",
+          "note": "The control plane gives every sidecar a certificate and routing rules.",
+          "vars": {
+            "mTLS": "on",
+            "v2_share": "0%"
+          }
         },
         {
-          "from": "app1",
-          "to": "env1",
-          "label": "POST payment/charge",
-          "note": "The app makes an ordinary HTTP call; iptables redirects it to the sidecar."
+          "from": "order",
+          "to": "sc1",
+          "label": "call payment",
+          "note": "order-service just calls http://payment. It has no TLS code."
         },
         {
-          "at": "env1",
-          "label": "pick subset by weight → v1",
-          "note": "Traffic split happens in the proxy."
+          "from": "sc1",
+          "to": "sc2",
+          "label": "mutual TLS",
+          "note": "The two sidecars prove who they are and encrypt the traffic."
         },
         {
-          "from": "env1",
-          "to": "env2",
-          "label": "mTLS (SPIFFE identity)",
-          "kind": "ok",
-          "note": "Encrypted and mutually authenticated automatically."
-        },
-        {
-          "at": "env2",
-          "label": "policy: order-service allowed ✓",
-          "kind": "ok",
-          "note": "Authorization based on workload identity."
-        },
-        {
-          "from": "env2",
-          "to": "v1",
-          "label": "localhost → app",
-          "kind": "ok",
-          "note": "Metrics and trace spans recorded by both proxies."
+          "from": "sc2",
+          "to": "pay1",
+          "label": "plain HTTP inside pod",
+          "note": "The payment app also needs no TLS code.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Canary problem",
+      "name": "Canary for payment v2",
       "steps": [
         {
-          "from": "env1",
-          "to": "env3",
-          "label": "10% of calls → v2",
-          "note": "Some requests reach the canary."
+          "at": "cp",
+          "label": "route 10% to v2",
+          "note": "The team ships a new payment version and sends only 10 percent of real orders to it.",
+          "vars": {
+            "v2_share": "10%"
+          }
         },
         {
-          "from": "v2",
-          "to": "env3",
-          "label": "503 errors",
+          "from": "sc1",
+          "to": "pay2",
+          "label": "1 in 10 orders",
+          "note": "Ravi's order happens to go to v2."
+        },
+        {
+          "at": "pay2",
+          "label": "503 on 4% of calls",
+          "note": "v2 has a bug with one card type. Only orders routed to v2 are affected.",
           "kind": "err",
-          "note": "The new version is buggy."
+          "vars": {
+            "v2_errors": "4%"
+          }
         },
         {
-          "from": "env3",
-          "to": "env1",
-          "label": "retry other endpoint",
-          "kind": "warn",
-          "note": "Configured retries hide some failures from users."
+          "from": "sc1",
+          "to": "pay1",
+          "label": "retry on v1",
+          "note": "The sidecar retries the failed call on v1, so Ravi's payment still goes through.",
+          "kind": "warn"
         },
         {
-          "from": "cp",
-          "to": "env1",
-          "label": "weights 100/0 (rollback)",
+          "at": "cp",
+          "label": "weights back to 100/0",
+          "note": "The team rolls back with a routing change in seconds. No redeploy, and 90 percent of users never noticed.",
           "kind": "ok",
-          "note": "Shift traffic back by changing config, no redeploy of apps."
+          "vars": {
+            "v2_share": "0%"
+          }
         }
       ]
     }

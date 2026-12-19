@@ -19,12 +19,21 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **order-service pod** → **Config Server** (`GET /order-service/prod`): On boot the service imports its config.
-2. **Config Server** → **Config repo (git)** (`read files`): Config is versioned and reviewed like code.
-3. **Config Server** → **order-service pod** (`properties`): Shared defaults merged with service- and profile-specific files.
-4. **order-service pod** → **Vault** (`login with K8s service account`): No static password in the image or env.
-5. **Vault** → **PostgreSQL** (`CREATE ROLE v-order-7f3a (TTL 1h)`): Dynamic secret: a fresh DB user just for this pod.
-6. **Vault** → **order-service pod** (`username/password + lease`): Renewed while the pod runs, revoked when it stops.
+**Pod starts**
+
+1. **order-service pods** → **Config Server** (`GET /order-service/prod`): A new order-service pod starts and asks for its settings.
+2. **Config Server** → **Config repo** (`read order-service-prod.yml`): Settings live in git, reviewed like code.
+3. **Config Server** → **order-service pods** (`properties`): The pod gets max_discount 20 percent and other settings.
+4. **order-service pods** → **Vault** (`login with Kubernetes account`): It asks Vault for a database password. There is no password in the image or in env files.
+5. **Vault** → **orders DB** (`create user v-order-7f3a, 1 hour`): Vault creates a fresh DB user just for this pod.
+6. **Vault** → **order-service pods** (`username + password`): The pod connects. When it stops, the user is revoked.
+
+**Flash sale at 9 PM**
+
+7. **Config repo** (`commit: max_discount 30%`): Marketing starts a 9 PM flash sale. An engineer changes one line in git.
+8. **Spring Cloud Bus** → **order-service pods** (`refresh event to all 12 pods`): One message tells every pod to reload.
+9. **order-service pods** → **Config Server** (`fetch new config`): @RefreshScope beans rebuild with the new value.
+10. **order-service pods** (`max_discount = 30%, no restart`): Coupons give 30 percent off within seconds. No redeploy, no downtime.
 
 ## Small example
 

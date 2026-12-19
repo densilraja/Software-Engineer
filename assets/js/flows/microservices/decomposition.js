@@ -1,38 +1,37 @@
 FLOWS["microservices/decomposition"] = {
-  "title": "Strangling a monolith one capability at a time",
+  "title": "Splitting notifications out of the food app monolith (strangler pattern)",
   "nodes": [
     {
       "id": "client",
-      "label": "Clients",
-      "sub": "web + mobile",
+      "label": "App users",
+      "sub": "all requests",
       "icon": "📱",
-      "x": 100,
-      "y": 250
+      "x": 110,
+      "y": 260
     },
     {
       "id": "gw",
-      "label": "Gateway / proxy",
+      "label": "Gateway",
       "sub": "routing rules",
       "icon": "🚪",
-      "w": 170,
       "x": 330,
-      "y": 250
+      "y": 260
     },
     {
       "id": "mono",
       "label": "Monolith",
-      "sub": "orders, catalog, notify…",
-      "icon": "🏯",
-      "w": 200,
-      "x": 640,
-      "y": 120
+      "sub": "orders, menu, payments, emails",
+      "icon": "🏚️",
+      "x": 580,
+      "y": 120,
+      "w": 200
     },
     {
       "id": "monodb",
       "label": "Shared DB",
-      "sub": "all tables",
+      "sub": "140 tables",
       "icon": "🗄️",
-      "x": 900,
+      "x": 850,
       "y": 120
     },
     {
@@ -40,87 +39,91 @@ FLOWS["microservices/decomposition"] = {
       "label": "notification-service",
       "sub": "new",
       "icon": "🔔",
-      "w": 200,
-      "x": 640,
+      "x": 580,
       "y": 400
     },
     {
       "id": "notifydb",
-      "label": "Notify DB",
-      "sub": "own data",
-      "icon": "🗃️",
-      "x": 900,
+      "label": "notify DB",
+      "sub": "templates, logs",
+      "icon": "🗄️",
+      "x": 850,
       "y": 400
     },
     {
       "id": "events",
-      "label": "Event stream",
+      "label": "Kafka",
       "sub": "OrderPlaced",
-      "icon": "📬",
-      "w": 160,
-      "x": 640,
-      "y": 260
+      "icon": "📨",
+      "x": 330,
+      "y": 440
     }
   ],
   "scenarios": [
     {
-      "name": "Before",
+      "name": "Before: one big app",
       "steps": [
         {
           "from": "client",
           "to": "gw",
-          "label": "all requests",
-          "note": "A gateway is placed in front of the monolith first."
+          "label": "every request",
+          "note": "The team first puts a gateway in front of the old app. Users notice nothing.",
+          "vars": {
+            "Services": "1",
+            "Deploy_time": "45 min"
+          }
         },
         {
           "from": "gw",
           "to": "mono",
           "label": "everything",
-          "note": "All features live in one deployable."
+          "note": "Orders, menu, payments and emails all live in one deployable. A typo in the email template code needs a full 45 minute release."
         },
         {
           "from": "mono",
           "to": "monodb",
           "label": "shared tables",
-          "kind": "warn",
-          "note": "Every change touches the same codebase and database."
+          "note": "Every team writes to the same 140 tables, so one slow email query can lock rows the order flow needs.",
+          "kind": "warn"
         }
       ]
     },
     {
-      "name": "Strangle",
+      "name": "Strangle notifications",
       "steps": [
         {
           "at": "notify",
           "label": "build notification-service",
-          "note": "One bounded context extracted, with its own database."
+          "note": "The team extracts one clear part first: sending order emails, SMS and push. It gets its own small database.",
+          "vars": {
+            "Services": "2",
+            "Deploy_time": "4 min"
+          }
         },
         {
           "from": "gw",
           "to": "notify",
-          "label": "/notifications/* → new service",
-          "kind": "ok",
-          "note": "The gateway routes that capability to the new service."
+          "label": "/notifications/* to new service",
+          "note": "The gateway now sends notification APIs to the new service. The old code is still there as a fallback."
         },
         {
           "from": "mono",
           "to": "events",
           "label": "publish OrderPlaced",
-          "note": "The monolith emits events instead of sending emails itself."
+          "note": "Instead of sending emails itself, the monolith now just publishes an event when an order is placed."
         },
         {
           "from": "events",
           "to": "notify",
-          "label": "consume",
-          "kind": "ok",
-          "note": "Loose coupling through events."
+          "label": "consume OrderPlaced",
+          "note": "notification-service sends \"Your biryani is on the way\". It can be released 20 times a day without touching orders."
         },
         {
           "from": "notify",
           "to": "notifydb",
           "label": "own data",
-          "kind": "ok",
-          "note": "No shared tables."
+          "note": "No shared tables. If notifications break, orders keep working.",
+          "kind": "ok"
         }
       ]
     }

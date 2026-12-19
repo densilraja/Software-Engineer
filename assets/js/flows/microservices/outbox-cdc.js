@@ -1,65 +1,60 @@
 FLOWS["microservices/outbox-cdc"] = {
-  "title": "Dual write losing an event vs the outbox with Debezium",
+  "title": "Making sure \"order placed\" always reaches the restaurant",
   "nodes": [
     {
       "id": "svc",
-      "label": "Order service",
-      "sub": "@Transactional",
-      "icon": "🛒",
-      "w": 170,
+      "label": "order-service",
+      "sub": "orders",
+      "icon": "🧾",
       "x": 120,
-      "y": 250
+      "y": 260
     },
     {
       "id": "orders",
       "label": "orders table",
-      "sub": "",
-      "icon": "🧾",
-      "w": 160,
-      "x": 420,
-      "y": 100
+      "sub": "#48213",
+      "icon": "🗄️",
+      "x": 360,
+      "y": 120
     },
     {
       "id": "outbox",
       "label": "outbox table",
-      "sub": "same DB",
+      "sub": "events to send",
       "icon": "📤",
-      "w": 160,
-      "x": 420,
+      "x": 360,
       "y": 400
     },
     {
       "id": "wal",
-      "label": "DB WAL",
-      "sub": "transaction log",
+      "label": "MySQL binlog",
+      "sub": "change log",
       "icon": "📜",
-      "x": 680,
+      "x": 600,
       "y": 400
     },
     {
       "id": "debezium",
-      "label": "Debezium CDC",
-      "sub": "Kafka Connect",
-      "icon": "🛰️",
-      "w": 170,
-      "x": 680,
-      "y": 250
+      "label": "Debezium",
+      "sub": "CDC",
+      "icon": "🔁",
+      "x": 600,
+      "y": 120
     },
     {
       "id": "kafka",
       "label": "Kafka",
       "sub": "order-events",
-      "icon": "📬",
-      "x": 900,
-      "y": 100
+      "icon": "📨",
+      "x": 840,
+      "y": 120
     },
     {
       "id": "consumer",
-      "label": "Payment consumer",
-      "sub": "idempotent",
-      "icon": "💳",
-      "w": 180,
-      "x": 890,
+      "label": "restaurant-service",
+      "sub": "gets the order",
+      "icon": "🍛",
+      "x": 840,
       "y": 400
     }
   ],
@@ -70,65 +65,78 @@ FLOWS["microservices/outbox-cdc"] = {
         {
           "from": "svc",
           "to": "orders",
-          "label": "INSERT order",
-          "note": "Same local transaction…"
+          "label": "INSERT order #48213",
+          "note": "Same database transaction...",
+          "vars": {
+            "Order_saved": "yes",
+            "Event_saved": "no",
+            "Restaurant_knows": "no"
+          }
         },
         {
           "from": "svc",
           "to": "outbox",
           "label": "INSERT OrderPlaced; COMMIT",
-          "kind": "ok",
-          "note": "…both rows commit atomically, or neither does."
+          "note": "...so the order and its event are saved together, or neither is.",
+          "vars": {
+            "Event_saved": "yes"
+          }
         },
         {
           "from": "outbox",
           "to": "wal",
-          "label": "change recorded in log",
-          "note": "Every committed change is in the write-ahead log."
+          "label": "written to binlog",
+          "note": "Every committed change lands in MySQL's binlog."
         },
         {
           "from": "debezium",
           "to": "wal",
-          "label": "tail log",
-          "note": "CDC streams new outbox rows without polling queries."
+          "label": "read binlog",
+          "note": "Debezium tails the log, no polling queries on the table."
         },
         {
           "from": "debezium",
           "to": "kafka",
           "label": "publish OrderPlaced",
-          "kind": "ok",
-          "note": "Guaranteed to be published eventually (at least once)."
+          "note": "Sent at least once, even if Debezium restarts in the middle."
         },
         {
           "from": "kafka",
           "to": "consumer",
           "label": "deliver",
+          "note": "The restaurant tablet rings. Duplicates are ignored by event id.",
           "kind": "ok",
-          "note": "The consumer dedupes by event id in case of redelivery."
+          "vars": {
+            "Restaurant_knows": "yes"
+          }
         }
       ]
     },
     {
-      "name": "Dual write fails",
+      "name": "Without outbox: the lost order",
       "steps": [
         {
           "from": "svc",
           "to": "orders",
           "label": "INSERT order; COMMIT",
-          "kind": "ok",
-          "note": "The order is saved."
+          "note": "Ravi's order is saved and he is charged.",
+          "vars": {
+            "Order_saved": "yes",
+            "Event_saved": "no",
+            "Restaurant_knows": "no"
+          }
         },
         {
           "at": "svc",
-          "label": "💥 crash before kafka.send()",
-          "kind": "err",
-          "note": "The process dies between the two writes."
+          "label": "pod restarts before kafka.send()",
+          "note": "A deploy kills the pod between the two writes.",
+          "kind": "err"
         },
         {
           "at": "kafka",
-          "label": "no OrderPlaced event",
-          "kind": "err",
-          "note": "Payment never happens: an order stuck forever."
+          "label": "no OrderPlaced",
+          "note": "The restaurant never hears about it. Ravi waits an hour for food that was never cooked.",
+          "kind": "err"
         }
       ]
     }

@@ -19,12 +19,20 @@ Think of microservices like a food court instead of one giant kitchen: each stal
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Order service** → **orders table** (`INSERT order`): Same local transaction…
-2. **Order service** → **outbox table** (`INSERT OrderPlaced; COMMIT`): …both rows commit atomically, or neither does.
-3. **outbox table** → **DB WAL** (`change recorded in log`): Every committed change is in the write-ahead log.
-4. **Debezium CDC** → **DB WAL** (`tail log`): CDC streams new outbox rows without polling queries.
-5. **Debezium CDC** → **Kafka** (`publish OrderPlaced`): Guaranteed to be published eventually (at least once).
-6. **Kafka** → **Payment consumer** (`deliver`): The consumer dedupes by event id in case of redelivery.
+**Outbox + CDC**
+
+1. **order-service** → **orders table** (`INSERT order #48213`): Same database transaction...
+2. **order-service** → **outbox table** (`INSERT OrderPlaced; COMMIT`): ...so the order and its event are saved together, or neither is.
+3. **outbox table** → **MySQL binlog** (`written to binlog`): Every committed change lands in MySQL's binlog.
+4. **Debezium** → **MySQL binlog** (`read binlog`): Debezium tails the log, no polling queries on the table.
+5. **Debezium** → **Kafka** (`publish OrderPlaced`): Sent at least once, even if Debezium restarts in the middle.
+6. **Kafka** → **restaurant-service** (`deliver`): The restaurant tablet rings. Duplicates are ignored by event id.
+
+**Without outbox: the lost order**
+
+7. **order-service** → **orders table** (`INSERT order; COMMIT`): Ravi's order is saved and he is charged.
+8. **order-service** (`pod restarts before kafka.send()`): A deploy kills the pod between the two writes.
+9. **Kafka** (`no OrderPlaced`): The restaurant never hears about it. Ravi waits an hour for food that was never cooked.
 
 ## Small example
 

@@ -19,12 +19,20 @@ Think of microservices like a food court instead of one giant kitchen: each stal
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **inventory #1** → **Registry** (`register + heartbeat`): Each instance registers its address under the name inventory-service.
-2. **inventory #2** → **Registry** (`register + heartbeat`): Heartbeats every 30 s keep the lease alive.
-3. **order-service** → **Registry** (`instances of inventory-service?`): The client fetches and caches the instance list.
-4. **Registry** → **order-service** (`[10.0.3.11, 10.0.4.27]`): Healthy instances only.
-5. **order-service** → **inventory #2** (`GET /api/stock (round robin)`): Client-side load balancing picks an instance.
-6. **inventory #3** → **Registry** (`register`): Autoscaling adds an instance.
+**Register and find**
+
+1. **restaurant #1** → **Registry** (`register + heartbeat`): When restaurant-service #1 starts, it tells the registry "I am restaurant-service at 10.0.3.11:8080".
+2. **restaurant #2** → **Registry** (`register + heartbeat`): Instance #2 does the same. Both send a heartbeat every 30 seconds.
+3. **order-service** → **Registry** (`where is restaurant-service?`): Ravi's order needs a restaurant check. order-service only knows the name, not any IP.
+4. **Registry** → **order-service** (`[10.0.3.11, 10.0.4.27]`): The registry returns only healthy instances. order-service caches the list.
+5. **order-service** → **restaurant #2** (`POST /accept (round robin)`): Client side load balancing picks #2 this time, #1 next time.
+
+**Dinner rush changes things**
+
+6. **restaurant #3** → **Registry** (`register`): At 7:55 PM traffic doubles and autoscaling starts instance #3.
+7. **restaurant #1** (`crash, heartbeats stop`): Instance #1 runs out of memory and dies.
+8. **Registry** (`remove #1 after 90 s`): No heartbeat for 90 seconds, so its entry expires.
+9. **Registry** → **order-service** (`refreshed list [#2, #3]`): order-service gets the new list. Ravi's next order never goes to the dead instance.
 
 ## Small example
 

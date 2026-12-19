@@ -19,12 +19,19 @@ Think of microservices like a food court instead of one giant kitchen: each stal
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Clients** → **Gateway / proxy** (`all requests`): A gateway is placed in front of the monolith first.
-2. **Gateway / proxy** → **Monolith** (`everything`): All features live in one deployable.
-3. **Monolith** → **Shared DB** (`shared tables`): Every change touches the same codebase and database.
-4. **notification-service** (`build notification-service`): One bounded context extracted, with its own database.
-5. **Gateway / proxy** → **notification-service** (`/notifications/* → new service`): The gateway routes that capability to the new service.
-6. **Monolith** → **Event stream** (`publish OrderPlaced`): The monolith emits events instead of sending emails itself.
+**Before: one big app**
+
+1. **App users** → **Gateway** (`every request`): The team first puts a gateway in front of the old app. Users notice nothing.
+2. **Gateway** → **Monolith** (`everything`): Orders, menu, payments and emails all live in one deployable. A typo in the email template code needs a full 45 minute release.
+3. **Monolith** → **Shared DB** (`shared tables`): Every team writes to the same 140 tables, so one slow email query can lock rows the order flow needs.
+
+**Strangle notifications**
+
+4. **notification-service** (`build notification-service`): The team extracts one clear part first: sending order emails, SMS and push. It gets its own small database.
+5. **Gateway** → **notification-service** (`/notifications/* to new service`): The gateway now sends notification APIs to the new service. The old code is still there as a fallback.
+6. **Monolith** → **Kafka** (`publish OrderPlaced`): Instead of sending emails itself, the monolith now just publishes an event when an order is placed.
+7. **Kafka** → **notification-service** (`consume OrderPlaced`): notification-service sends "Your biryani is on the way". It can be released 20 times a day without touching orders.
+8. **notification-service** → **notify DB** (`own data`): No shared tables. If notifications break, orders keep working.
 
 ## Small example
 

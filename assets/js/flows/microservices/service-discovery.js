@@ -1,122 +1,122 @@
 FLOWS["microservices/service-discovery"] = {
-  "title": "Registering instances and discovering them by name",
+  "title": "How order-service finds a restaurant-service instance during dinner rush",
   "nodes": [
     {
       "id": "i1",
-      "label": "inventory #1",
-      "sub": "10.0.3.11:8080",
-      "icon": "📦",
-      "w": 170,
-      "x": 120,
-      "y": 90
+      "label": "restaurant #1",
+      "sub": "10.0.3.11",
+      "icon": "🍛",
+      "x": 140,
+      "y": 100
     },
     {
       "id": "i2",
-      "label": "inventory #2",
-      "sub": "10.0.4.27:8080",
-      "icon": "📦",
-      "w": 170,
-      "x": 120,
-      "y": 250
+      "label": "restaurant #2",
+      "sub": "10.0.4.27",
+      "icon": "🍛",
+      "x": 140,
+      "y": 260
     },
     {
       "id": "i3",
-      "label": "inventory #3",
-      "sub": "new (autoscaled)",
-      "icon": "🆕",
-      "w": 170,
-      "x": 120,
-      "y": 410
+      "label": "restaurant #3",
+      "sub": "new at 7:55 PM",
+      "icon": "🍛",
+      "x": 140,
+      "y": 420
     },
     {
       "id": "reg",
       "label": "Registry",
-      "sub": "Eureka / Consul",
+      "sub": "Eureka / K8s DNS",
       "icon": "📇",
-      "x": 470,
-      "y": 250
+      "x": 480,
+      "y": 260
     },
     {
       "id": "order",
       "label": "order-service",
-      "sub": "@LoadBalanced client",
-      "icon": "🛒",
-      "w": 190,
+      "sub": "needs a restaurant",
+      "icon": "🧾",
       "x": 820,
-      "y": 250
+      "y": 260
     }
   ],
   "scenarios": [
     {
-      "name": "Register & discover",
+      "name": "Register and find",
       "steps": [
         {
           "from": "i1",
           "to": "reg",
           "label": "register + heartbeat",
-          "note": "Each instance registers its address under the name inventory-service."
+          "note": "When restaurant-service #1 starts, it tells the registry \"I am restaurant-service at 10.0.3.11:8080\".",
+          "vars": {
+            "Healthy": "1"
+          }
         },
         {
           "from": "i2",
           "to": "reg",
           "label": "register + heartbeat",
-          "note": "Heartbeats every 30 s keep the lease alive."
+          "note": "Instance #2 does the same. Both send a heartbeat every 30 seconds.",
+          "vars": {
+            "Healthy": "2"
+          }
         },
         {
           "from": "order",
           "to": "reg",
-          "label": "instances of inventory-service?",
-          "note": "The client fetches and caches the instance list."
+          "label": "where is restaurant-service?",
+          "note": "Ravi's order needs a restaurant check. order-service only knows the name, not any IP."
         },
         {
           "from": "reg",
           "to": "order",
           "label": "[10.0.3.11, 10.0.4.27]",
-          "kind": "ok",
-          "note": "Healthy instances only."
+          "note": "The registry returns only healthy instances. order-service caches the list."
         },
         {
           "from": "order",
           "to": "i2",
-          "label": "GET /api/stock (round robin)",
-          "kind": "ok",
-          "note": "Client-side load balancing picks an instance."
+          "label": "POST /accept (round robin)",
+          "note": "Client side load balancing picks #2 this time, #1 next time.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Changes",
+      "name": "Dinner rush changes things",
       "steps": [
         {
           "from": "i3",
           "to": "reg",
           "label": "register",
-          "note": "Autoscaling adds an instance."
+          "note": "At 7:55 PM traffic doubles and autoscaling starts instance #3.",
+          "vars": {
+            "Healthy": "3"
+          }
         },
         {
           "at": "i1",
-          "label": "crash: heartbeats stop",
-          "kind": "err",
-          "note": "Instance 1 dies."
+          "label": "crash, heartbeats stop",
+          "note": "Instance #1 runs out of memory and dies.",
+          "kind": "err"
         },
         {
           "at": "reg",
-          "label": "evict #1 after lease expiry",
-          "kind": "warn",
-          "note": "The registry removes it."
+          "label": "remove #1 after 90 s",
+          "note": "No heartbeat for 90 seconds, so its entry expires.",
+          "vars": {
+            "Healthy": "2"
+          }
         },
         {
           "from": "reg",
           "to": "order",
-          "label": "refresh: [#2, #3]",
-          "note": "Clients refresh their cached list."
-        },
-        {
-          "from": "order",
-          "to": "i3",
-          "label": "traffic to new instance",
-          "kind": "ok",
-          "note": "No config change or redeploy needed."
+          "label": "refreshed list [#2, #3]",
+          "note": "order-service gets the new list. Ravi's next order never goes to the dead instance.",
+          "kind": "ok"
         }
       ]
     }

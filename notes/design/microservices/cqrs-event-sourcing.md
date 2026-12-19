@@ -19,12 +19,19 @@ Think of microservices like a food court instead of one giant kitchen: each stal
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Banking app** → **Command handler** (`Withdraw ₹300`): A command expresses intent.
-2. **Event store** → **Account aggregate** (`load: Opened, +1000`): The aggregate rebuilds state by replaying its events (or from a snapshot).
-3. **Account aggregate** (`balance 1000 ≥ 300 ✓`): Business rules are checked on the write model.
-4. **Account aggregate** → **Event store** (`append MoneyWithdrawn(300)`): A new immutable event.
-5. **Event store** → **Projection** (`MoneyWithdrawn(300)`): Projections subscribe to new events.
-6. **Projection** → **Read model** (`balance = 700, add statement line`): A denormalized view tailored to the screen.
+**Pay ₹300 from wallet**
+
+1. **Ravi's app** → **Command handler** (`PayFromWallet ₹300`): Ravi pays for dessert with his wallet. A command says what he wants to do.
+2. **Event store** → **Wallet aggregate** (`replay: Opened, Added ₹1000`): The aggregate rebuilds the balance from past events.
+3. **Wallet aggregate** (`1000 >= 300, allowed`): Business rules are checked on the write side.
+4. **Wallet aggregate** → **Event store** (`append WalletDebited ₹300`): A new event that will never be changed or deleted.
+
+**Show the balance**
+
+5. **Event store** → **Projection** (`WalletDebited ₹300`): The projection listens for new events.
+6. **Projection** → **Read model** (`balance = ₹700, add history line`): A simple table shaped for the wallet screen.
+7. **Ravi's app** → **Read model** (`GET /wallet`): Reads are fast and never replay events. They may be a few milliseconds behind.
+8. **Projection** (`new "monthly spend" report?`): Need a new screen? Replay all past events into a new read model. Nothing was thrown away.
 
 ## Small example
 

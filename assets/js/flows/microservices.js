@@ -1,82 +1,77 @@
 FLOWS["microservices"] = {
-  "title": "Order placement across microservices (Saga + circuit breaker)",
+  "title": "Friday 8 PM: Ravi orders biryani on a food delivery app (like Swiggy)",
   "nodes": [
     {
       "id": "client",
-      "label": "Mobile app",
+      "label": "Ravi's phone",
+      "sub": "food app",
       "icon": "📱",
-      "x": 90,
-      "y": 260,
-      "w": 130
+      "x": 110,
+      "y": 260
     },
     {
       "id": "gw",
       "label": "API Gateway",
-      "sub": "auth · rate limit",
+      "sub": "api.foodapp.in",
       "icon": "🚪",
-      "x": 270,
+      "x": 310,
       "y": 260
     },
     {
       "id": "registry",
       "label": "Service registry",
-      "sub": "Eureka / K8s DNS",
+      "sub": "who is alive?",
       "icon": "📇",
-      "x": 270,
-      "y": 80,
-      "w": 165
+      "x": 310,
+      "y": 450
     },
     {
       "id": "order",
-      "label": "Order service",
-      "sub": "saga orchestrator",
+      "label": "order-service",
+      "sub": "creates order",
       "icon": "🧾",
-      "x": 500,
-      "y": 260,
-      "w": 160
+      "x": 530,
+      "y": 260
     },
     {
       "id": "odb",
-      "label": "Orders DB",
+      "label": "orders DB",
+      "sub": "MySQL",
       "icon": "🗄️",
-      "kind": "db",
-      "x": 500,
-      "y": 440,
-      "w": 130
+      "x": 530,
+      "y": 450
     },
     {
       "id": "bus",
       "label": "Kafka",
       "sub": "events",
-      "icon": "📬",
-      "x": 700,
-      "y": 440,
-      "w": 130
+      "icon": "📨",
+      "x": 750,
+      "y": 450
     },
     {
       "id": "inventory",
-      "label": "Inventory",
-      "sub": "reserve stock",
-      "icon": "📦",
-      "x": 760,
-      "y": 120
+      "label": "restaurant-service",
+      "sub": "Biryani House",
+      "icon": "🍛",
+      "x": 750,
+      "y": 80
     },
     {
       "id": "payment",
-      "label": "Payment",
-      "sub": "circuit breaker",
+      "label": "payment-service",
+      "sub": "UPI / card",
       "icon": "💳",
-      "x": 760,
-      "y": 280
+      "x": 750,
+      "y": 260
     },
     {
       "id": "notify",
-      "label": "Notification",
-      "sub": "email / SMS",
+      "label": "notification-service",
+      "sub": "push + SMS",
       "icon": "🔔",
       "x": 910,
-      "y": 440,
-      "w": 140
+      "y": 360
     }
   ],
   "scenarios": [
@@ -86,82 +81,106 @@ FLOWS["microservices"] = {
         {
           "from": "client",
           "to": "gw",
-          "label": "POST /orders",
-          "note": "One public entry point."
+          "label": "POST /orders (2 x Chicken Biryani)",
+          "note": "Ravi taps \"Place order\" for 2 Chicken Biryani from Biryani House. The app sends one request to the single public entry point.",
+          "vars": {
+            "Order": "#48213",
+            "Status": "CREATING",
+            "Amount": "₹598"
+          }
         },
         {
           "from": "gw",
           "to": "registry",
-          "label": "where is order-svc?",
-          "note": "Service discovery returns healthy instances (in Kubernetes this is just the Service DNS name)."
+          "label": "where is order-service?",
+          "note": "The gateway asks the registry which order-service instances are healthy right now. At 8 PM on a Friday there are 12 of them because autoscaling added more."
         },
         {
           "from": "gw",
           "to": "order",
-          "label": "route",
-          "note": "Request goes to an Order service instance."
+          "label": "route to instance 7 of 12",
+          "note": "The gateway forwards Ravi's request to one healthy instance."
         },
         {
           "from": "order",
           "to": "odb",
-          "label": "INSERT status=PENDING",
-          "note": "Each service owns its database."
+          "label": "INSERT order PENDING",
+          "note": "order-service saves the order in its own database. No other service can touch this table.",
+          "vars": {
+            "Status": "PENDING"
+          }
         },
         {
           "from": "order",
           "to": "inventory",
-          "label": "reserve(items)",
-          "note": "Saga step 1."
+          "label": "can you make 2 biryanis?",
+          "note": "Saga step 1: the restaurant service checks the kitchen is open and holds 2 portions."
         },
         {
           "from": "inventory",
           "to": "order",
-          "label": "reserved",
-          "kind": "ok",
-          "note": "Stock is held."
+          "label": "accepted, ready in 25 min",
+          "note": "The restaurant accepts. Portions left tonight drop from 40 to 38.",
+          "vars": {
+            "Status": "RESTAURANT_ACCEPTED",
+            "Portions_left": "38"
+          }
         },
         {
           "from": "order",
           "to": "payment",
-          "label": "charge(₹499)",
-          "note": "Saga step 2, called with a timeout, retry with backoff, and an idempotency key so a retry never charges twice."
+          "label": "charge ₹598 via UPI",
+          "note": "Saga step 2: payment is called with a timeout and an idempotency key, so a retry after a network blip never charges Ravi twice."
         },
         {
           "from": "payment",
           "to": "order",
-          "label": "paid",
-          "kind": "ok",
-          "note": "Payment succeeds."
+          "label": "paid, UPI ref 4172",
+          "note": "Ravi approves the UPI request and the payment succeeds.",
+          "vars": {
+            "Status": "PAID"
+          }
         },
         {
           "from": "order",
           "to": "bus",
-          "label": "OrderConfirmed",
-          "note": "Outbox pattern: the event is written in the same DB transaction and relayed to Kafka, so DB and events never disagree."
+          "label": "OrderConfirmed #48213",
+          "note": "The event is saved in an outbox table in the same transaction and relayed to Kafka, so it is never lost.",
+          "vars": {
+            "Status": "CONFIRMED"
+          }
         },
         {
           "from": "bus",
           "to": "notify",
           "label": "consume",
-          "note": "Notification reacts asynchronously."
+          "note": "notification-service sends \"Your order is confirmed\" without slowing down the order request."
         },
         {
           "from": "order",
           "to": "client",
-          "label": "201 CONFIRMED",
+          "label": "201 CONFIRMED, ETA 35 min",
+          "note": "Ravi sees the confirmation screen about 1.2 seconds after tapping the button.",
           "kind": "ok",
-          "note": "Done."
+          "vars": {
+            "ETA": "35 min"
+          }
         }
       ]
     },
     {
-      "name": "Failure + compensation",
+      "name": "Payment provider is down",
       "steps": [
         {
           "from": "client",
           "to": "gw",
           "label": "POST /orders",
-          "note": "Another order."
+          "note": "Priya orders a pizza at the same time, while the UPI provider is having an outage.",
+          "vars": {
+            "Order": "#48214",
+            "Status": "CREATING",
+            "Amount": "₹449"
+          }
         },
         {
           "from": "gw",
@@ -172,48 +191,49 @@ FLOWS["microservices"] = {
         {
           "from": "order",
           "to": "inventory",
-          "label": "reserve(items)",
-          "note": "Saga step 1."
-        },
-        {
-          "from": "inventory",
-          "to": "order",
-          "label": "reserved",
-          "kind": "ok",
-          "note": "Stock held."
+          "label": "hold 1 pizza",
+          "note": "Saga step 1 succeeds: the restaurant holds one pizza.",
+          "vars": {
+            "Status": "RESTAURANT_ACCEPTED"
+          }
         },
         {
           "from": "order",
           "to": "payment",
-          "label": "charge()",
-          "kind": "err",
-          "note": "Payment is slow and times out repeatedly."
+          "label": "charge ₹449",
+          "note": "The payment call times out three times in a row.",
+          "kind": "warn"
         },
         {
           "at": "payment",
-          "label": "circuit OPEN",
+          "label": "circuit breaker OPEN",
+          "note": "So many payment calls are failing that the circuit breaker opens. New orders fail fast in milliseconds instead of hanging for 30 seconds each.",
           "kind": "err",
-          "note": "After the failure threshold the circuit breaker opens: calls fail fast instead of piling up threads (cascading failure)."
+          "vars": {
+            "Status": "PAYMENT_FAILED"
+          }
         },
         {
           "from": "order",
           "to": "inventory",
-          "label": "release(items)",
-          "kind": "warn",
-          "note": "Compensating transaction: undo step 1 because step 2 failed."
+          "label": "release the pizza",
+          "note": "Compensation: the restaurant hold is undone because the next step failed."
         },
         {
           "from": "order",
           "to": "odb",
-          "label": "status=CANCELLED",
-          "note": "Local state reflects the outcome."
+          "label": "status = CANCELLED",
+          "note": "The order row records what happened.",
+          "vars": {
+            "Status": "CANCELLED"
+          }
         },
         {
           "from": "order",
           "to": "client",
-          "label": "503 try later",
-          "kind": "err",
-          "note": "Graceful degradation with a clear error instead of a hung request."
+          "label": "\"Payment is down, nothing was charged\"",
+          "note": "Priya gets a clear message in about a second and can try cash on delivery. No money is stuck.",
+          "kind": "ok"
         }
       ]
     }

@@ -19,12 +19,21 @@ Think of microservices like a food court instead of one giant kitchen: each stal
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Browser** → **Gateway** (`request`): No trace context yet.
-2. **Gateway** (`new trace id 4bf9…, root span`): The first instrumented hop starts the trace.
-3. **Gateway** → **order-service** (`traceparent: 00-4bf9…-a1-01`): Context is injected into the HTTP header.
-4. **order-service** → **PostgreSQL** (`child span: SELECT customer`): JDBC instrumentation records the query (12 ms).
-5. **order-service** → **payment-service** (`traceparent: 00-4bf9…-b7-01`): Same trace id, new parent span id.
-6. **payment-service** (`span 610 ms (bank API slow)`): Each service records its own spans.
+**One request, one trace id**
+
+1. **Ravi's app** → **Gateway** (`POST /checkout`): Ravi complains checkout feels slow.
+2. **Gateway** (`new trace 4bf92f`): The gateway starts a trace and the first span.
+3. **Gateway** → **order-service** (`traceparent header`): The trace id travels in an HTTP header to every service.
+4. **order-service** → **orders DB** (`span: SELECT cart 12 ms`): The database call is recorded as a child span.
+5. **order-service** → **payment-service** (`same trace, new span`): payment-service continues the same trace.
+6. **payment-service** (`span: bank API 1,610 ms`): The bank call is slow tonight.
+
+**Find the slow part**
+
+7. **order-service** → **OTel Collector** (`export spans`): Every service sends its spans in the background.
+8. **payment-service** → **OTel Collector** (`export spans`): Including the slow one.
+9. **OTel Collector** → **Tempo / Jaeger** (`join by trace id 4bf92f`): All spans of Ravi's request are put together.
+10. **Tempo / Jaeger** (`bank call = 80% of the 2 s`): The waterfall shows the answer in one look: talk to the payment provider, not the database team.
 
 ## Small example
 

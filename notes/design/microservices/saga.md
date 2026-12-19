@@ -19,12 +19,24 @@ Think of microservices like a food court instead of one giant kitchen: each stal
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Order saga orchestrator** → **Order service** (`create order (PENDING)`): Each step is a local transaction in one service.
-2. **Order saga orchestrator** → **Payment service** (`ChargePayment`): Payment succeeds.
-3. **Order saga orchestrator** → **Inventory service** (`ReserveStock`): Stock reserved.
-4. **Order saga orchestrator** → **Shipping service** (`ScheduleDelivery`): Delivery booked.
-5. **Order saga orchestrator** → **Order service** (`mark CONFIRMED`): The saga completes.
-6. **Order service** → **Customer** (`Order confirmed`): Eventually consistent: the user saw PENDING briefly.
+**Success**
+
+1. **Order saga** → **order-service** (`create order PENDING`): Each step is a small local transaction in one service.
+2. **Order saga** → **payment-service** (`charge ₹598`): Payment succeeds.
+3. **Order saga** → **restaurant-service** (`hold 2 biryanis`): The kitchen accepts.
+4. **Order saga** → **delivery-service** (`assign a rider`): Rider Arjun, 1.5 km away, accepts.
+5. **Order saga** → **order-service** (`CONFIRMED`): The saga finishes.
+6. **order-service** → **Ravi** (`"Order confirmed, ETA 35 min"`): Ravi saw PENDING for about a second, then CONFIRMED. That short gap is eventual consistency.
+
+**Sold out, so undo**
+
+7. **Order saga** → **order-service** (`create order PENDING`): Meera orders the last Mutton Biryani at 10:40 PM.
+8. **Order saga** → **payment-service** (`charge ₹379`): Payment succeeds.
+9. **Order saga** → **restaurant-service** (`hold 1 mutton biryani`): But the restaurant sold its last portion a second ago.
+10. **restaurant-service** → **Order saga** (`SOLD OUT`): This step fails. There is no rollback across services.
+11. **Order saga** → **payment-service** (`refund ₹379 (compensate)`): Finished steps are undone in reverse order.
+12. **Order saga** → **order-service** (`CANCELLED (compensate)`): The order is marked cancelled.
+13. **order-service** → **Ravi** (`"Sold out. Refund started."`): Meera is not charged for food she will never get. Everything ends consistent.
 
 ## Small example
 

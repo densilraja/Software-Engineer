@@ -1,136 +1,143 @@
 FLOWS["microservices/distributed-tracing"] = {
-  "title": "A trace id propagating through services to the tracing backend",
+  "title": "Why did checkout take 2 seconds? Following one trace",
   "nodes": [
     {
       "id": "user",
-      "label": "Browser",
-      "sub": "POST /checkout",
-      "icon": "🧑",
-      "x": 90,
-      "y": 250
+      "label": "Ravi's app",
+      "sub": "Pay",
+      "icon": "📱",
+      "x": 110,
+      "y": 260
     },
     {
       "id": "gw",
       "label": "Gateway",
-      "sub": "starts trace 4bf9…",
+      "sub": "starts trace",
       "icon": "🚪",
-      "w": 170,
-      "x": 310,
-      "y": 250
+      "x": 320,
+      "y": 260
     },
     {
       "id": "order",
       "label": "order-service",
-      "sub": "span: POST /orders",
-      "icon": "🛒",
-      "w": 190,
-      "x": 560,
+      "sub": "orders",
+      "icon": "🧾",
+      "x": 530,
       "y": 120
     },
     {
       "id": "pay",
       "label": "payment-service",
-      "sub": "span: /charge 610 ms",
+      "sub": "bank call",
       "icon": "💳",
-      "w": 200,
-      "x": 820,
-      "y": 120
+      "x": 530,
+      "y": 400
     },
     {
       "id": "db",
-      "label": "PostgreSQL",
-      "sub": "span: SELECT",
-      "icon": "🐘",
-      "w": 160,
-      "x": 560,
-      "y": 330
+      "label": "orders DB",
+      "sub": "MySQL",
+      "icon": "🗄️",
+      "x": 760,
+      "y": 120
     },
     {
       "id": "collector",
       "label": "OTel Collector",
-      "sub": "batch + sample",
-      "icon": "🧲",
-      "w": 170,
-      "x": 820,
-      "y": 330
+      "sub": "gathers spans",
+      "icon": "📡",
+      "x": 760,
+      "y": 400
     },
     {
       "id": "tempo",
       "label": "Tempo / Jaeger",
-      "sub": "waterfall UI",
-      "icon": "🔭",
-      "w": 170,
-      "x": 560,
-      "y": 465
+      "sub": "trace view",
+      "icon": "🔎",
+      "x": 910,
+      "y": 260
     }
   ],
   "scenarios": [
     {
-      "name": "Propagate",
+      "name": "One request, one trace id",
       "steps": [
         {
           "from": "user",
           "to": "gw",
-          "label": "request",
-          "note": "No trace context yet."
+          "label": "POST /checkout",
+          "note": "Ravi complains checkout feels slow.",
+          "vars": {
+            "Trace": "4bf92f",
+            "Time_so_far": "0 ms"
+          }
         },
         {
           "at": "gw",
-          "label": "new trace id 4bf9…, root span",
-          "note": "The first instrumented hop starts the trace."
+          "label": "new trace 4bf92f",
+          "note": "The gateway starts a trace and the first span."
         },
         {
           "from": "gw",
           "to": "order",
-          "label": "traceparent: 00-4bf9…-a1-01",
-          "note": "Context is injected into the HTTP header."
+          "label": "traceparent header",
+          "note": "The trace id travels in an HTTP header to every service."
         },
         {
           "from": "order",
           "to": "db",
-          "label": "child span: SELECT customer",
-          "note": "JDBC instrumentation records the query (12 ms)."
+          "label": "span: SELECT cart 12 ms",
+          "note": "The database call is recorded as a child span.",
+          "vars": {
+            "Time_so_far": "12 ms"
+          }
         },
         {
           "from": "order",
           "to": "pay",
-          "label": "traceparent: 00-4bf9…-b7-01",
-          "note": "Same trace id, new parent span id."
+          "label": "same trace, new span",
+          "note": "payment-service continues the same trace."
         },
         {
           "at": "pay",
-          "label": "span 610 ms (bank API slow)",
+          "label": "span: bank API 1,610 ms",
+          "note": "The bank call is slow tonight.",
           "kind": "warn",
-          "note": "Each service records its own spans."
+          "vars": {
+            "Time_so_far": "1,650 ms"
+          }
         }
       ]
     },
     {
-      "name": "Analyse",
+      "name": "Find the slow part",
       "steps": [
         {
           "from": "order",
           "to": "collector",
-          "label": "export spans (OTLP)",
-          "note": "Spans are exported asynchronously in batches."
+          "label": "export spans",
+          "note": "Every service sends its spans in the background."
         },
         {
           "from": "pay",
           "to": "collector",
           "label": "export spans",
-          "note": "From every service."
+          "note": "Including the slow one."
         },
         {
           "from": "collector",
           "to": "tempo",
-          "label": "store trace 4bf9…",
-          "note": "Spans are joined by trace id."
+          "label": "join by trace id 4bf92f",
+          "note": "All spans of Ravi's request are put together."
         },
         {
           "at": "tempo",
-          "label": "waterfall: payment is 75% of latency",
+          "label": "bank call = 80% of the 2 s",
+          "note": "The waterfall shows the answer in one look: talk to the payment provider, not the database team.",
           "kind": "ok",
-          "note": "Click from a log line's traceId straight to this view."
+          "vars": {
+            "Answer": "bank API is slow"
+          }
         }
       ]
     }

@@ -1,91 +1,91 @@
 FLOWS["microservices/api-gateway"] = {
-  "title": "The gateway authenticates, limits, routes and aggregates",
+  "title": "Opening the \"Track order\" screen through the gateway",
   "nodes": [
     {
       "id": "mobile",
-      "label": "Mobile app",
-      "sub": "order screen",
+      "label": "Ravi's app",
+      "sub": "Track order",
       "icon": "📱",
-      "x": 100,
-      "y": 250
+      "x": 110,
+      "y": 260
     },
     {
       "id": "gw",
       "label": "API Gateway / BFF",
-      "sub": "Spring Cloud Gateway",
+      "sub": "one entry",
       "icon": "🚪",
-      "w": 200,
-      "x": 380,
-      "y": 250
+      "x": 360,
+      "y": 260
     },
     {
       "id": "auth",
       "label": "JWT check",
-      "sub": "filter",
-      "icon": "🔐",
-      "x": 380,
-      "y": 70
+      "sub": "who is this?",
+      "icon": "🪪",
+      "x": 360,
+      "y": 80
     },
     {
       "id": "limit",
       "label": "Rate limiter",
-      "sub": "Redis token bucket",
+      "sub": "100 req/min",
       "icon": "🚦",
-      "w": 170,
-      "x": 380,
-      "y": 430
+      "x": 360,
+      "y": 440
     },
     {
       "id": "orders",
       "label": "order-service",
-      "sub": "",
+      "sub": "status",
       "icon": "🧾",
-      "w": 160,
-      "x": 800,
-      "y": 80
+      "x": 680,
+      "y": 100
     },
     {
       "id": "ship",
-      "label": "shipping-service",
-      "sub": "",
-      "icon": "🚚",
-      "w": 170,
-      "x": 800,
-      "y": 250
+      "label": "delivery-service",
+      "sub": "rider location",
+      "icon": "🛵",
+      "x": 680,
+      "y": 260
     },
     {
       "id": "users",
       "label": "user-service",
-      "sub": "",
+      "sub": "saved address",
       "icon": "👤",
-      "w": 160,
-      "x": 800,
+      "x": 680,
       "y": 420
     }
   ],
   "scenarios": [
     {
-      "name": "Aggregate",
+      "name": "One screen, one call",
       "steps": [
         {
           "from": "mobile",
           "to": "gw",
-          "label": "GET /bff/orders/42/screen",
-          "note": "One request for the whole screen."
+          "label": "GET /bff/orders/48213/track",
+          "note": "Ravi opens the tracking screen. The app makes one call, not three.",
+          "vars": {
+            "User": "ravi",
+            "Calls_from_phone": "1"
+          }
         },
         {
           "from": "gw",
           "to": "auth",
           "label": "validate JWT",
-          "kind": "ok",
-          "note": "Authentication happens once at the edge."
+          "note": "The gateway checks Ravi's token once, at the edge. Services behind it trust the user id it passes on."
         },
         {
           "from": "gw",
           "to": "limit",
-          "label": "token available?",
-          "kind": "ok",
-          "note": "Per-user rate limit."
+          "label": "within limit?",
+          "note": "Ravi has made 14 requests this minute, well under 100.",
+          "vars": {
+            "Requests_this_min": "14"
+          }
         },
         {
           "from": "gw",
@@ -94,41 +94,47 @@ FLOWS["microservices/api-gateway"] = {
             "ship",
             "users"
           ],
-          "label": "parallel calls",
-          "note": "The BFF fans out to internal services (with timeouts)."
+          "label": "3 calls in parallel",
+          "note": "The BFF asks order, delivery and user services at the same time, each with a 300 ms timeout.",
+          "vars": {
+            "Internal_calls": "3"
+          }
         },
         {
           "from": "gw",
           "to": "mobile",
-          "label": "one compact JSON",
-          "kind": "ok",
-          "note": "Fewer round trips over the mobile network; internal topology stays hidden."
+          "label": "one JSON: Out for delivery, rider 1.2 km away",
+          "note": "The phone gets exactly what the screen needs. Fewer round trips matter on a weak 4G signal.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Rejected at edge",
+      "name": "A buggy app loops",
       "steps": [
         {
           "from": "mobile",
           "to": "gw",
-          "label": "250 req in 10 s",
-          "kind": "warn",
-          "note": "A buggy client loops."
+          "label": "250 requests in 10 s",
+          "note": "A bug in an old app version refreshes the screen in a tight loop.",
+          "vars": {
+            "User": "old-app-user",
+            "Requests_this_min": "250"
+          }
         },
         {
           "from": "gw",
           "to": "limit",
           "label": "bucket empty",
-          "kind": "err",
-          "note": "Over the limit."
+          "note": "The limit for this user is used up.",
+          "kind": "warn"
         },
         {
           "from": "gw",
           "to": "mobile",
           "label": "429 Too Many Requests",
-          "kind": "err",
-          "note": "Services never see the flood."
+          "note": "The flood stops at the gateway. order-service never sees it, so other users are not slowed down.",
+          "kind": "ok"
         }
       ]
     }

@@ -19,12 +19,20 @@ Think of microservices like a food court instead of one giant kitchen: each stal
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Control plane** → **Envoy sidecar, Envoy (payment v1), Envoy (payment v2)** (`certs + routes (90/10)`): The control plane pushes identities and VirtualService rules to every proxy.
-2. **order app** → **Envoy sidecar** (`POST payment/charge`): The app makes an ordinary HTTP call; iptables redirects it to the sidecar.
-3. **Envoy sidecar** (`pick subset by weight → v1`): Traffic split happens in the proxy.
-4. **Envoy sidecar** → **Envoy (payment v1)** (`mTLS (SPIFFE identity)`): Encrypted and mutually authenticated automatically.
-5. **Envoy (payment v1)** (`policy: order-service allowed ✓`): Authorization based on workload identity.
-6. **Envoy (payment v1)** → **payment v1** (`localhost → app`): Metrics and trace spans recorded by both proxies.
+**mTLS between services**
+
+1. **Istio control plane** (`push certs + routes`): The control plane gives every sidecar a certificate and routing rules.
+2. **order-service** → **Envoy sidecar** (`call payment`): order-service just calls http://payment. It has no TLS code.
+3. **Envoy sidecar** → **Envoy sidecar** (`mutual TLS`): The two sidecars prove who they are and encrypt the traffic.
+4. **Envoy sidecar** → **payment v1** (`plain HTTP inside pod`): The payment app also needs no TLS code.
+
+**Canary for payment v2**
+
+5. **Istio control plane** (`route 10% to v2`): The team ships a new payment version and sends only 10 percent of real orders to it.
+6. **Envoy sidecar** → **payment v2** (`1 in 10 orders`): Ravi's order happens to go to v2.
+7. **payment v2** (`503 on 4% of calls`): v2 has a bug with one card type. Only orders routed to v2 are affected.
+8. **Envoy sidecar** → **payment v1** (`retry on v1`): The sidecar retries the failed call on v1, so Ravi's payment still goes through.
+9. **Istio control plane** (`weights back to 100/0`): The team rolls back with a routing change in seconds. No redeploy, and 90 percent of users never noticed.
 
 ## Small example
 

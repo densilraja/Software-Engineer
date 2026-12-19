@@ -1,118 +1,121 @@
 FLOWS["microservices/cqrs-event-sourcing"] = {
-  "title": "Commands append events; projections build read models",
+  "title": "Ravi's food wallet: write events, read a fast balance view",
   "nodes": [
     {
       "id": "ui",
-      "label": "Banking app",
-      "sub": "",
+      "label": "Ravi's app",
+      "sub": "wallet",
       "icon": "📱",
-      "x": 90,
-      "y": 250
+      "x": 120,
+      "y": 260
     },
     {
       "id": "cmd",
       "label": "Command handler",
-      "sub": "Withdraw ₹300",
-      "icon": "✍️",
-      "w": 180,
-      "x": 330,
-      "y": 100
+      "sub": "pay from wallet",
+      "icon": "🎛️",
+      "x": 360,
+      "y": 120
     },
     {
       "id": "agg",
-      "label": "Account aggregate",
-      "sub": "replay → balance",
+      "label": "Wallet aggregate",
+      "sub": "rules",
       "icon": "🧮",
-      "w": 190,
-      "x": 640,
-      "y": 100
+      "x": 600,
+      "y": 120
     },
     {
       "id": "store",
       "label": "Event store",
-      "sub": "append-only",
-      "icon": "📜",
-      "w": 160,
-      "x": 880,
-      "y": 250
+      "sub": "append only",
+      "icon": "📚",
+      "x": 840,
+      "y": 260
     },
     {
       "id": "proj",
       "label": "Projection",
-      "sub": "event consumer",
-      "icon": "🔁",
-      "w": 160,
-      "x": 640,
+      "sub": "listener",
+      "icon": "🔄",
+      "x": 600,
       "y": 400
     },
     {
       "id": "read",
       "label": "Read model",
-      "sub": "balances, statements",
+      "sub": "balance view",
       "icon": "📊",
-      "w": 190,
-      "x": 330,
+      "x": 360,
       "y": 400
     }
   ],
   "scenarios": [
     {
-      "name": "Command side",
+      "name": "Pay ₹300 from wallet",
       "steps": [
         {
           "from": "ui",
           "to": "cmd",
-          "label": "Withdraw ₹300",
-          "note": "A command expresses intent."
+          "label": "PayFromWallet ₹300",
+          "note": "Ravi pays for dessert with his wallet. A command says what he wants to do.",
+          "vars": {
+            "Balance": "₹1000",
+            "Events": "2"
+          }
         },
         {
           "from": "store",
           "to": "agg",
-          "label": "load: Opened, +1000",
-          "note": "The aggregate rebuilds state by replaying its events (or from a snapshot)."
+          "label": "replay: Opened, Added ₹1000",
+          "note": "The aggregate rebuilds the balance from past events."
         },
         {
           "at": "agg",
-          "label": "balance 1000 ≥ 300 ✓",
-          "kind": "ok",
-          "note": "Business rules are checked on the write model."
+          "label": "1000 >= 300, allowed",
+          "note": "Business rules are checked on the write side."
         },
         {
           "from": "agg",
           "to": "store",
-          "label": "append MoneyWithdrawn(300)",
+          "label": "append WalletDebited ₹300",
+          "note": "A new event that will never be changed or deleted.",
           "kind": "ok",
-          "note": "A new immutable event."
+          "vars": {
+            "Events": "3"
+          }
         }
       ]
     },
     {
-      "name": "Query side",
+      "name": "Show the balance",
       "steps": [
         {
           "from": "store",
           "to": "proj",
-          "label": "MoneyWithdrawn(300)",
-          "note": "Projections subscribe to new events."
+          "label": "WalletDebited ₹300",
+          "note": "The projection listens for new events."
         },
         {
           "from": "proj",
           "to": "read",
-          "label": "balance = 700, add statement line",
-          "note": "A denormalized view tailored to the screen."
+          "label": "balance = ₹700, add history line",
+          "note": "A simple table shaped for the wallet screen.",
+          "vars": {
+            "Balance": "₹700"
+          }
         },
         {
           "from": "ui",
           "to": "read",
-          "label": "GET /accounts/42",
-          "kind": "ok",
-          "note": "Reads never touch the event store; they may lag by milliseconds."
+          "label": "GET /wallet",
+          "note": "Reads are fast and never replay events. They may be a few milliseconds behind.",
+          "kind": "ok"
         },
         {
           "at": "proj",
-          "label": "new report? replay all events",
-          "kind": "ok",
-          "note": "Brand-new read models can be built from history."
+          "label": "new \"monthly spend\" report?",
+          "note": "Need a new screen? Replay all past events into a new read model. Nothing was thrown away."
         }
       ]
     }

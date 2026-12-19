@@ -19,12 +19,22 @@ Think of microservices like a food court instead of one giant kitchen: each stal
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Client** → **Order service** (`POST /orders`): The order service calls every dependency in sequence.
-2. **Order service** → **Inventory** (`Reserve (20 ms)`): GRPC call succeeds.
-3. **Order service** → **Payment** (`Charge (300 ms)`): Payment succeeds.
-4. **Order service** → **Email** (`Send receipt…`): The email service is down: timeout after 5 s.
-5. **Order service** → **Client** (`500 after 5.3 s`): A non-essential dependency failed the whole order.
-6. **Client** → **Order service** (`POST /orders`): Only steps that must succeed now stay synchronous.
+**Everything synchronous**
+
+1. **Ravi's app** → **order-service** (`POST /orders`): order-service calls every other service one after another and waits for each.
+2. **order-service** → **restaurant-service** (`accept order (40 ms)`): The restaurant accepts.
+3. **order-service** → **payment-service** (`charge ₹598 (300 ms)`): Payment succeeds.
+4. **order-service** → **email-service** (`send receipt...`): The email provider is down today. The call hangs until its 5 second timeout.
+5. **order-service** → **Ravi's app** (`500 error after 5.3 s`): Ravi paid, but sees an error, because a receipt email failed. He orders again and gets charged twice.
+
+**Events for side effects**
+
+6. **Ravi's app** → **order-service** (`POST /orders`): Now only the steps Ravi must wait for stay synchronous.
+7. **order-service** → **payment-service** (`charge ₹598`): Ravi needs to know the payment worked, so this call stays.
+8. **order-service** → **Kafka** (`publish OrderPlaced`): Everything else reacts to one event.
+9. **order-service** → **Ravi's app** (`201 confirmed in 350 ms`): Ravi sees the confirmation quickly, even though email is down.
+10. **Kafka** → **email-service** (`receipt sent when email is back`): The event waits in Kafka. When the email service recovers 10 minutes later, the receipt goes out. Nothing is lost.
+11. **Kafka** → **restaurant-service** (`restaurant gets the order`): Other services subscribe to the same event without order-service knowing about them.
 
 ## Small example
 

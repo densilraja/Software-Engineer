@@ -19,12 +19,19 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Mobile app** → **API Gateway / BFF** (`GET /bff/orders/42/screen`): One request for the whole screen.
-2. **API Gateway / BFF** → **JWT check** (`validate JWT`): Authentication happens once at the edge.
-3. **API Gateway / BFF** → **Rate limiter** (`token available?`): Per-user rate limit.
-4. **API Gateway / BFF** → **order-service, shipping-service, user-service** (`parallel calls`): The BFF fans out to internal services (with timeouts).
-5. **API Gateway / BFF** → **Mobile app** (`one compact JSON`): Fewer round trips over the mobile network; internal topology stays hidden.
-6. **Mobile app** → **API Gateway / BFF** (`250 req in 10 s`): A buggy client loops.
+**One screen, one call**
+
+1. **Ravi's app** → **API Gateway / BFF** (`GET /bff/orders/48213/track`): Ravi opens the tracking screen. The app makes one call, not three.
+2. **API Gateway / BFF** → **JWT check** (`validate JWT`): The gateway checks Ravi's token once, at the edge. Services behind it trust the user id it passes on.
+3. **API Gateway / BFF** → **Rate limiter** (`within limit?`): Ravi has made 14 requests this minute, well under 100.
+4. **API Gateway / BFF** → **order-service**, **delivery-service**, **user-service** (`3 calls in parallel`): The BFF asks order, delivery and user services at the same time, each with a 300 ms timeout.
+5. **API Gateway / BFF** → **Ravi's app** (`one JSON: Out for delivery, rider 1.2 km away`): The phone gets exactly what the screen needs. Fewer round trips matter on a weak 4G signal.
+
+**A buggy app loops**
+
+6. **Ravi's app** → **API Gateway / BFF** (`250 requests in 10 s`): A bug in an old app version refreshes the screen in a tight loop.
+7. **API Gateway / BFF** → **Rate limiter** (`bucket empty`): The limit for this user is used up.
+8. **API Gateway / BFF** → **Ravi's app** (`429 Too Many Requests`): The flood stops at the gateway. order-service never sees it, so other users are not slowed down.
 
 ## Small example
 
