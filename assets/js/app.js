@@ -135,12 +135,49 @@
   // =========================================================================
   // Sidebar Course Tree & Progress
   // =========================================================================
+  const DSA_ROOT = "dsa-root";
   function renderSidebar() {
     $("#sidebar-total").textContent = `${DATA.lessons.length} lessons`;
     const tree = $("#course-tree");
     const frag = document.createDocumentFragment();
 
+    // All DSA modules live inside one parent "DSA" folder.
+    const isDsa = (m) => m.category === "dsa";
+    const dsaMods = DATA.modules.filter(isDsa);
+    let dsaChildren = null;
+    let topNum = 0;
+    let dsaNum = 0;
+    const folderSvg = (color) => `<svg class="mod-folder" viewBox="0 0 24 24" fill="${color}"><path d="M3 5a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z"/></svg>`;
+    const caretSvg = `<svg class="mod-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+
     DATA.modules.forEach((mod) => {
+      if (isDsa(mod) && !dsaChildren) {
+        topNum += 1;
+        const ids = dsaMods.flatMap((m) => m.lessonIds);
+        const doneAll = ids.filter((id) => state.done.has(id)).length;
+        const pOpen = state.openModules.has(DSA_ROOT);
+        const parent = document.createElement("div");
+        parent.className = "mod-group mod-parent" + (pOpen ? " open" : "");
+        parent.dataset.modId = DSA_ROOT;
+        const pbtn = document.createElement("button");
+        pbtn.className = "mod-toggle";
+        pbtn.setAttribute("aria-expanded", String(pOpen));
+        pbtn.innerHTML = `${caretSvg}${folderSvg(mod.color)}<span class="mod-name">${topNum}. DSA</span><span class="mod-ratio">${doneAll}/${ids.length}</span>`;
+        pbtn.addEventListener("click", () => {
+          if (state.openModules.has(DSA_ROOT)) state.openModules.delete(DSA_ROOT);
+          else state.openModules.add(DSA_ROOT);
+          parent.classList.toggle("open");
+          pbtn.setAttribute("aria-expanded", String(parent.classList.contains("open")));
+        });
+        parent.appendChild(pbtn);
+        dsaChildren = document.createElement("div");
+        dsaChildren.className = "mod-children";
+        parent.appendChild(dsaChildren);
+        frag.appendChild(parent);
+      }
+      const inDsa = isDsa(mod);
+      const shownNum = inDsa ? ++dsaNum : ++topNum;
+      const shownTitle = inDsa ? mod.title.replace(/^DSA:\s*/, "") : mod.title;
       const doneInMod = mod.lessonIds.filter((id) => state.done.has(id)).length;
       const isOpen = state.openModules.has(mod.id);
 
@@ -152,9 +189,8 @@
       btn.className = "mod-toggle";
       btn.setAttribute("aria-expanded", String(isOpen));
       btn.innerHTML = `
-        <svg class="mod-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-        <svg class="mod-folder" viewBox="0 0 24 24" fill="${mod.color}"><path d="M3 5a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z"/></svg>
-        <span class="mod-name">${mod.num}. ${escapeHtml(mod.title)}</span>
+        ${caretSvg}${folderSvg(mod.color)}
+        <span class="mod-name">${shownNum}. ${escapeHtml(shownTitle)}</span>
         <span class="mod-ratio">${doneInMod}/${mod.lessonCount}</span>
       `;
       btn.addEventListener("click", () => {
@@ -175,7 +211,7 @@
         const item = document.createElement("button");
         item.className = "lesson-link" + (isActive ? " active" : "") + (isDone ? " done" : "");
         item.dataset.lessonId = lid;
-        const label = meta.lessonNum === 1 ? `${meta.moduleTitle} Overview` : meta.title;
+        const label = meta.lessonNum === 1 ? `${inDsa ? shownTitle : meta.moduleTitle} Overview` : meta.title;
         item.innerHTML = isDone
           ? `<svg class="lesson-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 16 9.5"/></svg><span class="lesson-link-text">${escapeHtml(label)}</span>`
           : `<svg class="lesson-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span class="lesson-link-text">${escapeHtml(label)}</span>`;
@@ -186,7 +222,7 @@
         list.appendChild(item);
       });
       group.appendChild(list);
-      frag.appendChild(group);
+      (inDsa ? dsaChildren : frag).appendChild(group);
     });
 
     tree.innerHTML = "";
@@ -254,6 +290,7 @@
 
     state.lessonId = meta.id;
     state.openModules.add(meta.moduleId);
+    if (meta.category === "dsa") state.openModules.add(DSA_ROOT);
     try { localStorage.setItem(KEYS.lastLesson, meta.id); } catch {}
 
     if (state.tab !== "learn") switchTab("learn", false);

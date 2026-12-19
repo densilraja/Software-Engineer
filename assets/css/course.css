@@ -2011,3 +2011,7 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* Parent folder that groups the DSA modules */
+.mod-children{display:none;margin:3px 0 6px 14px;padding-left:8px;border-left:1px solid var(--border)}
+.mod-group.open > .mod-children{display:block}
