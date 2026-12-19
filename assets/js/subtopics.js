@@ -2417,6 +2417,24 @@ window.SUBTOPICS = {
       "level": "Beginner"
     },
     {
+      "id": "java-spring-questions",
+      "title": "Java & Spring Top Questions",
+      "summary": "The 30 questions asked most in backend rounds, with short answers",
+      "level": "Intermediate"
+    },
+    {
+      "id": "resume-project-pitch",
+      "title": "Resume & Project Pitch",
+      "summary": "One-page resume that gets calls, and a 2-minute project story that holds up to deep questions",
+      "level": "Beginner"
+    },
+    {
+      "id": "hr-salary-rounds",
+      "title": "HR & Salary Rounds",
+      "summary": "Notice period, expected CTC, counter offers and the questions that trip people up",
+      "level": "Beginner"
+    },
+    {
       "id": "revision-cheatsheets",
       "title": "One-Page Revision Cheatsheets",
       "summary": "Compact one-screen revision summary for every single topic in this site.",
