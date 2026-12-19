@@ -1,5 +1,5 @@
 FLOWS["hld/load-balancing"] = {
-  "title": "Global DNS routing, then L7 balancing inside a region",
+  "title": "A user in Pune reaches the nearest healthy region",
   "nodes": [
     {
       "id": "user",
@@ -66,34 +66,44 @@ FLOWS["hld/load-balancing"] = {
         {
           "from": "user",
           "to": "dns",
-          "label": "api.acme.com?",
-          "note": "DNS picks the lowest-latency healthy region."
+          "label": "api.example.com?",
+          "note": "GeoDNS picks the closest healthy region.",
+          "vars": {
+            "Region": "-",
+            "Server": "-"
+          }
         },
         {
           "from": "dns",
           "to": "user",
           "label": "Mumbai LB IPs",
-          "note": "The user is closest to Mumbai."
+          "note": "Pune is closest to Mumbai.",
+          "vars": {
+            "Region": "Mumbai"
+          }
         },
         {
           "from": "user",
           "to": "lbm",
           "label": "HTTPS request",
-          "note": "Regional L7 load balancer."
+          "note": "The regional load balancer gets it."
         },
         {
           "from": "lbm",
           "to": "s3",
           "label": "health check fails",
-          "kind": "err",
-          "note": "App C is skipped."
+          "note": "App C is failing checks, so it is skipped.",
+          "kind": "warn"
         },
         {
           "from": "lbm",
           "to": "s1",
-          "label": "least connections → A",
+          "label": "least connections: A",
+          "note": "The least busy healthy server wins.",
           "kind": "ok",
-          "note": "The least busy healthy instance wins."
+          "vars": {
+            "Server": "App A"
+          }
         }
       ]
     },
@@ -103,22 +113,27 @@ FLOWS["hld/load-balancing"] = {
         {
           "at": "lbm",
           "label": "Mumbai region down",
+          "note": "A power problem takes the region down.",
           "kind": "err",
-          "note": "Health checks for the region fail."
+          "vars": {
+            "Region": "down"
+          }
         },
         {
           "from": "dns",
           "to": "lbs",
-          "label": "answers now → Singapore",
-          "kind": "warn",
-          "note": "After TTL expiry users resolve to the standby region."
+          "label": "now answer Singapore",
+          "note": "After the DNS TTL (60 s) users get Singapore.",
+          "vars": {
+            "Region": "Singapore"
+          }
         },
         {
           "from": "user",
           "to": "lbs",
           "label": "requests",
-          "kind": "ok",
-          "note": "Higher latency, but the service stays up."
+          "note": "About 60 ms slower, but the app stays up.",
+          "kind": "ok"
         }
       ]
     }

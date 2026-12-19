@@ -1,5 +1,5 @@
 FLOWS["hld/caching"] = {
-  "title": "Cache-aside: miss, hit, invalidation and a stampede",
+  "title": "Product page cache: miss, hit, price change, and a stampede",
   "nodes": [
     {
       "id": "app",
@@ -53,15 +53,22 @@ FLOWS["hld/caching"] = {
         {
           "from": "app",
           "to": "db",
-          "label": "UPDATE price",
-          "note": "Write the database first."
+          "label": "UPDATE price ₹1,999",
+          "note": "A phone's price drops for a sale.",
+          "vars": {
+            "DB_price": "₹1,999",
+            "Cached_price": "₹2,499"
+          }
         },
         {
           "from": "app",
           "to": "redis",
           "label": "DEL product:42",
+          "note": "Delete the cached copy; the next read loads the new price.",
           "kind": "ok",
-          "note": "Invalidate; the next read reloads fresh data."
+          "vars": {
+            "Cached_price": "(none)"
+          }
         }
       ]
     },
@@ -70,79 +77,88 @@ FLOWS["hld/caching"] = {
       "steps": [
         {
           "at": "redis",
-          "label": "hot key expires",
+          "label": "hot key expires at 12:00",
+          "note": "The sale starts at noon and the cache entry expires at the same moment.",
           "kind": "warn",
-          "note": "A very popular product's entry times out."
+          "vars": {
+            "DB_queries": "0"
+          }
         },
         {
           "from": "crowd",
           "to": "redis",
           "label": "5,000 misses at once",
-          "kind": "err",
-          "note": "Without protection all of them would query the database."
+          "note": "Without protection all of them query the database."
         },
         {
           "from": "crowd",
           "to": "lock",
-          "label": "only 1 acquires lock",
-          "note": "Single-flight: one request rebuilds, others wait briefly or get stale data."
+          "label": "only 1 gets the lock",
+          "note": "One request rebuilds, the others wait 50 ms or get the old copy."
         },
         {
           "from": "lock",
           "to": "db",
           "label": "1 query",
+          "note": "The database sees 1 query, not 5,000.",
           "kind": "ok",
-          "note": "The database sees one query instead of 5,000."
+          "vars": {
+            "DB_queries": "1"
+          }
         },
         {
           "from": "lock",
           "to": "redis",
-          "label": "SET with jittered TTL",
-          "kind": "ok",
-          "note": "Jitter avoids synchronized expiries."
+          "label": "SET with random TTL",
+          "note": "600 s plus a random 0 to 60 s, so popular keys do not all expire together."
         }
       ]
     },
     {
-      "name": "Miss → hit",
+      "name": "Miss then hit",
       "steps": [
         {
           "from": "app",
           "to": "redis",
           "label": "GET product:42",
-          "note": "Always try the cache first."
+          "note": "A shopper opens the phone page.",
+          "vars": {
+            "Response": "-"
+          }
         },
         {
           "from": "redis",
           "to": "app",
           "label": "nil (miss)",
-          "kind": "warn",
           "note": "Not cached yet."
         },
         {
           "from": "app",
           "to": "db",
-          "label": "SELECT … id=42",
-          "note": "Load from the source of truth (20 ms)."
+          "label": "SELECT id=42",
+          "note": "20 ms from the database."
         },
         {
           "from": "app",
           "to": "redis",
           "label": "SET product:42 EX 600",
-          "note": "Populate with a TTL."
+          "note": "Cache it."
         },
         {
           "from": "app",
           "to": "redis",
           "label": "GET product:42",
-          "note": "The next request…"
+          "note": "The next shopper..."
         },
         {
           "from": "redis",
           "to": "app",
-          "label": "hit (0.3 ms)",
+          "label": "hit, 0.3 ms",
+          "note": "...gets it from memory.",
           "kind": "ok",
-          "note": "…is served from memory."
+          "vars": {
+            "Response": "0.3 ms"
+          }
         }
       ]
     }

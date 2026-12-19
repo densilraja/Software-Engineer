@@ -19,12 +19,21 @@ A message queue is like the kitchen order rail at a busy restaurant. Waiters cli
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **User** → **Order API** (`POST /orders`): The user doesn't wait for payment and email.
-2. **Order API** → **DB** (`INSERT order + outbox row (1 tx)`): The event is stored atomically with the order.
-3. **Order API** → **User** (`201 Created (40 ms)`): Fast response.
-4. **Outbox relay** → **DB** (`read new outbox rows`): A relay (or Debezium CDC) picks up the event.
+**Async flow**
+
+1. **User** → **Order API** (`POST /orders`): Ravi places an order.
+2. **Order API** → **DB** (`INSERT order + outbox row (one tx)`): The event is saved in the same transaction as the order.
+3. **Order API** → **User** (`201 Created in 40 ms`): Ravi sees the order screen at once.
+4. **Outbox relay** → **DB** (`read new outbox rows`): A relay picks up the event.
 5. **Outbox relay** → **Broker** (`publish OrderPlaced`): Delivered at least once.
-6. **Broker** → **Payment consumer, Email consumer** (`consume`): Each consumer works independently and scales on queue depth.
+6. **Broker** → **Payment consumer**, **Email consumer** (`consume`): Payment and email work on their own, each scaled by queue depth.
+
+**Duplicate delivery**
+
+7. **Broker** → **Payment consumer** (`OrderPlaced #9002`): Payment charges the card.
+8. **Payment consumer** (`crash before ack`): The broker never got the ack.
+9. **Broker** → **Payment consumer** (`redeliver #9002`): At least once delivery means it comes again.
+10. **Payment consumer** (`id seen before, skip`): The dedupe check stops a double charge.
 
 ## Small example
 

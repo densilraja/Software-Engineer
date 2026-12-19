@@ -1,5 +1,5 @@
 FLOWS["hld/bookmyshow"] = {
-  "title": "Booking movie seats without double booking",
+  "title": "Two friends booking the last 2 seats for a Friday night show",
   "nodes": [
     {
       "id": "user",
@@ -81,53 +81,61 @@ FLOWS["hld/bookmyshow"] = {
           "from": "user",
           "to": "gw",
           "label": "GET seat map",
-          "note": "The user opens a show. The seat map is read from the bookings DB plus active holds."
+          "note": "Ravi opens the 9:30 PM show of a new release at PVR Phoenix.",
+          "vars": {
+            "Seats_A7_A8": "free",
+            "Booking": "-"
+          }
         },
         {
           "from": "gw",
           "to": "catalog",
           "label": "show details",
-          "note": "Movie, theatre and show times come from a read-heavy catalog with caching."
+          "note": "Movie, theatre and timings come from a read heavy catalog cache."
         },
         {
           "from": "user",
           "to": "booking",
           "label": "hold A7, A8",
-          "note": "The user selects two seats."
+          "note": "Ravi picks two seats."
         },
         {
           "from": "booking",
           "to": "redis",
           "label": "SET NX seat:show:A7 EX 600",
-          "kind": "ok",
-          "note": "Each seat is locked only if no one else holds it. The lock expires after 10 minutes by itself."
+          "note": "Each seat is locked only if nobody else holds it, for 10 minutes.",
+          "vars": {
+            "Seats_A7_A8": "held by Ravi (10 min)"
+          }
         },
         {
           "from": "booking",
           "to": "pay",
-          "label": "create payment",
-          "note": "A payment order is created with an idempotency key tied to the hold."
+          "label": "create payment ₹640",
+          "note": "A payment is created with an idempotency key tied to this hold."
         },
         {
           "from": "pay",
           "to": "booking",
           "label": "webhook: success",
-          "kind": "ok",
-          "note": "The gateway confirms payment through a signed webhook."
+          "note": "The gateway confirms payment with a signed webhook."
         },
         {
           "from": "booking",
           "to": "db",
           "label": "INSERT booking (unique show, seat)",
-          "kind": "ok",
-          "note": "The booking is committed. A unique constraint on (show_id, seat_id) is the final guard against double booking."
+          "note": "A unique constraint is the final guard against double booking.",
+          "vars": {
+            "Seats_A7_A8": "booked",
+            "Booking": "BMS-77812"
+          }
         },
         {
           "from": "booking",
           "to": "notify",
           "label": "send ticket",
-          "kind": "ok",
-          "note": "The ticket and QR code go out by email, SMS and app."
+          "note": "The QR ticket arrives by SMS and in the app.",
+          "kind": "ok"
         }
       ]
     },
@@ -137,22 +145,27 @@ FLOWS["hld/bookmyshow"] = {
         {
           "from": "user",
           "to": "booking",
-          "label": "hold A7 (user 1)",
-          "note": "Two people click A7 within the same second."
+          "label": "hold A7 (Ravi)",
+          "note": "Ravi and Priya tap A7 within the same second.",
+          "vars": {
+            "Seats_A7_A8": "free"
+          }
         },
         {
           "from": "booking",
           "to": "redis",
-          "label": "SET NX → OK",
-          "kind": "ok",
-          "note": "The first request wins the lock."
+          "label": "SET NX, OK",
+          "note": "Ravi's request wins.",
+          "vars": {
+            "Seats_A7_A8": "held by Ravi"
+          }
         },
         {
           "from": "booking",
           "to": "redis",
-          "label": "SET NX → nil (user 2)",
-          "kind": "err",
-          "note": "The second request fails the NX check and the user is asked to choose another seat. No one pays for a seat they can't get."
+          "label": "SET NX, nil (Priya)",
+          "note": "Priya's fails the NX check and she is asked to pick another seat.",
+          "kind": "warn"
         }
       ]
     },
@@ -163,21 +176,26 @@ FLOWS["hld/bookmyshow"] = {
           "from": "booking",
           "to": "pay",
           "label": "payment pending",
-          "kind": "warn",
-          "note": "The user closes the app during payment."
+          "note": "Ravi closes the app on the payment page.",
+          "vars": {
+            "Seats_A7_A8": "held"
+          }
         },
         {
           "at": "redis",
-          "label": "TTL expires",
+          "label": "TTL expires after 10 min",
+          "note": "The lock disappears and the seats are free again.",
           "kind": "warn",
-          "note": "After 10 minutes the lock disappears and the seats become free again."
+          "vars": {
+            "Seats_A7_A8": "free"
+          }
         },
         {
           "from": "pay",
           "to": "booking",
           "label": "late success webhook",
-          "kind": "err",
-          "note": "If money arrives after the hold expired and the seat was sold, the system refunds automatically. A reconciliation job catches anything missed."
+          "note": "If money arrives after the seats were sold to someone else, it is refunded automatically.",
+          "kind": "ok"
         }
       ]
     }

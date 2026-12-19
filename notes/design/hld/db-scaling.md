@@ -19,12 +19,19 @@ Think of HLD like planning a metro network for a growing city: start with one li
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **App tier** → **Redis** (`GET user:Densil`): Hot reads are served from cache first.
-2. **Redis** → **App tier** (`miss`): Fall through to the database tier.
-3. **App tier** → **DB proxy / router** (`read user Densil`): The router picks the shard from the key.
-4. **DB proxy / router** → **Shard 1 replica** (`replica of shard 1`): Reads go to replicas, keeping primaries free for writes.
-5. **App tier** → **DB proxy / router** (`update user Ravi`): Writes must hit a primary.
-6. **DB proxy / router** → **Shard 2 primary** (`shard 2 primary`): Each primary only handles its slice of writes.
+**Read**
+
+1. **App tier** → **Redis** (`GET user:densil`): Profile reads try the cache first.
+2. **Redis** → **App tier** (`miss`): Not cached.
+3. **App tier** → **DB proxy / router** (`read user densil`): The router hashes the user id to pick a shard.
+4. **DB proxy / router** → **Shard 1 replica** (`replica of shard 1`): Reads go to a replica so the primary stays free for writes.
+
+**Write**
+
+5. **App tier** → **DB proxy / router** (`update user ravi`): Ravi changes his address.
+6. **DB proxy / router** → **Shard 2 primary** (`shard 2 primary`): Each primary handles only its own slice of users.
+7. **Shard 2 primary** → **Shard 2 replica** (`replicate`): Replicas catch up a few milliseconds later.
+8. **App tier** → **Redis** (`DEL user:ravi`): The old cached profile is removed.
 
 ## Small example
 

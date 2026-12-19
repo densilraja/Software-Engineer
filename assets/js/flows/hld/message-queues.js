@@ -1,5 +1,5 @@
 FLOWS["hld/message-queues"] = {
-  "title": "Order placement with an outbox, a queue and idempotent consumers",
+  "title": "Placing an order without making the user wait for email and payment",
   "nodes": [
     {
       "id": "user",
@@ -69,32 +69,42 @@ FLOWS["hld/message-queues"] = {
           "from": "user",
           "to": "api",
           "label": "POST /orders",
-          "note": "The user doesn't wait for payment and email."
+          "note": "Ravi places an order.",
+          "vars": {
+            "Order": "#9002",
+            "Event": "-",
+            "Charged": "no"
+          }
         },
         {
           "from": "api",
           "to": "db",
-          "label": "INSERT order + outbox row (1 tx)",
-          "note": "The event is stored atomically with the order."
+          "label": "INSERT order + outbox row (one tx)",
+          "note": "The event is saved in the same transaction as the order.",
+          "vars": {
+            "Event": "saved in outbox"
+          }
         },
         {
           "from": "api",
           "to": "user",
-          "label": "201 Created (40 ms)",
-          "kind": "ok",
-          "note": "Fast response."
+          "label": "201 Created in 40 ms",
+          "note": "Ravi sees the order screen at once."
         },
         {
           "from": "relay",
           "to": "db",
           "label": "read new outbox rows",
-          "note": "A relay (or Debezium CDC) picks up the event."
+          "note": "A relay picks up the event."
         },
         {
           "from": "relay",
           "to": "broker",
           "label": "publish OrderPlaced",
-          "note": "Delivered at least once."
+          "note": "Delivered at least once.",
+          "vars": {
+            "Event": "in broker"
+          }
         },
         {
           "from": "broker",
@@ -103,38 +113,46 @@ FLOWS["hld/message-queues"] = {
             "email"
           ],
           "label": "consume",
+          "note": "Payment and email work on their own, each scaled by queue depth.",
           "kind": "ok",
-          "note": "Each consumer works independently and scales on queue depth."
+          "vars": {
+            "Charged": "yes"
+          }
         }
       ]
     },
     {
-      "name": "Duplicate",
+      "name": "Duplicate delivery",
       "steps": [
         {
           "from": "broker",
           "to": "pay",
           "label": "OrderPlaced #9002",
-          "note": "Payment charges the card."
+          "note": "Payment charges the card.",
+          "vars": {
+            "Charged": "yes"
+          }
         },
         {
           "at": "pay",
           "label": "crash before ack",
-          "kind": "err",
-          "note": "The broker never got the acknowledgment."
+          "note": "The broker never got the ack.",
+          "kind": "warn"
         },
         {
           "from": "broker",
           "to": "pay",
           "label": "redeliver #9002",
-          "kind": "warn",
-          "note": "At-least-once delivery means a duplicate."
+          "note": "At least once delivery means it comes again."
         },
         {
           "at": "pay",
-          "label": "message id seen → skip",
+          "label": "id seen before, skip",
+          "note": "The dedupe check stops a double charge.",
           "kind": "ok",
-          "note": "The idempotency check prevents a double charge."
+          "vars": {
+            "Charged": "yes (once)"
+          }
         }
       ]
     }

@@ -1,5 +1,5 @@
 FLOWS["hld/news-feed"] = {
-  "title": "Publishing a post and reading the feed",
+  "title": "Priya posts a photo; Ravi opens his feed",
   "nodes": [
     {
       "id": "author",
@@ -83,39 +83,45 @@ FLOWS["hld/news-feed"] = {
   ],
   "scenarios": [
     {
-      "name": "Fan-out on write",
+      "name": "Fan out on write",
       "steps": [
         {
           "from": "author",
           "to": "post",
           "label": "POST /posts",
-          "note": "An author with 300 followers publishes a post."
+          "note": "Priya, with 300 followers, posts a photo.",
+          "vars": {
+            "Post": "p-5501",
+            "Feeds_updated": "0"
+          }
         },
         {
           "from": "post",
           "to": "postdb",
           "label": "save post",
-          "kind": "ok",
-          "note": "The post is stored once. Feeds will hold only post ids."
+          "note": "Stored once. Feeds only hold post ids."
         },
         {
           "from": "post",
           "to": "fanout",
           "label": "PostCreated",
-          "note": "An event goes to Kafka so the author gets a fast response."
+          "note": "An event goes to Kafka so Priya's app is not kept waiting."
         },
         {
           "from": "fanout",
           "to": "graph",
           "label": "followers?",
-          "note": "Workers fetch the follower list in pages."
+          "note": "Workers read her follower list in pages."
         },
         {
           "from": "fanout",
           "to": "feedcache",
-          "label": "LPUSH id ×300",
+          "label": "LPUSH p-5501 x300",
+          "note": "The id is pushed to each follower's feed list.",
           "kind": "ok",
-          "note": "The post id is pushed to each follower's feed list, trimmed to the latest 800 ids."
+          "vars": {
+            "Feeds_updated": "300"
+          }
         }
       ]
     },
@@ -126,33 +132,38 @@ FLOWS["hld/news-feed"] = {
           "from": "reader",
           "to": "feed",
           "label": "GET /feed",
-          "note": "The reader opens the app."
+          "note": "Ravi opens the app.",
+          "vars": {
+            "Feed_items": "-"
+          }
         },
         {
           "from": "feed",
           "to": "feedcache",
           "label": "LRANGE 0 199",
-          "kind": "ok",
-          "note": "The precomputed list of post ids comes back in one call."
+          "note": "His ready made list of post ids comes back in one call."
         },
         {
           "from": "feed",
           "to": "postdb",
-          "label": "multi-get posts",
-          "note": "Post bodies, counts and authors are fetched in a batch (mostly from a post cache)."
+          "label": "multi get posts",
+          "note": "Bodies and counts are fetched in a batch, mostly from cache."
         },
         {
           "from": "feed",
           "to": "rank",
           "label": "score",
-          "note": "Recent, close-friend and high-engagement posts move up."
+          "note": "Close friends and fresh posts move up. Priya's photo is near the top."
         },
         {
           "from": "feed",
           "to": "reader",
           "label": "20 posts + cursor",
+          "note": "The first page loads in about 120 ms.",
           "kind": "ok",
-          "note": "The first page is returned with a cursor for the next page."
+          "vars": {
+            "Feed_items": "20"
+          }
         }
       ]
     },
@@ -162,22 +173,23 @@ FLOWS["hld/news-feed"] = {
         {
           "from": "author",
           "to": "post",
-          "label": "post by 50M-follower star",
-          "kind": "warn",
-          "note": "Fanning out to 50 million lists would take minutes and waste writes on inactive users."
+          "label": "post by a star with 50M followers",
+          "note": "Pushing to 50 million lists would take minutes.",
+          "vars": {
+            "Feeds_updated": "0"
+          }
         },
         {
           "at": "fanout",
-          "label": "skip fan-out",
-          "kind": "warn",
-          "note": "Accounts above a follower threshold are not fanned out."
+          "label": "skip fan out",
+          "note": "Big accounts are not fanned out."
         },
         {
           "from": "feed",
           "to": "postdb",
-          "label": "pull star posts at read",
-          "kind": "ok",
-          "note": "At read time the feed service merges the reader's precomputed list with recent posts from the few celebrities they follow."
+          "label": "pull star posts when reading",
+          "note": "When Ravi opens his feed, the star's recent posts are merged in at read time.",
+          "kind": "ok"
         }
       ]
     }

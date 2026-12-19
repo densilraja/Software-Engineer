@@ -19,12 +19,19 @@ A load balancer is the usher at a multiplex counter. When 500 moviegoers arrive,
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **User in Pune** → **GeoDNS** (`api.acme.com?`): DNS picks the lowest-latency healthy region.
-2. **GeoDNS** → **User in Pune** (`Mumbai LB IPs`): The user is closest to Mumbai.
-3. **User in Pune** → **LB Mumbai** (`HTTPS request`): Regional L7 load balancer.
-4. **LB Mumbai** → **App C** (`health check fails`): App C is skipped.
-5. **LB Mumbai** → **App A** (`least connections → A`): The least busy healthy instance wins.
-6. **LB Mumbai** (`Mumbai region down`): Health checks for the region fail.
+**Normal**
+
+1. **User in Pune** → **GeoDNS** (`api.example.com?`): GeoDNS picks the closest healthy region.
+2. **GeoDNS** → **User in Pune** (`Mumbai LB IPs`): Pune is closest to Mumbai.
+3. **User in Pune** → **LB Mumbai** (`HTTPS request`): The regional load balancer gets it.
+4. **LB Mumbai** → **App C** (`health check fails`): App C is failing checks, so it is skipped.
+5. **LB Mumbai** → **App A** (`least connections: A`): The least busy healthy server wins.
+
+**Region failure**
+
+6. **LB Mumbai** (`Mumbai region down`): A power problem takes the region down.
+7. **GeoDNS** → **LB Singapore** (`now answer Singapore`): After the DNS TTL (60 s) users get Singapore.
+8. **User in Pune** → **LB Singapore** (`requests`): About 60 ms slower, but the app stays up.
 
 ## Small example
 

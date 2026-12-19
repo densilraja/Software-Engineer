@@ -1,19 +1,19 @@
 FLOWS["hld/consistency-models"] = {
-  "title": "Quorum writes and reads with N=3",
+  "title": "Reading Ravi's wallet balance from 3 replicas",
   "nodes": [
     {
       "id": "writer",
-      "label": "Writer",
-      "sub": "likes = 101",
+      "label": "Payment",
+      "sub": "debit ₹100",
       "icon": "✍️",
       "x": 100,
       "y": 120
     },
     {
       "id": "reader",
-      "label": "Reader",
-      "sub": "reads likes",
-      "icon": "👓",
+      "label": "Ravi's app",
+      "sub": "balance",
+      "icon": "📱",
       "x": 100,
       "y": 390
     },
@@ -54,13 +54,17 @@ FLOWS["hld/consistency-models"] = {
   ],
   "scenarios": [
     {
-      "name": "Quorum (W+R>N)",
+      "name": "Quorum (W + R > N)",
       "steps": [
         {
           "from": "writer",
           "to": "coord",
-          "label": "write 101",
-          "note": "N=3 replicas."
+          "label": "balance 600 to 500",
+          "note": "N = 3 copies of the data.",
+          "vars": {
+            "Latest": "₹500",
+            "Answer": "-"
+          }
         },
         {
           "from": "coord",
@@ -68,21 +72,20 @@ FLOWS["hld/consistency-models"] = {
             "r1",
             "r2"
           ],
-          "label": "replicate",
-          "note": "Replica 3 is slow."
+          "label": "write to 2",
+          "note": "Replica 3 is slow right now."
         },
         {
           "from": "coord",
           "to": "writer",
-          "label": "ack after 2 (W=2)",
-          "kind": "ok",
-          "note": "The write succeeds once a quorum stores it."
+          "label": "ok after 2 (W=2)",
+          "note": "The write counts once 2 copies have it."
         },
         {
           "from": "reader",
           "to": "coord",
-          "label": "read",
-          "note": "Read from 2 replicas (R=2)."
+          "label": "read balance",
+          "note": "Ravi opens his wallet."
         },
         {
           "from": "coord",
@@ -90,15 +93,18 @@ FLOWS["hld/consistency-models"] = {
             "r2",
             "r3"
           ],
-          "label": "ask 2 replicas",
-          "note": "Even if one is stale, 2+2 > 3 guarantees overlap with a replica that has 101."
+          "label": "ask 2 (R=2)",
+          "note": "Even if replica 3 still says ₹600, 2 + 2 > 3 means at least one reply has ₹500."
         },
         {
           "from": "coord",
           "to": "reader",
-          "label": "101 (newest version)",
+          "label": "₹500 (newest)",
+          "note": "The newest version wins and replica 3 is repaired in the background.",
           "kind": "ok",
-          "note": "The coordinator returns the newest and read-repairs replica 3."
+          "vars": {
+            "Answer": "₹500"
+          }
         }
       ]
     },
@@ -108,21 +114,27 @@ FLOWS["hld/consistency-models"] = {
         {
           "from": "reader",
           "to": "coord",
-          "label": "read, R=1",
-          "note": "Fastest setting."
+          "label": "read with R=1",
+          "note": "The fastest setting.",
+          "vars": {
+            "Answer": "-"
+          }
         },
         {
           "from": "coord",
           "to": "r3",
-          "label": "ask nearest",
-          "note": "Happens to be the stale replica."
+          "label": "ask the nearest",
+          "note": "It happens to be the stale one."
         },
         {
           "from": "coord",
           "to": "reader",
-          "label": "100",
+          "label": "₹600",
+          "note": "Wrong for a wallet. Fine for a like counter where a slightly old number does no harm.",
           "kind": "warn",
-          "note": "Stale but available and fast; fine for a like counter, not for a bank balance."
+          "vars": {
+            "Answer": "₹600 (stale)"
+          }
         }
       ]
     }

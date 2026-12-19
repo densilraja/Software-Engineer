@@ -19,12 +19,19 @@ Imagine 4 friends sitting in a circle sharing locker keys. When a 5th friend joi
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **key user:7** → **Node B** (`33 → next clockwise: B(40)`): Positions are hashes on a 0–100 ring (simplified).
-2. **key cart:9** → **Node C** (`52 → C(75)`): Walk clockwise to the first node.
-3. **key img:5** → **Node C** (`66 → C(75)`): C owns the arc (40, 75].
-4. **key sess:3** → **Node A** (`90 → wraps to A(10)`): Past the top, wrap around the ring.
-5. **Node D (new)** (`D joins at 58`): D takes over part of C's arc: (40, 58].
-6. **key cart:9** → **Node D (new)** (`52 → now D`): Only keys in (40, 58] move.
+**Lookup**
+
+1. **key user:7** → **Node B** (`33, next clockwise is B(40)`): Each key and node sits on a 0 to 100 ring (simplified).
+2. **key cart:9** → **Node C** (`52, goes to C(75)`): Walk clockwise to the first node.
+3. **key img:5** → **Node C** (`66, goes to C(75)`): C owns (40, 75].
+4. **key sess:3** → **Node A** (`90, wraps to A(10)`): Past the top, wrap around.
+
+**Add node D for the sale**
+
+5. **Node D (new)** (`D joins at 58`): Ops add a cache node before a big sale.
+6. **key cart:9** → **Node D (new)** (`52 now on D`): Only keys in (40, 58] move to D.
+7. **key img:5** → **Node C** (`66 still on C`): Everything else stays.
+8. **key user:7** → **Node B** (`33 still on B`): About 1/N of keys move. With hash % N, about 75% would move and the cache would be cold during the sale.
 
 ## Small example
 

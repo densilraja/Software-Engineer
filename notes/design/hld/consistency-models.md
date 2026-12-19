@@ -19,12 +19,20 @@ Think of HLD like planning a metro network for a growing city: start with one li
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Writer** → **Coordinator** (`write 101`): N=3 replicas.
-2. **Coordinator** → **Replica 1, Replica 2** (`replicate`): Replica 3 is slow.
-3. **Coordinator** → **Writer** (`ack after 2 (W=2)`): The write succeeds once a quorum stores it.
-4. **Reader** → **Coordinator** (`read`): Read from 2 replicas (R=2).
-5. **Coordinator** → **Replica 2, Replica 3** (`ask 2 replicas`): Even if one is stale, 2+2 > 3 guarantees overlap with a replica that has 101.
-6. **Coordinator** → **Reader** (`101 (newest version)`): The coordinator returns the newest and read-repairs replica 3.
+**Quorum (W + R > N)**
+
+1. **Payment** → **Coordinator** (`balance 600 to 500`): N = 3 copies of the data.
+2. **Coordinator** → **Replica 1**, **Replica 2** (`write to 2`): Replica 3 is slow right now.
+3. **Coordinator** → **Payment** (`ok after 2 (W=2)`): The write counts once 2 copies have it.
+4. **Ravi's app** → **Coordinator** (`read balance`): Ravi opens his wallet.
+5. **Coordinator** → **Replica 2**, **Replica 3** (`ask 2 (R=2)`): Even if replica 3 still says ₹600, 2 + 2 > 3 means at least one reply has ₹500.
+6. **Coordinator** → **Ravi's app** (`₹500 (newest)`): The newest version wins and replica 3 is repaired in the background.
+
+**Eventual (R=1)**
+
+7. **Ravi's app** → **Coordinator** (`read with R=1`): The fastest setting.
+8. **Coordinator** → **Replica 3** (`ask the nearest`): It happens to be the stale one.
+9. **Coordinator** → **Ravi's app** (`₹600`): Wrong for a wallet. Fine for a like counter where a slightly old number does no harm.
 
 ## Small example
 

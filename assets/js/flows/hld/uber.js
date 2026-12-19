@@ -1,5 +1,5 @@
 FLOWS["hld/uber"] = {
-  "title": "Requesting a ride and matching a driver",
+  "title": "Ravi books a cab from Koramangala to the airport",
   "nodes": [
     {
       "id": "driver",
@@ -88,15 +88,22 @@ FLOWS["hld/uber"] = {
         {
           "from": "driver",
           "to": "loc",
-          "label": "lat, lng, heading",
-          "note": "Every online driver sends a location ping every few seconds. With 1M drivers that is about 250k writes per second."
+          "label": "lat, lng every 4 s",
+          "note": "Every online driver sends a location ping.",
+          "vars": {
+            "Drivers_nearby": "-",
+            "Trip": "-"
+          }
         },
         {
           "from": "loc",
           "to": "geo",
-          "label": "update cell",
+          "label": "update hexagon cell",
+          "note": "The driver is placed in an H3 cell in memory. Old points are not stored here.",
           "kind": "ok",
-          "note": "The driver is placed in a hexagon cell (H3) in memory. Old pings are simply overwritten; history goes to Kafka for analytics."
+          "vars": {
+            "Drivers_nearby": "14"
+          }
         }
       ]
     },
@@ -107,82 +114,93 @@ FLOWS["hld/uber"] = {
           "from": "rider",
           "to": "trip",
           "label": "POST /trips",
-          "note": "The rider asks for a ride from A to B."
+          "note": "Ravi asks for a ride to the airport.",
+          "vars": {
+            "Trip": "REQUESTED",
+            "Fare": "-"
+          }
         },
         {
           "from": "trip",
           "to": "price",
           "label": "quote",
-          "note": "Pricing estimates the fare from distance, time and the surge multiplier for that cell."
+          "note": "Distance, time and a 1.3x surge give ₹780.",
+          "vars": {
+            "Fare": "₹780"
+          }
         },
         {
           "from": "trip",
           "to": "tripdb",
           "label": "trip REQUESTED",
-          "kind": "ok",
-          "note": "A trip row is created in state REQUESTED."
+          "note": "Saved."
         },
         {
           "from": "trip",
           "to": "match",
           "label": "find driver",
-          "note": "The trip is handed to matching."
+          "note": "Handed to matching."
         },
         {
           "from": "match",
           "to": "geo",
           "label": "nearby cells",
-          "note": "Matching reads drivers in the rider's cell and its neighbour rings, filtered to available drivers."
+          "note": "Drivers in Ravi's cell and the ring around it."
         },
         {
           "at": "match",
-          "label": "rank by ETA",
-          "note": "Candidates are ranked by road ETA, not straight-line distance."
+          "label": "rank by road ETA",
+          "note": "Road ETA, not straight line distance. A driver across a flyover may be closer in time."
         },
         {
           "from": "match",
           "to": "notify",
           "label": "offer to best driver",
-          "note": "The offer goes to one driver at a time with a 15 second timeout, and the driver is locked so two riders can't get them."
+          "note": "One driver at a time, 15 seconds to answer."
         },
         {
           "from": "notify",
           "to": "driver",
           "label": "accept?",
-          "kind": "ok",
-          "note": "The driver accepts. Matching marks them busy."
+          "note": "Driver Suresh accepts and is marked busy."
         },
         {
           "from": "match",
           "to": "trip",
           "label": "ACCEPTED",
+          "note": "Ravi sees the car on the map, 4 minutes away.",
           "kind": "ok",
-          "note": "The trip moves to ACCEPTED and the rider sees the car on the map."
+          "vars": {
+            "Trip": "ACCEPTED"
+          }
         }
       ]
     },
     {
-      "name": "Driver declines",
+      "name": "Driver does not answer",
       "steps": [
         {
           "from": "match",
           "to": "notify",
           "label": "offer",
-          "note": "The best driver gets the offer."
+          "note": "The best driver gets the offer.",
+          "vars": {
+            "Trip": "REQUESTED"
+          }
         },
         {
           "from": "driver",
           "to": "notify",
-          "label": "no answer 15s",
-          "kind": "warn",
-          "note": "The offer times out. The lock on that driver is released."
+          "label": "no answer in 15 s",
+          "note": "The offer times out and the lock on that driver is released.",
+          "kind": "warn"
         },
         {
           "from": "match",
           "to": "geo",
           "label": "next candidate",
-          "kind": "ok",
-          "note": "Matching tries the next driver, widening the search radius if needed."
+          "note": "The next driver gets it, and the radius grows if needed.",
+          "kind": "ok"
         }
       ]
     }

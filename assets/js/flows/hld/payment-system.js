@@ -1,5 +1,5 @@
 FLOWS["hld/payment-system"] = {
-  "title": "Charging a customer exactly once",
+  "title": "Charging Ravi ₹999 exactly once",
   "nodes": [
     {
       "id": "shop",
@@ -90,61 +90,72 @@ FLOWS["hld/payment-system"] = {
           "from": "shop",
           "to": "api",
           "label": "POST /payments (Idempotency-Key)",
-          "note": "The checkout sends amount, currency, payment method and a unique idempotency key."
+          "note": "Checkout sends ₹999, INR, UPI and a unique key.",
+          "vars": {
+            "State": "-",
+            "Ledger": "0"
+          }
         },
         {
           "from": "api",
           "to": "pdb",
           "label": "insert CREATED",
-          "kind": "ok",
-          "note": "A payment row is created in state CREATED. The key is unique, so a retry finds the same row."
+          "note": "One row per payment. The key is unique, so a duplicate request cannot create a second one.",
+          "vars": {
+            "State": "CREATED"
+          }
         },
         {
           "from": "api",
           "to": "risk",
           "label": "score",
-          "kind": "ok",
-          "note": "Fraud checks run: velocity, device, country, amount. Low risk passes."
+          "note": "Fraud checks: velocity, device, amount. Low risk."
         },
         {
           "from": "api",
           "to": "exec",
           "label": "execute",
-          "note": "The executor calls the payment service provider."
+          "note": "The executor calls the payment provider.",
+          "vars": {
+            "State": "PROCESSING"
+          }
         },
         {
           "from": "exec",
           "to": "psp",
-          "label": "authorize + capture",
-          "note": "The PSP talks to the card network or UPI and the bank."
+          "label": "authorise + capture",
+          "note": "The provider talks to the bank over UPI."
         },
         {
           "from": "psp",
           "to": "exec",
           "label": "SUCCEEDED",
-          "kind": "ok",
-          "note": "The PSP replies with a reference id."
+          "note": "It replies with a reference id."
         },
         {
           "from": "exec",
           "to": "pdb",
-          "label": "state → SUCCEEDED",
-          "kind": "ok",
-          "note": "The state changes only forward: CREATED → PROCESSING → SUCCEEDED."
+          "label": "state SUCCEEDED",
+          "note": "States only move forward.",
+          "vars": {
+            "State": "SUCCEEDED"
+          }
         },
         {
           "from": "exec",
           "to": "ledger",
           "label": "debit customer, credit merchant",
-          "kind": "ok",
-          "note": "Two ledger entries that sum to zero. Money is never just a number that gets updated."
+          "note": "Two entries that add up to zero.",
+          "vars": {
+            "Ledger": "balanced"
+          }
         },
         {
           "from": "ledger",
           "to": "wallet",
-          "label": "balance +₹999",
-          "kind": "ok",
-          "note": "The merchant's balance grows and is paid out later in a batch."
+          "label": "merchant +₹999",
+          "note": "Paid out to the merchant in a later batch.",
+          "kind": "ok"
         }
       ]
     },
@@ -155,34 +166,35 @@ FLOWS["hld/payment-system"] = {
           "from": "exec",
           "to": "psp",
           "label": "charge",
-          "note": "The executor calls the PSP."
+          "note": "Called again for another order.",
+          "vars": {
+            "State": "PROCESSING"
+          }
         },
         {
           "from": "psp",
           "to": "exec",
           "label": "timeout",
-          "kind": "err",
-          "note": "No reply. We do not know if the card was charged."
+          "note": "No reply. Was the money taken? We do not know.",
+          "kind": "warn"
         },
         {
           "at": "pdb",
-          "label": "state stays PROCESSING",
-          "kind": "warn",
-          "note": "Never mark it failed or charge again blindly."
+          "label": "stays PROCESSING",
+          "note": "Never mark failed or charge again blindly."
         },
         {
           "from": "exec",
           "to": "psp",
           "label": "GET status (same key)",
-          "kind": "ok",
-          "note": "The executor asks the PSP for the status using the same idempotency key. The PSP says it already succeeded, so no second charge happens."
+          "note": "Ask the provider what happened, using the same key."
         },
         {
           "from": "shop",
           "to": "api",
-          "label": "client retries POST",
-          "kind": "ok",
-          "note": "The checkout retries with the same key and gets the stored result, not a new payment."
+          "label": "client retries",
+          "note": "The checkout retries with the same key and gets the stored result, not a new charge.",
+          "kind": "ok"
         }
       ]
     },
@@ -192,20 +204,26 @@ FLOWS["hld/payment-system"] = {
         {
           "from": "psp",
           "to": "recon",
-          "label": "settlement file",
-          "note": "Every night the PSP sends a file of what it actually settled."
+          "label": "nightly settlement file",
+          "note": "The provider sends what it actually settled.",
+          "vars": {
+            "Mismatches": "-"
+          }
         },
         {
           "from": "recon",
           "to": "ledger",
           "label": "compare",
-          "note": "Each line is matched with our ledger entries."
+          "note": "Every line is matched with our ledger."
         },
         {
           "at": "recon",
-          "label": "mismatch found",
+          "label": "1 mismatch found",
+          "note": "A payment the provider settled but we marked failed is flagged and fixed.",
           "kind": "warn",
-          "note": "Anything missing on either side is flagged for automatic fix or manual review."
+          "vars": {
+            "Mismatches": "1"
+          }
         }
       ]
     }

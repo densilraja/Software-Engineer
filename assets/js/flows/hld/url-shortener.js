@@ -1,5 +1,5 @@
 FLOWS["hld/url-shortener"] = {
-  "title": "Shorten a link, serve a redirect, count the click",
+  "title": "Shortening a sale link and serving a million clicks",
   "nodes": [
     {
       "id": "user",
@@ -89,82 +89,89 @@ FLOWS["hld/url-shortener"] = {
           "from": "user",
           "to": "lb",
           "label": "POST {url}",
-          "note": "A user submits a long URL. Writes are about 1% of traffic, so this path can be a little slower."
+          "note": "A shop shortens its sale page link. Writes are about 1% of traffic.",
+          "vars": {
+            "Code": "-",
+            "Clicks": "0"
+          }
         },
         {
           "from": "lb",
           "to": "create",
           "label": "route",
-          "note": "The edge checks the per-user rate limit, then routes to the create service."
+          "note": "The edge checks the per user rate limit."
         },
         {
           "from": "create",
           "to": "idgen",
           "label": "next id",
-          "note": "Each create-service instance grabs a block of 1,000 ids at a time, so this is usually a local counter bump, not a network call."
+          "note": "Each instance takes a block of 1,000 ids at a time, so no call per link."
         },
         {
           "at": "create",
-          "label": "base62(id) → aZ3kP9",
-          "note": "The numeric id is base62-encoded into a 7 character code. Unique id in, unique code out: no collision checks."
+          "label": "base62(id) = aZ3kP9",
+          "note": "7 characters give 3.5 trillion codes.",
+          "vars": {
+            "Code": "aZ3kP9"
+          }
         },
         {
           "from": "create",
           "to": "db",
-          "label": "PUT code → url",
-          "kind": "ok",
-          "note": "The mapping is stored with the code as the partition key, plus owner and expiry."
+          "label": "PUT code to url",
+          "note": "Stored with the code as the key."
         },
         {
           "from": "create",
           "to": "user",
           "label": "201 sho.rt/aZ3kP9",
-          "kind": "ok",
-          "note": "The short link goes back to the user."
+          "note": "The link goes into the SMS campaign.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Redirect (cache hit and miss)",
+      "name": "Redirect",
       "steps": [
         {
           "from": "user",
           "to": "lb",
           "label": "GET /aZ3kP9",
-          "note": "About 99% of traffic is redirects, so this path must be very fast."
+          "note": "1 million people tap the SMS link.",
+          "vars": {
+            "Clicks": "1,000,000"
+          }
         },
         {
           "from": "lb",
           "to": "redirect",
           "label": "route",
-          "note": "The redirect service is stateless and scales horizontally."
+          "note": "The redirect service is stateless and scales out."
         },
         {
           "from": "redirect",
           "to": "cache",
           "label": "GET aZ3kP9",
-          "kind": "ok",
-          "note": "Hot links are in Redis. Most requests end here in about a millisecond."
+          "note": "Hot links are in Redis, about 1 ms."
         },
         {
           "from": "redirect",
           "to": "db",
-          "label": "miss → read",
-          "kind": "warn",
-          "note": "On a cache miss the service reads the database once and writes the result back to Redis with a TTL."
+          "label": "miss, read once",
+          "note": "Only the first request goes to the database."
         },
         {
           "from": "redirect",
           "to": "kafka",
           "label": "click event",
-          "note": "The click is published asynchronously. The user does not wait for analytics."
+          "note": "Click counting is async; users do not wait for it."
         },
         {
           "from": "redirect",
           "to": "user",
           "label": "302 Location",
-          "kind": "ok",
-          "note": "A 302 makes the browser come back every time, so every click is counted."
+          "note": "The shopper lands on the sale page.",
+          "kind": "ok"
         }
       ]
     },
@@ -175,13 +182,13 @@ FLOWS["hld/url-shortener"] = {
           "from": "kafka",
           "to": "olap",
           "label": "batch insert",
-          "note": "A consumer reads click events in batches and writes them to a column store."
+          "note": "Click events are written in batches to an analytics store."
         },
         {
           "at": "olap",
-          "label": "GROUP BY code, day",
-          "kind": "ok",
-          "note": "Dashboards query clicks per day, country and referrer without touching the redirect path."
+          "label": "GROUP BY day, city",
+          "note": "\"62% of clicks came from Bengaluru\" without touching the main database.",
+          "kind": "ok"
         }
       ]
     }

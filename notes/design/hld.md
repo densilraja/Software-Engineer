@@ -19,12 +19,36 @@ HLD is like city planning: deciding how many highways, water tanks, and power st
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Users** → **Load balancer** (`POST /shorten`): A write request.
-2. **Load balancer** → **App server 2** (`least connections`): A different server handles it.
-3. **App server 2** (`id = base62(counter)`): Key generation: a distributed id (Snowflake or a range of counters per server) avoids collisions without coordination on every request.
-4. **App server 2** → **DB primary** (`INSERT`): Writes go to the primary.
-5. **DB primary** → **Read replica** (`replicate`): Async replication: higher availability and read scale, at the cost of eventual consistency (CAP/PACELC trade-off).
-6. **App server 2** → **Queue** (`UrlCreated event`): Slow, non-critical work is moved off the request path.
+**Write and async work**
+
+1. **Users** → **Load balancer** (`POST /shorten`): A creator shortens the link to her new video.
+2. **Load balancer** → **App server 2** (`least connections`): App server 2 is less busy, so it handles the write.
+3. **App server 2** (`base62(next id) = aZ3k`): A unique id from a counter range becomes a short code.
+4. **App server 2** → **DB primary** (`INSERT`): Writes go to the primary database.
+5. **DB primary** → **Read replica** (`replicate`): Replicas copy it a few milliseconds later.
+6. **App server 2** → **Queue** (`UrlCreated event`): Slow extras (preview image, analytics setup) go to a queue.
+7. **App server 2** → **Users** (`201 sho.rt/aZ3k`): She gets her link in 30 ms.
+8. **Queue** → **Analytics worker** (`consume`): Workers do the extras in the background.
+
+**Read (the link goes viral)**
+
+9. **Users** → **DNS + CDN** (`GET /aZ3k`): She tweets it. 50,000 people click in the first minute.
+10. **DNS + CDN** → **Load balancer** (`forward`): DNS sends each user to the nearest edge, then to the load balancer.
+11. **Load balancer** → **App server 1** (`round robin`): App servers keep no session state, so any server can answer.
+12. **App server 1** → **Redis cache** (`GET aZ3k`): Try the cache first.
+13. **Redis cache** → **App server 1** (`miss`): The very first click is a miss.
+14. **App server 1** → **Read replica** (`SELECT long_url`): Read from a replica, not the busy primary.
+15. **Read replica** → **App server 1** (`https://video...`): Found.
+16. **App server 1** → **Redis cache** (`SET aZ3k TTL 24h`): Cache it.
+17. **App server 1** → **Users** (`301 redirect`): The other 49,999 clicks are served from memory in about 1 ms.
+
+**Server failure**
+
+18. **App server 1** (`crash`): App server 1 runs out of memory.
+19. **Load balancer** → **App server 1** (`health check fails`): 3 failed checks in a row.
+20. **Load balancer** (`remove from pool`): No more traffic goes to it.
+21. **Users** → **Load balancer** (`GET /aZ3k`): Clicks keep coming.
+22. **Load balancer** → **App server 2** (`all traffic`): Server 2 serves everyone while autoscaling starts a replacement.
 
 ## Small example
 

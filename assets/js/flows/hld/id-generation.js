@@ -1,5 +1,5 @@
 FLOWS["hld/id-generation"] = {
-  "title": "Snowflake ids generated independently on two machines",
+  "title": "Making unique order ids on two servers with no coordination",
   "nodes": [
     {
       "id": "w1",
@@ -27,7 +27,7 @@ FLOWS["hld/id-generation"] = {
     },
     {
       "id": "id1",
-      "label": "ID A",
+      "label": "order id A",
       "sub": "ts | 1 | 0",
       "icon": "🆔",
       "x": 720,
@@ -35,7 +35,7 @@ FLOWS["hld/id-generation"] = {
     },
     {
       "id": "id2",
-      "label": "ID B",
+      "label": "order id B",
       "sub": "ts | 2 | 0",
       "icon": "🆔",
       "x": 720,
@@ -43,7 +43,7 @@ FLOWS["hld/id-generation"] = {
     },
     {
       "id": "id3",
-      "label": "ID C",
+      "label": "order id C",
       "sub": "ts | 1 | 1",
       "icon": "🆔",
       "x": 720,
@@ -51,8 +51,8 @@ FLOWS["hld/id-generation"] = {
     },
     {
       "id": "db",
-      "label": "Database index",
-      "sub": "B-tree, append",
+      "label": "orders table",
+      "sub": "B-tree",
       "icon": "🗄️",
       "w": 160,
       "x": 910,
@@ -67,59 +67,63 @@ FLOWS["hld/id-generation"] = {
           "from": "w1",
           "to": "clock",
           "label": "now = 1734000000123",
-          "note": "41 bits of milliseconds."
+          "note": "41 bits of milliseconds since a custom start date.",
+          "vars": {
+            "Machine": "1",
+            "Seq": "0"
+          }
         },
         {
           "from": "w1",
           "to": "id1",
-          "label": "(ts<<22) | (1<<12) | seq 0",
-          "kind": "ok",
-          "note": "No network call, no central server."
+          "label": "time + machine 1 + seq 0",
+          "note": "Ravi's order id is made with no network call and no central server."
         },
         {
           "from": "w2",
           "to": "id2",
           "label": "same ms, machine 2",
-          "kind": "ok",
-          "note": "A different machine id guarantees uniqueness."
+          "note": "Another order on server 2 in the same millisecond. A different machine id keeps it unique."
         },
         {
           "from": "w1",
           "to": "id3",
           "label": "same ms, seq 1",
-          "kind": "ok",
-          "note": "Up to 4,096 ids per ms per worker."
+          "note": "Server 1's next order in that millisecond. Up to 4,096 per ms per server.",
+          "vars": {
+            "Seq": "1"
+          }
         },
         {
           "from": "id1",
           "to": "db",
           "label": "insert",
-          "note": "Ids roughly increase with time…"
+          "note": "Ids grow with time..."
         },
         {
           "from": "id3",
           "to": "db",
           "label": "insert",
-          "kind": "ok",
-          "note": "…so B-tree inserts append to the right edge (good locality, unlike UUIDv4)."
+          "note": "...so new rows go at the right edge of the index. Fast inserts, and ids sort by time.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Clock rollback",
+      "name": "Clock goes back",
       "steps": [
         {
           "from": "clock",
           "to": "w1",
           "label": "NTP moves clock back 5 ms",
-          "kind": "err",
-          "note": "Reusing old timestamps could create duplicates."
+          "note": "Reusing an old timestamp could create a duplicate id.",
+          "kind": "warn"
         },
         {
           "at": "w1",
-          "label": "now < lastTs → wait / refuse",
-          "kind": "warn",
-          "note": "The generator blocks until time passes lastTs (or fails fast and alerts)."
+          "label": "wait until time passes the last one",
+          "note": "The generator pauses 5 ms (or fails fast) instead of risking a duplicate.",
+          "kind": "ok"
         }
       ]
     }

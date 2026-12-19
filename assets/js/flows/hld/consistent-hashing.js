@@ -1,5 +1,5 @@
 FLOWS["hld/consistent-hashing"] = {
-  "title": "Keys on a hash ring, and adding a node",
+  "title": "Spreading cart keys over cache nodes, then adding one at sale time",
   "nodes": [
     {
       "id": "a",
@@ -74,58 +74,66 @@ FLOWS["hld/consistent-hashing"] = {
         {
           "from": "k1",
           "to": "b",
-          "label": "33 → next clockwise: B(40)",
-          "note": "Positions are hashes on a 0–100 ring (simplified)."
+          "label": "33, next clockwise is B(40)",
+          "note": "Each key and node sits on a 0 to 100 ring (simplified).",
+          "vars": {
+            "Nodes": "3",
+            "Keys_moved": "0"
+          }
         },
         {
           "from": "k2",
           "to": "c",
-          "label": "52 → C(75)",
+          "label": "52, goes to C(75)",
           "note": "Walk clockwise to the first node."
         },
         {
           "from": "k4",
           "to": "c",
-          "label": "66 → C(75)",
-          "note": "C owns the arc (40, 75]."
+          "label": "66, goes to C(75)",
+          "note": "C owns (40, 75]."
         },
         {
           "from": "k3",
           "to": "a",
-          "label": "90 → wraps to A(10)",
-          "kind": "ok",
-          "note": "Past the top, wrap around the ring."
+          "label": "90, wraps to A(10)",
+          "note": "Past the top, wrap around.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Add node D",
+      "name": "Add node D for the sale",
       "steps": [
         {
           "at": "d",
           "label": "D joins at 58",
-          "note": "D takes over part of C's arc: (40, 58]."
+          "note": "Ops add a cache node before a big sale.",
+          "vars": {
+            "Nodes": "4"
+          }
         },
         {
           "from": "k2",
           "to": "d",
-          "label": "52 → now D",
-          "kind": "warn",
-          "note": "Only keys in (40, 58] move."
+          "label": "52 now on D",
+          "note": "Only keys in (40, 58] move to D.",
+          "vars": {
+            "Keys_moved": "1 of 4"
+          }
         },
         {
           "from": "k4",
           "to": "c",
-          "label": "66 → still C",
-          "kind": "ok",
-          "note": "Everything else stays put."
+          "label": "66 still on C",
+          "note": "Everything else stays."
         },
         {
           "from": "k1",
           "to": "b",
-          "label": "33 → still B",
-          "kind": "ok",
-          "note": "About 1/N of keys move, versus ~75% with hash % N."
+          "label": "33 still on B",
+          "note": "About 1/N of keys move. With hash % N, about 75% would move and the cache would be cold during the sale.",
+          "kind": "ok"
         }
       ]
     }

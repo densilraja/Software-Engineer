@@ -19,12 +19,19 @@ Think of HLD like planning a metro network for a growing city: start with one li
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Worker 1** → **Clock** (`now = 1734000000123`): 41 bits of milliseconds.
-2. **Worker 1** → **ID A** (`(ts<<22) | (1<<12) | seq 0`): No network call, no central server.
-3. **Worker 2** → **ID B** (`same ms, machine 2`): A different machine id guarantees uniqueness.
-4. **Worker 1** → **ID C** (`same ms, seq 1`): Up to 4,096 ids per ms per worker.
-5. **ID A** → **Database index** (`insert`): Ids roughly increase with time…
-6. **ID C** → **Database index** (`insert`): …so B-tree inserts append to the right edge (good locality, unlike UUIDv4).
+**Generate**
+
+1. **Worker 1** → **Clock** (`now = 1734000000123`): 41 bits of milliseconds since a custom start date.
+2. **Worker 1** → **order id A** (`time + machine 1 + seq 0`): Ravi's order id is made with no network call and no central server.
+3. **Worker 2** → **order id B** (`same ms, machine 2`): Another order on server 2 in the same millisecond. A different machine id keeps it unique.
+4. **Worker 1** → **order id C** (`same ms, seq 1`): Server 1's next order in that millisecond. Up to 4,096 per ms per server.
+5. **order id A** → **orders table** (`insert`): Ids grow with time...
+6. **order id C** → **orders table** (`insert`): ...so new rows go at the right edge of the index. Fast inserts, and ids sort by time.
+
+**Clock goes back**
+
+7. **Clock** → **Worker 1** (`NTP moves clock back 5 ms`): Reusing an old timestamp could create a duplicate id.
+8. **Worker 1** (`wait until time passes the last one`): The generator pauses 5 ms (or fails fast) instead of risking a duplicate.
 
 ## Small example
 

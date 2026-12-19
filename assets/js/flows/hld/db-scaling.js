@@ -1,5 +1,5 @@
 FLOWS["hld/db-scaling"] = {
-  "title": "Routing reads to replicas and writes to the right shard",
+  "title": "Reads to replicas, writes to the right shard",
   "nodes": [
     {
       "id": "app",
@@ -70,28 +70,37 @@ FLOWS["hld/db-scaling"] = {
         {
           "from": "app",
           "to": "cache",
-          "label": "GET user:Densil",
-          "note": "Hot reads are served from cache first."
+          "label": "GET user:densil",
+          "note": "Profile reads try the cache first.",
+          "vars": {
+            "Shard": "-",
+            "Served_by": "-"
+          }
         },
         {
           "from": "cache",
           "to": "app",
           "label": "miss",
-          "kind": "warn",
-          "note": "Fall through to the database tier."
+          "note": "Not cached."
         },
         {
           "from": "app",
           "to": "proxy",
-          "label": "read user Densil",
-          "note": "The router picks the shard from the key."
+          "label": "read user densil",
+          "note": "The router hashes the user id to pick a shard.",
+          "vars": {
+            "Shard": "1"
+          }
         },
         {
           "from": "proxy",
           "to": "r1",
           "label": "replica of shard 1",
+          "note": "Reads go to a replica so the primary stays free for writes.",
           "kind": "ok",
-          "note": "Reads go to replicas, keeping primaries free for writes."
+          "vars": {
+            "Served_by": "shard 1 replica"
+          }
         }
       ]
     },
@@ -101,28 +110,33 @@ FLOWS["hld/db-scaling"] = {
         {
           "from": "app",
           "to": "proxy",
-          "label": "update user Ravi",
-          "note": "Writes must hit a primary."
+          "label": "update user ravi",
+          "note": "Ravi changes his address.",
+          "vars": {
+            "Shard": "2"
+          }
         },
         {
           "from": "proxy",
           "to": "p2",
           "label": "shard 2 primary",
-          "kind": "ok",
-          "note": "Each primary only handles its slice of writes."
+          "note": "Each primary handles only its own slice of users.",
+          "vars": {
+            "Served_by": "shard 2 primary"
+          }
         },
         {
           "from": "p2",
           "to": "r2",
           "label": "replicate",
-          "note": "Replicas catch up asynchronously."
+          "note": "Replicas catch up a few milliseconds later."
         },
         {
           "from": "app",
           "to": "cache",
-          "label": "DEL user:Ravi",
-          "kind": "ok",
-          "note": "Invalidate the cached copy."
+          "label": "DEL user:ravi",
+          "note": "The old cached profile is removed.",
+          "kind": "ok"
         }
       ]
     }

@@ -1,5 +1,5 @@
 FLOWS["hld"] = {
-  "title": "A scalable read/write path (URL shortener style)",
+  "title": "A link shortener during a viral tweet: write path, read path, a server dying",
   "nodes": [
     {
       "id": "user",
@@ -89,118 +89,130 @@ FLOWS["hld"] = {
   ],
   "scenarios": [
     {
-      "name": "Write + async work",
+      "name": "Write and async work",
       "steps": [
         {
           "from": "user",
           "to": "lb",
           "label": "POST /shorten",
-          "note": "A write request."
+          "note": "A creator shortens the link to her new video.",
+          "vars": {
+            "Short_code": "-",
+            "Cache": "-",
+            "Servers_up": "2"
+          }
         },
         {
           "from": "lb",
           "to": "app2",
           "label": "least connections",
-          "note": "A different server handles it."
+          "note": "App server 2 is less busy, so it handles the write."
         },
         {
           "at": "app2",
-          "label": "id = base62(counter)",
-          "note": "Key generation: a distributed id (Snowflake or a range of counters per server) avoids collisions without coordination on every request."
+          "label": "base62(next id) = aZ3k",
+          "note": "A unique id from a counter range becomes a short code.",
+          "vars": {
+            "Short_code": "aZ3k"
+          }
         },
         {
           "from": "app2",
           "to": "primary",
           "label": "INSERT",
-          "note": "Writes go to the primary."
+          "note": "Writes go to the primary database."
         },
         {
           "from": "primary",
           "to": "replica",
           "label": "replicate",
-          "slow": true,
-          "note": "Async replication: higher availability and read scale, at the cost of eventual consistency (CAP/PACELC trade-off)."
+          "note": "Replicas copy it a few milliseconds later."
         },
         {
           "from": "app2",
           "to": "queue",
           "label": "UrlCreated event",
-          "note": "Slow, non-critical work is moved off the request path."
+          "note": "Slow extras (preview image, analytics setup) go to a queue."
         },
         {
           "from": "app2",
           "to": "user",
-          "label": "201 short.ly/aZ3k",
-          "kind": "ok",
-          "note": "User gets a fast response."
+          "label": "201 sho.rt/aZ3k",
+          "note": "She gets her link in 30 ms.",
+          "kind": "ok"
         },
         {
           "from": "queue",
           "to": "worker",
           "label": "consume",
-          "note": "Workers process analytics at their own pace."
+          "note": "Workers do the extras in the background."
         }
       ]
     },
     {
-      "name": "Read (cache hit/miss)",
+      "name": "Read (the link goes viral)",
       "steps": [
         {
           "from": "user",
           "to": "dns",
           "label": "GET /aZ3k",
-          "note": "DNS routes the user to the nearest edge."
+          "note": "She tweets it. 50,000 people click in the first minute.",
+          "vars": {
+            "Clicks_per_min": "50,000",
+            "Cache": "empty"
+          }
         },
         {
           "from": "dns",
           "to": "lb",
           "label": "forward",
-          "note": "Dynamic requests reach the load balancer."
+          "note": "DNS sends each user to the nearest edge, then to the load balancer."
         },
         {
           "from": "lb",
           "to": "app1",
           "label": "round robin",
-          "note": "App servers are stateless (sessions live in Redis or JWTs), so any server can handle any request and you scale horizontally by adding boxes."
+          "note": "App servers keep no session state, so any server can answer."
         },
         {
           "from": "app1",
           "to": "cache",
           "label": "GET aZ3k",
-          "note": "Cache-aside: try the cache first."
+          "note": "Try the cache first."
         },
         {
           "from": "cache",
           "to": "app1",
           "label": "miss",
-          "kind": "warn",
-          "note": "Not cached yet."
+          "note": "The very first click is a miss."
         },
         {
           "from": "app1",
           "to": "replica",
           "label": "SELECT long_url",
-          "note": "Reads go to replicas to offload the primary."
+          "note": "Read from a replica, not the busy primary."
         },
         {
           "from": "replica",
           "to": "app1",
-          "label": "https://…",
-          "kind": "ok",
+          "label": "https://video...",
           "note": "Found."
         },
         {
           "from": "app1",
           "to": "cache",
           "label": "SET aZ3k TTL 24h",
-          "note": "Populate the cache so the next million reads are hits."
+          "note": "Cache it.",
+          "vars": {
+            "Cache": "filled"
+          }
         },
         {
           "from": "app1",
           "to": "user",
           "label": "301 redirect",
-          "kind": "ok",
-          "note": "P99 latency stays low because the common path is memory only."
+          "note": "The other 49,999 clicks are served from memory in about 1 ms.",
+          "kind": "ok"
         }
       ]
     },
@@ -210,33 +222,35 @@ FLOWS["hld"] = {
         {
           "at": "app1",
           "label": "crash",
+          "note": "App server 1 runs out of memory.",
           "kind": "err",
-          "note": "App server 1 dies."
+          "vars": {
+            "Servers_up": "1"
+          }
         },
         {
           "from": "lb",
           "to": "app1",
-          "label": "health check",
-          "kind": "err",
-          "note": "The load balancer's health check fails a few times in a row."
+          "label": "health check fails",
+          "note": "3 failed checks in a row."
         },
         {
           "at": "lb",
           "label": "remove from pool",
-          "note": "Traffic is no longer routed to the dead node."
+          "note": "No more traffic goes to it."
         },
         {
           "from": "user",
           "to": "lb",
           "label": "GET /aZ3k",
-          "note": "Users keep coming."
+          "note": "Clicks keep coming."
         },
         {
           "from": "lb",
           "to": "app2",
           "label": "all traffic",
-          "kind": "ok",
-          "note": "The surviving server handles it."
+          "note": "Server 2 serves everyone while autoscaling starts a replacement.",
+          "kind": "ok"
         }
       ]
     }

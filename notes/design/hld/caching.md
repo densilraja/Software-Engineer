@@ -19,12 +19,27 @@ A cache is keeping your most-used masala box right next to the stove instead of 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Product service** → **Database** (`UPDATE price`): Write the database first.
-2. **Product service** → **Redis** (`DEL product:42`): Invalidate; the next read reloads fresh data.
-3. **Redis** (`hot key expires`): A very popular product's entry times out.
-4. **5,000 requests** → **Redis** (`5,000 misses at once`): Without protection all of them would query the database.
-5. **5,000 requests** → **Single-flight lock** (`only 1 acquires lock`): Single-flight: one request rebuilds, others wait briefly or get stale data.
-6. **Single-flight lock** → **Database** (`1 query`): The database sees one query instead of 5,000.
+**Write**
+
+1. **Product service** → **Database** (`UPDATE price ₹1,999`): A phone's price drops for a sale.
+2. **Product service** → **Redis** (`DEL product:42`): Delete the cached copy; the next read loads the new price.
+
+**Stampede**
+
+3. **Redis** (`hot key expires at 12:00`): The sale starts at noon and the cache entry expires at the same moment.
+4. **5,000 requests** → **Redis** (`5,000 misses at once`): Without protection all of them query the database.
+5. **5,000 requests** → **Single-flight lock** (`only 1 gets the lock`): One request rebuilds, the others wait 50 ms or get the old copy.
+6. **Single-flight lock** → **Database** (`1 query`): The database sees 1 query, not 5,000.
+7. **Single-flight lock** → **Redis** (`SET with random TTL`): 600 s plus a random 0 to 60 s, so popular keys do not all expire together.
+
+**Miss then hit**
+
+8. **Product service** → **Redis** (`GET product:42`): A shopper opens the phone page.
+9. **Redis** → **Product service** (`nil (miss)`): Not cached yet.
+10. **Product service** → **Database** (`SELECT id=42`): 20 ms from the database.
+11. **Product service** → **Redis** (`SET product:42 EX 600`): Cache it.
+12. **Product service** → **Redis** (`GET product:42`): The next shopper...
+13. **Redis** → **Product service** (`hit, 0.3 ms`): ...gets it from memory.
 
 ## Small example
 
