@@ -723,35 +723,196 @@ body.lms-focus .sidebar {
   display: none;
 }
 
-/* Sidebar */
+/* Sidebar — Course Library Card Design (uses existing LMS theme palette) */
 .sidebar-panel {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   box-shadow: var(--shadow);
-  padding: 12px 10px 8px;
+  padding: 14px 12px 10px;
 }
 
 .sidebar-head {
-  padding: 2px 6px 10px;
+  padding: 2px 4px 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  gap: 8px;
+}
+
+.sidebar-title svg {
+  color: var(--brand);
+}
+
+.sidebar-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.lms-sb-search-wrap {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.lms-sb-search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: var(--ink-muted);
+  pointer-events: none;
 }
 
 .lms-sidebar-filter {
   width: 100%;
-  height: 34px;
-  padding: 0 10px;
-  margin-bottom: 8px;
-  border-radius: 9px;
+  height: 38px;
+  padding: 0 12px 0 34px;
+  margin-bottom: 0;
+  border-radius: 11px;
   border: 1px solid var(--border);
   background: var(--surface-alt);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--ink);
   outline: none;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.lms-sidebar-filter::placeholder {
+  color: var(--ink-muted);
 }
 
 .lms-sidebar-filter:focus {
   border-color: var(--brand);
   background: var(--surface);
+}
+
+.course-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+/* Collapsible Category Cards */
+.lms-cat-card {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.lms-cat-card:hover {
+  border-color: var(--border-dark);
+}
+
+.lms-cat-card.open,
+.lms-cat-card.has-active {
+  border-color: rgba(79, 70, 229, 0.42);
+}
+
+html[data-theme="dark"] .lms-cat-card.open,
+html[data-theme="dark"] .lms-cat-card.has-active {
+  border-color: rgba(129, 140, 248, 0.45);
+}
+
+.lms-cat-card-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 11px;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.lms-cat-card-btn:hover {
+  background: var(--surface-alt);
+}
+
+.lms-cat-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.lms-cat-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.lms-cat-card.has-active .lms-cat-icon,
+.lms-cat-card.open .lms-cat-icon {
+  background: var(--brand-soft);
+  border-color: rgba(79, 70, 229, 0.28);
+  color: var(--brand-ink);
+}
+
+.lms-cat-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+}
+
+.lms-cat-count {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.lms-cat-chev {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  transition: transform 160ms ease, color 160ms ease;
+}
+
+.lms-cat-card.open .lms-cat-chev {
+  transform: rotate(90deg);
+  color: var(--brand);
+}
+
+.lms-cat-body {
+  display: none;
+  padding: 6px 8px 9px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.lms-cat-card.open .lms-cat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .mod-toggle {
@@ -793,24 +954,6 @@ html[data-theme="dark"] .lesson-link.active {
 /* Hide redundant Start Here strip inside Learn (replaced by Home Hub & Tracks) */
 #start-path-card {
   display: none !important;
-}
-
-/* Sidebar Category Section Dividers (auto-injected by lms-home.js) */
-.lms-sb-cat {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  padding: 12px 8px 4px;
-  margin-top: 4px;
-  border-top: 1px solid var(--border);
-}
-
-.lms-sb-cat:first-child {
-  margin-top: 0;
-  padding-top: 4px;
-  border-top: none;
 }
 
 /* Center Stage Card: Clean 2-tier Header & Organized Canvas */

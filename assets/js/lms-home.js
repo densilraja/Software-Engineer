@@ -144,56 +144,185 @@
   $("#lms-xp-pill")?.addEventListener("click", () => A.switchTab("progress"));
 
   // ---------------------------------------------------------------------------
-  // 2. Sidebar inline course filter + All / Todo / Saved pills
+  // 2. Sidebar Course Library: Collapsible Category Cards + Filter + Pills
   // ---------------------------------------------------------------------------
   const sidebarPanel = $(".sidebar-panel");
   const courseTree = $("#course-tree");
   let sbFilterMode = "all";
   let sbQuery = "";
+  const openCats = new Set();
 
-  function injectSidebarCategories() {
+  const SB_CAT_ORDER = [
+    "programming",
+    "fundamentals",
+    "dsa",
+    "design",
+    "process",
+    "cloud",
+    "backend",
+    "observability",
+    "interview",
+    "projects"
+  ];
+
+  const SB_CAT_ICONS = {
+    programming: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>`,
+    fundamentals: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>`,
+    dsa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><line x1="11" y1="7" x2="7" y2="16"/><line x1="13" y1="7" x2="17" y2="16"/></svg>`,
+    design: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a2 2 0 0 1 2 2V14"/><path d="M6.5 10v4a2 2 0 0 0 2 2H14"/></svg>`,
+    process: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><polyline points="3 3 3 8 8 8"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><polyline points="21 21 21 16 16 16"/></svg>`,
+    cloud: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a5 5 0 1 1 1.1-9.88A6 6 0 0 1 21 12.5a4.5 4.5 0 0 1-3.5 6.5Z"/></svg>`,
+    backend: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><line x1="7" y1="7.5" x2="7.01" y2="7.5"/><line x1="7" y1="16.5" x2="7.01" y2="16.5"/></svg>`,
+    observability: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 20 9 4 6 12 2 12"/></svg>`,
+    interview: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="3" y1="12" x2="21" y2="12"/></svg>`,
+    projects: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`
+  };
+
+  const CHEV_SVG = `<svg class="lms-cat-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+
+  function buildSidebarCategoryCards() {
     if (!courseTree) return;
-    courseTree.querySelectorAll(".lms-sb-cat").forEach((el) => el.remove());
-    let lastCat = null;
+    // If already wrapped (no loose top-level .mod-group), just update active/filter states
+    const topModGroups = Array.from(courseTree.children).filter((el) => el.classList.contains("mod-group"));
+    if (topModGroups.length === 0 && courseTree.querySelector(".lms-cat-card")) {
+      return;
+    }
+
     const modMap = Object.fromEntries(DATA.modules.map((m) => [m.id, m]));
-    $$("#course-tree .mod-group").forEach((g) => {
-      if (g.style.display === "none") return;
+    const buckets = new Map();
+
+    const addToBucket = (catId, title, node) => {
+      if (!buckets.has(catId)) buckets.set(catId, { id: catId, title, nodes: [] });
+      buckets.get(catId).nodes.push(node);
+    };
+
+    topModGroups.forEach((g) => {
       const mod = modMap[g.dataset.modId];
-      if (!mod) return;
-      if (mod.category !== lastCat) {
-        lastCat = mod.category;
-        const hdr = document.createElement("div");
-        hdr.className = "lms-sb-cat";
-        hdr.textContent = mod.categoryTitle || mod.category;
-        courseTree.insertBefore(hdr, g);
+      if (mod) {
+        addToBucket(mod.category, mod.categoryTitle || mod.category, g);
+      } else if (g.classList.contains("mod-parent")) {
+        // Parent folder like __dsa__ or __projects__ — unwrap its direct children into the category card
+        const firstInner = g.querySelector(".mod-group:not(.mod-parent)");
+        const innerMod = firstInner ? modMap[firstInner.dataset.modId] : null;
+        const catId = innerMod ? innerMod.category : "projects";
+        const catTitle = innerMod ? (innerMod.categoryTitle || catId) : "Projects";
+        const kidsWrap = g.querySelector(":scope > .mod-children");
+        if (kidsWrap) {
+          Array.from(kidsWrap.children).forEach((child) => addToBucket(catId, catTitle, child));
+        }
+        g.remove();
       }
     });
+
+    // Clear any stale cards and insert ordered category cards
+    courseTree.querySelectorAll(".lms-cat-card, .lms-sb-cat").forEach((el) => el.remove());
+
+    const orderedKeys = [
+      ...SB_CAT_ORDER.filter((k) => buckets.has(k)),
+      ...Array.from(buckets.keys()).filter((k) => !SB_CAT_ORDER.includes(k))
+    ];
+
+    const activeModId = state.lessonId && LESSON_MAP[state.lessonId] ? LESSON_MAP[state.lessonId].moduleId : null;
+    const activeCat = activeModId && modMap[activeModId] ? modMap[activeModId].category : null;
+
+    const frag = document.createDocumentFragment();
+    orderedKeys.forEach((catId) => {
+      const b = buckets.get(catId);
+      const catMods = DATA.modules.filter((m) => m.category === catId);
+      const totalLessons = catMods.reduce((s, m) => s + m.lessonIds.length, 0);
+      const doneLessons = catMods.reduce((s, m) => s + m.lessonIds.filter((id) => state.done.has(id)).length, 0);
+      const isOpen = openCats.has(catId);
+
+      const card = document.createElement("div");
+      card.className = "lms-cat-card" + (isOpen ? " open" : "") + (catId === activeCat ? " has-active" : "");
+      card.dataset.cat = catId;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lms-cat-card-btn";
+      btn.setAttribute("aria-expanded", String(isOpen));
+      btn.title = `${b.title} · ${doneLessons}/${totalLessons} completed`;
+      btn.innerHTML = `
+        <span class="lms-cat-icon">${SB_CAT_ICONS[catId] || SB_CAT_ICONS.fundamentals}</span>
+        <span class="lms-cat-title">${esc(b.title)}</span>
+        <span class="lms-cat-count">${totalLessons}</span>
+        ${CHEV_SVG}
+      `;
+      btn.addEventListener("click", () => {
+        const nowOpen = !card.classList.contains("open");
+        card.classList.toggle("open", nowOpen);
+        btn.setAttribute("aria-expanded", String(nowOpen));
+        if (nowOpen) openCats.add(catId);
+        else openCats.delete(catId);
+      });
+
+      const body = document.createElement("div");
+      body.className = "lms-cat-body";
+      b.nodes.forEach((node) => body.appendChild(node));
+
+      card.appendChild(btn);
+      card.appendChild(body);
+      frag.appendChild(card);
+    });
+
+    courseTree.appendChild(frag);
   }
 
   function applySidebarFilter() {
+    if (!courseTree) return;
+    buildSidebarCategoryCards();
     const q = sbQuery.trim().toLowerCase();
-    $$("#course-tree .mod-group").forEach((g) => {
-      const modId = g.dataset.modId;
-      const mod = DATA.modules.find((m) => m.id === modId);
-      const textMatch = !q || g.textContent.toLowerCase().includes(q);
-      let modeMatch = true;
-      if (mod && sbFilterMode === "saved") {
-        modeMatch = mod.lessonIds.some((id) => bookmarks.has(id));
-      } else if (mod && sbFilterMode === "todo") {
-        modeMatch = mod.lessonIds.some((id) => !state.done.has(id));
-      }
-      g.style.display = textMatch && modeMatch ? "" : "none";
+    const modMap = Object.fromEntries(DATA.modules.map((m) => [m.id, m]));
+    const activeModId = state.lessonId && LESSON_MAP[state.lessonId] ? LESSON_MAP[state.lessonId].moduleId : null;
+    const activeCat = activeModId && modMap[activeModId] ? modMap[activeModId].category : null;
+
+    $$("#course-tree .lms-cat-card").forEach((card) => {
+      const catId = card.dataset.cat;
+      card.classList.toggle("has-active", catId === activeCat);
+      const catMatchesQuery = q && (card.querySelector(".lms-cat-title")?.textContent.toLowerCase().includes(q));
+      let visibleCount = 0;
+
+      card.querySelectorAll(".mod-group:not(.mod-parent)").forEach((g) => {
+        const mod = modMap[g.dataset.modId];
+        const textMatch = !q || catMatchesQuery || g.textContent.toLowerCase().includes(q);
+        let modeMatch = true;
+        if (mod && sbFilterMode === "saved") {
+          modeMatch = mod.lessonIds.some((id) => bookmarks.has(id));
+        } else if (mod && sbFilterMode === "todo") {
+          modeMatch = mod.lessonIds.some((id) => !state.done.has(id));
+        }
+        const show = textMatch && modeMatch;
+        g.style.display = show ? "" : "none";
+        if (show) visibleCount++;
+      });
+
+      // Also show/hide nested group folders (e.g. Zepto inside Projects)
+      card.querySelectorAll(".mod-group.mod-parent").forEach((pg) => {
+        const hasVisibleChild = Array.from(pg.querySelectorAll(".mod-group:not(.mod-parent)")).some((c) => c.style.display !== "none");
+        pg.style.display = hasVisibleChild ? "" : "none";
+      });
+
+      card.style.display = visibleCount > 0 ? "" : "none";
+      const autoExpand = (q.length > 0 || sbFilterMode === "saved") && visibleCount > 0;
+      const shouldOpen = autoExpand || openCats.has(catId);
+      card.classList.toggle("open", shouldOpen);
+      const btn = card.querySelector(".lms-cat-card-btn");
+      if (btn) btn.setAttribute("aria-expanded", String(shouldOpen));
     });
-    injectSidebarCategories();
   }
 
   if (sidebarPanel && courseTree) {
+    const searchWrap = document.createElement("div");
+    searchWrap.className = "lms-sb-search-wrap";
+    searchWrap.innerHTML = `<svg class="lms-sb-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
+
     const inp = document.createElement("input");
     inp.type = "search";
     inp.className = "lms-sidebar-filter";
-    inp.placeholder = "Filter 72 courses…";
-    inp.setAttribute("aria-label", "Filter courses in sidebar");
-    sidebarPanel.insertBefore(inp, courseTree);
+    inp.placeholder = "Filter library...";
+    inp.setAttribute("aria-label", "Filter library");
+    searchWrap.appendChild(inp);
+    sidebarPanel.insertBefore(searchWrap, courseTree);
 
     const pills = document.createElement("div");
     pills.className = "lms-sb-pills";
@@ -213,7 +342,7 @@
       });
     });
 
-    // Re-apply filter & category dividers after sidebar re-renders
+    // Re-wrap & re-apply filter whenever app.js re-renders #course-tree
     let sbBusy = false;
     new MutationObserver(() => {
       if (sbBusy) return;
