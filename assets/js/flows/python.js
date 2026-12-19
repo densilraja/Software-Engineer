@@ -50,7 +50,10 @@ FLOWS["python"] = {
           "from": "file",
           "to": "interp",
           "label": "python3 disk.py",
-          "note": "The interpreter reads the file and compiles it to bytecode in memory."
+          "note": "The interpreter reads the file and compiles it to bytecode in memory.",
+          "vars": {
+            "Script": "disk.py"
+          }
         },
         {
           "from": "interp",
@@ -62,7 +65,10 @@ FLOWS["python"] = {
           "from": "lib",
           "to": "os",
           "label": "disk_usage",
-          "note": "The library asks the OS for disk numbers."
+          "note": "The library asks the OS for disk numbers.",
+          "vars": {
+            "Disk": "82% used"
+          }
         },
         {
           "from": "interp",
@@ -71,7 +77,10 @@ FLOWS["python"] = {
           "note": "The script prints the result and warns past 80 percent.",
           "kind": "ok",
           "code": "import shutil\ntotal, used, free = shutil.disk_usage(\"/\")\npct = used / total * 100\nprint(f\"Disk used: {pct:.1f}%\")",
-          "lang": "python"
+          "lang": "python",
+          "vars": {
+            "Printed": "WARNING: disk over 80%"
+          }
         }
       ]
     }

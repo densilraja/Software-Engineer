@@ -18,7 +18,6 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **test-compile** → **Surefire** (`unit phase`): Surefire runs fast unit tests and stops immediately on failure.
 2. **Surefire** → **Failsafe** (`integration phase`): Failsafe runs *IT tests against packaged artifacts/containers.
 3. **Failsafe** → **verify** (`check summary`): Verify fails the build only after post-integration cleanup finishes.

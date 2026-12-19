@@ -1,5 +1,5 @@
 FLOWS["testing"] = {
-  "title": "From code change to green build",
+  "title": "A fix to the delivery fee goes from laptop to production",
   "nodes": [
     {
       "id": "dev",
@@ -70,34 +70,49 @@ FLOWS["testing"] = {
           "from": "dev",
           "to": "unit",
           "label": "mvn test",
-          "note": "Fast unit tests run first in milliseconds without starting Spring or Docker."
+          "note": "A developer changes the delivery fee rule to ₹40 for orders under 3 km. Fast unit tests run first, without starting Spring.",
+          "vars": {
+            "Change": "delivery fee ₹40 under 3 km"
+          }
         },
         {
           "from": "unit",
           "to": "int",
           "label": "pass (240/240)",
           "kind": "ok",
-          "note": "Integration tests verify real HTTP controllers and PostgreSQL queries via Testcontainers."
+          "note": "Integration tests verify real HTTP controllers and PostgreSQL queries via Testcontainers.",
+          "vars": {
+            "Unit_tests": "240/240 passed"
+          }
         },
         {
           "from": "int",
           "to": "cov",
           "label": "jacoco.exec",
-          "note": "JaCoCo checks that branch coverage meets the repository threshold."
+          "note": "JaCoCo checks that branch coverage meets the repository threshold.",
+          "vars": {
+            "Integration": "31 passed"
+          }
         },
         {
           "from": "cov",
           "to": "e2e",
           "label": "84% OK",
           "kind": "ok",
-          "note": "A slim set of end-to-end tests runs against the staging environment."
+          "note": "A slim set of end-to-end tests runs against the staging environment.",
+          "vars": {
+            "Coverage": "84% (gate 80%)"
+          }
         },
         {
           "from": "e2e",
           "to": "prod",
           "label": "green build",
           "kind": "ok",
-          "note": "All quality gates passed, safe to deploy."
+          "note": "All quality gates passed, safe to deploy.",
+          "vars": {
+            "Smoke": "login, add Biryani, pay passed"
+          }
         }
       ]
     }

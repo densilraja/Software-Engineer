@@ -18,7 +18,6 @@ Testcontainers is like a pop-up food stall for a rehearsal. It spins up a real P
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **JUnit 5** → **Docker** (`start container`): JUnit asks Docker to pull/start postgres:16-alpine on a random port.
 2. **Docker** → **Postgres:16** (`ready (54321)`): Container passes its health wait strategy.
 3. **JUnit 5** → **Postgres:16** (`Flyway + SQL test`): Real migrations and repository tests run against Postgres.

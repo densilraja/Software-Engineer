@@ -1,5 +1,5 @@
 FLOWS["testing/tdd"] = {
-  "title": "Red–Green–Refactor cycle",
+  "title": "Red, green, refactor: free delivery over ₹499",
   "nodes": [
     {
       "id": "r",
@@ -40,26 +40,41 @@ FLOWS["testing/tdd"] = {
           "at": "r",
           "label": "assert fails",
           "kind": "err",
-          "note": "Write one failing test and watch it fail for the expected reason."
+          "note": "Write one failing test and watch it fail for the expected reason.",
+          "vars": {
+            "Test": "₹598 order should have ₹0 fee",
+            "Result": "FAIL"
+          }
         },
         {
           "from": "r",
           "to": "g",
           "label": "implement",
           "kind": "ok",
-          "note": "Write the smallest code needed to pass."
+          "note": "Write the smallest code needed to pass.",
+          "vars": {
+            "Code": "if total > 499 fee = 0",
+            "Result": "PASS"
+          }
         },
         {
           "from": "g",
           "to": "f",
           "label": "clean up",
-          "note": "Improve readability and remove duplication while keeping tests green."
+          "note": "Improve readability and remove duplication while keeping tests green.",
+          "vars": {
+            "Code": "FreeDeliveryRule class",
+            "Result": "PASS"
+          }
         },
         {
           "from": "f",
           "to": "r",
           "label": "next case",
-          "note": "Pick the next edge case and repeat."
+          "note": "Pick the next edge case and repeat.",
+          "vars": {
+            "Next": "exactly ₹499 order"
+          }
         }
       ]
     }

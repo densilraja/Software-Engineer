@@ -42,13 +42,19 @@ FLOWS["python/data-structures"] = {
           "from": "api",
           "to": "json",
           "label": "text",
-          "note": "The CLI or API returns a JSON string."
+          "note": "The CLI or API returns a JSON string.",
+          "vars": {
+            "Instances": "5"
+          }
         },
         {
           "from": "json",
           "to": "dict",
           "label": "objects",
-          "note": "Objects become dicts and arrays become lists."
+          "note": "Objects become dicts and arrays become lists.",
+          "vars": {
+            "Type": "list of 5 dicts"
+          }
         },
         {
           "from": "dict",
@@ -57,7 +63,10 @@ FLOWS["python/data-structures"] = {
           "note": "A comprehension keeps only running ids.",
           "kind": "ok",
           "code": "import json\ndata = json.loads(text)\nrunning = [i[\"id\"] for i in data[\"instances\"] if i[\"state\"] == \"running\"]",
-          "lang": "python"
+          "lang": "python",
+          "vars": {
+            "Running": "3 ids"
+          }
         }
       ]
     }

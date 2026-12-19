@@ -18,7 +18,6 @@ Think of checking a new car. You check many small nuts and bolts in seconds (uni
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Unit (70%)** (`catch logic bug`): A null-check or rounding error fails instantly in the IDE before you even commit.
 2. **Unit (70%)** → **Integration (20%)** (`verify wiring`): Integration tests confirm JSON mapping, SQL queries and Spring security rules.
 3. **Integration (20%)** → **E2E (10%)** (`verify checkout`): Keep E2E strictly for high-value journeys like login, search and checkout.

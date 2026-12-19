@@ -1,5 +1,5 @@
 FLOWS["testing/mockito"] = {
-  "title": "Stubbing and verifying with Mockito",
+  "title": "Testing checkout without charging Ravi's real card",
   "nodes": [
     {
       "id": "test",
@@ -40,26 +40,38 @@ FLOWS["testing/mockito"] = {
           "from": "test",
           "to": "mock",
           "label": "when().thenReturn()",
-          "note": "Arrange: tell the mock what to return when charge() is invoked."
+          "note": "Arrange: tell the mock what to return when charge() is invoked.",
+          "vars": {
+            "Mock_returns": "PAID"
+          }
         },
         {
           "from": "test",
           "to": "sut",
           "label": "checkout(order)",
-          "note": "Act: invoke the real method under test."
+          "note": "Act: invoke the real method under test.",
+          "vars": {
+            "Order": "48213, ₹598"
+          }
         },
         {
           "from": "sut",
           "to": "mock",
-          "label": "charge(500)",
-          "note": "OrderService calls the mock instead of hitting Stripe."
+          "label": "charge(598)",
+          "note": "OrderService calls the mock instead of hitting Stripe.",
+          "vars": {
+            "Real_money_moved": "₹0"
+          }
         },
         {
           "from": "test",
           "to": "mock",
           "label": "verify(times(1))",
           "kind": "ok",
-          "note": "Assert: confirm charge() was called once with the captured amount."
+          "note": "Assert: confirm charge() was called once with the captured amount.",
+          "vars": {
+            "charge_calls": "1"
+          }
         }
       ]
     }

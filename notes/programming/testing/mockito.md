@@ -18,10 +18,9 @@ A mock is like a flight simulator for pilots. You can practice landing in a stor
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Test** → **PaymentClient** (`when().thenReturn()`): Arrange: tell the mock what to return when charge() is invoked.
 2. **Test** → **OrderService** (`checkout(order)`): Act: invoke the real method under test.
-3. **OrderService** → **PaymentClient** (`charge(500)`): OrderService calls the mock instead of hitting Stripe.
+3. **OrderService** → **PaymentClient** (`charge(598)`): OrderService calls the mock instead of hitting Stripe.
 4. **Test** → **PaymentClient** (`verify(times(1))`): Assert: confirm charge() was called once with the captured amount.
 
 ## Small example

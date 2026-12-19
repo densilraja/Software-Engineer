@@ -50,20 +50,29 @@ FLOWS["testing/commands"] = {
           "from": "c",
           "to": "sf",
           "label": "unit phase",
-          "note": "Surefire runs fast unit tests and stops immediately on failure."
+          "note": "Surefire runs fast unit tests and stops immediately on failure.",
+          "vars": {
+            "Unit_tests": "240 passed"
+          }
         },
         {
           "from": "sf",
           "to": "fs",
           "label": "integration phase",
-          "note": "Failsafe runs *IT tests against packaged artifacts/containers."
+          "note": "Failsafe runs *IT tests against packaged artifacts/containers.",
+          "vars": {
+            "Integration": "31 passed"
+          }
         },
         {
           "from": "fs",
           "to": "v",
           "label": "check summary",
           "kind": "ok",
-          "note": "Verify fails the build only after post-integration cleanup finishes."
+          "note": "Verify fails the build only after post-integration cleanup finishes.",
+          "vars": {
+            "Build": "SUCCESS"
+          }
         }
       ]
     }

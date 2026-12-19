@@ -50,13 +50,19 @@ FLOWS["python/basics"] = {
           "from": "in",
           "to": "c1",
           "label": "check first",
-          "note": "0.75 is not above 0.9."
+          "note": "0.75 is not above 0.9.",
+          "vars": {
+            "load": "0.75"
+          }
         },
         {
           "from": "c1",
           "to": "c2",
           "label": "next",
-          "note": "The elif branch is tested."
+          "note": "The elif branch is tested.",
+          "vars": {
+            "load_over_0.9": "false"
+          }
         },
         {
           "from": "c2",
@@ -65,7 +71,10 @@ FLOWS["python/basics"] = {
           "note": "0.75 is above 0.7, so status is warning.",
           "kind": "warn",
           "code": "if load > 0.9:\n    status = \"critical\"\nelif load > 0.7:\n    status = \"warning\"\nelse:\n    status = \"ok\"",
-          "lang": "python"
+          "lang": "python",
+          "vars": {
+            "status": "warning"
+          }
         }
       ]
     }

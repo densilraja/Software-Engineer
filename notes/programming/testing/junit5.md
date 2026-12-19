@@ -18,10 +18,9 @@ JUnit 5 is a teacher's automated answer-key checker. You list your test question
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **@BeforeAll** → **@BeforeEach** (`init suite`): @BeforeAll runs once before any test method starts.
 2. **@BeforeEach** → **@Test** (`fresh fixture`): @BeforeEach sets up clean state for a single test.
-3. **@Test** (`assertEquals`): The test executes its assertion.
+3. **@Test** (`assertEquals`): The test adds 2 Chicken Biryani at ₹299 and checks the total is ₹598.
 4. **@Test** → **@AfterEach** (`reset`): @AfterEach cleans up per-test resources.
 5. **@AfterEach** → **@AfterAll** (`finish`): @AfterAll runs once after all tests in the class complete.
 

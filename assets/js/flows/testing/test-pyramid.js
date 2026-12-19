@@ -40,20 +40,29 @@ FLOWS["testing/test-pyramid"] = {
           "at": "u",
           "label": "catch logic bug",
           "kind": "ok",
-          "note": "A null-check or rounding error fails instantly in the IDE before you even commit."
+          "note": "A null-check or rounding error fails instantly in the IDE before you even commit.",
+          "vars": {
+            "Caught": "rounding bug in GST, 2 ms"
+          }
         },
         {
           "from": "u",
           "to": "i",
           "label": "verify wiring",
-          "note": "Integration tests confirm JSON mapping, SQL queries and Spring security rules."
+          "note": "Integration tests confirm JSON mapping, SQL queries and Spring security rules.",
+          "vars": {
+            "Caught": "wrong JSON field name, 3 s"
+          }
         },
         {
           "from": "i",
           "to": "e",
           "label": "verify checkout",
           "kind": "warn",
-          "note": "Keep E2E strictly for high-value journeys like login, search and checkout."
+          "note": "Keep E2E strictly for high-value journeys like login, search and checkout.",
+          "vars": {
+            "Checked": "search, add, pay, 2 min"
+          }
         }
       ]
     }

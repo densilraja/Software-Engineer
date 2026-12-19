@@ -50,20 +50,29 @@ FLOWS["testing/jacoco-coverage"] = {
           "from": "ag",
           "to": "mvn",
           "label": "attach agent",
-          "note": "Prepare-agent inserts lightweight probes into loaded classes."
+          "note": "Prepare-agent inserts lightweight probes into loaded classes.",
+          "vars": {
+            "Probes": "added to classes"
+          }
         },
         {
           "from": "mvn",
           "to": "ex",
           "label": "write probes",
-          "note": "Every executed line/branch is dumped to jacoco.exec."
+          "note": "Every executed line/branch is dumped to jacoco.exec.",
+          "vars": {
+            "Lines_run": "1,640 of 2,000"
+          }
         },
         {
           "from": "ex",
           "to": "rep",
           "label": "82% >= 80%",
           "kind": "ok",
-          "note": "HTML report is generated and threshold check passes."
+          "note": "HTML report is generated and threshold check passes.",
+          "vars": {
+            "Coverage": "82% (gate 80%)"
+          }
         }
       ]
     }

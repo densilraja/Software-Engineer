@@ -50,20 +50,29 @@ FLOWS["python/functions-modules"] = {
           "from": "cli",
           "to": "mod",
           "label": "run directly",
-          "note": "__name__ is \"__main__\"."
+          "note": "__name__ is \"__main__\".",
+          "vars": {
+            "__name__": "__main__"
+          }
         },
         {
           "from": "mod",
           "to": "main",
           "label": "main() runs",
           "note": "The command line part runs.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Ran": "main()"
+          }
         },
         {
           "from": "other",
           "to": "mod",
           "label": "import",
-          "note": "__name__ is \"netcheck\", so main() is skipped."
+          "note": "__name__ is \"netcheck\", so main() is skipped.",
+          "vars": {
+            "__name__": "netcheck"
+          }
         },
         {
           "from": "other",
@@ -72,7 +81,10 @@ FLOWS["python/functions-modules"] = {
           "note": "The other script just reuses check_port.",
           "kind": "ok",
           "code": "if __name__ == \"__main__\":\n    main()",
-          "lang": "python"
+          "lang": "python",
+          "vars": {
+            "Port_443": "open"
+          }
         }
       ]
     }

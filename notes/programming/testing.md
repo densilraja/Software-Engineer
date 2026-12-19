@@ -18,8 +18,7 @@ Testing is like taste-testing a spoon of sambar before serving 50 wedding guests
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Developer** → **Unit Tests** (`mvn test`): Fast unit tests run first in milliseconds without starting Spring or Docker.
+1. **Developer** → **Unit Tests** (`mvn test`): A developer changes the delivery fee rule to ₹40 for orders under 3 km. Fast unit tests run first, without starting Spring.
 2. **Unit Tests** → **Integration** (`pass (240/240)`): Integration tests verify real HTTP controllers and PostgreSQL queries via Testcontainers.
 3. **Integration** → **JaCoCo Gate** (`jacoco.exec`): JaCoCo checks that branch coverage meets the repository threshold.
 4. **JaCoCo Gate** → **E2E Smoke** (`84% OK`): A slim set of end-to-end tests runs against the staging environment.

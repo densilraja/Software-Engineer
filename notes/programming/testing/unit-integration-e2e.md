@@ -19,9 +19,13 @@ Think of a pilot's pre-flight check: or a quick 'Are you awake?' tap on a friend
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Unit scope**
+
 1. **OrderService** → **Mock Repo** (`stubbed call`): Only OrderService executes; the repository is mocked.
+
+**Integration scope**
+
 2. **REST API** → **Postgres** (`real SQL`): HTTP deserialization, service logic, JPA and Postgres all run together.
-3. **Result**: The workflow finishes cleanly and returns the updated state to the caller.
 
 ## Small example
 

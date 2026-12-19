@@ -40,20 +40,29 @@ FLOWS["testing/spring-boot-testing"] = {
           "from": "mvc",
           "to": "ctrl",
           "label": "POST /orders",
-          "note": "MockMvc sends a simulated HTTP request through DispatcherServlet."
+          "note": "MockMvc sends a simulated HTTP request through DispatcherServlet.",
+          "vars": {
+            "Request": "POST /orders (2 Biryani)"
+          }
         },
         {
           "from": "ctrl",
           "to": "svc",
           "label": "create()",
-          "note": "Controller delegates to the mocked service bean."
+          "note": "Controller delegates to the mocked service bean.",
+          "vars": {
+            "Service": "mock"
+          }
         },
         {
           "from": "ctrl",
           "to": "mvc",
           "label": "201 Created",
           "kind": "ok",
-          "note": "MockMvc asserts status code and JSON body."
+          "note": "MockMvc asserts status code and JSON body.",
+          "vars": {
+            "Status": "201"
+          }
         }
       ]
     },
@@ -64,14 +73,21 @@ FLOWS["testing/spring-boot-testing"] = {
           "from": "mvc",
           "to": "ctrl",
           "label": "POST {}",
-          "note": "Missing required fields trigger @Valid."
+          "note": "Missing required fields trigger @Valid.",
+          "vars": {
+            "Request": "empty body"
+          }
         },
         {
           "from": "ctrl",
           "to": "mvc",
           "label": "400 Bad Request",
           "kind": "err",
-          "note": "@ControllerAdvice returns 400 without calling OrderService."
+          "note": "@ControllerAdvice returns 400 without calling OrderService.",
+          "vars": {
+            "Status": "400",
+            "Service_calls": "0"
+          }
         }
       ]
     }

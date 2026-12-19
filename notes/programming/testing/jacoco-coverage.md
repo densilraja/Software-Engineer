@@ -18,7 +18,6 @@ JaCoCo is a highlighter pen moving across your code while tests run. Any line or
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **JaCoCo Agent** → **mvn test** (`attach agent`): Prepare-agent inserts lightweight probes into loaded classes.
 2. **mvn test** → **jacoco.exec** (`write probes`): Every executed line/branch is dumped to jacoco.exec.
 3. **jacoco.exec** → **HTML / Check** (`82% >= 80%`): HTML report is generated and threshold check passes.

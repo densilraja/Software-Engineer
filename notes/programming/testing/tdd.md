@@ -18,7 +18,6 @@ TDD is like writing the exam question before writing the textbook chapter. First
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **1. Red** (`assert fails`): Write one failing test and watch it fail for the expected reason.
 2. **1. Red** → **2. Green** (`implement`): Write the smallest code needed to pass.
 3. **2. Green** → **3. Refactor** (`clean up`): Improve readability and remove duplication while keeping tests green.

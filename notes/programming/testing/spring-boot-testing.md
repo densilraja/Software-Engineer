@@ -19,9 +19,14 @@ Think of a pilot's pre-flight check: or a quick 'Are you awake?' tap on a friend
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Valid request**
+
 1. **MockMvc** → **Controller** (`POST /orders`): MockMvc sends a simulated HTTP request through DispatcherServlet.
 2. **Controller** → **OrderService** (`create()`): Controller delegates to the mocked service bean.
 3. **Controller** → **MockMvc** (`201 Created`): MockMvc asserts status code and JSON body.
+
+**Validation error**
+
 4. **MockMvc** → **Controller** (`POST {}`): Missing required fields trigger @Valid.
 5. **Controller** → **MockMvc** (`400 Bad Request`): @ControllerAdvice returns 400 without calling OrderService.
 

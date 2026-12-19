@@ -57,14 +57,20 @@ FLOWS["python/files-errors"] = {
           "to": "ok",
           "label": "valid",
           "note": "A valid file becomes a dict.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Config": "port 8080, env dev"
+          }
         },
         {
           "from": "load",
           "to": "err",
           "label": "broken",
           "note": "A broken file raises an error that we catch.",
-          "kind": "warn"
+          "kind": "warn",
+          "vars": {
+            "Error": "YAMLError line 7"
+          }
         },
         {
           "from": "err",
@@ -73,7 +79,10 @@ FLOWS["python/files-errors"] = {
           "note": "We log it and exit with code 1.",
           "kind": "err",
           "code": "try:\n    cfg = yaml.safe_load(Path(\"config.yaml\").read_text())\nexcept yaml.YAMLError as e:\n    raise SystemExit(f\"bad config: {e}\")",
-          "lang": "python"
+          "lang": "python",
+          "vars": {
+            "Exit_code": "1"
+          }
         }
       ]
     }

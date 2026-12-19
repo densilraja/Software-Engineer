@@ -52,7 +52,10 @@ FLOWS["testing/unit-integration-e2e"] = {
           "to": "mock",
           "label": "stubbed call",
           "kind": "ok",
-          "note": "Only OrderService executes; the repository is mocked."
+          "note": "Only OrderService executes; the repository is mocked.",
+          "vars": {
+            "Real_parts": "OrderService only"
+          }
         }
       ]
     },
@@ -64,7 +67,10 @@ FLOWS["testing/unit-integration-e2e"] = {
           "to": "db",
           "label": "real SQL",
           "kind": "ok",
-          "note": "HTTP deserialization, service logic, JPA and Postgres all run together."
+          "note": "HTTP deserialization, service logic, JPA and Postgres all run together.",
+          "vars": {
+            "Real_parts": "HTTP, service, JPA, database"
+          }
         }
       ]
     }

@@ -51,27 +51,40 @@ FLOWS["testing/testcontainers"] = {
           "from": "ju",
           "to": "dk",
           "label": "start container",
-          "note": "JUnit asks Docker to pull/start postgres:16-alpine on a random port."
+          "note": "JUnit asks Docker to pull/start postgres:16-alpine on a random port.",
+          "vars": {
+            "Container": "starting"
+          }
         },
         {
           "from": "dk",
           "to": "pg",
           "label": "ready (54321)",
           "kind": "ok",
-          "note": "Container passes its health wait strategy."
+          "note": "Container passes its health wait strategy.",
+          "vars": {
+            "Port": "54321"
+          }
         },
         {
           "from": "ju",
           "to": "pg",
           "label": "Flyway + SQL test",
-          "note": "Real migrations and repository tests run against Postgres."
+          "note": "Real migrations and repository tests run against Postgres.",
+          "vars": {
+            "Migrations": "V1 to V4",
+            "Tests": "passed"
+          }
         },
         {
           "from": "ry",
           "to": "pg",
           "label": "stop & remove",
           "kind": "ok",
-          "note": "After the JVM exits, Ryuk guarantees the container is deleted."
+          "note": "After the JVM exits, Ryuk guarantees the container is deleted.",
+          "vars": {
+            "Container": "removed"
+          }
         }
       ]
     }

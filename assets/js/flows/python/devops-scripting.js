@@ -50,20 +50,29 @@ FLOWS["python/devops-scripting"] = {
           "from": "cron",
           "to": "boto",
           "label": "run",
-          "note": "cron starts the script with the venv python."
+          "note": "cron starts the script with the venv python.",
+          "vars": {
+            "Time": "8 PM"
+          }
         },
         {
           "from": "boto",
           "to": "ec2",
           "label": "describe_instances",
-          "note": "Filter by tag env=dev and state running."
+          "note": "Filter by tag env=dev and state running.",
+          "vars": {
+            "Found": "4 running dev servers"
+          }
         },
         {
           "from": "ec2",
           "to": "dev",
           "label": "stop_instances",
           "note": "Matching instances are stopped.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Stopped": "4"
+          }
         },
         {
           "from": "boto",
@@ -72,7 +81,10 @@ FLOWS["python/devops-scripting"] = {
           "note": "A message lists what was stopped.",
           "kind": "ok",
           "code": "ids = [i[\"InstanceId\"] for r in res[\"Reservations\"] for i in r[\"Instances\"]]\nif ids:\n    ec2.stop_instances(InstanceIds=ids)",
-          "lang": "python"
+          "lang": "python",
+          "vars": {
+            "Saved": "about ₹1,200 tonight"
+          }
         }
       ]
     }
