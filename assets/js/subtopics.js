@@ -3794,5 +3794,255 @@ window.SUBTOPICS = {
       "summary": "Clarify, brute force, optimise, code, dry run, test: with what to say at each step",
       "level": "Beginner"
     }
+  ],
+  "zepto-architecture": [
+    {
+      "id": "tech-stack",
+      "title": "Tech Stack and Why Each Piece",
+      "summary": "Every library in the project and the reason it was picked",
+      "level": "Beginner"
+    },
+    {
+      "id": "system-architecture",
+      "title": "System Architecture",
+      "summary": "Containers, the same-origin proxy and how requests travel",
+      "level": "Intermediate"
+    },
+    {
+      "id": "code-structure",
+      "title": "Code Structure: Package by Feature",
+      "summary": "How the backend code is organised and the rules every feature follows",
+      "level": "Intermediate"
+    },
+    {
+      "id": "request-lifecycle",
+      "title": "Request Lifecycle: Filters to Database",
+      "summary": "Every layer a request passes through, in order",
+      "level": "Intermediate"
+    },
+    {
+      "id": "database-schema",
+      "title": "Database Schema and ER Diagram",
+      "summary": "Every table, key relationships, indexes and the Flyway migration history",
+      "level": "Intermediate"
+    },
+    {
+      "id": "api-reference",
+      "title": "API Reference",
+      "summary": "All REST endpoints grouped by role, with conventions",
+      "level": "Intermediate"
+    }
+  ],
+  "zepto-flows": [
+    {
+      "id": "auth-login-refresh",
+      "title": "Login, JWT and Refresh Tokens",
+      "summary": "Short access tokens, rotating refresh cookies, reuse detection and lockout",
+      "level": "Intermediate"
+    },
+    {
+      "id": "password-reset-otp",
+      "title": "Password Reset with Email OTP",
+      "summary": "6-digit codes, hashing, attempts and why we never reveal if an email exists",
+      "level": "Intermediate"
+    },
+    {
+      "id": "cart-and-coupons",
+      "title": "Cart and Coupons",
+      "summary": "One line per product, stock checks, and coupon rules evaluated vs redeemed",
+      "level": "Intermediate"
+    },
+    {
+      "id": "order-placement",
+      "title": "Order Placement (Idempotent Checkout)",
+      "summary": "The single transaction that turns a cart into an order",
+      "level": "Advanced"
+    },
+    {
+      "id": "inventory-locking",
+      "title": "Stock Locking Under Concurrency",
+      "summary": "Pessimistic row locks in a fixed order, reserve, commit, release and restock",
+      "level": "Advanced"
+    },
+    {
+      "id": "payment-razorpay",
+      "title": "Razorpay Payment, Verification and Webhooks",
+      "summary": "Create, verify the HMAC signature, handle webhooks once, refund on cancel",
+      "level": "Advanced"
+    },
+    {
+      "id": "order-status-machine",
+      "title": "Order Status Machine, Expiry and Cancellation",
+      "summary": "Allowed transitions, who may move what, the expiry job and refunds",
+      "level": "Intermediate"
+    },
+    {
+      "id": "delivery-tracking-sse",
+      "title": "Delivery Assignment and Live Tracking (SSE)",
+      "summary": "Riders, assignment rules, the tracking timeline and Server-Sent Events",
+      "level": "Intermediate"
+    },
+    {
+      "id": "events-and-notifications",
+      "title": "Domain Events, Async Emails and Retries",
+      "summary": "After-commit listeners, the async pool, email templates and retry",
+      "level": "Intermediate"
+    },
+    {
+      "id": "vendor-onboarding",
+      "title": "Vendor Onboarding and Product Management",
+      "summary": "Apply, approve, manage products, upload images, suspend",
+      "level": "Intermediate"
+    }
+  ],
+  "zepto-platform": [
+    {
+      "id": "redis-caching",
+      "title": "Redis Caching with Spring Cache",
+      "summary": "What is cached, keys and TTLs, eviction, serialisation and fallback",
+      "level": "Intermediate"
+    },
+    {
+      "id": "rate-limiting",
+      "title": "Rate Limiting with Redis and Bucket4j",
+      "summary": "Per-IP limits per endpoint, an atomic Lua script, 429 with Retry-After, and fallback",
+      "level": "Advanced"
+    },
+    {
+      "id": "security-hardening",
+      "title": "Security Hardening",
+      "summary": "Roles, ownership, headers, CSP, CORS, secrets, uploads and logs",
+      "level": "Advanced"
+    },
+    {
+      "id": "payload-encryption",
+      "title": "AES-GCM Payload Encryption",
+      "summary": "Encrypted JSON envelopes, key ids for rotation, and what it does and does not protect",
+      "level": "Advanced"
+    },
+    {
+      "id": "idempotency",
+      "title": "Idempotency Keys",
+      "summary": "Safe retries for order placement, and where else idempotency hides in the project",
+      "level": "Intermediate"
+    },
+    {
+      "id": "outbox-pattern",
+      "title": "Transactional Outbox and Retries",
+      "summary": "Why after-commit events can be lost and how an outbox table guarantees delivery",
+      "level": "Advanced"
+    },
+    {
+      "id": "error-handling",
+      "title": "Error Handling and Error Codes",
+      "summary": "RFC 9457 problem details, stable error codes and one global handler",
+      "level": "Intermediate"
+    },
+    {
+      "id": "observability",
+      "title": "Logging, Metrics and Grafana",
+      "summary": "Trace ids in every log line, business metrics, Prometheus and the Grafana dashboard",
+      "level": "Intermediate"
+    },
+    {
+      "id": "db-performance",
+      "title": "Database Performance: Hikari, Transactions and Queries",
+      "summary": "Connection pool settings, transaction boundaries, fetch strategies and indexes",
+      "level": "Advanced"
+    }
+  ],
+  "zepto-devops": [
+    {
+      "id": "docker-compose",
+      "title": "Docker Compose Stack",
+      "summary": "Every service, health checks, volumes, ports and profiles",
+      "level": "Intermediate"
+    },
+    {
+      "id": "dockerfiles",
+      "title": "Dockerfiles: Multi-stage, Layered, Non-root",
+      "summary": "How both images are built small, cacheable and safe",
+      "level": "Intermediate"
+    },
+    {
+      "id": "nginx-proxy",
+      "title": "nginx: SPA Hosting and Reverse Proxy",
+      "summary": "Same-origin proxy, SPA routing, caching and security headers",
+      "level": "Intermediate"
+    },
+    {
+      "id": "ci-cd-pipelines",
+      "title": "CI/CD with GitHub Actions",
+      "summary": "Backend, frontend, sanity, CodeQL and release workflows",
+      "level": "Intermediate"
+    },
+    {
+      "id": "testing-strategy",
+      "title": "Testing Strategy",
+      "summary": "Unit, controller slice, Testcontainers integration and concurrency tests, plus coverage gates",
+      "level": "Intermediate"
+    },
+    {
+      "id": "aws-deployment",
+      "title": "Deploying to AWS (EC2 Guide)",
+      "summary": "A step-by-step plan to run the stack on EC2 and how to grow it to managed services",
+      "level": "Intermediate"
+    },
+    {
+      "id": "commands",
+      "title": "Commands Cheatsheet",
+      "summary": "Every command to run, debug and test the project",
+      "level": "Beginner"
+    }
+  ],
+  "zepto-interview": [
+    {
+      "id": "elevator-pitch",
+      "title": "Elevator Pitch: 30 Seconds and 2 Minutes",
+      "summary": "Word-for-word scripts you can adapt and practise",
+      "level": "All Levels"
+    },
+    {
+      "id": "whiteboard-walkthrough",
+      "title": "Whiteboard Walkthrough",
+      "summary": "What to draw, in what order, and what to say at each box",
+      "level": "Intermediate"
+    },
+    {
+      "id": "deep-dive-stories",
+      "title": "Deep-dive Stories (STAR)",
+      "summary": "Five ready stories: stock race, double orders, token theft, rate limiting, payment webhooks",
+      "level": "Intermediate"
+    },
+    {
+      "id": "design-decisions",
+      "title": "Design Decisions and Trade-offs",
+      "summary": "Why each major choice was made and what the alternative would cost",
+      "level": "Advanced"
+    },
+    {
+      "id": "interview-questions",
+      "title": "Interview Questions and Answers",
+      "summary": "40+ questions interviewers ask about this project, grouped by topic",
+      "level": "Intermediate"
+    },
+    {
+      "id": "challenges-and-learnings",
+      "title": "Challenges and Learnings",
+      "summary": "Real problems hit while building it and what they taught",
+      "level": "Intermediate"
+    },
+    {
+      "id": "scaling-and-improvements",
+      "title": "Scaling and Future Improvements",
+      "summary": "What breaks first at 10x and 100x, and the next changes to make",
+      "level": "Advanced"
+    },
+    {
+      "id": "resume-bullets",
+      "title": "Resume Bullets",
+      "summary": "Copy-ready resume lines with numbers, and how to back each one up",
+      "level": "Beginner"
+    }
   ]
 };

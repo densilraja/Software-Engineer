@@ -77,6 +77,11 @@ const MODULE_ORDER = [
   { id: "dsa-math-matrix", color: "#6f6f2f", accent: "sky",     level: "Intermediate" },
   { id: "dsa-bit-manipulation", color: "#4f4f6f", accent: "mint",    level: "Intermediate" },
   { id: "dsa-sorting",    color: "#5f5f5f", accent: "lavender",level: "Beginner" },
+  { id: "zepto-architecture", color: "#7b3fa0", accent: "lavender", level: "Intermediate" },
+  { id: "zepto-flows",    color: "#b04a7a", accent: "rose",    level: "Intermediate" },
+  { id: "zepto-platform", color: "#c0392b", accent: "peach",   level: "Advanced" },
+  { id: "zepto-devops",   color: "#2b7fb8", accent: "sky",     level: "Intermediate" },
+  { id: "zepto-interview", color: "#2e7d32", accent: "sage",   level: "All Levels" },
 ];
 
 // Blueprint lessons (real-world architecture & end-to-end designs)
@@ -404,7 +409,7 @@ function buildLessonFromLegacy(key, topic, sub, moduleMeta, notePath) {
       // Attach code from flow step or relevant markdown snippet
       let code = null;
       if (st.code) {
-        code = { lang: topic.id === "java" || topic.id === "spring-boot" || topic.category === "dsa" ? "java" : topic.id === "dbms" ? "sql" : "bash", text: st.code };
+        code = { lang: st.lang || (topic.category === "projects" ? "java" : null) || (topic.id === "java" || topic.id === "spring-boot" || topic.category === "dsa" ? "java" : topic.id === "dbms" ? "sql" : "bash"), text: st.code };
       } else if (codeCursor < parsed.codeBlocks.length && (stIdx === 0 || isOk || idx % 3 === 1)) {
         code = parsed.codeBlocks[codeCursor++];
       }
@@ -606,6 +611,7 @@ MODULE_ORDER.forEach((modMeta, modIdx) => {
     title: topic.title,
     category: topic.category,
     categoryTitle: cat ? cat.title : topic.category,
+    ...(topic.group ? { group: topic.group } : {}),
     color: modMeta.color,
     accent: modMeta.accent,
     lessonCount: modLessons.length,
