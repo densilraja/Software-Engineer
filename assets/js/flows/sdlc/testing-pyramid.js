@@ -56,15 +56,6 @@ FLOWS["sdlc/testing-pyramid"] = {
       "y": 420
     }
   ],
-  "groups": [
-    {
-      "label": "Pyramid: many fast tests at the bottom",
-      "x": 310,
-      "y": 30,
-      "w": 220,
-      "h": 480
-    }
-  ],
   "scenarios": [
     {
       "name": "Caught by unit test",
@@ -79,14 +70,20 @@ FLOWS["sdlc/testing-pyramid"] = {
           "at": "unit",
           "label": "PriceCalculatorTest fails",
           "kind": "err",
-          "note": "₹99.995 rounded wrongly: precise failure message, exact class."
+          "note": "₹99.995 rounded wrongly: precise failure message, exact class.",
+          "vars": {
+            "Failed": "GST rounding ₹99.995"
+          }
         },
         {
           "from": "unit",
           "to": "fix",
           "label": "feedback in 40 s",
           "kind": "ok",
-          "note": "Fixed before anyone else is affected."
+          "note": "Fixed before anyone else is affected.",
+          "vars": {
+            "Feedback": "40s"
+          }
         }
       ]
     },
@@ -104,21 +101,30 @@ FLOWS["sdlc/testing-pyramid"] = {
           "at": "e2e",
           "label": "checkout test flaky, rerun…",
           "kind": "warn",
-          "note": "15-minute runs, unclear failure location."
+          "note": "15-minute runs, unclear failure location.",
+          "vars": {
+            "Run": "15 min, flaky"
+          }
         },
         {
           "from": "e2e",
           "to": "prod",
           "label": "edge case not covered",
           "kind": "err",
-          "note": "E2E tests cover few paths; the rounding bug ships."
+          "note": "E2E tests cover few paths; the rounding bug ships.",
+          "vars": {
+            "Bug": "shipped"
+          }
         },
         {
           "from": "prod",
           "to": "fix",
           "label": "found by customers days later",
           "kind": "err",
-          "note": "The most expensive place to find a bug."
+          "note": "The most expensive place to find a bug.",
+          "vars": {
+            "Found_by": "customers, 3 days later"
+          }
         }
       ]
     }

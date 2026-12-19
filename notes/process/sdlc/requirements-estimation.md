@@ -18,13 +18,14 @@ Think of SDLC like a railway timetable for building software: everyone knows wha
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Stakeholder idea** → **Epic** (`shape the problem`): Ask who, why and how success is measured.
 2. **Epic** → **User story** (`split (INVEST)`): Slice into small, valuable, testable stories.
 3. **User story** → **Acceptance criteria** (`add acceptance criteria`): Concrete, testable examples remove ambiguity.
 4. **Acceptance criteria** → **Planning poker** (`estimate together`): Everyone reveals a card at once.
 5. **Planning poker** (`votes: 3, 5, 13`): Big spread: someone sees risk others don't (the payment provider's tokenisation API).
 6. **Planning poker** → **Spike** (`unknown → spike`): Timebox research instead of guessing.
+7. **Spike** → **Planning poker** (`API understood`): Re-vote with new knowledge: 5, 5, 5.
+8. **Planning poker** → **Ready for sprint** (`5 points`): The story is ready to be pulled into a sprint.
 
 ## Small example
 

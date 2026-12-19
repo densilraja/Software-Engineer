@@ -50,20 +50,31 @@ FLOWS["interview-prep/lld-hld-approach"] = {
           "from": "r",
           "to": "a",
           "label": "agree scope",
-          "note": "Confirm 3 core features and target QPS/latency."
+          "note": "Confirm 3 core features and target QPS/latency.",
+          "vars": {
+            "Scope": "order, track, pay",
+            "2k QP": "2k QPS"
+          }
         },
         {
           "from": "a",
           "to": "d",
           "label": "contract ready",
-          "note": "Define endpoints and table schema."
+          "note": "Define endpoints and table schema.",
+          "vars": {
+            "APIs": "POST /orders, GET /orders/{id}"
+          }
         },
         {
           "from": "d",
           "to": "x",
           "label": "working v1",
           "kind": "ok",
-          "note": "Now spend the second half scaling the real bottlenecks."
+          "note": "Now spend the second half scaling the real bottlenecks.",
+          "vars": {
+            "Time": "25 min, v1 done",
+            "Next": "cache, queue, shards"
+          }
         }
       ]
     }

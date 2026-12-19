@@ -19,12 +19,21 @@ Think of SDLC like a railway timetable for building software: everyone knows wha
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Feature**
+
 1. **Planning** → **Requirements** (`UPI payments approved`): The business case and scope are agreed.
 2. **Requirements** → **Design** (`stories + p99 < 300 ms`): Functional and non-functional requirements.
 3. **Design** → **Implementation** (`PaymentMethod strategy, webhook`): Architecture and class design decided.
 4. **Implementation** → **Testing** (`PR merged with tests`): Code review and unit tests.
 5. **Testing** → **Deployment** (`UAT signed off`): Integration and acceptance testing.
 6. **Deployment** → **Maintenance** (`flag on 5% → 100%`): Released gradually and monitored.
+7. **Maintenance** → **Planning** (`feedback → next iteration`): Operations data feeds the next cycle.
+
+**Late defect**
+
+8. **Maintenance** (`refunds fail in production`): A missed requirement: partial refunds.
+9. **Maintenance** → **Requirements** (`back to requirements`): Fixing it now means redoing requirements, design, code, tests and a release, plus customer impact.
+10. **Requirements** (`shift left: AC + reviews`): Clear acceptance criteria and early reviews catch this when it's cheapest.
 
 ## Small example
 

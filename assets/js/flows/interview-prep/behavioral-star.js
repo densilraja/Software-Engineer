@@ -50,20 +50,29 @@ FLOWS["interview-prep/behavioral-star"] = {
           "from": "s",
           "to": "t",
           "label": "brief context",
-          "note": "Keep setup short, 2 sentences max."
+          "note": "Keep setup short, 2 sentences max.",
+          "vars": {
+            "Time": "20s"
+          }
         },
         {
           "from": "t",
           "to": "a",
           "label": "your ownership",
-          "note": "Spend most of your time here explaining the trade-offs YOU made."
+          "note": "Spend most of your time here explaining the trade-offs YOU made.",
+          "vars": {
+            "Time": "1 min 30s"
+          }
         },
         {
           "from": "a",
           "to": "r",
           "label": "metrics + lesson",
           "kind": "ok",
-          "note": "Close with quantified impact and a takeaway."
+          "note": "Close with quantified impact and a takeaway.",
+          "vars": {
+            "Result": "checkout p99 1.2s to 300 ms"
+          }
         }
       ]
     }

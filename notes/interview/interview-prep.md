@@ -18,7 +18,6 @@ Preparing for an interview is like practicing for a driving test. Even if you kn
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **1. Recruiter** → **2. Coding** (`pitch lands`): Crisp 60-second intro sets the tone.
 2. **2. Coding** → **3. LLD** (`clean code`): Clarify edge cases, test your code, state Big-O.
 3. **3. LLD** → **4. HLD** (`extensible OOP`): Clean interfaces, SOLID and design patterns.

@@ -80,7 +80,11 @@ FLOWS["sdlc/sprint-ceremonies"] = {
           "to": "sprint",
           "label": "goal + commitment",
           "kind": "ok",
-          "note": "The team agrees a sprint goal and pulls in about as many points as their recent velocity."
+          "note": "The team agrees a sprint goal and pulls in about as many points as their recent velocity.",
+          "vars": {
+            "Goal": "rider tipping",
+            "Points": "33"
+          }
         },
         {
           "from": "sprint",
@@ -92,19 +96,28 @@ FLOWS["sdlc/sprint-ceremonies"] = {
           "at": "standup",
           "label": "blocker: API keys missing",
           "kind": "warn",
-          "note": "A blocker is raised. The Scrum Master takes it offline and chases it after the standup."
+          "note": "A blocker is raised. The Scrum Master takes it offline and chases it after the standup.",
+          "vars": {
+            "Blocker": "payment API keys"
+          }
         },
         {
           "from": "refine",
           "to": "backlog",
           "label": "split + estimate next stories",
-          "note": "Mid-sprint, the team refines upcoming stories so the next planning is quick."
+          "note": "Mid-sprint, the team refines upcoming stories so the next planning is quick.",
+          "vars": {
+            "Refined": "next 5 stories"
+          }
         },
         {
           "from": "standup",
           "to": "review",
           "label": "sprint ends",
-          "note": "On the last day the team demos working software to stakeholders and gets feedback."
+          "note": "On the last day the team demos working software to stakeholders and gets feedback.",
+          "vars": {
+            "Demo": "tip ₹20 after delivery"
+          }
         },
         {
           "from": "review",
@@ -124,7 +137,10 @@ FLOWS["sdlc/sprint-ceremonies"] = {
           "to": "plan",
           "label": "action items",
           "kind": "ok",
-          "note": "The actions go into the next sprint, and the cycle starts again."
+          "note": "The actions go into the next sprint, and the cycle starts again.",
+          "vars": {
+            "Actions": "2"
+          }
         }
       ]
     }

@@ -73,20 +73,29 @@ FLOWS["sdlc/requirements-estimation"] = {
           "from": "idea",
           "to": "epic",
           "label": "shape the problem",
-          "note": "Ask who, why and how success is measured."
+          "note": "Ask who, why and how success is measured.",
+          "vars": {
+            "Idea": "let customers tip riders"
+          }
         },
         {
           "from": "epic",
           "to": "story",
           "label": "split (INVEST)",
-          "note": "Slice into small, valuable, testable stories."
+          "note": "Slice into small, valuable, testable stories.",
+          "vars": {
+            "Stories": "4"
+          }
         },
         {
           "from": "story",
           "to": "ac",
           "label": "add acceptance criteria",
           "kind": "ok",
-          "note": "Concrete, testable examples remove ambiguity."
+          "note": "Concrete, testable examples remove ambiguity.",
+          "vars": {
+            "AC": "tip ₹10, ₹20, ₹50 or custom"
+          }
         },
         {
           "from": "ac",
@@ -98,26 +107,38 @@ FLOWS["sdlc/requirements-estimation"] = {
           "at": "poker",
           "label": "votes: 3, 5, 13",
           "kind": "warn",
-          "note": "Big spread: someone sees risk others don't (the payment provider's tokenisation API)."
+          "note": "Big spread: someone sees risk others don't (the payment provider's tokenisation API).",
+          "vars": {
+            "Votes": "3, 5, 13"
+          }
         },
         {
           "from": "poker",
           "to": "spike",
           "label": "unknown → spike",
-          "note": "Timebox research instead of guessing."
+          "note": "Timebox research instead of guessing.",
+          "vars": {
+            "Spike": "1 day on payment API"
+          }
         },
         {
           "from": "spike",
           "to": "poker",
           "label": "API understood",
-          "note": "Re-vote with new knowledge: 5, 5, 5."
+          "note": "Re-vote with new knowledge: 5, 5, 5.",
+          "vars": {
+            "Votes": "5, 5, 5"
+          }
         },
         {
           "from": "poker",
           "to": "ready",
           "label": "5 points",
           "kind": "ok",
-          "note": "The story is ready to be pulled into a sprint."
+          "note": "The story is ready to be pulled into a sprint.",
+          "vars": {
+            "Estimate": "5 points"
+          }
         }
       ]
     }

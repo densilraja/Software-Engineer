@@ -18,7 +18,6 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **0–10m** → **10–15m** (`agree scope`): Confirm 3 core features and target QPS/latency.
 2. **10–15m** → **15–25m** (`contract ready`): Define endpoints and table schema.
 3. **15–25m** → **25–45m** (`working v1`): Now spend the second half scaling the real bottlenecks.

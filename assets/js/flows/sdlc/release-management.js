@@ -78,39 +78,58 @@ FLOWS["sdlc/release-management"] = {
           "from": "tag",
           "to": "staging",
           "label": "deploy artifact",
-          "note": "The same build is promoted through environments."
+          "note": "The same build is promoted through environments.",
+          "vars": {
+            "Version": "v2.8.0"
+          }
         },
         {
           "from": "staging",
           "to": "prod",
           "label": "deploy, flag at 10%",
-          "note": "Code is live, feature exposed to 10% of users."
+          "note": "Code is live, feature exposed to 10% of users.",
+          "vars": {
+            "Flag": "10% of users"
+          }
         },
         {
           "from": "prod",
           "to": "alert",
           "label": "checkout errors ↑",
           "kind": "err",
-          "note": "Monitoring detects the problem (MTTD)."
+          "note": "Monitoring detects the problem (MTTD).",
+          "vars": {
+            "Checkout_errors": "7%"
+          }
         },
         {
           "from": "alert",
           "to": "ic",
           "label": "page on-call, declare SEV2",
-          "note": "Roles assigned: commander, tech lead, comms."
+          "note": "Roles assigned: commander, tech lead, comms.",
+          "vars": {
+            "Severity": "SEV2"
+          }
         },
         {
           "from": "ic",
           "to": "prod",
           "label": "mitigate: flag off",
           "kind": "ok",
-          "note": "Restore service first; root cause later (MTTR: 9 min)."
+          "note": "Restore service first; root cause later (MTTR: 9 min).",
+          "vars": {
+            "Flag": "off",
+            "MTTR": "9 min"
+          }
         },
         {
           "from": "ic",
           "to": "status",
           "label": "update customers",
-          "note": "Communicate early and regularly."
+          "note": "Communicate early and regularly.",
+          "vars": {
+            "Status_page": "updated"
+          }
         },
         {
           "from": "ic",
@@ -123,7 +142,10 @@ FLOWS["sdlc/release-management"] = {
           "to": "actions",
           "label": "fix, add test, add alert",
           "kind": "ok",
-          "note": "Systems improve; nobody is blamed."
+          "note": "Systems improve; nobody is blamed.",
+          "vars": {
+            "Actions": "3 (fix, test, alert)"
+          }
         }
       ]
     }

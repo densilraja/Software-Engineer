@@ -18,13 +18,14 @@ Think of it like opening a brand-new flyover next to the old road. First you sen
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Tag v2.8.0** → **Staging** (`deploy artifact`): The same build is promoted through environments.
 2. **Staging** → **Production** (`deploy, flag at 10%`): Code is live, feature exposed to 10% of users.
 3. **Production** → **Alert** (`checkout errors ↑`): Monitoring detects the problem (MTTD).
 4. **Alert** → **Incident commander** (`page on-call, declare SEV2`): Roles assigned: commander, tech lead, comms.
 5. **Incident commander** → **Production** (`mitigate: flag off`): Restore service first; root cause later (MTTR: 9 min).
 6. **Incident commander** → **Status page** (`update customers`): Communicate early and regularly.
+7. **Incident commander** → **Postmortem** (`within 48 h`): Timeline, impact, 5 whys: a missing null check + no alert on payment provider timeouts.
+8. **Postmortem** → **Action items** (`fix, add test, add alert`): Systems improve; nobody is blamed.
 
 ## Small example
 

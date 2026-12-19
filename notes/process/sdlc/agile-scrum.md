@@ -18,13 +18,14 @@ Think of SDLC like a railway timetable for building software: everyone knows wha
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Product Owner** → **Product backlog** (`order by value`): The Product Owner keeps the backlog prioritised and refined.
 2. **Product backlog** → **Sprint planning** (`top items`): The team pulls what it can finish, guided by past velocity.
 3. **Sprint planning** → **Sprint backlog** (`Sprint goal: UPI checkout`): A clear goal plus the selected items.
 4. **Sprint backlog** → **Daily scrum** (`work + daily sync`): The team inspects progress toward the goal each day and adapts.
 5. **Daily scrum** → **Increment** (`done items`): Only items meeting the Definition of Done count.
 6. **Increment** → **Sprint review** (`demo to stakeholders`): Feedback updates the product backlog.
+7. **Sprint review** → **Retrospective** (`how did we work?`): The team picks one or two improvements.
+8. **Retrospective** → **Sprint planning** (`next sprint`): A steady rhythm of inspect and adapt.
 
 ## Small example
 

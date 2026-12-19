@@ -1,5 +1,5 @@
 FLOWS["interview-prep/intro-project-templates"] = {
-  "title": "Project deep-dive structure",
+  "title": "Explaining the Zepto-style clone project in 3 minutes",
   "nodes": [
     {
       "id": "p",
@@ -50,20 +50,29 @@ FLOWS["interview-prep/intro-project-templates"] = {
           "from": "p",
           "to": "a",
           "label": "30s",
-          "note": "Frame the user problem and traffic numbers."
+          "note": "Frame the user problem and traffic numbers.",
+          "vars": {
+            "Time": "30s"
+          }
         },
         {
           "from": "a",
           "to": "c",
           "label": "60s",
-          "note": "Sketch the main request flow and storage."
+          "note": "Sketch the main request flow and storage.",
+          "vars": {
+            "Time": "1 min 30s"
+          }
         },
         {
           "from": "c",
           "to": "i",
           "label": "90s",
           "kind": "ok",
-          "note": "Highlight one tough trade-off and the measurable outcome."
+          "note": "Highlight one tough trade-off and the measurable outcome.",
+          "vars": {
+            "Time": "3 min"
+          }
         }
       ]
     }

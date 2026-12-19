@@ -18,10 +18,8 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Study** → **Tick Revised** (`finish topic`): Complete a topic's notes and interview questions.
 2. **Tick Revised** → **localStorage** (`auto-saved`): Your browser remembers your revision status across reloads: no login required.
-3. **Result**: The workflow finishes cleanly and returns the updated state to the caller.
 
 ## Small example
 

@@ -18,7 +18,6 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Cheatsheet** → **Recall** (`pick topic`): Cover the screen and explain the concept out loud.
 2. **Recall** → **Full Lesson** (`gap found`): Click the topic link to replay its interactive lesson.
 3. **Recall** → **Checklist** (`confident!`): Tick it off in your Revision Checklist.

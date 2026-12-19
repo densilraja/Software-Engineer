@@ -18,13 +18,13 @@ Think of SDLC like a railway timetable for building software: everyone knows wha
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Ready** → **In progress** (`pull #41`): Work is pulled when there's capacity, not pushed.
 2. **In progress** → **Code review** (`#38 ready for review`): Review is already at its limit of 2.
 3. **Code review** (`WIP limit reached`): #38 can't enter: the bottleneck becomes visible on the board.
 4. **Developer A** → **Ready** (`start new item?`): Starting more work would just grow the queue.
 5. **Developer A** → **Code review** (`help review #35`): Stop starting, start finishing.
 6. **Code review** → **Testing** (`#35 approved`): Space opens up.
+7. **Testing** → **Done** (`#33 delivered`): Cycle time drops when WIP is limited (Little's Law).
 
 ## Small example
 

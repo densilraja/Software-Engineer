@@ -86,38 +86,56 @@ FLOWS["sdlc/agile-scrum"] = {
           "from": "pb",
           "to": "plan",
           "label": "top items",
-          "note": "The team pulls what it can finish, guided by past velocity."
+          "note": "The team pulls what it can finish, guided by past velocity.",
+          "vars": {
+            "Pulled": "8 stories, 33 points"
+          }
         },
         {
           "from": "plan",
           "to": "sb",
           "label": "Sprint goal: UPI checkout",
-          "note": "A clear goal plus the selected items."
+          "note": "A clear goal plus the selected items.",
+          "vars": {
+            "Goal": "UPI checkout"
+          }
         },
         {
           "from": "sb",
           "to": "daily",
           "label": "work + daily sync",
-          "note": "The team inspects progress toward the goal each day and adapts."
+          "note": "The team inspects progress toward the goal each day and adapts.",
+          "vars": {
+            "Day": "5 of 10"
+          }
         },
         {
           "from": "daily",
           "to": "inc",
           "label": "done items",
           "kind": "ok",
-          "note": "Only items meeting the Definition of Done count."
+          "note": "Only items meeting the Definition of Done count.",
+          "vars": {
+            "Done": "7 stories"
+          }
         },
         {
           "from": "inc",
           "to": "review",
           "label": "demo to stakeholders",
-          "note": "Feedback updates the product backlog."
+          "note": "Feedback updates the product backlog.",
+          "vars": {
+            "Demo": "UPI pay for ₹598 order"
+          }
         },
         {
           "from": "review",
           "to": "retro",
           "label": "how did we work?",
-          "note": "The team picks one or two improvements."
+          "note": "The team picks one or two improvements.",
+          "vars": {
+            "Improve": "earlier code reviews"
+          }
         },
         {
           "from": "retro",

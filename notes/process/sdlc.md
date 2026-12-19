@@ -19,12 +19,26 @@ SDLC is the step-by-step playbook for building a house: decide what you want, dr
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Classic SDLC (Waterfall)**
+
 1. **Requirements** (`gather & analyse`): Talk to stakeholders, write the SRS, check feasibility.
 2. **Requirements** → **Design** (`signed-off SRS`): In Waterfall each phase finishes before the next starts, with a sign-off gate.
 3. **Design** → **Development** (`architecture + LLD`): Architecture, data model, APIs and class design.
 4. **Development** → **Testing** (`build`): Code is written, reviewed and handed to QA.
 5. **Testing** → **Development** (`defects`): Bugs go back to development.
 6. **Development** → **Testing** (`fixed build`): Retest and regression test.
+7. **Testing** → **Deployment** (`UAT passed`): The customer accepts and the release is deployed.
+8. **Deployment** → **Maintenance** (`go-live`): Maintenance (corrective, adaptive, perfective) is usually the longest phase.
+
+**Scrum sprint**
+
+9. **Product backlog** (`prioritise stories`): The Product Owner orders the backlog by value.
+10. **Product backlog** → **Sprint planning** (`top stories`): Sprint planning: the team picks what it can finish, based on velocity, and sets a Sprint Goal.
+11. **Sprint planning** → **Sprint (2 wks)** (`sprint backlog`): The team self-organises.
+12. **Sprint (2 wks)** (`daily stand-up`): 15 minutes: progress toward the goal and blockers.
+13. **Sprint (2 wks)** → **Review + Retro** (`potentially shippable increment`): Sprint review demos working software to stakeholders and gathers feedback.
+14. **Review + Retro** (`retrospective`): What went well, what to improve, and one concrete action for next sprint.
+15. **Review + Retro** → **Product backlog** (`feedback → new stories`): Feedback flows back every 2 weeks instead of at the end of the project.
 
 ## Small example
 

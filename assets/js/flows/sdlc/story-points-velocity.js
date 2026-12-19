@@ -85,7 +85,10 @@ FLOWS["sdlc/story-points-velocity"] = {
           "at": "devs",
           "label": "reveal: 3, 5, 5, 13",
           "kind": "warn",
-          "note": "Cards are shown at the same time so nobody anchors on the senior's number."
+          "note": "Cards are shown at the same time so nobody anchors on the senior's number.",
+          "vars": {
+            "Cards": "3, 5, 5, 13"
+          }
         },
         {
           "from": "devs",
@@ -98,7 +101,10 @@ FLOWS["sdlc/story-points-velocity"] = {
           "to": "est",
           "label": "re-vote → 5",
           "kind": "ok",
-          "note": "After the discussion the team votes again and settles on 5."
+          "note": "After the discussion the team votes again and settles on 5.",
+          "vars": {
+            "Estimate": "5"
+          }
         }
       ]
     },
@@ -109,13 +115,19 @@ FLOWS["sdlc/story-points-velocity"] = {
           "from": "est",
           "to": "vel",
           "label": "completed points",
-          "note": "Only stories fully Done count. Last three sprints: 30, 36, 33."
+          "note": "Only stories fully Done count. Last three sprints: 30, 36, 33.",
+          "vars": {
+            "Last_3": "30, 36, 33"
+          }
         },
         {
           "at": "vel",
           "label": "≈ 33 per sprint",
           "kind": "ok",
-          "note": "The average guides how much to pull into the next sprint, adjusted for holidays and leave."
+          "note": "The average guides how much to pull into the next sprint, adjusted for holidays and leave.",
+          "vars": {
+            "Velocity": "33"
+          }
         },
         {
           "from": "vel",
@@ -127,7 +139,10 @@ FLOWS["sdlc/story-points-velocity"] = {
           "at": "burn",
           "label": "flat for 3 days",
           "kind": "err",
-          "note": "A flat line means work is stuck or stories are too big. Raise it at standup, don't wait for the review."
+          "note": "A flat line means work is stuck or stories are too big. Raise it at standup, don't wait for the review.",
+          "vars": {
+            "Burndown": "flat 3 days"
+          }
         }
       ]
     }

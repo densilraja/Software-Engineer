@@ -18,7 +18,6 @@ Think of it like a printed birthday card template with blank lines for Name and 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **1. Problem** → **2. Architecture** (`30s`): Frame the user problem and traffic numbers.
 2. **2. Architecture** → **3. Trade-off** (`60s`): Sketch the main request flow and storage.
 3. **3. Trade-off** → **4. Impact** (`90s`): Highlight one tough trade-off and the measurable outcome.

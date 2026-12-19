@@ -18,13 +18,15 @@ Think of it like asking a sharp librarian for 'the top 3 students in Physics fro
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Developer** → **Pull request** (`open PR + description`): Context, linked ticket, how to test.
 2. **Pull request** → **CI checks** (`run checks`): Machines check style, tests, bugs and vulnerabilities first.
 3. **CI checks** → **Pull request** (`SQL injection warning`): CodeQL flags string-concatenated SQL.
 4. **Developer** → **Pull request** (`use parameterized query`): Fixed in a new commit.
 5. **CI checks** → **Pull request** (`all green ✓`): Now worth a human's time.
 6. **Reviewer** → **Pull request** (`"missing test for empty cart" + nit`): Reviewer focuses on behaviour, design and tests.
+7. **Developer** → **Pull request** (`add test, reply`): Author addresses comments.
+8. **Reviewer** → **Pull request** (`approve`): Branch protection requires approval + green checks.
+9. **Pull request** → **main** (`squash & merge`): The deploy pipeline takes over.
 
 ## Small example
 

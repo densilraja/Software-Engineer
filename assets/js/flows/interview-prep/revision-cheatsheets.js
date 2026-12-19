@@ -50,21 +50,30 @@ FLOWS["interview-prep/revision-cheatsheets"] = {
           "from": "cs",
           "to": "rc",
           "label": "pick topic",
-          "note": "Cover the screen and explain the concept out loud."
+          "note": "Cover the screen and explain the concept out loud.",
+          "vars": {
+            "Topic": "Kafka"
+          }
         },
         {
           "from": "rc",
           "to": "ls",
           "label": "gap found",
           "kind": "warn",
-          "note": "Click the topic link to replay its interactive lesson."
+          "note": "Click the topic link to replay its interactive lesson.",
+          "vars": {
+            "Gap": "consumer rebalance"
+          }
         },
         {
           "from": "rc",
           "to": "ck",
           "label": "confident!",
           "kind": "ok",
-          "note": "Tick it off in your Revision Checklist."
+          "note": "Tick it off in your Revision Checklist.",
+          "vars": {
+            "Revised": "Kafka"
+          }
         }
       ]
     }

@@ -60,7 +60,10 @@ FLOWS["sdlc/kanban"] = {
           "from": "backlog",
           "to": "dev",
           "label": "pull #41",
-          "note": "Work is pulled when there's capacity, not pushed."
+          "note": "Work is pulled when there's capacity, not pushed.",
+          "vars": {
+            "In_progress": "#41"
+          }
         },
         {
           "from": "dev",
@@ -72,7 +75,10 @@ FLOWS["sdlc/kanban"] = {
           "at": "review",
           "label": "WIP limit reached",
           "kind": "warn",
-          "note": "#38 can't enter: the bottleneck becomes visible on the board."
+          "note": "#38 can't enter: the bottleneck becomes visible on the board.",
+          "vars": {
+            "Review": "2 of 2 (full)"
+          }
         },
         {
           "from": "devA",
@@ -86,21 +92,30 @@ FLOWS["sdlc/kanban"] = {
           "to": "review",
           "label": "help review #35",
           "kind": "ok",
-          "note": "Stop starting, start finishing."
+          "note": "Stop starting, start finishing.",
+          "vars": {
+            "Reviewing": "#35"
+          }
         },
         {
           "from": "review",
           "to": "test",
           "label": "#35 approved",
           "kind": "ok",
-          "note": "Space opens up."
+          "note": "Space opens up.",
+          "vars": {
+            "Testing": "#35"
+          }
         },
         {
           "from": "test",
           "to": "done",
           "label": "#33 delivered",
           "kind": "ok",
-          "note": "Cycle time drops when WIP is limited (Little's Law)."
+          "note": "Cycle time drops when WIP is limited (Little's Law).",
+          "vars": {
+            "Cycle_time": "4 days (was 7)"
+          }
         }
       ]
     }

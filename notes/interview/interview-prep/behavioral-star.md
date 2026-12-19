@@ -18,7 +18,6 @@ STAR is simply how you tell a good movie story: set the scene quickly (Situation
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **Situation** → **Task** (`brief context`): Keep setup short, 2 sentences max.
 2. **Task** → **Action** (`your ownership`): Spend most of your time here explaining the trade-offs YOU made.
 3. **Action** → **Result** (`metrics + lesson`): Close with quantified impact and a takeaway.

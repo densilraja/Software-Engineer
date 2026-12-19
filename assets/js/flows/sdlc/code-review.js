@@ -55,7 +55,10 @@ FLOWS["sdlc/code-review"] = {
           "from": "dev",
           "to": "pr",
           "label": "open PR + description",
-          "note": "Context, linked ticket, how to test."
+          "note": "Context, linked ticket, how to test.",
+          "vars": {
+            "PR": "#412 add UPI intent"
+          }
         },
         {
           "from": "pr",
@@ -68,7 +71,10 @@ FLOWS["sdlc/code-review"] = {
           "to": "pr",
           "label": "SQL injection warning",
           "kind": "err",
-          "note": "CodeQL flags string-concatenated SQL."
+          "note": "CodeQL flags string-concatenated SQL.",
+          "vars": {
+            "Warning": "SQL injection"
+          }
         },
         {
           "from": "dev",
@@ -81,14 +87,20 @@ FLOWS["sdlc/code-review"] = {
           "to": "pr",
           "label": "all green ✓",
           "kind": "ok",
-          "note": "Now worth a human's time."
+          "note": "Now worth a human's time.",
+          "vars": {
+            "Checks": "all green"
+          }
         },
         {
           "from": "rev",
           "to": "pr",
           "label": "\"missing test for empty cart\" + nit",
           "kind": "warn",
-          "note": "Reviewer focuses on behaviour, design and tests."
+          "note": "Reviewer focuses on behaviour, design and tests.",
+          "vars": {
+            "Comments": "2"
+          }
         },
         {
           "from": "dev",
@@ -101,14 +113,20 @@ FLOWS["sdlc/code-review"] = {
           "to": "pr",
           "label": "approve",
           "kind": "ok",
-          "note": "Branch protection requires approval + green checks."
+          "note": "Branch protection requires approval + green checks.",
+          "vars": {
+            "Approvals": "1"
+          }
         },
         {
           "from": "pr",
           "to": "main",
           "label": "squash & merge",
           "kind": "ok",
-          "note": "The deploy pipeline takes over."
+          "note": "The deploy pipeline takes over.",
+          "vars": {
+            "Merged": "main"
+          }
         }
       ]
     }

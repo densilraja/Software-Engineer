@@ -68,13 +68,19 @@ FLOWS["sdlc/phases"] = {
           "from": "plan",
           "to": "req",
           "label": "UPI payments approved",
-          "note": "The business case and scope are agreed."
+          "note": "The business case and scope are agreed.",
+          "vars": {
+            "Feature": "UPI payments"
+          }
         },
         {
           "from": "req",
           "to": "design",
           "label": "stories + p99 < 300 ms",
-          "note": "Functional and non-functional requirements."
+          "note": "Functional and non-functional requirements.",
+          "vars": {
+            "NFR": "p99 under 300 ms"
+          }
         },
         {
           "from": "design",
@@ -86,21 +92,30 @@ FLOWS["sdlc/phases"] = {
           "from": "build",
           "to": "test",
           "label": "PR merged with tests",
-          "note": "Code review and unit tests."
+          "note": "Code review and unit tests.",
+          "vars": {
+            "PR": "merged with tests"
+          }
         },
         {
           "from": "test",
           "to": "deploy",
           "label": "UAT signed off",
           "kind": "ok",
-          "note": "Integration and acceptance testing."
+          "note": "Integration and acceptance testing.",
+          "vars": {
+            "UAT": "signed off"
+          }
         },
         {
           "from": "deploy",
           "to": "ops",
           "label": "flag on 5% → 100%",
           "kind": "ok",
-          "note": "Released gradually and monitored."
+          "note": "Released gradually and monitored.",
+          "vars": {
+            "Rollout": "5% to 100%"
+          }
         },
         {
           "from": "ops",
@@ -117,14 +132,20 @@ FLOWS["sdlc/phases"] = {
           "at": "ops",
           "label": "refunds fail in production",
           "kind": "err",
-          "note": "A missed requirement: partial refunds."
+          "note": "A missed requirement: partial refunds.",
+          "vars": {
+            "Bug": "partial refunds fail"
+          }
         },
         {
           "from": "ops",
           "to": "req",
           "label": "back to requirements",
           "kind": "warn",
-          "note": "Fixing it now means redoing requirements, design, code, tests and a release, plus customer impact."
+          "note": "Fixing it now means redoing requirements, design, code, tests and a release, plus customer impact.",
+          "vars": {
+            "Cost": "redo 4 phases"
+          }
         },
         {
           "at": "req",

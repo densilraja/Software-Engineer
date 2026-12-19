@@ -73,13 +73,19 @@ FLOWS["sdlc/jira-workflow"] = {
           "from": "todo",
           "to": "prog",
           "label": "start",
-          "note": "The developer moves the story to In Progress and assigns it to themselves."
+          "note": "The developer moves the story to In Progress and assigns it to themselves.",
+          "vars": {
+            "SHOP-142": "In Progress"
+          }
         },
         {
           "from": "prog",
           "to": "branch",
           "label": "create branch from Jira",
-          "note": "The branch name includes the issue key, so Jira links it automatically."
+          "note": "The branch name includes the issue key, so Jira links it automatically.",
+          "vars": {
+            "Branch": "SHOP-142-upi-intent"
+          }
         },
         {
           "from": "branch",
@@ -92,21 +98,30 @@ FLOWS["sdlc/jira-workflow"] = {
           "to": "review",
           "label": "auto-transition",
           "kind": "ok",
-          "note": "An automation rule moves the issue to In Review when the PR opens."
+          "note": "An automation rule moves the issue to In Review when the PR opens.",
+          "vars": {
+            "SHOP-142": "In Review"
+          }
         },
         {
           "from": "review",
           "to": "qa",
           "label": "PR merged → deploy to staging",
           "kind": "ok",
-          "note": "After approval and green CI the PR is merged and deployed to staging."
+          "note": "After approval and green CI the PR is merged and deployed to staging.",
+          "vars": {
+            "Env": "staging"
+          }
         },
         {
           "from": "qa",
           "to": "done",
           "label": "QA passed",
           "kind": "ok",
-          "note": "QA checks the acceptance criteria. The issue moves to Done only when the Definition of Done is met."
+          "note": "QA checks the acceptance criteria. The issue moves to Done only when the Definition of Done is met.",
+          "vars": {
+            "SHOP-142": "Done"
+          }
         }
       ]
     },
@@ -118,7 +133,10 @@ FLOWS["sdlc/jira-workflow"] = {
           "to": "prog",
           "label": "reopen",
           "kind": "err",
-          "note": "QA finds the payment fails on a small phone. The issue goes back with steps to reproduce and a screenshot."
+          "note": "QA finds the payment fails on a small phone. The issue goes back with steps to reproduce and a screenshot.",
+          "vars": {
+            "SHOP-142": "reopened (small phone)"
+          }
         },
         {
           "from": "prog",
@@ -131,7 +149,10 @@ FLOWS["sdlc/jira-workflow"] = {
           "to": "qa",
           "label": "redeploy",
           "kind": "ok",
-          "note": "It returns to QA, passes and moves to Done."
+          "note": "It returns to QA, passes and moves to Done.",
+          "vars": {
+            "SHOP-142": "Done"
+          }
         }
       ]
     }

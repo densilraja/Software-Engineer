@@ -19,12 +19,20 @@ Think of SDLC like a railway timetable for building software: everyone knows wha
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Waterfall**
+
 1. **Requirements** → **System design** (`phase complete → next`): Each phase is finished and approved before the next begins.
 2. **System design** → **Module design** (`design docs`): Documentation is the hand-off.
 3. **Module design** → **Coding** (`build everything`): Months may pass before anything runs.
 4. **Coding** → **Unit testing** (`test phase`): Testing happens after coding.
 5. **System testing** → **Acceptance testing** (`customer sees product`): First real feedback arrives at the very end.
 6. **Acceptance testing** → **Requirements** (`requirement misunderstood!`): Going back up the waterfall is slow and expensive.
+
+**V-Model pairs**
+
+7. **Requirements** → **Acceptance testing** (`acceptance tests planned now`): Each left-side phase defines the tests for its right-side partner.
+8. **System design** → **System testing** (`system test plan`): Testing is designed early, even if executed later.
+9. **Module design** → **Unit testing** (`unit test plan`): Clear traceability from requirement to test.
 
 ## Small example
 

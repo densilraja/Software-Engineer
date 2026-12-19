@@ -1,5 +1,5 @@
 FLOWS["interview-prep"] = {
-  "title": "Typical software engineer interview loop",
+  "title": "One candidate's interview loop for a backend role",
   "nodes": [
     {
       "id": "sc",
@@ -70,32 +70,49 @@ FLOWS["interview-prep"] = {
           "from": "sc",
           "to": "co",
           "label": "pitch lands",
-          "note": "Crisp 60-second intro sets the tone."
+          "note": "Crisp 60-second intro sets the tone.",
+          "vars": {
+            "Round": "1 recruiter (30 min)"
+          }
         },
         {
           "from": "co",
           "to": "ld",
           "label": "clean code",
-          "note": "Clarify edge cases, test your code, state Big-O."
+          "note": "Clarify edge cases, test your code, state Big-O.",
+          "vars": {
+            "Round": "2 coding",
+            "Solved": "2 of 2"
+          }
         },
         {
           "from": "ld",
           "to": "hd",
           "label": "extensible OOP",
-          "note": "Clean interfaces, SOLID and design patterns."
+          "note": "Clean interfaces, SOLID and design patterns.",
+          "vars": {
+            "Round": "3 LLD: parking lot"
+          }
         },
         {
           "from": "hd",
           "to": "bh",
           "label": "solid trade-offs",
-          "note": "Requirements → simple design → scale bottlenecks."
+          "note": "Requirements → simple design → scale bottlenecks.",
+          "vars": {
+            "Round": "4 HLD: food delivery app"
+          }
         },
         {
           "from": "bh",
           "to": "of",
           "label": "strong signal",
           "kind": "ok",
-          "note": "Quantified STAR impact closes the loop."
+          "note": "Quantified STAR impact closes the loop.",
+          "vars": {
+            "Round": "5 behavioral",
+            "Result": "offer"
+          }
         }
       ]
     }

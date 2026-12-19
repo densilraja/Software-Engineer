@@ -19,12 +19,18 @@ Think of a pilot's pre-flight check: or a quick 'Are you awake?' tap on a friend
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Caught by unit test**
+
 1. **Commit** → **Unit tests** (`CI runs unit tests first`): Cheapest, fastest feedback.
 2. **Unit tests** (`PriceCalculatorTest fails`): ₹99.995 rounded wrongly: precise failure message, exact class.
 3. **Unit tests** → **Developer fix** (`feedback in 40 s`): Fixed before anyone else is affected.
+
+**Only E2E tests**
+
 4. **Commit** → **E2E** (`no unit tests (ice-cream cone)`): Only slow UI tests exist.
 5. **E2E** (`checkout test flaky, rerun…`): 15-minute runs, unclear failure location.
 6. **E2E** → **Production** (`edge case not covered`): E2E tests cover few paths; the rounding bug ships.
+7. **Production** → **Developer fix** (`found by customers days later`): The most expensive place to find a bug.
 
 ## Small example
 

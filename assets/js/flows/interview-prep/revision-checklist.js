@@ -40,14 +40,20 @@ FLOWS["interview-prep/revision-checklist"] = {
           "from": "st",
           "to": "ck",
           "label": "finish topic",
-          "note": "Complete a topic's notes and interview questions."
+          "note": "Complete a topic's notes and interview questions.",
+          "vars": {
+            "Revised": "12 of 66 topics"
+          }
         },
         {
           "from": "ck",
           "to": "ls",
           "label": "auto-saved",
           "kind": "ok",
-          "note": "Your browser remembers your revision status across reloads: no login required."
+          "note": "Your browser remembers your revision status across reloads: no login required.",
+          "vars": {
+            "Saved": "in this browser"
+          }
         }
       ]
     }
