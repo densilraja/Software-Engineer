@@ -27,6 +27,7 @@ const MODULE_ORDER = [
   { id: "jpa-hibernate",  color: "#8c6d3f", accent: "peach",    level: "Intermediate" },
   { id: "spring-cloud",   color: "#4f8a5b", accent: "sage",     level: "Intermediate" },
   { id: "maven",          color: "#c06c84", accent: "rose",     level: "Beginner" },
+  { id: "gradle",         color: "#2b9348", accent: "mint",     level: "Beginner" },
   { id: "testing",        color: "#4d9078", accent: "mint",     level: "Intermediate" },
   { id: "python",         color: "#3776ab", accent: "sky",      level: "Beginner" },
   { id: "dbms",           color: "#7c5cbf", accent: "lavender", level: "Beginner" },
@@ -47,6 +48,8 @@ const MODULE_ORDER = [
   { id: "devops-setup",   color: "#6b6b6b", accent: "sage",     level: "Beginner" },
   { id: "aws",            color: "#e59028", accent: "peach",    level: "Intermediate" },
   { id: "azure",          color: "#0078d4", accent: "sky",      level: "Intermediate" },
+  { id: "gcp",            color: "#4285f4", accent: "sky",      level: "Beginner" },
+  { id: "devsecops",      color: "#b03a2e", accent: "rose",     level: "Intermediate" },
   { id: "docker",         color: "#2b95d6", accent: "sky",      level: "Beginner" },
   { id: "kubernetes",     color: "#6b5ce7", accent: "lavender", level: "Advanced" },
   { id: "terraform",      color: "#8a5cf6", accent: "lavender", level: "Intermediate" },
@@ -57,9 +60,12 @@ const MODULE_ORDER = [
   { id: "elasticsearch",  color: "#2f8f8a", accent: "mint",     level: "Intermediate" },
   { id: "rate-limiting",  color: "#5b9a3c", accent: "sage",     level: "Intermediate" },
   { id: "security",       color: "#c0392b", accent: "rose",     level: "Intermediate" },
+  { id: "performance",    color: "#d35400", accent: "peach",    level: "Intermediate" },
+  { id: "backend-patterns", color: "#2e86ab", accent: "sky",    level: "Intermediate" },
   { id: "logging",        color: "#e67e22", accent: "peach",    level: "Intermediate" },
   { id: "prometheus",     color: "#d97736", accent: "peach",    level: "Intermediate" },
   { id: "grafana",        color: "#3aa17e", accent: "mint",     level: "Intermediate" },
+  { id: "sre",            color: "#8e44ad", accent: "lavender", level: "Intermediate" },
   { id: "interview-prep", color: "#2e7d32", accent: "sage",     level: "All Levels" },
   { id: "dsa-roadmap",    color: "#3a5a8a", accent: "sky",     level: "Beginner" },
   { id: "dsa-arrays-hashing", color: "#c0703a", accent: "mint",    level: "Beginner" },
@@ -121,7 +127,14 @@ const BLUEPRINT_KEYS = new Set([
   "api-design/idempotency",
   "logging/elk-efk",
   "logging/distributed-tracing",
-  "testing/testcontainers"
+  "testing/testcontainers",
+  "devsecops/oidc-keyless-cicd",
+  "devsecops/hashicorp-vault",
+  "sre/rpo-rto-dr",
+  "backend-patterns/file-uploads-presigned",
+  "backend-patterns/webhooks",
+  "kubernetes/zero-downtime-pdb",
+  "dbms/zero-downtime-ddl"
 ]);
 
 function pad2(n) {

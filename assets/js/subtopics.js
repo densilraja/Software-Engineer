@@ -293,16 +293,28 @@ window.SUBTOPICS = {
       "level": "Intermediate"
     },
     {
+      "id": "ec2-s3-backup",
+      "title": "EC2 to S3 Backups with an IAM Role",
+      "summary": "Back up server files to S3 with no keys on the box",
+      "level": "Intermediate"
+    },
+    {
+      "id": "finops-cost",
+      "title": "FinOps & AWS Cost Optimization",
+      "summary": "Spot, Savings Plans, S3 lifecycle tiers and avoiding NAT Gateway and cross-AZ bill traps.",
+      "level": "Intermediate"
+    },
+    {
       "id": "security-groups-nacl",
       "title": "Security Groups vs NACLs",
       "summary": "Stateful vs stateless firewalls",
       "level": "Advanced"
     },
     {
-      "id": "ec2-s3-backup",
-      "title": "EC2 to S3 Backups with an IAM Role",
-      "summary": "Back up server files to S3 with no keys on the box",
-      "level": "Intermediate"
+      "id": "advanced-networking",
+      "title": "VPC Peering, Transit Gateway & PrivateLink",
+      "summary": "Connect multiple VPCs privately and hit AWS services without paying NAT Gateway egress.",
+      "level": "Advanced"
     },
     {
       "id": "commands",
@@ -657,6 +669,12 @@ window.SUBTOPICS = {
       "level": "Beginner"
     },
     {
+      "id": "db-migrations-flyway",
+      "title": "Database Migrations (Flyway & Liquibase)",
+      "summary": "Version-control every schema change in Git so dev, staging and prod stay identical.",
+      "level": "Beginner"
+    },
+    {
       "id": "group-by-subqueries-ctes",
       "title": "GROUP BY, Subqueries & CTEs",
       "summary": "Aggregates, HAVING, correlated subqueries, EXISTS vs IN and recursive CTEs.",
@@ -744,6 +762,18 @@ window.SUBTOPICS = {
       "id": "sharding-partitioning",
       "title": "Partitioning & Sharding",
       "summary": "Range/hash partitioning, shard keys, resharding",
+      "level": "Advanced"
+    },
+    {
+      "id": "zero-downtime-ddl",
+      "title": "Zero-Downtime Schema Changes",
+      "summary": "Expand-and-contract migrations, concurrent indexes and safe NOT NULL changes on live tables.",
+      "level": "Advanced"
+    },
+    {
+      "id": "postgres-prod-ops",
+      "title": "PostgreSQL in Production",
+      "summary": "VACUUM and bloat, PgBouncer pooling, pg_stat_statements and reading EXPLAIN (ANALYZE, BUFFERS).",
       "level": "Advanced"
     }
   ],
@@ -1269,6 +1299,12 @@ window.SUBTOPICS = {
       "level": "Intermediate"
     },
     {
+      "id": "gitlab-ci",
+      "title": "GitLab CI/CD Pipelines",
+      "summary": "Write .gitlab-ci.yml stages, runners, cache, artifacts, rules and protected environments.",
+      "level": "Intermediate"
+    },
+    {
       "id": "blue-green",
       "title": "Blue-Green Deployment",
       "summary": "Two environments, instant switch and rollback",
@@ -1423,6 +1459,24 @@ window.SUBTOPICS = {
       "level": "Intermediate"
     },
     {
+      "id": "troubleshooting",
+      "title": "Troubleshooting Pods & Clusters",
+      "summary": "Fix CrashLoopBackOff, OOMKilled, ImagePullBackOff, Pending pods and DNS issues step by step.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "zero-downtime-pdb",
+      "title": "Zero-Downtime Deploys & PDB",
+      "summary": "Combine PodDisruptionBudget, preStop hooks, SIGTERM and Spring Boot graceful shutdown.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "kustomize",
+      "title": "Kustomize Overlays (vs Helm)",
+      "summary": "Patch base YAML for dev, staging and prod without copy-pasting or templates.",
+      "level": "Intermediate"
+    },
+    {
       "id": "autoscaling",
       "title": "Autoscaling (HPA, VPA, Cluster Autoscaler)",
       "summary": "Scale pods on metrics and nodes on pending pods.",
@@ -1444,6 +1498,24 @@ window.SUBTOPICS = {
       "id": "cluster-setup",
       "title": "Cluster Setup: kubeadm, minikube, kind",
       "summary": "Build a real multi node cluster or a local one",
+      "level": "Advanced"
+    },
+    {
+      "id": "prod-addons",
+      "title": "Production Add-ons (cert-manager, IRSA, Karpenter)",
+      "summary": "Auto TLS with cert-manager, External Secrets, AWS IRSA / Pod Identity and Karpenter nodes.",
+      "level": "Advanced"
+    },
+    {
+      "id": "cni-ebpf-cilium",
+      "title": "CNI, NetworkPolicies & Cilium/eBPF",
+      "summary": "How pod-to-pod networking works, zero-trust NetworkPolicies and eBPF acceleration.",
+      "level": "Advanced"
+    },
+    {
+      "id": "etcd-upgrades",
+      "title": "etcd Backups & Cluster Upgrades",
+      "summary": "Snapshot and restore etcd safely and upgrade control plane and worker nodes with zero outage.",
       "level": "Advanced"
     },
     {
@@ -1919,6 +1991,12 @@ window.SUBTOPICS = {
       "level": "Intermediate"
     },
     {
+      "id": "contract-chaos-testing",
+      "title": "Contract Testing (Pact) & Chaos Testing",
+      "summary": "Verify API contracts between microservices without fragile E2E environments, plus fault injection.",
+      "level": "Advanced"
+    },
+    {
       "id": "commands",
       "title": "Testing Commands Cheat Sheet",
       "summary": "mvn test, single test/method filters, Surefire vs Failsafe, debug and coverage flags.",
@@ -2165,6 +2243,24 @@ window.SUBTOPICS = {
       "title": "Bash Scripting Basics",
       "summary": "Shebang, set -euo pipefail, variables, quoting, conditionals, loops and functions.",
       "level": "Intermediate"
+    },
+    {
+      "id": "storage-lvm-inodes",
+      "title": "Disk, Mounts, LVM & Inodes",
+      "summary": "Grow a full EBS volume live with LVM, check mounts in /etc/fstab and spot inode exhaustion.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "firewalls-hardening",
+      "title": "Firewalls (ufw/nftables) & SSH Hardening",
+      "summary": "Lock down ports with ufw/iptables, stop brute force with fail2ban and harden sshd.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "perf-triage-use",
+      "title": "Linux Performance Triage (USE Method)",
+      "summary": "Diagnose CPU, RAM, disk and network stalls in 60 seconds with vmstat, iostat, strace and dmesg.",
+      "level": "Advanced"
     }
   ],
   "logging": [
@@ -4427,6 +4523,180 @@ window.SUBTOPICS = {
       "title": "11. Full DevSecOps Pipeline",
       "summary": "Secrets scan, Sonar, dependency and image scans, Nexus, Kubernetes",
       "level": "Advanced"
+    }
+  ],
+  "devsecops": [
+    {
+      "id": "image-iac-scanning",
+      "title": "Container & IaC Scanning (Trivy, Checkov)",
+      "summary": "Catch vulnerable OS packages and open S3 buckets automatically in pull requests.",
+      "level": "Beginner"
+    },
+    {
+      "id": "secrets-scanning-gitleaks",
+      "title": "Secret Scanning (Gitleaks & Pre-Commit)",
+      "summary": "Block AWS keys and DB passwords before they ever leave your laptop.",
+      "level": "Beginner"
+    },
+    {
+      "id": "oidc-keyless-cicd",
+      "title": "Keyless CI/CD with OIDC",
+      "summary": "Let GitHub Actions deploy to AWS/Azure with short-lived tokens and zero static keys.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "sbom-signing",
+      "title": "SBOM, Image Signing (Cosign) & Distroless",
+      "summary": "Generate software bills of materials, sign container digests and ship minimal distroless images.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "hashicorp-vault",
+      "title": "HashiCorp Vault in Production",
+      "summary": "Dynamic short-lived database passwords, automatic rotation and Kubernetes secret injection.",
+      "level": "Advanced"
+    }
+  ],
+  "sre": [
+    {
+      "id": "rpo-rto-dr",
+      "title": "Disaster Recovery (RPO, RTO & Strategies)",
+      "summary": "Measure data loss and downtime tolerance, and pick Backup, Pilot Light, Warm Standby or Active-Active.",
+      "level": "Beginner"
+    },
+    {
+      "id": "incident-response",
+      "title": "Incident Response & Runbooks",
+      "summary": "Sev1-Sev4 severity levels, Incident Commander roles, status comms and actionable runbooks.",
+      "level": "Beginner"
+    },
+    {
+      "id": "postmortems-dora",
+      "title": "Blameless Postmortems & DORA Metrics",
+      "summary": "Fix systems not people using 5 Whys, and track Deploy Frequency, Lead Time, MTTR and CFR.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "backup-restore-drills",
+      "title": "Backups, Restore Drills & GameDays",
+      "summary": "An untested backup is not a backup: automate point-in-time recovery tests and team GameDays.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "chaos-engineering",
+      "title": "Chaos Engineering in Practice",
+      "summary": "Inject controlled latency, pod kills and AZ failures to prove resilience before dinner rush.",
+      "level": "Advanced"
+    }
+  ],
+  "performance": [
+    {
+      "id": "load-testing-k6",
+      "title": "Load Testing with k6 & JMeter",
+      "summary": "Ramp virtual users, find the saturation knee and assert p95 latency budgets in CI.",
+      "level": "Beginner"
+    },
+    {
+      "id": "thread-dumps",
+      "title": "Thread Dumps (jstack & Starvation)",
+      "summary": "Capture and read JVM thread dumps to spot deadlocks, blocked DB pools and runaway loops.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "heap-dumps-leaks",
+      "title": "Heap Dumps & Memory Leaks (jmap / MAT)",
+      "summary": "Capture OutOfMemoryError heap dumps and find the exact object holding gigabytes of RAM.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "flamegraphs-jfr",
+      "title": "CPU Flamegraphs (async-profiler & JFR)",
+      "summary": "Profile production Java apps at <1% overhead and spot hot methods in one glance.",
+      "level": "Advanced"
+    },
+    {
+      "id": "gc-tuning",
+      "title": "GC Logs & Tuning (G1GC vs ZGC)",
+      "summary": "Read GC pause logs, right-size heap flags and pick between G1GC and low-latency ZGC.",
+      "level": "Advanced"
+    }
+  ],
+  "backend-patterns": [
+    {
+      "id": "distributed-cron-shedlock",
+      "title": "Multi-Pod Cron (ShedLock & Spring Batch)",
+      "summary": "Stop @Scheduled jobs from firing 5 times across 5 pods using distributed locks.",
+      "level": "Beginner"
+    },
+    {
+      "id": "file-uploads-presigned",
+      "title": "Large File Uploads (S3 Presigned URLs)",
+      "summary": "Upload images and videos straight from browser to S3 so your API servers never OOM.",
+      "level": "Beginner"
+    },
+    {
+      "id": "webhooks",
+      "title": "Webhooks (HMAC, Replay & Retries)",
+      "summary": "Verify Razorpay/Stripe webhook signatures, stop replay attacks and handle duplicate deliveries.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "feature-flags",
+      "title": "Feature Flags & Gradual Rollouts",
+      "summary": "Ship dark code, enable features for 5% of users and flip a kill switch in 1 second.",
+      "level": "Intermediate"
+    },
+    {
+      "id": "multi-tenancy",
+      "title": "Multi-Tenancy & Data Isolation",
+      "summary": "Shared DB with Postgres Row-Level Security vs schema-per-tenant vs database-per-tenant.",
+      "level": "Advanced"
+    },
+    {
+      "id": "webflux-vs-virtual-threads",
+      "title": "Spring WebFlux vs Java 21 Virtual Threads",
+      "summary": "Compare reactive non-blocking code against simple blocking code on virtual threads.",
+      "level": "Advanced"
+    }
+  ],
+  "gradle": [
+    {
+      "id": "groovy-kotlin-dsl",
+      "title": "build.gradle.kts & Dependencies",
+      "summary": "Understand plugins, repositories, implementation vs api scopes and the Gradle wrapper.",
+      "level": "Beginner"
+    },
+    {
+      "id": "maven-vs-gradle",
+      "title": "Maven vs Gradle",
+      "summary": "Compare XML convention vs incremental build graph, speed, caching and when to pick each.",
+      "level": "Beginner"
+    },
+    {
+      "id": "tasks-caching",
+      "title": "Tasks, Build Cache & Multi-Project Builds",
+      "summary": "Why Gradle skips up-to-date tasks and how remote build cache cuts CI time in half.",
+      "level": "Intermediate"
+    }
+  ],
+  "gcp": [
+    {
+      "id": "compute-gke-run",
+      "title": "Compute Engine, Cloud Run & GKE",
+      "summary": "Run VMs, scale-to-zero containers on Cloud Run, and managed Kubernetes on GKE.",
+      "level": "Beginner"
+    },
+    {
+      "id": "storage-sql-iam",
+      "title": "Cloud Storage, Cloud SQL & IAM",
+      "summary": "Buckets, managed Postgres, service accounts and Workload Identity for pods.",
+      "level": "Beginner"
+    },
+    {
+      "id": "aws-azure-gcp-map",
+      "title": "AWS vs Azure vs GCP Cheat Sheet",
+      "summary": "One-screen mapping of compute, storage, DB, networking, IAM and K8s across all 3 clouds.",
+      "level": "Beginner"
     }
   ]
 };
