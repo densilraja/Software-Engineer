@@ -16,13 +16,17 @@ const DATA = window.COURSE_DATA;
 
 const BOILER = /^(watch out:\s*skipping the basics|in the animation:|remember the analogy:|practice .* once with a small snippet)/i;
 
+// Markdown -> plain text. Code spans are set aside before HTML tags are stripped,
+// so generics such as `List<String>` survive.
 function plain(s) {
+  const spans = [];
   return (s || "")
-    .replace(/`([^`]+)`/g, "$1")
+    .replace(/`([^`]+)`/g, (_, c) => `\u0000${spans.push(c) - 1}\u0000`)
     .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/\*([^*]+)\*/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/<[^>]+>/g, "")
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => spans[Number(i)])
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -37,7 +41,7 @@ const cards = [];
 for (const meta of DATA.lessons) {
   const file = path.join(root, meta.notePath);
   if (!fs.existsSync(file)) continue;
-  const md = fs.readFileSync(file, "utf8");
+  const md = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   const base = { lessonId: meta.id, topicId: meta.topicId, lessonTitle: meta.title };
   let n = 0;
   const add = (front, back) => {
