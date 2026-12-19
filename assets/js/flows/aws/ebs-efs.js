@@ -1,21 +1,5 @@
 FLOWS["aws/ebs-efs"] = {
-  "title": "EBS is one disk in one AZ, EFS is shared across AZs",
-  "groups": [
-    {
-      "label": "AZ a",
-      "x": 20,
-      "y": 20,
-      "w": 460,
-      "h": 300
-    },
-    {
-      "label": "AZ b",
-      "x": 520,
-      "y": 20,
-      "w": 460,
-      "h": 300
-    }
-  ],
+  "title": "Disks for the food app servers: EBS, EFS and instance store",
   "nodes": [
     {
       "id": "ec2a",
@@ -110,14 +94,20 @@ FLOWS["aws/ebs-efs"] = {
           "from": "ebs",
           "to": "snap",
           "label": "CreateSnapshot",
-          "note": "Snapshots are incremental (only changed blocks) and stored durably in S3."
+          "note": "Snapshots are incremental (only changed blocks) and stored durably in S3.",
+          "vars": {
+            "Snapshot": "created"
+          }
         },
         {
           "from": "ec2b",
           "to": "ebs",
           "label": "attach from AZ b?",
           "kind": "err",
-          "note": "Not possible: an EBS volume lives in ONE AZ and attaches to one instance (except io2 Multi-Attach)."
+          "note": "Not possible: an EBS volume lives in ONE AZ and attaches to one instance (except io2 Multi-Attach).",
+          "vars": {
+            "Attach_other_AZ": "not allowed"
+          }
         },
         {
           "from": "snap",
@@ -131,7 +121,10 @@ FLOWS["aws/ebs-efs"] = {
           "to": "ec2b",
           "label": "attach",
           "kind": "ok",
-          "note": "EC2 #2 now has its own copy."
+          "note": "EC2 #2 now has its own copy.",
+          "vars": {
+            "Copy_in_AZ_b": "yes"
+          }
         }
       ]
     },
@@ -158,7 +151,10 @@ FLOWS["aws/ebs-efs"] = {
           ],
           "label": "read report.pdf",
           "kind": "ok",
-          "note": "Instances in other AZs see the same file immediately."
+          "note": "Instances in other AZs see the same file immediately.",
+          "vars": {
+            "Shared_file": "seen in all AZs"
+          }
         }
       ]
     },
@@ -181,7 +177,10 @@ FLOWS["aws/ebs-efs"] = {
           "at": "store",
           "label": "data lost",
           "kind": "err",
-          "note": "…and instance store data is gone."
+          "note": "…and instance store data is gone.",
+          "vars": {
+            "Instance_store": "lost"
+          }
         }
       ]
     }

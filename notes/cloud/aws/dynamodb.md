@@ -19,12 +19,20 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Write & query**
+
 1. **Order service** → **Request router** (`PutItem USER#42 / ORDER#9002`): The SDK sends the item with its full key.
 2. **Request router** (`hash("USER#42") → B`): The partition key is hashed to choose a partition; each is replicated across 3 AZs.
 3. **Request router** → **Partition B** (`write (condition ok)`): Attribute_not_exists(PK) prevents overwriting an existing order.
 4. **Order service** → **Request router** (`Query PK=USER#42, SK begins_with ORDER#2026-12`): One request fetches all December orders for the user.
 5. **Request router** → **Partition B** (`range read on sorted SK`): Items in a partition are stored sorted by SK, so ranges are cheap.
+
+**Hot key & Streams**
+
 6. **Request router** → **Partition A** (`10k writes/s to COUNTER`): A single popular key overloads one partition and gets throttled.
+7. **Order service** (`shard: COUNTER#0..9`): Write sharding spreads the key over 10 partitions; reads sum them.
+8. **Partition B** → **DynamoDB Stream** (`INSERT event`): Every change appears in the stream in order per key.
+9. **DynamoDB Stream** → **Lambda** (`batch of records`): Lambda consumes the stream to update OpenSearch, send emails or build aggregates.
 
 ## Small example
 

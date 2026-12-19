@@ -58,7 +58,10 @@ FLOWS["aws/cloud-computing-basics"] = {
           "from": "onprem",
           "to": "iaas",
           "label": "rent hardware",
-          "note": "The provider now owns servers, storage and network. You still install the OS and everything above it."
+          "note": "The provider now owns servers, storage and network. You still install the OS and everything above it.",
+          "vars": {
+            "You_manage": "OS, runtime, app, data"
+          }
         },
         {
           "at": "prov",
@@ -70,13 +73,19 @@ FLOWS["aws/cloud-computing-basics"] = {
           "from": "iaas",
           "to": "paas",
           "label": "hand over OS and runtime",
-          "note": "You push code, the platform patches the OS and runs Java for you."
+          "note": "You push code, the platform patches the OS and runs Java for you.",
+          "vars": {
+            "You_manage": "app, data"
+          }
         },
         {
           "from": "paas",
           "to": "saas",
           "label": "hand over the app",
-          "note": "You only use the software and own your data."
+          "note": "You only use the software and own your data.",
+          "vars": {
+            "You_manage": "data, users"
+          }
         },
         {
           "at": "you",

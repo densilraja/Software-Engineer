@@ -71,13 +71,19 @@ FLOWS["aws/ec2-s3-backup"] = {
           "to": "iam",
           "label": "temporary keys",
           "note": "It returns short lived keys for the attached role. Nothing is stored on disk.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Keys_on_disk": "none"
+          }
         },
         {
           "from": "ec2",
           "to": "s3",
           "label": "aws s3 cp",
-          "note": "Files upload with server side encryption into a dated folder."
+          "note": "Files upload with server side encryption into a dated folder.",
+          "vars": {
+            "Uploaded": "yes"
+          }
         },
         {
           "from": "s3",
@@ -86,7 +92,10 @@ FLOWS["aws/ec2-s3-backup"] = {
           "note": "Old backups move to cheaper storage automatically.",
           "kind": "ok",
           "code": "aws sts get-caller-identity\naws s3 cp /tmp/backup s3://demo-backups-123/web1/ --recursive",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Storage": "Glacier after 30 days"
+          }
         }
       ]
     }

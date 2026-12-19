@@ -19,12 +19,24 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Happy path**
+
 1. **Cognito** → **Mobile app** (`id/access token`): The user signs in and receives a JWT.
 2. **Mobile app** → **API Gateway** (`POST /orders`): The token goes in the Authorization header.
 3. **API Gateway** → **JWT authorizer** (`verify signature & claims`): The JWT authorizer checks issuer, audience, expiry and scopes; no code needed.
 4. **API Gateway** → **Throttling** (`token available?`): Rate and burst limits are checked per route/stage.
 5. **API Gateway** → **Lambda** (`proxy event`): The whole request becomes a JSON event.
 6. **Lambda** → **DynamoDB** (`PutItem`): Business logic runs.
+7. **API Gateway** → **Mobile app** (`201 Created`): The response passes back through the gateway.
+
+**Rejected**
+
+8. **Mobile app** → **API Gateway** (`POST with expired JWT`): The token expired an hour ago.
+9. **JWT authorizer** → **API Gateway** (`invalid`): The authorizer rejects it.
+10. **API Gateway** → **Mobile app** (`401 Unauthorized`): Lambda is never invoked; you don't pay for it.
+11. **Mobile app** → **API Gateway** (`500 req/s from a script`): A buggy client floods the API.
+12. **Throttling** → **API Gateway** (`bucket empty`): Requests beyond rate + burst are refused.
+13. **API Gateway** → **Mobile app** (`429 Too Many Requests`): The backend and database stay protected.
 
 ## Small example
 

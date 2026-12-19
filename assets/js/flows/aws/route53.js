@@ -1,5 +1,5 @@
 FLOWS["aws/route53"] = {
-  "title": "Resolving api.acme.com with failover routing",
+  "title": "api.foodapp.in fails over from Mumbai to Singapore",
   "nodes": [
     {
       "id": "browser",
@@ -96,7 +96,11 @@ FLOWS["aws/route53"] = {
           "to": "resolver",
           "label": "ALIAS → Mumbai ALB IPs (TTL 60)",
           "kind": "ok",
-          "note": "The answer is cached for 60 seconds."
+          "note": "The answer is cached for 60 seconds.",
+          "vars": {
+            "Answer": "Mumbai",
+            "TTL": "60 s"
+          }
         },
         {
           "from": "browser",
@@ -115,7 +119,10 @@ FLOWS["aws/route53"] = {
           "to": "mum",
           "label": "health checks fail ×3",
           "kind": "err",
-          "note": "The Mumbai region has an outage."
+          "note": "The Mumbai region has an outage.",
+          "vars": {
+            "Mumbai": "unhealthy"
+          }
         },
         {
           "from": "hc",
@@ -134,14 +141,20 @@ FLOWS["aws/route53"] = {
           "from": "r53",
           "to": "resolver",
           "label": "→ Singapore ALB",
-          "note": "The failover policy returns the secondary."
+          "note": "The failover policy returns the secondary.",
+          "vars": {
+            "Answer": "Singapore"
+          }
         },
         {
           "from": "browser",
           "to": "sgp",
           "label": "traffic moves",
           "kind": "ok",
-          "note": "Users reach the DR region within roughly TTL + detection time."
+          "note": "Users reach the DR region within roughly TTL + detection time.",
+          "vars": {
+            "Users_on": "Singapore"
+          }
         }
       ]
     }

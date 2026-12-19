@@ -19,12 +19,23 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Launch & boot**
+
 1. **You / ASG** → **Launch template** (`launch from template`): A launch template captures everything: AMI, instance type, subnet, security group, IAM role, user data.
 2. **Launch template** → **Physical host** (`place on host`): EC2 picks a physical host in the chosen AZ.
 3. **AMI** → **EBS root volume** (`copy image to root volume`): The AMI's snapshot becomes the instance's root EBS volume.
 4. **EBS root volume** → **EC2 instance** (`attach & boot`): State: pending.
 5. **User data** → **EC2 instance** (`cloud-init runs script`): On first boot, user data installs Java, pulls the jar from S3 (using the instance role) and starts the service.
 6. **EC2 instance** (`running`): State: running.
+7. **Security group** → **EC2 instance** (`allow 8080 from ALB SG`): The security group only lets the load balancer in.
+8. **ALB** → **EC2 instance** (`GET /health → 200`): Once health checks pass, the ALB starts sending real traffic.
+
+**Stop vs terminate**
+
+9. **You / ASG** → **EC2 instance** (`StopInstances`): Stop: the VM shuts down, compute billing stops.
+10. **EBS root volume** (`EBS kept (still billed)`): The root EBS volume and data survive.
+11. **You / ASG** → **EC2 instance** (`TerminateInstances`): Terminate: the instance is gone for good…
+12. **EBS root volume** (`root volume deleted`): …and by default the root volume is deleted too.
 
 ## Small example
 

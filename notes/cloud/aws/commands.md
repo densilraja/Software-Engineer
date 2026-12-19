@@ -18,7 +18,6 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **aws CLI v2** → **IAM Identity Center** (`aws sso login --profile lab`): Browser sign-in, no long-lived keys.
 2. **IAM Identity Center** → **Temporary credentials** (`short-lived creds`): Short-lived creds
 3. **aws CLI v2** → **AWS API** (`aws ec2 describe-instances --filters …`): Signed request with those credentials.

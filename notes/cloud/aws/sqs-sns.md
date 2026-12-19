@@ -19,12 +19,21 @@ Think of it like the order clip rail at a busy restaurant kitchen. Waiters clip 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Fan-out**
+
 1. **Order service** → **SNS topic** (`Publish OrderPlaced #9002`): The order service doesn't know who listens.
-2. **SNS topic** → **payment-queue, email-queue, inventory-queue** (`copy to each subscription`): Each queue gets its own copy of the message.
+2. **SNS topic** → **payment-queue**, **email-queue**, **inventory-queue** (`copy to each subscription`): Each queue gets its own copy of the message.
 3. **Payment svc** → **payment-queue** (`ReceiveMessage (long poll)`): Consumers pull at their own pace.
 4. **Payment svc** (`charge card`): Processing succeeds.
 5. **Payment svc** → **payment-queue** (`DeleteMessage`): Deleting acknowledges the message; otherwise it would reappear.
+
+**Retry & DLQ**
+
 6. **Email svc** → **email-queue** (`ReceiveMessage`): The message becomes invisible for the visibility timeout (30 s).
+7. **Email svc** (`SMTP down → crash`): No DeleteMessage is sent.
+8. **email-queue** (`visible again (receive count 2)`): After the timeout the message is retried.
+9. **Email svc** → **email-queue** (`fails again (count 3)`): The redrive policy allows maxReceiveCount = 3.
+10. **email-queue** → **email-dlq** (`move to DLQ`): Poison messages are parked so they don't block others.
 
 ## Small example
 

@@ -19,12 +19,22 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Normal lookup**
+
 1. **Browser** → **ISP resolver** (`api.acme.com?`): The browser asks the configured recursive resolver.
 2. **ISP resolver** → **Root / .com** (`who serves .com / acme.com?`): If not cached, the resolver walks root → TLD to find acme.com's name servers.
 3. **ISP resolver** → **Route 53** (`A api.acme.com`): Route 53's name servers are authoritative for the zone.
 4. **Health checkers** → **ALB Mumbai** (`GET /health → 200`): The primary is healthy.
 5. **Route 53** → **ISP resolver** (`ALIAS → Mumbai ALB IPs (TTL 60)`): The answer is cached for 60 seconds.
 6. **Browser** → **ALB Mumbai** (`HTTPS request`): The browser connects to the returned IP.
+
+**Region failover**
+
+7. **Health checkers** → **ALB Mumbai** (`health checks fail ×3`): The Mumbai region has an outage.
+8. **Health checkers** → **Route 53** (`PRIMARY unhealthy`): Route 53 stops returning the primary record.
+9. **ISP resolver** → **Route 53** (`TTL expired → ask again`): After the cached answer expires the resolver re-queries.
+10. **Route 53** → **ISP resolver** (`→ Singapore ALB`): The failover policy returns the secondary.
+11. **Browser** → **ALB Singapore** (`traffic moves`): Users reach the DR region within roughly TTL + detection time.
 
 ## Small example
 

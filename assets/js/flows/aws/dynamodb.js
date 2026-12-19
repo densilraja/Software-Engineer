@@ -1,5 +1,5 @@
 FLOWS["aws/dynamodb"] = {
-  "title": "How a key finds its partition, and Streams fan-out",
+  "title": "Ravi's order history in DynamoDB",
   "nodes": [
     {
       "id": "app",
@@ -71,7 +71,11 @@ FLOWS["aws/dynamodb"] = {
           "to": "router",
           "label": "PutItem USER#42 / ORDER#9002",
           "note": "The SDK sends the item with its full key.",
-          "code": "PK = \"USER#42\", SK = \"ORDER#2026-12-15#9002\""
+          "code": "PK = \"USER#42\", SK = \"ORDER#2026-12-15#9002\"",
+          "vars": {
+            "PK": "USER#ravi",
+            "SK": "ORDER#48213"
+          }
         },
         {
           "at": "router",
@@ -83,20 +87,29 @@ FLOWS["aws/dynamodb"] = {
           "to": "p2",
           "label": "write (condition ok)",
           "kind": "ok",
-          "note": "Attribute_not_exists(PK) prevents overwriting an existing order."
+          "note": "Attribute_not_exists(PK) prevents overwriting an existing order.",
+          "vars": {
+            "Write": "ok (no overwrite)"
+          }
         },
         {
           "from": "app",
           "to": "router",
           "label": "Query PK=USER#42, SK begins_with ORDER#2026-12",
-          "note": "One request fetches all December orders for the user."
+          "note": "One request fetches all December orders for the user.",
+          "vars": {
+            "Query": "December orders"
+          }
         },
         {
           "from": "router",
           "to": "p2",
           "label": "range read on sorted SK",
           "kind": "ok",
-          "note": "Items in a partition are stored sorted by SK, so ranges are cheap."
+          "note": "Items in a partition are stored sorted by SK, so ranges are cheap.",
+          "vars": {
+            "Items": "7"
+          }
         }
       ]
     },
@@ -108,13 +121,19 @@ FLOWS["aws/dynamodb"] = {
           "to": "p1",
           "label": "10k writes/s to COUNTER",
           "kind": "err",
-          "note": "A single popular key overloads one partition and gets throttled."
+          "note": "A single popular key overloads one partition and gets throttled.",
+          "vars": {
+            "Hot_key": "throttled"
+          }
         },
         {
           "at": "app",
           "label": "shard: COUNTER#0..9",
           "kind": "warn",
-          "note": "Write sharding spreads the key over 10 partitions; reads sum them."
+          "note": "Write sharding spreads the key over 10 partitions; reads sum them.",
+          "vars": {
+            "Shards": "10"
+          }
         },
         {
           "from": "p2",
@@ -127,7 +146,10 @@ FLOWS["aws/dynamodb"] = {
           "to": "lambda",
           "label": "batch of records",
           "kind": "ok",
-          "note": "Lambda consumes the stream to update OpenSearch, send emails or build aggregates."
+          "note": "Lambda consumes the stream to update OpenSearch, send emails or build aggregates.",
+          "vars": {
+            "Search_index": "updated"
+          }
         }
       ]
     }

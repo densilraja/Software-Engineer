@@ -19,12 +19,21 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Cold vs warm**
+
 1. **S3 upload** → **Lambda service** (`event: cat.jpg`): An async event invokes the function.
 2. **Lambda service** → **Environment 1** (`no warm env → create`): Cold start: download code, start JVM, run static init (~1–3 s for Java without SnapStart).
 3. **Environment 1** (`handler() 120 ms`): The handler resizes the image.
 4. **Environment 1** → **CloudWatch Logs** (`logs`): Each environment writes its own log stream.
 5. **S3 upload** → **Lambda service** (`event: dog.jpg`): Another event arrives a few seconds later.
 6. **Lambda service** → **Environment 1** (`reuse warm env`): No init this time: the S3 client and other statics are already there.
+
+**Scale out**
+
+7. **API Gateway** → **Lambda service** (`3 concurrent requests`): Each environment handles one request at a time.
+8. **Lambda service** → **Environment 1** (`request A`): The warm environment takes one.
+9. **Lambda service** → **Environment 2**, **Environment 3** (`requests B, C (cold)`): Two new environments are created in parallel.
+10. **Lambda service** → **API Gateway** (`3 responses`): Concurrency = 3.
 
 ## Small example
 

@@ -1,14 +1,5 @@
 FLOWS["aws/global-infra"] = {
   "title": "Users → nearest edge → Region with 3 Availability Zones",
-  "groups": [
-    {
-      "label": "Region ap-south-1 (Mumbai)",
-      "x": 360,
-      "y": 20,
-      "w": 620,
-      "h": 330
-    }
-  ],
   "nodes": [
     {
       "id": "user",
@@ -90,7 +81,11 @@ FLOWS["aws/global-infra"] = {
           "from": "user",
           "to": "edge",
           "label": "https://shop.example.com",
-          "note": "DNS and static content are served from the nearest of hundreds of edge locations."
+          "note": "DNS and static content are served from the nearest of hundreds of edge locations.",
+          "vars": {
+            "Region": "Mumbai",
+            "AZs_up": "3"
+          }
         },
         {
           "from": "edge",
@@ -108,7 +103,10 @@ FLOWS["aws/global-infra"] = {
           "at": "azA",
           "label": "AZ outage",
           "kind": "err",
-          "note": "A whole AZ goes down (power failure, flood)."
+          "note": "A whole AZ goes down (power failure, flood).",
+          "vars": {
+            "AZs_up": "2"
+          }
         },
         {
           "from": "edge",
@@ -121,7 +119,10 @@ FLOWS["aws/global-infra"] = {
           "from": "azB",
           "to": "dr",
           "label": "async replication",
-          "note": "For disaster recovery, data is also copied to another Region (S3 CRR, Aurora Global, DynamoDB Global Tables)."
+          "note": "For disaster recovery, data is also copied to another Region (S3 CRR, Aurora Global, DynamoDB Global Tables).",
+          "vars": {
+            "DR_copy": "Hyderabad region"
+          }
         }
       ]
     },

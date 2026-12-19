@@ -1,5 +1,5 @@
 FLOWS["aws/lambda"] = {
-  "title": "Cold start, warm reuse and scaling out",
+  "title": "Resizing dish photos with Lambda",
   "nodes": [
     {
       "id": "s3",
@@ -79,13 +79,19 @@ FLOWS["aws/lambda"] = {
           "label": "no warm env → create",
           "kind": "warn",
           "note": "Cold start: download code, start JVM, run static init (~1–3 s for Java without SnapStart).",
-          "code": "static final S3Client s3 = S3Client.create(); // runs once"
+          "code": "static final S3Client s3 = S3Client.create(); // runs once",
+          "vars": {
+            "Cold_start": "1.8 s"
+          }
         },
         {
           "at": "env1",
           "label": "handler() 120 ms",
           "kind": "ok",
-          "note": "The handler resizes the image."
+          "note": "The handler resizes the image.",
+          "vars": {
+            "Handler": "120 ms"
+          }
         },
         {
           "from": "env1",
@@ -104,7 +110,10 @@ FLOWS["aws/lambda"] = {
           "to": "env1",
           "label": "reuse warm env",
           "kind": "ok",
-          "note": "No init this time: the S3 client and other statics are already there."
+          "note": "No init this time: the S3 client and other statics are already there.",
+          "vars": {
+            "Cold_start": "none (warm)"
+          }
         }
       ]
     },
@@ -131,14 +140,20 @@ FLOWS["aws/lambda"] = {
           ],
           "label": "requests B, C (cold)",
           "kind": "warn",
-          "note": "Two new environments are created in parallel."
+          "note": "Two new environments are created in parallel.",
+          "vars": {
+            "Environments": "3"
+          }
         },
         {
           "from": "svc",
           "to": "apigw",
           "label": "3 responses",
           "kind": "ok",
-          "note": "Concurrency = 3."
+          "note": "Concurrency = 3.",
+          "vars": {
+            "Concurrency": "3"
+          }
         }
       ]
     }

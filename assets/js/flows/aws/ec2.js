@@ -1,14 +1,5 @@
 FLOWS["aws/ec2"] = {
-  "title": "Launching an EC2 instance, from template to serving traffic",
-  "groups": [
-    {
-      "label": "Private subnet in ap-south-1a",
-      "x": 560,
-      "y": 160,
-      "w": 420,
-      "h": 350
-    }
-  ],
+  "title": "Launching an order-service server from a template",
   "nodes": [
     {
       "id": "you",
@@ -100,7 +91,10 @@ FLOWS["aws/ec2"] = {
           "from": "you",
           "to": "lt",
           "label": "launch from template",
-          "note": "A launch template captures everything: AMI, instance type, subnet, security group, IAM role, user data."
+          "note": "A launch template captures everything: AMI, instance type, subnet, security group, IAM role, user data.",
+          "vars": {
+            "State": "-"
+          }
         },
         {
           "from": "lt",
@@ -118,7 +112,10 @@ FLOWS["aws/ec2"] = {
           "from": "ebs",
           "to": "ec2",
           "label": "attach & boot",
-          "note": "State: pending."
+          "note": "State: pending.",
+          "vars": {
+            "State": "pending"
+          }
         },
         {
           "from": "userdata",
@@ -131,7 +128,10 @@ FLOWS["aws/ec2"] = {
           "at": "ec2",
           "label": "running",
           "kind": "ok",
-          "note": "State: running."
+          "note": "State: running.",
+          "vars": {
+            "State": "running"
+          }
         },
         {
           "from": "sg",
@@ -144,7 +144,10 @@ FLOWS["aws/ec2"] = {
           "to": "ec2",
           "label": "GET /health → 200",
           "kind": "ok",
-          "note": "Once health checks pass, the ALB starts sending real traffic."
+          "note": "Once health checks pass, the ALB starts sending real traffic.",
+          "vars": {
+            "In_service": "yes"
+          }
         }
       ]
     },
@@ -156,7 +159,11 @@ FLOWS["aws/ec2"] = {
           "to": "ec2",
           "label": "StopInstances",
           "kind": "warn",
-          "note": "Stop: the VM shuts down, compute billing stops."
+          "note": "Stop: the VM shuts down, compute billing stops.",
+          "vars": {
+            "State": "stopped",
+            "Compute_bill": "stopped"
+          }
         },
         {
           "at": "ebs",
@@ -174,7 +181,11 @@ FLOWS["aws/ec2"] = {
           "at": "ebs",
           "label": "root volume deleted",
           "kind": "err",
-          "note": "…and by default the root volume is deleted too."
+          "note": "…and by default the root volume is deleted too.",
+          "vars": {
+            "State": "terminated",
+            "Disk": "deleted"
+          }
         }
       ]
     }

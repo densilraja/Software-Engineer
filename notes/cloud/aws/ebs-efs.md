@@ -19,12 +19,25 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**EBS & snapshots**
+
 1. **EC2 #1** → **EBS gp3** (`write /var/lib/data`): EBS is a network-attached disk.
 2. **EBS gp3** → **EBS snapshot** (`CreateSnapshot`): Snapshots are incremental (only changed blocks) and stored durably in S3.
 3. **EC2 #2** → **EBS gp3** (`attach from AZ b?`): Not possible: an EBS volume lives in ONE AZ and attaches to one instance (except io2 Multi-Attach).
 4. **EBS snapshot** → **New EBS volume** (`CreateVolume in AZ b`): To move data, create a new volume from the snapshot in the other AZ (or another Region after copying it).
 5. **New EBS volume** → **EC2 #2** (`attach`): EC2 #2 now has its own copy.
+
+**EFS shared files**
+
 6. **EC2 #1** → **EFS mount** (`write report.pdf`): Instances mount EFS over NFS through a mount target in their AZ.
+7. **EFS mount** → **EFS file system** (`stored regionally`): Data is stored redundantly across AZs.
+8. **EFS file system** → **EC2 #2**, **EC2 #3** (`read report.pdf`): Instances in other AZs see the same file immediately.
+
+**Instance store**
+
+9. **EC2 #1** → **Instance store** (`write cache`): Instance store is a local NVMe disk on the host: extremely fast, no extra cost.
+10. **EC2 #1** (`stop / host failure`): The instance is stopped or the host fails…
+11. **Instance store** (`data lost`): …and instance store data is gone.
 
 ## Small example
 

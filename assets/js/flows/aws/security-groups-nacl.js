@@ -1,14 +1,5 @@
 FLOWS["aws/security-groups-nacl"] = {
   "title": "Packets through a NACL (subnet) and security groups (instances)",
-  "groups": [
-    {
-      "label": "App subnet",
-      "x": 360,
-      "y": 20,
-      "w": 620,
-      "h": 490
-    }
-  ],
   "nodes": [
     {
       "id": "client",
@@ -122,7 +113,10 @@ FLOWS["aws/security-groups-nacl"] = {
           "to": "db",
           "label": "accepted",
           "kind": "ok",
-          "note": "Connected."
+          "note": "Connected.",
+          "vars": {
+            "DB_reachable_from": "app only"
+          }
         },
         {
           "from": "app",
@@ -147,14 +141,20 @@ FLOWS["aws/security-groups-nacl"] = {
           "at": "nacl",
           "label": "rule 90 DENY 203.0.113.0/24",
           "kind": "err",
-          "note": "NACLs support DENY rules and are evaluated in order, so rule 90 blocks it before rule 100 could allow it."
+          "note": "NACLs support DENY rules and are evaluated in order, so rule 90 blocks it before rule 100 could allow it.",
+          "vars": {
+            "Bad_range": "denied"
+          }
         },
         {
           "from": "client",
           "to": "dbsg",
           "label": "5432 direct?",
           "kind": "err",
-          "note": "Someone tries to reach the database directly."
+          "note": "Someone tries to reach the database directly.",
+          "vars": {
+            "DB_direct": "blocked"
+          }
         }
       ]
     }

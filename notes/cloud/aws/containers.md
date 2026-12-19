@@ -19,12 +19,22 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Rolling deploy**
+
 1. **CI pipeline** → **ECR** (`docker push :1.4.2`): CI builds the image, tags it with the version/git sha and pushes it.
 2. **CI pipeline** → **ECS service** (`new task def rev 12`): A new task definition revision points at the new image.
-3. **ECS service** → **task v1.4.2, task v1.4.2** (`start tasks`): With max 200%, new tasks start alongside old ones.
+3. **ECS service** → **task v1.4.2**, **task v1.4.2** (`start tasks`): With max 200%, new tasks start alongside old ones.
 4. **ECR** → **task v1.4.2** (`pull image`): The execution role pulls from ECR and fetches secrets.
-5. **ALB** → **task v1.4.2, task v1.4.2** (`health checks pass`): New tasks register and start getting traffic.
-6. **ALB** → **task v1.4.1, task v1.4.1** (`drain`): Old tasks are deregistered; in-flight requests finish.
+5. **ALB** → **task v1.4.2**, **task v1.4.2** (`health checks pass`): New tasks register and start getting traffic.
+6. **ALB** → **task v1.4.1**, **task v1.4.1** (`drain`): Old tasks are deregistered; in-flight requests finish.
+7. **ECS service** → **task v1.4.1**, **task v1.4.1** (`stop v1.4.1`): Deploy complete with zero downtime.
+
+**Circuit breaker**
+
+8. **ECS service** → **task v1.4.2** (`start v1.4.3`): A bad release is deployed.
+9. **task v1.4.2** (`crash on startup`): Missing config: the container exits.
+10. **ECS service** → **task v1.4.2** (`retry …fails`): Repeated failures trip the deployment circuit breaker.
+11. **ECS service** → **task v1.4.1**, **task v1.4.1** (`roll back to rev 12`): The service returns to the last working revision; old tasks kept serving throughout.
 
 ## Small example
 

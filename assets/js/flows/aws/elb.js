@@ -1,5 +1,5 @@
 FLOWS["aws/elb"] = {
-  "title": "An ALB routing by path and removing an unhealthy target",
+  "title": "The food app's ALB: /orders and /users, and a sick target",
   "nodes": [
     {
       "id": "user",
@@ -69,22 +69,6 @@ FLOWS["aws/elb"] = {
       "y": 380
     }
   ],
-  "groups": [
-    {
-      "label": "tg-orders  /orders/*",
-      "x": 470,
-      "y": 2,
-      "w": 180,
-      "h": 222
-    },
-    {
-      "label": "tg-users  /users/*",
-      "x": 470,
-      "y": 282,
-      "w": 180,
-      "h": 236
-    }
-  ],
   "scenarios": [
     {
       "name": "Path routing",
@@ -93,7 +77,10 @@ FLOWS["aws/elb"] = {
           "from": "user",
           "to": "alb",
           "label": "GET /orders/42",
-          "note": "TLS terminates at the ALB using a free ACM certificate."
+          "note": "TLS terminates at the ALB using a free ACM certificate.",
+          "vars": {
+            "Path": "/orders/48213"
+          }
         },
         {
           "at": "alb",
@@ -105,7 +92,10 @@ FLOWS["aws/elb"] = {
           "to": "o1",
           "label": "forward",
           "kind": "ok",
-          "note": "Requests are spread across healthy targets in both AZs."
+          "note": "Requests are spread across healthy targets in both AZs.",
+          "vars": {
+            "Target": "orders-1"
+          }
         },
         {
           "from": "user",
@@ -118,7 +108,10 @@ FLOWS["aws/elb"] = {
           "to": "u2",
           "label": "rule: /users/* → tg-users",
           "kind": "ok",
-          "note": "A different target group serves the users service."
+          "note": "A different target group serves the users service.",
+          "vars": {
+            "Target": "users-2"
+          }
         }
       ]
     },
@@ -139,13 +132,19 @@ FLOWS["aws/elb"] = {
           "to": "alb",
           "label": "503 ×3",
           "kind": "err",
-          "note": "Orders-2 fails the unhealthy threshold."
+          "note": "Orders-2 fails the unhealthy threshold.",
+          "vars": {
+            "orders_2": "503 x3"
+          }
         },
         {
           "at": "alb",
           "label": "o2 marked unhealthy",
           "kind": "warn",
-          "note": "New requests only go to orders-1; in-flight ones drain."
+          "note": "New requests only go to orders-1; in-flight ones drain.",
+          "vars": {
+            "Healthy": "1 of 2"
+          }
         },
         {
           "from": "alb",
@@ -158,7 +157,10 @@ FLOWS["aws/elb"] = {
           "to": "o2",
           "label": "terminate & replace",
           "kind": "ok",
-          "note": "With ELB health checks enabled, the ASG launches a fresh instance which joins the target group once healthy."
+          "note": "With ELB health checks enabled, the ASG launches a fresh instance which joins the target group once healthy.",
+          "vars": {
+            "Healthy": "2 of 2"
+          }
         }
       ]
     }

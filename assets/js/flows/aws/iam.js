@@ -1,5 +1,5 @@
 FLOWS["aws/iam"] = {
-  "title": "An EC2 app reads S3 using a role, and IAM evaluates the call",
+  "title": "order-service on EC2 reads invoice PDFs from S3 with a role",
   "nodes": [
     {
       "id": "app",
@@ -109,7 +109,10 @@ FLOWS["aws/iam"] = {
           "to": "app",
           "label": "temp creds (1h)",
           "kind": "ok",
-          "note": "The SDK caches and refreshes them."
+          "note": "The SDK caches and refreshes them.",
+          "vars": {
+            "Creds": "temporary (1 h)"
+          }
         },
         {
           "from": "app",
@@ -140,7 +143,10 @@ FLOWS["aws/iam"] = {
           "to": "data",
           "label": "200 OK",
           "kind": "ok",
-          "note": "Allowed: the object is returned."
+          "note": "Allowed: the object is returned.",
+          "vars": {
+            "Result": "200 OK"
+          }
         }
       ]
     },
@@ -152,7 +158,10 @@ FLOWS["aws/iam"] = {
           "to": "s3api",
           "label": "DeleteObject invoices/42.pdf",
           "kind": "warn",
-          "note": "A bug tries to delete an invoice."
+          "note": "A bug tries to delete an invoice.",
+          "vars": {
+            "Action": "DeleteObject"
+          }
         },
         {
           "from": "s3api",
@@ -172,7 +181,10 @@ FLOWS["aws/iam"] = {
           "to": "app",
           "label": "403 AccessDenied",
           "kind": "err",
-          "note": "Least privilege limited the blast radius of the bug."
+          "note": "Least privilege limited the blast radius of the bug.",
+          "vars": {
+            "Result": "403 AccessDenied"
+          }
         }
       ]
     }

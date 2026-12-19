@@ -1,5 +1,5 @@
 FLOWS["aws/rds-aurora"] = {
-  "title": "Aurora: writes, reads from replicas and an AZ failover",
+  "title": "The orders database on Aurora: writes, reads and an AZ failure",
   "nodes": [
     {
       "id": "app",
@@ -68,7 +68,10 @@ FLOWS["aws/rds-aurora"] = {
           "from": "app",
           "to": "writer",
           "label": "INSERT order",
-          "note": "Writes go to the cluster (writer) endpoint."
+          "note": "Writes go to the cluster (writer) endpoint.",
+          "vars": {
+            "Order": "#48213 written"
+          }
         },
         {
           "from": "writer",
@@ -82,7 +85,10 @@ FLOWS["aws/rds-aurora"] = {
           "to": "writer",
           "label": "ack (4/6)",
           "kind": "ok",
-          "note": "Commit returns to the app."
+          "note": "Commit returns to the app.",
+          "vars": {
+            "Copies": "4 of 6 acked"
+          }
         },
         {
           "from": "app",
@@ -95,7 +101,10 @@ FLOWS["aws/rds-aurora"] = {
           "to": "r1",
           "label": "same storage, lag ~10 ms",
           "kind": "ok",
-          "note": "Readers share the volume, so they see data almost immediately."
+          "note": "Readers share the volume, so they see data almost immediately.",
+          "vars": {
+            "Replica_lag": "10 ms"
+          }
         },
         {
           "from": "vol",
@@ -112,7 +121,10 @@ FLOWS["aws/rds-aurora"] = {
           "at": "writer",
           "label": "AZ-a outage",
           "kind": "err",
-          "note": "The writer instance becomes unreachable."
+          "note": "The writer instance becomes unreachable.",
+          "vars": {
+            "Writer": "AZ-a down"
+          }
         },
         {
           "at": "r1",
@@ -124,7 +136,10 @@ FLOWS["aws/rds-aurora"] = {
           "from": "dns",
           "to": "r1",
           "label": "endpoint now → AZ-b",
-          "note": "The cluster endpoint's DNS record is updated (~30 s)."
+          "note": "The cluster endpoint's DNS record is updated (~30 s).",
+          "vars": {
+            "Writer": "AZ-b"
+          }
         },
         {
           "from": "app",
@@ -137,7 +152,10 @@ FLOWS["aws/rds-aurora"] = {
           "to": "r1",
           "label": "writes resume",
           "kind": "ok",
-          "note": "No data loss: the storage layer was never affected."
+          "note": "No data loss: the storage layer was never affected.",
+          "vars": {
+            "Lost_orders": "0"
+          }
         }
       ]
     }

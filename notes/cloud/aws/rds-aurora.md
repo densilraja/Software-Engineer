@@ -19,12 +19,22 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Write & read**
+
 1. **Spring app** → **Writer** (`INSERT order`): Writes go to the cluster (writer) endpoint.
 2. **Writer** → **Cluster volume** (`log records ×6`): Aurora ships only redo log records to storage; a write is durable when 4 of 6 copies acknowledge.
 3. **Cluster volume** → **Writer** (`ack (4/6)`): Commit returns to the app.
 4. **Spring app** → **Reader 1** (`SELECT via reader endpoint`): Read-heavy queries go to the reader endpoint, which balances across replicas.
 5. **Cluster volume** → **Reader 1** (`same storage, lag ~10 ms`): Readers share the volume, so they see data almost immediately.
 6. **Cluster volume** → **S3 backups** (`continuous backup`): Backups stream to S3 for point-in-time restore.
+
+**Failover**
+
+7. **Writer** (`AZ-a outage`): The writer instance becomes unreachable.
+8. **Reader 1** (`promoted to writer`): Aurora picks a replica by failover priority.
+9. **Cluster endpoint** → **Reader 1** (`endpoint now → AZ-b`): The cluster endpoint's DNS record is updated (~30 s).
+10. **Spring app** → **Cluster endpoint** (`reconnect & retry`): The pool drops dead connections and reconnects using the same hostname.
+11. **Spring app** → **Reader 1** (`writes resume`): No data loss: the storage layer was never affected.
 
 ## Small example
 

@@ -1,5 +1,5 @@
 FLOWS["aws/cloudwatch"] = {
-  "title": "From error spike to alarm, and an audit trail for a risky change",
+  "title": "Order errors spike at 9 PM, and someone opens SSH to the world",
   "nodes": [
     {
       "id": "app",
@@ -97,7 +97,10 @@ FLOWS["aws/cloudwatch"] = {
           "to": "trail",
           "label": "AuthorizeSecurityGroupIngress 0.0.0.0/0:22",
           "kind": "warn",
-          "note": "Someone opens SSH to the world."
+          "note": "Someone opens SSH to the world.",
+          "vars": {
+            "Risky_change": "SSH open to 0.0.0.0/0"
+          }
         },
         {
           "from": "trail",
@@ -116,7 +119,10 @@ FLOWS["aws/cloudwatch"] = {
           "to": "sns",
           "label": "security alert",
           "kind": "ok",
-          "note": "The security team is alerted in seconds; a Lambda could even revert the rule."
+          "note": "The security team is alerted in seconds; a Lambda could even revert the rule.",
+          "vars": {
+            "Alerted": "security team"
+          }
         }
       ]
     },
@@ -128,14 +134,20 @@ FLOWS["aws/cloudwatch"] = {
           "to": "logs",
           "label": "ERROR DB timeout",
           "kind": "err",
-          "note": "Structured logs stream to CloudWatch Logs."
+          "note": "Structured logs stream to CloudWatch Logs.",
+          "vars": {
+            "Errors": "DB timeout"
+          }
         },
         {
           "from": "alb",
           "to": "metrics",
           "label": "HTTPCode_Target_5XX_Count=40",
           "kind": "err",
-          "note": "The ALB publishes per-minute metrics automatically."
+          "note": "The ALB publishes per-minute metrics automatically.",
+          "vars": {
+            "5xx_per_min": "40"
+          }
         },
         {
           "from": "metrics",
@@ -147,7 +159,10 @@ FLOWS["aws/cloudwatch"] = {
           "at": "alarm",
           "label": "OK → ALARM",
           "kind": "warn",
-          "note": "The state change triggers its actions."
+          "note": "The state change triggers its actions.",
+          "vars": {
+            "Alarm": "ALARM"
+          }
         },
         {
           "from": "alarm",
@@ -155,7 +170,10 @@ FLOWS["aws/cloudwatch"] = {
           "label": "notify",
           "kind": "ok",
           "note": "On-call is paged.",
-          "code": "filter @message like /ERROR/ | stats count(*) by bin(1m)"
+          "code": "filter @message like /ERROR/ | stats count(*) by bin(1m)",
+          "vars": {
+            "Paged": "on call"
+          }
         }
       ]
     }

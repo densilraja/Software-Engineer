@@ -1,5 +1,5 @@
 FLOWS["aws/sqs-sns"] = {
-  "title": "SNS fan-out to SQS queues, with a retry and a DLQ",
+  "title": "OrderPlaced #48213 fans out to payment, email and analytics",
   "nodes": [
     {
       "id": "order",
@@ -88,7 +88,10 @@ FLOWS["aws/sqs-sns"] = {
             "q3"
           ],
           "label": "copy to each subscription",
-          "note": "Each queue gets its own copy of the message."
+          "note": "Each queue gets its own copy of the message.",
+          "vars": {
+            "Queues_with_copy": "3"
+          }
         },
         {
           "from": "pay",
@@ -107,7 +110,10 @@ FLOWS["aws/sqs-sns"] = {
           "to": "q1",
           "label": "DeleteMessage",
           "kind": "ok",
-          "note": "Deleting acknowledges the message; otherwise it would reappear."
+          "note": "Deleting acknowledges the message; otherwise it would reappear.",
+          "vars": {
+            "payment_queue": "done"
+          }
         }
       ]
     },
@@ -124,7 +130,10 @@ FLOWS["aws/sqs-sns"] = {
           "at": "mail",
           "label": "SMTP down → crash",
           "kind": "err",
-          "note": "No DeleteMessage is sent."
+          "note": "No DeleteMessage is sent.",
+          "vars": {
+            "email_attempt": "1"
+          }
         },
         {
           "at": "q2",
@@ -137,14 +146,20 @@ FLOWS["aws/sqs-sns"] = {
           "to": "q2",
           "label": "fails again (count 3)",
           "kind": "err",
-          "note": "The redrive policy allows maxReceiveCount = 3."
+          "note": "The redrive policy allows maxReceiveCount = 3.",
+          "vars": {
+            "email_attempt": "3"
+          }
         },
         {
           "from": "q2",
           "to": "dlq",
           "label": "move to DLQ",
           "kind": "warn",
-          "note": "Poison messages are parked so they don't block others."
+          "note": "Poison messages are parked so they don't block others.",
+          "vars": {
+            "In_DLQ": "yes"
+          }
         }
       ]
     }

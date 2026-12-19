@@ -19,12 +19,21 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Path routing**
+
 1. **Client** → **ALB** (`GET /orders/42`): TLS terminates at the ALB using a free ACM certificate.
 2. **ALB** (`rule: /orders/* → tg-orders`): Listener rules are evaluated by priority; the first match wins.
 3. **ALB** → **orders-1** (`forward`): Requests are spread across healthy targets in both AZs.
 4. **Client** → **ALB** (`GET /users/7`): Another request on the same hostname.
 5. **ALB** → **users-2** (`rule: /users/* → tg-users`): A different target group serves the users service.
-6. **ALB** → **orders-1, orders-2** (`GET /actuator/health`): Health checks run every 15 s against each target.
+
+**Unhealthy target**
+
+6. **ALB** → **orders-1**, **orders-2** (`GET /actuator/health`): Health checks run every 15 s against each target.
+7. **orders-2** → **ALB** (`503 ×3`): Orders-2 fails the unhealthy threshold.
+8. **ALB** (`o2 marked unhealthy`): New requests only go to orders-1; in-flight ones drain.
+9. **ALB** → **CloudWatch** (`UnHealthyHostCount=1`): Metrics and alarms show the problem.
+10. **Auto Scaling** → **orders-2** (`terminate & replace`): With ELB health checks enabled, the ASG launches a fresh instance which joins the target group once healthy.
 
 ## Small example
 

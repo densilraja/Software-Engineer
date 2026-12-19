@@ -19,12 +19,21 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Multi-AZ request**
+
 1. **User in Chennai** → **Edge location** (`https://shop.example.com`): DNS and static content are served from the nearest of hundreds of edge locations.
 2. **Edge location** → **AZ ap-south-1a** (`dynamic request`): API requests go to the Region.
 3. **Edge location** → **AZ ap-south-1b** (`next request`): AZs are physically separate (power, cooling, network) but connected with low-latency links.
 4. **AZ ap-south-1a** (`AZ outage`): A whole AZ goes down (power failure, flood).
 5. **Edge location** → **AZ ap-south-1c** (`traffic shifts`): Health checks stop sending traffic to the failed AZ.
 6. **AZ ap-south-1b** → **Region ap-southeast-1** (`async replication`): For disaster recovery, data is also copied to another Region (S3 CRR, Aurora Global, DynamoDB Global Tables).
+
+**Shared responsibility**
+
+7. **AWS** (`security OF the cloud`): AWS secures data centers, hardware, network, hypervisors and the internals of managed services.
+8. **You** (`security IN the cloud`): You secure IAM, data encryption, security groups, OS patches on EC2 and your application.
+9. **You** → **AZ ap-south-1a** (`EC2: you patch the OS`): On EC2 (IaaS) you own a lot: OS, runtime, app.
+10. **AWS** → **AZ ap-south-1b** (`RDS: AWS patches the engine`): On managed services like RDS, Lambda and S3, AWS takes over more of the stack, so your share shrinks.
 
 ## Small example
 

@@ -1,35 +1,5 @@
 FLOWS["aws/vpc"] = {
-  "title": "Traffic in and out of a VPC with public and private subnets",
-  "groups": [
-    {
-      "label": "VPC 10.0.0.0/16",
-      "x": 190,
-      "y": 20,
-      "w": 610,
-      "h": 490
-    },
-    {
-      "label": "Public subnet 10.0.0.0/24 (route 0.0.0.0/0 → IGW)",
-      "x": 210,
-      "y": 50,
-      "w": 570,
-      "h": 140
-    },
-    {
-      "label": "Private subnet 10.0.10.0/24 (route 0.0.0.0/0 → NAT)",
-      "x": 210,
-      "y": 220,
-      "w": 570,
-      "h": 140
-    },
-    {
-      "label": "Private DB subnet (no internet route)",
-      "x": 210,
-      "y": 380,
-      "w": 570,
-      "h": 115
-    }
-  ],
+  "title": "Inside the food app's VPC: who can reach what",
   "nodes": [
     {
       "id": "internet",
@@ -130,7 +100,10 @@ FLOWS["aws/vpc"] = {
           "from": "alb",
           "to": "app",
           "label": "10.0.10.25:8080",
-          "note": "It forwards to the app instance's PRIVATE IP via the 'local' route."
+          "note": "It forwards to the app instance's PRIVATE IP via the 'local' route.",
+          "vars": {
+            "App_IP": "10.0.10.25 (private)"
+          }
         },
         {
           "from": "app",
@@ -143,7 +116,10 @@ FLOWS["aws/vpc"] = {
           "to": "app",
           "label": "direct to 10.0.10.25?",
           "kind": "err",
-          "note": "Impossible: private IPs aren't routable from the internet."
+          "note": "Impossible: private IPs aren't routable from the internet.",
+          "vars": {
+            "Direct_from_internet": "impossible"
+          }
         }
       ]
     },
@@ -154,7 +130,10 @@ FLOWS["aws/vpc"] = {
           "from": "app",
           "to": "nat",
           "label": "POST api.stripe.com",
-          "note": "The private app needs to call an external API."
+          "note": "The private app needs to call an external API.",
+          "vars": {
+            "Calling": "payment gateway API"
+          }
         },
         {
           "from": "nat",
@@ -173,7 +152,10 @@ FLOWS["aws/vpc"] = {
           "to": "app",
           "label": "response (via NAT)",
           "kind": "ok",
-          "note": "Responses come back through the NAT, but nobody on the internet can START a connection to the app."
+          "note": "Responses come back through the NAT, but nobody on the internet can START a connection to the app.",
+          "vars": {
+            "Inbound_to_app": "still closed"
+          }
         },
         {
           "from": "app",
@@ -187,7 +169,10 @@ FLOWS["aws/vpc"] = {
           "to": "s3",
           "label": "private path",
           "kind": "ok",
-          "note": "Bucket policies can even require this endpoint (aws:SourceVpce)."
+          "note": "Bucket policies can even require this endpoint (aws:SourceVpce).",
+          "vars": {
+            "S3_traffic": "private path"
+          }
         }
       ]
     }

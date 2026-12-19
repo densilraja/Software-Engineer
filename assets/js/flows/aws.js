@@ -1,14 +1,5 @@
 FLOWS["aws"] = {
-  "title": "A highly available three-tier app on AWS",
-  "groups": [
-    {
-      "label": "VPC 10.0.0.0/16 · 2 Availability Zones",
-      "x": 225,
-      "y": 160,
-      "w": 615,
-      "h": 345
-    }
-  ],
+  "title": "The food app on AWS: Ravi's order request, then a sale spike and an AZ failure",
   "nodes": [
     {
       "id": "user",
@@ -115,7 +106,11 @@ FLOWS["aws"] = {
           "from": "user",
           "to": "r53",
           "label": "app.example.com?",
-          "note": "Route 53 resolves the domain (alias record to CloudFront)."
+          "note": "Ravi opens foodapp.in. Route 53 resolves the domain (alias record to CloudFront).",
+          "vars": {
+            "Request": "GET /api/orders",
+            "Instances": "2"
+          }
         },
         {
           "from": "user",
@@ -127,7 +122,10 @@ FLOWS["aws"] = {
           "from": "cf",
           "to": "s3",
           "label": "GET /app.js",
-          "note": "Static files come from S3 (private bucket, accessed via Origin Access Control) and are cached at the edge."
+          "note": "Static files come from S3 (private bucket, accessed via Origin Access Control) and are cached at the edge.",
+          "vars": {
+            "Served_from": "S3 via CloudFront"
+          }
         },
         {
           "from": "cf",
@@ -151,7 +149,10 @@ FLOWS["aws"] = {
           "from": "asg1",
           "to": "cache",
           "label": "GET order:42",
-          "note": "Hot data from ElastiCache."
+          "note": "Hot data from ElastiCache.",
+          "vars": {
+            "Cache": "hit for order:48213"
+          }
         },
         {
           "from": "asg1",
@@ -171,7 +172,10 @@ FLOWS["aws"] = {
           "to": "alb",
           "label": "200",
           "kind": "ok",
-          "note": "Response travels back through ALB and CloudFront."
+          "note": "Response travels back through ALB and CloudFront.",
+          "vars": {
+            "Status": "200"
+          }
         },
         {
           "from": "asg1",
@@ -189,12 +193,18 @@ FLOWS["aws"] = {
           "to": "asg1",
           "label": "CPU > 70% alarm",
           "kind": "warn",
-          "note": "A target-tracking policy notices load rising."
+          "note": "A target-tracking policy notices load rising.",
+          "vars": {
+            "CPU": "78%"
+          }
         },
         {
           "at": "asg2",
           "label": "launch instance",
-          "note": "Auto Scaling launches new instances from the launch template across both AZs."
+          "note": "Auto Scaling launches new instances from the launch template across both AZs.",
+          "vars": {
+            "Instances": "3"
+          }
         },
         {
           "from": "alb",
@@ -207,20 +217,29 @@ FLOWS["aws"] = {
           "at": "rds",
           "label": "AZ-a outage",
           "kind": "err",
-          "note": "The primary DB's AZ fails."
+          "note": "The primary DB's AZ fails.",
+          "vars": {
+            "DB": "AZ-a down"
+          }
         },
         {
           "at": "rds",
           "label": "failover to standby",
           "kind": "ok",
-          "note": "RDS flips the DNS endpoint to the standby in about 60–120 s."
+          "note": "RDS flips the DNS endpoint to the standby in about 60–120 s.",
+          "vars": {
+            "DB": "standby in AZ-b"
+          }
         },
         {
           "from": "alb",
           "to": "asg2",
           "label": "traffic to AZ-b",
           "kind": "ok",
-          "note": "The ALB stops routing to unhealthy targets in AZ-a."
+          "note": "The ALB stops routing to unhealthy targets in AZ-a.",
+          "vars": {
+            "Serving_AZ": "AZ-b"
+          }
         }
       ]
     }

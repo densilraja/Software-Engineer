@@ -65,7 +65,10 @@ FLOWS["aws/commands"] = {
           "from": "sso",
           "to": "sts",
           "label": "short-lived creds",
-          "note": "Short-lived creds"
+          "note": "Short-lived creds",
+          "vars": {
+            "Creds": "short lived (1 h)"
+          }
         },
         {
           "from": "cli",
@@ -84,7 +87,10 @@ FLOWS["aws/commands"] = {
           "to": "out",
           "label": "--query \"Reservations[].Instances[].[InstanceId,State.Name]\" --output table",
           "kind": "ok",
-          "note": "JMESPath picks just the fields you need."
+          "note": "JMESPath picks just the fields you need.",
+          "vars": {
+            "Output": "table of instances"
+          }
         }
       ]
     }

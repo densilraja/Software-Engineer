@@ -19,12 +19,24 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Allowed call**
+
 1. **App on EC2** → **Instance metadata** (`credentials?`): The SDK's default credential chain asks the instance metadata service.
 2. **Instance metadata** → **IAM role** (`instance profile`): The instance has an instance profile pointing to the role orders-app.
 3. **IAM role** → **STS** (`AssumeRole`): STS issues temporary credentials (key, secret, session token) that expire and are rotated automatically.
 4. **STS** → **App on EC2** (`temp creds (1h)`): The SDK caches and refreshes them.
 5. **App on EC2** → **S3 API** (`GetObject invoices/42.pdf`): Every AWS API call is signed with those credentials (SigV4).
 6. **S3 API** → **IAM evaluation** (`authorize?`): IAM gathers every relevant policy: identity, resource, SCPs, boundaries.
+7. **IAM evaluation** → **Bucket policy** (`explicit deny?`): Any explicit Deny?
+8. **IAM evaluation** → **Role policy** (`any allow?`): Is there an Allow?
+9. **S3 API** → **invoice-42.pdf** (`200 OK`): Allowed: the object is returned.
+
+**Denied call**
+
+10. **App on EC2** → **S3 API** (`DeleteObject invoices/42.pdf`): A bug tries to delete an invoice.
+11. **S3 API** → **IAM evaluation** (`authorize?`): Evaluation again.
+12. **IAM evaluation** → **Role policy** (`s3:DeleteObject?`): The role policy only allows GetObject.
+13. **IAM evaluation** → **App on EC2** (`403 AccessDenied`): Least privilege limited the blast radius of the bug.
 
 ## Small example
 

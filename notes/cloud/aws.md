@@ -19,12 +19,28 @@ Buying your own servers is like buying a power plant just to run your fridge. AW
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **User** → **Route 53** (`app.example.com?`): Route 53 resolves the domain (alias record to CloudFront).
+**Request path**
+
+1. **User** → **Route 53** (`app.example.com?`): Ravi opens foodapp.in. Route 53 resolves the domain (alias record to CloudFront).
 2. **User** → **CloudFront** (`HTTPS`): CloudFront edge locations terminate TLS close to the user.
 3. **CloudFront** → **S3** (`GET /app.js`): Static files come from S3 (private bucket, accessed via Origin Access Control) and are cached at the edge.
 4. **CloudFront** → **ALB** (`GET /api/orders`): API calls go to the Application Load Balancer in the public subnets.
 5. **ALB** → **EC2 (AZ-a)** (`target group`): EC2 instances sit in private subnets: no public IP.
 6. **EC2 (AZ-a)** → **IAM role** (`assume role`): The instance profile gives temporary credentials.
+7. **EC2 (AZ-a)** → **ElastiCache** (`GET order:42`): Hot data from ElastiCache.
+8. **EC2 (AZ-a)** → **RDS Multi-AZ** (`SELECT`): RDS in private DB subnets.
+9. **RDS Multi-AZ** → **EC2 (AZ-a)** (`rows`): Data returned.
+10. **EC2 (AZ-a)** → **ALB** (`200`): Response travels back through ALB and CloudFront.
+11. **EC2 (AZ-a)** → **CloudWatch** (`metrics + logs`): CloudWatch collects CPU, latency and logs.
+
+**Scaling & failover**
+
+12. **CloudWatch** → **EC2 (AZ-a)** (`CPU > 70% alarm`): A target-tracking policy notices load rising.
+13. **EC2 (AZ-b)** (`launch instance`): Auto Scaling launches new instances from the launch template across both AZs.
+14. **ALB** → **EC2 (AZ-b)** (`health check ✓ → in service`): Only healthy targets receive traffic.
+15. **RDS Multi-AZ** (`AZ-a outage`): The primary DB's AZ fails.
+16. **RDS Multi-AZ** (`failover to standby`): RDS flips the DNS endpoint to the standby in about 60–120 s.
+17. **ALB** → **EC2 (AZ-b)** (`traffic to AZ-b`): The ALB stops routing to unhealthy targets in AZ-a.
 
 ## Small example
 

@@ -1,5 +1,5 @@
 FLOWS["aws/s3"] = {
-  "title": "Uploading with a pre-signed URL, then events and lifecycle",
+  "title": "Restaurants upload dish photos straight to S3",
   "nodes": [
     {
       "id": "browser",
@@ -88,7 +88,10 @@ FLOWS["aws/s3"] = {
           "at": "api",
           "label": "presign PUT (5 min)",
           "note": "The API signs a URL with its role's credentials, scoped to one key and a short expiry.",
-          "code": "presigner.presignPutObject(r -> r\n  .signatureDuration(Duration.ofMinutes(5))\n  .putObjectRequest(p -> p.bucket(\"acme-photos\").key(\"u42/cat.jpg\")));"
+          "code": "presigner.presignPutObject(r -> r\n  .signatureDuration(Duration.ofMinutes(5))\n  .putObjectRequest(p -> p.bucket(\"acme-photos\").key(\"u42/cat.jpg\")));",
+          "vars": {
+            "URL_valid": "5 min"
+          }
         },
         {
           "from": "api",
@@ -101,7 +104,10 @@ FLOWS["aws/s3"] = {
           "from": "browser",
           "to": "bucket",
           "label": "PUT cat.jpg (direct)",
-          "note": "The file goes straight to S3; your servers don't carry the bytes."
+          "note": "The file goes straight to S3; your servers don't carry the bytes.",
+          "vars": {
+            "Uploaded": "biryani.jpg"
+          }
         },
         {
           "from": "bucket",
@@ -114,7 +120,10 @@ FLOWS["aws/s3"] = {
           "to": "thumbs",
           "label": "PUT thumbs/cat_200.jpg",
           "kind": "ok",
-          "note": "The function generates thumbnails asynchronously."
+          "note": "The function generates thumbnails asynchronously.",
+          "vars": {
+            "Thumbnail": "200 px made"
+          }
         },
         {
           "from": "cf",
@@ -132,13 +141,19 @@ FLOWS["aws/s3"] = {
           "from": "bucket",
           "to": "ia",
           "label": "lifecycle: 30 days",
-          "note": "A lifecycle rule moves objects to Standard-IA after 30 days: cheaper storage, small retrieval fee."
+          "note": "A lifecycle rule moves objects to Standard-IA after 30 days: cheaper storage, small retrieval fee.",
+          "vars": {
+            "Class": "Standard-IA"
+          }
         },
         {
           "from": "ia",
           "to": "glacier",
           "label": "lifecycle: 180 days",
-          "note": "Later to Glacier for archival pricing; expire after N days if not needed."
+          "note": "Later to Glacier for archival pricing; expire after N days if not needed.",
+          "vars": {
+            "Class": "Glacier"
+          }
         },
         {
           "from": "browser",
@@ -151,7 +166,10 @@ FLOWS["aws/s3"] = {
           "at": "bucket",
           "label": "delete marker added",
           "kind": "ok",
-          "note": "With versioning, a delete only adds a delete marker."
+          "note": "With versioning, a delete only adds a delete marker.",
+          "vars": {
+            "Recoverable": "yes (versioning)"
+          }
         }
       ]
     }

@@ -19,12 +19,22 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Scale in**
+
 1. **ASG** → **CloudWatch alarm** (`avg CPU 20% for 15 min`): The sale ends.
 2. **CloudWatch alarm** → **ASG** (`desired 4→2`): Scale-in is deliberately slower than scale-out to avoid flapping.
 3. **ALB** → **app-4** (`deregister & drain`): In-flight requests finish before termination.
-4. **ASG** → **app-3, app-4** (`terminate`): You stop paying for capacity you don't need.
+4. **ASG** → **app-3**, **app-4** (`terminate`): You stop paying for capacity you don't need.
+
+**Scale out**
+
 5. **Traffic** → **ALB** (`5× normal traffic`): A sale starts and requests surge.
-6. **ALB** → **app-1, app-2** (`requests`): Only two instances are serving.
+6. **ALB** → **app-1**, **app-2** (`requests`): Only two instances are serving.
+7. **ASG** → **CloudWatch alarm** (`avg CPU 85%`): Average CPU is well above the 50% target.
+8. **CloudWatch alarm** → **ASG** (`alarm → desired 2→4`): Target tracking computes how many instances bring CPU back to ~50%.
+9. **Launch template** → **ASG** (`what to launch`): The launch template supplies the AMI, type, role and user data.
+10. **ASG** → **app-3**, **app-4** (`launch in AZ-a, AZ-b`): New instances are balanced across AZs.
+11. **ALB** → **app-3**, **app-4** (`healthy → receive traffic`): After warm-up and passing health checks they join the target group.
 
 ## Small example
 

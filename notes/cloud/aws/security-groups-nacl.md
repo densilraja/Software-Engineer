@@ -19,12 +19,21 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Allowed path**
+
 1. **Client** → **NACL** (`TCP 443`): Inbound traffic first meets the subnet's NACL.
 2. **NACL** → **alb-sg** (`allowed`): Then the load balancer's security group: 443 from anywhere is allowed.
 3. **alb-sg** → **app-sg** (`8080`): The ALB forwards to the app.
 4. **app-sg** → **App** (`accepted`): The app receives the request.
 5. **App** → **db-sg** (`5432`): The app connects to the DB; db-sg allows 5432 only from app-sg.
 6. **db-sg** → **RDS** (`accepted`): Connected.
+7. **App** → **Client** (`response`): Security groups are STATEFUL: replies are allowed automatically.
+
+**Blocked traffic**
+
+8. **Attacker** → **NACL** (`TCP 443`): Traffic from a known bad range.
+9. **NACL** (`rule 90 DENY 203.0.113.0/24`): NACLs support DENY rules and are evaluated in order, so rule 90 blocks it before rule 100 could allow it.
+10. **Client** → **db-sg** (`5432 direct?`): Someone tries to reach the database directly.
 
 ## Small example
 

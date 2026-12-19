@@ -1,5 +1,5 @@
 FLOWS["aws/auto-scaling"] = {
-  "title": "Target tracking adds instances during a traffic spike",
+  "title": "The 9 PM flash sale: from 2 to 4 servers and back",
   "nodes": [
     {
       "id": "users",
@@ -85,13 +85,20 @@ FLOWS["aws/auto-scaling"] = {
           "from": "asg",
           "to": "cw",
           "label": "avg CPU 20% for 15 min",
-          "note": "The sale ends."
+          "note": "The sale ends.",
+          "vars": {
+            "CPU": "20%",
+            "Instances": "4"
+          }
         },
         {
           "from": "cw",
           "to": "asg",
           "label": "desired 4→2",
-          "note": "Scale-in is deliberately slower than scale-out to avoid flapping."
+          "note": "Scale-in is deliberately slower than scale-out to avoid flapping.",
+          "vars": {
+            "Desired": "2"
+          }
         },
         {
           "from": "alb",
@@ -108,7 +115,10 @@ FLOWS["aws/auto-scaling"] = {
           ],
           "label": "terminate",
           "kind": "ok",
-          "note": "You stop paying for capacity you don't need."
+          "note": "You stop paying for capacity you don't need.",
+          "vars": {
+            "Instances": "2"
+          }
         }
       ]
     },
@@ -120,7 +130,10 @@ FLOWS["aws/auto-scaling"] = {
           "to": "alb",
           "label": "5× normal traffic",
           "kind": "warn",
-          "note": "A sale starts and requests surge."
+          "note": "A sale starts and requests surge.",
+          "vars": {
+            "Traffic": "5x normal"
+          }
         },
         {
           "from": "alb",
@@ -136,13 +149,20 @@ FLOWS["aws/auto-scaling"] = {
           "to": "cw",
           "label": "avg CPU 85%",
           "kind": "err",
-          "note": "Average CPU is well above the 50% target."
+          "note": "Average CPU is well above the 50% target.",
+          "vars": {
+            "CPU": "85%",
+            "Instances": "2"
+          }
         },
         {
           "from": "cw",
           "to": "asg",
           "label": "alarm → desired 2→4",
-          "note": "Target tracking computes how many instances bring CPU back to ~50%."
+          "note": "Target tracking computes how many instances bring CPU back to ~50%.",
+          "vars": {
+            "Desired": "4"
+          }
         },
         {
           "from": "lt",
@@ -167,7 +187,11 @@ FLOWS["aws/auto-scaling"] = {
           ],
           "label": "healthy → receive traffic",
           "kind": "ok",
-          "note": "After warm-up and passing health checks they join the target group."
+          "note": "After warm-up and passing health checks they join the target group.",
+          "vars": {
+            "Instances": "4",
+            "CPU": "48%"
+          }
         }
       ]
     }

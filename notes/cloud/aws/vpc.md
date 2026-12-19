@@ -19,12 +19,22 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Inbound request**
+
 1. **Internet** → **Internet GW** (`HTTPS to ALB IP`): Traffic from the internet enters the VPC only through the Internet Gateway.
 2. **Internet GW** → **ALB** (`public subnet`): The ALB sits in a public subnet (its route table has 0.0.0.0/0 → IGW) and has public IPs.
 3. **ALB** → **App EC2** (`10.0.10.25:8080`): It forwards to the app instance's PRIVATE IP via the 'local' route.
 4. **App EC2** → **RDS** (`5432`): The app reaches the database in the DB subnet, which has no internet route at all.
 5. **Internet** → **App EC2** (`direct to 10.0.10.25?`): Impossible: private IPs aren't routable from the internet.
+
+**Outbound from private**
+
 6. **App EC2** → **NAT GW** (`POST api.stripe.com`): The private app needs to call an external API.
+7. **NAT GW** → **Internet GW** (`source NAT → Elastic IP`): The NAT Gateway (in a public subnet) replaces the private source IP with its own Elastic IP.
+8. **Internet GW** → **Payment API** (`request`): Out to the internet.
+9. **Payment API** → **App EC2** (`response (via NAT)`): Responses come back through the NAT, but nobody on the internet can START a connection to the app.
+10. **App EC2** → **S3 gateway endpoint** (`GetObject`): For S3, a gateway endpoint in the route table keeps traffic on the AWS network and avoids NAT processing charges.
+11. **S3 gateway endpoint** → **S3** (`private path`): Bucket policies can even require this endpoint (aws:SourceVpce).
 
 ## Small example
 

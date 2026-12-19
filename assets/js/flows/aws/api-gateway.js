@@ -1,5 +1,5 @@
 FLOWS["aws/api-gateway"] = {
-  "title": "A request through auth, throttling and integration",
+  "title": "The food app's order API on API Gateway + Lambda",
   "nodes": [
     {
       "id": "app",
@@ -69,7 +69,10 @@ FLOWS["aws/api-gateway"] = {
           "from": "cognito",
           "to": "app",
           "label": "id/access token",
-          "note": "The user signs in and receives a JWT."
+          "note": "The user signs in and receives a JWT.",
+          "vars": {
+            "Token": "valid"
+          }
         },
         {
           "from": "app",
@@ -88,7 +91,10 @@ FLOWS["aws/api-gateway"] = {
           "to": "throttle",
           "label": "token available?",
           "kind": "ok",
-          "note": "Rate and burst limits are checked per route/stage."
+          "note": "Rate and burst limits are checked per route/stage.",
+          "vars": {
+            "Tokens_left": "99"
+          }
         },
         {
           "from": "gw",
@@ -101,14 +107,20 @@ FLOWS["aws/api-gateway"] = {
           "to": "ddb",
           "label": "PutItem",
           "kind": "ok",
-          "note": "Business logic runs."
+          "note": "Business logic runs.",
+          "vars": {
+            "Order": "#48213 saved"
+          }
         },
         {
           "from": "gw",
           "to": "app",
           "label": "201 Created",
           "kind": "ok",
-          "note": "The response passes back through the gateway."
+          "note": "The response passes back through the gateway.",
+          "vars": {
+            "Status": "201"
+          }
         }
       ]
     },
@@ -119,7 +131,10 @@ FLOWS["aws/api-gateway"] = {
           "from": "app",
           "to": "gw",
           "label": "POST with expired JWT",
-          "note": "The token expired an hour ago."
+          "note": "The token expired an hour ago.",
+          "vars": {
+            "Token": "expired 1 h ago"
+          }
         },
         {
           "from": "auth",
@@ -133,14 +148,21 @@ FLOWS["aws/api-gateway"] = {
           "to": "app",
           "label": "401 Unauthorized",
           "kind": "err",
-          "note": "Lambda is never invoked; you don't pay for it."
+          "note": "Lambda is never invoked; you don't pay for it.",
+          "vars": {
+            "Status": "401",
+            "Lambda_cost": "0"
+          }
         },
         {
           "from": "app",
           "to": "gw",
           "label": "500 req/s from a script",
           "kind": "warn",
-          "note": "A buggy client floods the API."
+          "note": "A buggy client floods the API.",
+          "vars": {
+            "Rate": "500 req/s"
+          }
         },
         {
           "from": "throttle",
@@ -154,7 +176,10 @@ FLOWS["aws/api-gateway"] = {
           "to": "app",
           "label": "429 Too Many Requests",
           "kind": "err",
-          "note": "The backend and database stay protected."
+          "note": "The backend and database stay protected.",
+          "vars": {
+            "Status": "429"
+          }
         }
       ]
     }

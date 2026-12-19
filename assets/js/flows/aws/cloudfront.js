@@ -1,5 +1,5 @@
 FLOWS["aws/cloudfront"] = {
-  "title": "Cache miss, cache hit and an API request through CloudFront",
+  "title": "Dish photos and the app bundle served from the edge",
   "nodes": [
     {
       "id": "u1",
@@ -62,13 +62,20 @@ FLOWS["aws/cloudfront"] = {
           "from": "u1",
           "to": "edge",
           "label": "GET /app.3f9a.js",
-          "note": "DNS sends the user to the nearest edge location."
+          "note": "DNS sends the user to the nearest edge location.",
+          "vars": {
+            "Edge": "Delhi",
+            "Status": "-"
+          }
         },
         {
           "at": "edge",
           "label": "MISS",
           "kind": "warn",
-          "note": "Nobody near Delhi has asked for this file yet."
+          "note": "Nobody near Delhi has asked for this file yet.",
+          "vars": {
+            "Status": "MISS"
+          }
         },
         {
           "from": "edge",
@@ -88,7 +95,10 @@ FLOWS["aws/cloudfront"] = {
           "to": "edge",
           "label": "200 · max-age=1y",
           "kind": "ok",
-          "note": "The object is stored in both caches on the way back."
+          "note": "The object is stored in both caches on the way back.",
+          "vars": {
+            "Cached": "edge + regional"
+          }
         },
         {
           "from": "u2",
@@ -101,7 +111,11 @@ FLOWS["aws/cloudfront"] = {
           "to": "u2",
           "label": "HIT in 8 ms",
           "kind": "ok",
-          "note": "Served from the edge; the origin is not touched."
+          "note": "Served from the edge; the origin is not touched.",
+          "vars": {
+            "Status": "HIT",
+            "Time": "8 ms"
+          }
         }
       ]
     },
@@ -112,7 +126,10 @@ FLOWS["aws/cloudfront"] = {
           "from": "u1",
           "to": "edge",
           "label": "POST /api/orders",
-          "note": "The /api/* behavior uses CachingDisabled and forwards auth headers."
+          "note": "The /api/* behavior uses CachingDisabled and forwards auth headers.",
+          "vars": {
+            "Path": "/api/orders"
+          }
         },
         {
           "at": "edge",
@@ -131,7 +148,10 @@ FLOWS["aws/cloudfront"] = {
           "to": "edge",
           "label": "201 Created",
           "kind": "ok",
-          "note": "Responses are not cached, but TLS and routing are still faster."
+          "note": "Responses are not cached, but TLS and routing are still faster.",
+          "vars": {
+            "Status": "201 (not cached)"
+          }
         }
       ]
     }

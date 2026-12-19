@@ -19,12 +19,20 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Audit**
+
 1. **Engineer** → **CloudTrail** (`AuthorizeSecurityGroupIngress 0.0.0.0/0:22`): Someone opens SSH to the world.
 2. **CloudTrail** → **S3 audit bucket** (`event record`): Who, when, from which IP, with what parameters: kept for audit.
 3. **CloudTrail** → **EventBridge** (`matches rule`): An EventBridge rule watches for risky API calls.
 4. **EventBridge** → **SNS on-call** (`security alert`): The security team is alerted in seconds; a Lambda could even revert the rule.
+
+**Error alarm**
+
 5. **Spring app** → **Log group** (`ERROR DB timeout`): Structured logs stream to CloudWatch Logs.
 6. **ALB** → **Metrics** (`HTTPCode_Target_5XX_Count=40`): The ALB publishes per-minute metrics automatically.
+7. **Metrics** → **Alarm** (`3 of 3 periods breached`): Evaluating over several periods avoids paging for a single blip.
+8. **Alarm** (`OK → ALARM`): The state change triggers its actions.
+9. **Alarm** → **SNS on-call** (`notify`): On-call is paged.
 
 ## Small example
 

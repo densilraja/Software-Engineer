@@ -19,12 +19,22 @@ Think of AWS like renting a fully furnished flat with electricity and water inst
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Static assets**
+
 1. **User Delhi** → **Edge (Delhi)** (`GET /app.3f9a.js`): DNS sends the user to the nearest edge location.
 2. **Edge (Delhi)** (`MISS`): Nobody near Delhi has asked for this file yet.
 3. **Edge (Delhi)** → **Regional cache** (`MISS`): The regional edge cache is checked next.
 4. **Regional cache** → **S3 origin** (`GET (signed by OAC)`): Only CloudFront is allowed to read the private bucket.
 5. **S3 origin** → **Edge (Delhi)** (`200 · max-age=1y`): The object is stored in both caches on the way back.
 6. **User Noida** → **Edge (Delhi)** (`GET /app.3f9a.js`): A nearby user asks for the same file.
+7. **Edge (Delhi)** → **User Noida** (`HIT in 8 ms`): Served from the edge; the origin is not touched.
+
+**API behavior**
+
+8. **User Delhi** → **Edge (Delhi)** (`POST /api/orders`): The /api/* behavior uses CachingDisabled and forwards auth headers.
+9. **Edge (Delhi)** (`WAF: allow`): WAF rules block SQL injection and rate-limit abusive IPs at the edge.
+10. **Edge (Delhi)** → **ALB origin** (`forward over AWS backbone`): The request travels on AWS's network instead of the public internet.
+11. **ALB origin** → **Edge (Delhi)** (`201 Created`): Responses are not cached, but TLS and routing are still faster.
 
 ## Small example
 

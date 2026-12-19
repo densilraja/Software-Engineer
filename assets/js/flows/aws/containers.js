@@ -1,5 +1,5 @@
 FLOWS["aws/containers"] = {
-  "title": "From git push to a rolling ECS Fargate deploy",
+  "title": "Deploying order-service 1.4.2 on ECS Fargate",
   "nodes": [
     {
       "id": "ci",
@@ -79,7 +79,10 @@ FLOWS["aws/containers"] = {
           "from": "ci",
           "to": "ecr",
           "label": "docker push :1.4.2",
-          "note": "CI builds the image, tags it with the version/git sha and pushes it."
+          "note": "CI builds the image, tags it with the version/git sha and pushes it.",
+          "vars": {
+            "Image": "order-service:1.4.2"
+          }
         },
         {
           "from": "ci",
@@ -95,7 +98,11 @@ FLOWS["aws/containers"] = {
             "new2"
           ],
           "label": "start tasks",
-          "note": "With max 200%, new tasks start alongside old ones."
+          "note": "With max 200%, new tasks start alongside old ones.",
+          "vars": {
+            "Old_tasks": "2",
+            "New_tasks": "2"
+          }
         },
         {
           "from": "ecr",
@@ -121,7 +128,10 @@ FLOWS["aws/containers"] = {
           ],
           "label": "drain",
           "kind": "warn",
-          "note": "Old tasks are deregistered; in-flight requests finish."
+          "note": "Old tasks are deregistered; in-flight requests finish.",
+          "vars": {
+            "Old_tasks": "draining"
+          }
         },
         {
           "from": "ecs",
@@ -131,7 +141,11 @@ FLOWS["aws/containers"] = {
           ],
           "label": "stop v1.4.1",
           "kind": "ok",
-          "note": "Deploy complete with zero downtime."
+          "note": "Deploy complete with zero downtime.",
+          "vars": {
+            "Old_tasks": "0",
+            "Live": "1.4.2"
+          }
         }
       ]
     },
@@ -142,7 +156,10 @@ FLOWS["aws/containers"] = {
           "from": "ecs",
           "to": "new1",
           "label": "start v1.4.3",
-          "note": "A bad release is deployed."
+          "note": "A bad release is deployed.",
+          "vars": {
+            "New": "1.4.3"
+          }
         },
         {
           "at": "new1",
@@ -155,7 +172,10 @@ FLOWS["aws/containers"] = {
           "to": "new2",
           "label": "retry …fails",
           "kind": "err",
-          "note": "Repeated failures trip the deployment circuit breaker."
+          "note": "Repeated failures trip the deployment circuit breaker.",
+          "vars": {
+            "Breaker": "tripped"
+          }
         },
         {
           "from": "ecs",
@@ -165,7 +185,10 @@ FLOWS["aws/containers"] = {
           ],
           "label": "roll back to rev 12",
           "kind": "ok",
-          "note": "The service returns to the last working revision; old tasks kept serving throughout."
+          "note": "The service returns to the last working revision; old tasks kept serving throughout.",
+          "vars": {
+            "Live": "1.4.2 (rolled back)"
+          }
         }
       ]
     }
