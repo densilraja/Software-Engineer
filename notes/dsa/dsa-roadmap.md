@@ -32,7 +32,7 @@ The study order used in this section. Each stage unlocks the next.
 public class Main {
     public static void main(String[] args) {
         String[][] stages = {
-            {"Foundations", "Arrays & Hashing, Two Pointers, Sliding Window, Prefix Sum & Kadane, Stack, Binary Search"},
+            {"Foundations", "Arrays & Hashing, Strings, Two Pointers, Sliding Window, Prefix Sum & Kadane, Stack, Binary Search"},
             {"Linked structures", "Linked List, Trees, Tries, Heap"},
             {"Search", "Backtracking, Graphs, Advanced Graphs"},
             {"Optimisation", "1-D DP, 2-D DP, Greedy, Intervals"},
@@ -47,7 +47,7 @@ public class Main {
 **Expected output:**
 
 ```text
-1. Foundations: Arrays & Hashing, Two Pointers, Sliding Window, Prefix Sum & Kadane, Stack, Binary Search
+1. Foundations: Arrays & Hashing, Strings, Two Pointers, Sliding Window, Prefix Sum & Kadane, Stack, Binary Search
 2. Linked structures: Linked List, Trees, Tries, Heap
 3. Search: Backtracking, Graphs, Advanced Graphs
 4. Optimisation: 1-D DP, 2-D DP, Greedy, Intervals

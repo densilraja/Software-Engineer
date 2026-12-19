@@ -82,10 +82,12 @@ public class Main {
 | 1 | [Valid Palindrome](#lesson=dsa-two-pointers/valid-palindrome) | Easy | Move l and r inwards, skipping non-alphanumeric characters, and compare lowercase letters. |
 | 2 | [Remove Duplicates from Sorted Array](#lesson=dsa-two-pointers/remove-duplicates-sorted) | Easy | Keep a write index; for each element that differs from the last written one, write it and advance. |
 | 3 | [Move Zeroes](#lesson=dsa-two-pointers/move-zeroes) | Easy | Swap each non-zero element with the position of the write pointer, then advance the write pointer. |
-| 4 | [Two Sum II (Sorted Input)](#lesson=dsa-two-pointers/two-sum-ii) | Medium | Start l at 0 and r at the end; if the sum is too small move l right, if too big move r left. |
-| 5 | [3Sum](#lesson=dsa-two-pointers/three-sum) | Medium | Sort; for each i, run Two Sum II on the part after i for target -nums[i]; skip equal values to avoid duplicates. |
-| 6 | [Container With Most Water](#lesson=dsa-two-pointers/container-most-water) | Medium | Start with the widest pair; record the area, then move the pointer at the shorter line inwards. |
-| 7 | [Trapping Rain Water](#lesson=dsa-two-pointers/trapping-rain-water) | Hard | Two pointers with leftMax and rightMax; process the side with the smaller max, since its water level is decided. |
+| 4 | [Merge Sorted Array](#lesson=dsa-two-pointers/merge-sorted-array) | Easy | Three pointers from the back: i at nums1's last real value, j at nums2's last value, w at the last slot. Write the larger of nums1[i] and nums2[j] at w. |
+| 5 | [Squares of a Sorted Array](#lesson=dsa-two-pointers/squares-sorted-array) | Easy | Two pointers at both ends; put the larger square at the back of the result and move that pointer. |
+| 6 | [Two Sum II (Sorted Input)](#lesson=dsa-two-pointers/two-sum-ii) | Medium | Start l at 0 and r at the end; if the sum is too small move l right, if too big move r left. |
+| 7 | [3Sum](#lesson=dsa-two-pointers/three-sum) | Medium | Sort; for each i, run Two Sum II on the part after i for target -nums[i]; skip equal values to avoid duplicates. |
+| 8 | [Container With Most Water](#lesson=dsa-two-pointers/container-most-water) | Medium | Start with the widest pair; record the area, then move the pointer at the shorter line inwards. |
+| 9 | [Trapping Rain Water](#lesson=dsa-two-pointers/trapping-rain-water) | Hard | Two pointers with leftMax and rightMax; process the side with the smaller max, since its water level is decided. |
 
 ## Real project use
 

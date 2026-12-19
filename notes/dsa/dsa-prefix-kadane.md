@@ -78,11 +78,13 @@ best = 9
 
 | # | Problem | Difficulty | Core idea |
 |---|---|---|---|
-| 1 | [Maximum Subarray](#lesson=dsa-prefix-kadane/maximum-subarray) | Medium | Kadane: cur = max(x, cur + x), best = max(best, cur). |
-| 2 | [Maximum Product Subarray](#lesson=dsa-prefix-kadane/maximum-product-subarray) | Medium | Keep hi and lo (max and min product ending here). For each x: if x < 0 swap them; hi = max(x, hi·x), lo = min(x, lo·x). |
-| 3 | [Subarray Sum Equals K](#lesson=dsa-prefix-kadane/subarray-sum-equals-k) | Medium | map of prefix sum → count, seeded {0:1}. For each x: sum += x; ans += map[sum - k]; map[sum]++. |
-| 4 | [Range Sum Query - Immutable](#lesson=dsa-prefix-kadane/range-sum-query) | Easy | Store pre[i+1] = pre[i] + nums[i]; answer pre[right+1] - pre[left]. |
-| 5 | [Contiguous Array](#lesson=dsa-prefix-kadane/contiguous-array) | Medium | Running balance (+1 for 1, -1 for 0). Store the first index of each balance, seeded {0: -1}. If seen before, length = i - first. |
+| 1 | [Range Sum Query - Immutable](#lesson=dsa-prefix-kadane/range-sum-query) | Easy | Store pre[i+1] = pre[i] + nums[i]; answer pre[right+1] - pre[left]. |
+| 2 | [Running Sum of 1D Array](#lesson=dsa-prefix-kadane/running-sum) | Easy | nums[i] += nums[i - 1] for i from 1, in place. |
+| 3 | [Find Pivot Index](#lesson=dsa-prefix-kadane/find-pivot-index) | Easy | Compute total once. Walk with a left sum: right = total - left - nums[i]; if left == right return i; then left += nums[i]. |
+| 4 | [Maximum Subarray](#lesson=dsa-prefix-kadane/maximum-subarray) | Medium | Kadane: cur = max(x, cur + x), best = max(best, cur). |
+| 5 | [Maximum Product Subarray](#lesson=dsa-prefix-kadane/maximum-product-subarray) | Medium | Keep hi and lo (max and min product ending here). For each x: if x < 0 swap them; hi = max(x, hi·x), lo = min(x, lo·x). |
+| 6 | [Subarray Sum Equals K](#lesson=dsa-prefix-kadane/subarray-sum-equals-k) | Medium | map of prefix sum → count, seeded {0:1}. For each x: sum += x; ans += map[sum - k]; map[sum]++. |
+| 7 | [Contiguous Array](#lesson=dsa-prefix-kadane/contiguous-array) | Medium | Running balance (+1 for 1, -1 for 0). Store the first index of each balance, seeded {0: -1}. If seen before, length = i - first. |
 
 ## Real project use
 

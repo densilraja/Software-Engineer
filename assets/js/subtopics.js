@@ -2814,6 +2814,13 @@ window.SUBTOPICS = {
       "lc": 169
     },
     {
+      "id": "good-pairs-i",
+      "title": "Find the Number of Good Pairs I",
+      "summary": "Small input: check every pair (i, j) for nums1[i] % (nums2[j] * k) == 0",
+      "level": "Beginner",
+      "lc": 3162
+    },
+    {
       "id": "group-anagrams",
       "title": "Group Anagrams",
       "summary": "Group words by a canonical key (sorted letters or letter counts)",
@@ -2873,6 +2880,20 @@ window.SUBTOPICS = {
       "summary": "Find the pivot, swap with the next larger from the right, reverse the suffix",
       "level": "Intermediate",
       "lc": 31
+    },
+    {
+      "id": "good-pairs-ii",
+      "title": "Find the Number of Good Pairs II",
+      "summary": "Count nums1[i]/k values, then for each distinct nums2 value walk its multiples",
+      "level": "Intermediate",
+      "lc": 3164
+    },
+    {
+      "id": "min-array-changes",
+      "title": "Minimum Array Changes to Make Differences Equal",
+      "summary": "Per mirror pair, X costs 0, 1 or 2 changes; count with a frequency array and prefix sums",
+      "level": "Intermediate",
+      "lc": 3224
     }
   ],
   "dsa-two-pointers": [
@@ -2897,6 +2918,20 @@ window.SUBTOPICS = {
       "summary": "Shift non-zeros forward with a write pointer, keeping their order",
       "level": "Beginner",
       "lc": 283
+    },
+    {
+      "id": "merge-sorted-array",
+      "title": "Merge Sorted Array",
+      "summary": "Fill nums1 from the back, taking the larger tail each time",
+      "level": "Beginner",
+      "lc": 88
+    },
+    {
+      "id": "squares-sorted-array",
+      "title": "Squares of a Sorted Array",
+      "summary": "The largest square is at one of the two ends; fill the result from the back",
+      "level": "Beginner",
+      "lc": 977
     },
     {
       "id": "two-sum-ii",
@@ -2939,6 +2974,13 @@ window.SUBTOPICS = {
       "lc": 121
     },
     {
+      "id": "max-average-subarray",
+      "title": "Maximum Average Subarray I",
+      "summary": "Fixed window of size k: add the new element, drop the old one",
+      "level": "Beginner",
+      "lc": 643
+    },
+    {
       "id": "longest-substring-no-repeat",
       "title": "Longest Substring Without Repeating Characters",
       "summary": "Grow right; when a char repeats, jump left past its last index",
@@ -2962,6 +3004,34 @@ window.SUBTOPICS = {
       "lc": 567
     },
     {
+      "id": "max-consecutive-ones-iii",
+      "title": "Max Consecutive Ones III",
+      "summary": "Longest window with at most k zeros",
+      "level": "Intermediate",
+      "lc": 1004
+    },
+    {
+      "id": "max-vowels-substring",
+      "title": "Maximum Number of Vowels in a Substring of Given Length",
+      "summary": "Fixed window of size k: count vowels entering and leaving",
+      "level": "Intermediate",
+      "lc": 1456
+    },
+    {
+      "id": "min-size-subarray-sum",
+      "title": "Minimum Size Subarray Sum",
+      "summary": "Grow the right edge until sum ≥ target, then shrink from the left",
+      "level": "Intermediate",
+      "lc": 209
+    },
+    {
+      "id": "find-all-anagrams",
+      "title": "Find All Anagrams in a String",
+      "summary": "Fixed window of len(p) with letter counts; record every start where counts match",
+      "level": "Intermediate",
+      "lc": 438
+    },
+    {
       "id": "minimum-window-substring",
       "title": "Minimum Window Substring",
       "summary": "Grow until all needed chars are covered, then shrink to the smallest valid window",
@@ -2975,16 +3045,30 @@ window.SUBTOPICS = {
       "summary": "Monotonic deque keeps candidate maximums in decreasing order",
       "level": "Advanced",
       "lc": 239
-    },
-    {
-      "id": "max-consecutive-ones-iii",
-      "title": "Max Consecutive Ones III",
-      "summary": "Longest window with at most k zeros",
-      "level": "Intermediate",
-      "lc": 1004
     }
   ],
   "dsa-prefix-kadane": [
+    {
+      "id": "range-sum-query",
+      "title": "Range Sum Query - Immutable",
+      "summary": "Build prefix sums once, answer each query in O(1)",
+      "level": "Beginner",
+      "lc": 303
+    },
+    {
+      "id": "running-sum",
+      "title": "Running Sum of 1D Array",
+      "summary": "Each value becomes itself plus the running total before it",
+      "level": "Beginner",
+      "lc": 1480
+    },
+    {
+      "id": "find-pivot-index",
+      "title": "Find Pivot Index",
+      "summary": "left sum == total - left sum - nums[i] at the pivot",
+      "level": "Beginner",
+      "lc": 724
+    },
     {
       "id": "maximum-subarray",
       "title": "Maximum Subarray",
@@ -3009,13 +3093,6 @@ window.SUBTOPICS = {
       "lc": 560
     },
     {
-      "id": "range-sum-query",
-      "title": "Range Sum Query - Immutable",
-      "summary": "Build prefix sums once, answer each query in O(1)",
-      "level": "Beginner",
-      "lc": 303
-    },
-    {
       "id": "contiguous-array",
       "title": "Contiguous Array",
       "summary": "Turn 0 into -1, then find the longest subarray with sum 0",
@@ -3031,6 +3108,27 @@ window.SUBTOPICS = {
       "level": "Beginner",
       "blind75": true,
       "lc": 20
+    },
+    {
+      "id": "next-greater-element",
+      "title": "Next Greater Element I",
+      "summary": "Monotonic stack over nums2, then look up each nums1 value in a map",
+      "level": "Beginner",
+      "lc": 496
+    },
+    {
+      "id": "queue-using-stacks",
+      "title": "Implement Queue using Stacks",
+      "summary": "Push into an in-stack; pop from an out-stack, refilling it only when empty",
+      "level": "Beginner",
+      "lc": 232
+    },
+    {
+      "id": "stack-using-queues",
+      "title": "Implement Stack using Queues",
+      "summary": "After each push, rotate the queue so the newest element is at the front",
+      "level": "Beginner",
+      "lc": 225
     },
     {
       "id": "min-stack",
@@ -3073,13 +3171,6 @@ window.SUBTOPICS = {
       "summary": "Increasing stack; a shorter bar closes rectangles of taller bars",
       "level": "Advanced",
       "lc": 84
-    },
-    {
-      "id": "next-greater-element",
-      "title": "Next Greater Element I",
-      "summary": "Monotonic stack over nums2, then look up each nums1 value in a map",
-      "level": "Beginner",
-      "lc": 496
     }
   ],
   "dsa-binary-search": [
@@ -3089,6 +3180,20 @@ window.SUBTOPICS = {
       "summary": "Classic lo/hi/mid search on a sorted array",
       "level": "Beginner",
       "lc": 704
+    },
+    {
+      "id": "search-insert-position",
+      "title": "Search Insert Position",
+      "summary": "Lower bound: the first index whose value is >= target",
+      "level": "Beginner",
+      "lc": 35
+    },
+    {
+      "id": "first-bad-version",
+      "title": "First Bad Version",
+      "summary": "Binary search for the first true in a false...false true...true sequence",
+      "level": "Beginner",
+      "lc": 278
     },
     {
       "id": "search-2d-matrix",
@@ -3128,18 +3233,18 @@ window.SUBTOPICS = {
       "lc": 981
     },
     {
-      "id": "median-two-sorted",
-      "title": "Median of Two Sorted Arrays",
-      "summary": "Binary search a partition of the smaller array",
-      "level": "Advanced",
-      "lc": 4
-    },
-    {
       "id": "first-last-position",
       "title": "Find First and Last Position of Element",
       "summary": "Two lower-bound searches: for target and for target + 1",
       "level": "Intermediate",
       "lc": 34
+    },
+    {
+      "id": "median-two-sorted",
+      "title": "Median of Two Sorted Arrays",
+      "summary": "Binary search a partition of the smaller array",
+      "level": "Advanced",
+      "lc": 4
     }
   ],
   "dsa-linked-list": [
@@ -3166,6 +3271,13 @@ window.SUBTOPICS = {
       "level": "Beginner",
       "blind75": true,
       "lc": 141
+    },
+    {
+      "id": "middle-of-linked-list",
+      "title": "Middle of the Linked List",
+      "summary": "Slow moves 1 step, fast moves 2; when fast ends, slow is in the middle",
+      "level": "Beginner",
+      "lc": 876
     },
     {
       "id": "reorder-list",
@@ -3587,6 +3699,20 @@ window.SUBTOPICS = {
       "summary": "The first edge whose endpoints already share a root",
       "level": "Intermediate",
       "lc": 684
+    },
+    {
+      "id": "number-of-provinces",
+      "title": "Number of Provinces",
+      "summary": "Count connected components in an adjacency matrix with DFS or Union-Find",
+      "level": "Intermediate",
+      "lc": 547
+    },
+    {
+      "id": "shortest-path-binary-matrix",
+      "title": "Shortest Path in Binary Matrix",
+      "summary": "BFS from the top-left over 8 directions; the first time you reach the corner is the shortest",
+      "level": "Intermediate",
+      "lc": 1091
     },
     {
       "id": "word-ladder",
@@ -4847,6 +4973,50 @@ window.SUBTOPICS = {
       "title": "GCP Commands (gcloud)",
       "summary": "Auth, projects, compute, GKE, Cloud Run, storage, SQL, IAM and logs",
       "level": "Beginner"
+    }
+  ],
+  "dsa-strings": [
+    {
+      "id": "reverse-string",
+      "title": "Reverse String",
+      "summary": "Swap characters from both ends of the char array in place",
+      "level": "Beginner",
+      "lc": 344
+    },
+    {
+      "id": "first-unique-character",
+      "title": "First Unique Character in a String",
+      "summary": "Count letters in one pass, then return the first index whose count is 1",
+      "level": "Beginner",
+      "lc": 387
+    },
+    {
+      "id": "longest-common-prefix",
+      "title": "Longest Common Prefix",
+      "summary": "Shrink the first word until every other word starts with it",
+      "level": "Beginner",
+      "lc": 14
+    },
+    {
+      "id": "reverse-words",
+      "title": "Reverse Words in a String",
+      "summary": "Split on whitespace, then join the words back to front",
+      "level": "Intermediate",
+      "lc": 151
+    },
+    {
+      "id": "string-compression",
+      "title": "String Compression",
+      "summary": "Read runs of equal characters and write char plus count in place",
+      "level": "Intermediate",
+      "lc": 443
+    },
+    {
+      "id": "compare-version-numbers",
+      "title": "Compare Version Numbers",
+      "summary": "Compare revision numbers one by one, treating missing parts as 0",
+      "level": "Intermediate",
+      "lc": 165
     }
   ]
 };

@@ -76,13 +76,15 @@ cba
 | # | Problem | Difficulty | Core idea |
 |---|---|---|---|
 | 1 | [Valid Parentheses](#lesson=dsa-stack/valid-parentheses) | Easy | Push each opener. On a closer, the stack must be non-empty and its top must be the matching opener. |
-| 2 | [Min Stack](#lesson=dsa-stack/min-stack) | Medium | Push pairs [value, min so far]. getMin reads the top pair's min. |
-| 3 | [Evaluate Reverse Polish Notation](#lesson=dsa-stack/evaluate-rpn) | Medium | Stack: number → push; operator → b = pop, a = pop, push a op b. |
-| 4 | [Generate Parentheses](#lesson=dsa-stack/generate-parentheses) | Medium | Backtracking with counts: add '(' if open < n, add ')' if close < open. The current string acts as a stack. |
-| 5 | [Daily Temperatures](#lesson=dsa-stack/daily-temperatures) | Medium | Stack of indices with decreasing temperatures. A warmer day pops colder days and sets ans[j] = i - j. |
-| 6 | [Car Fleet](#lesson=dsa-stack/car-fleet) | Medium | Sort cars by position descending. Time = (target - pos) / speed. A car forms a new fleet only if its time is greater than the fleet ahead (top of stack). |
-| 7 | [Largest Rectangle in Histogram](#lesson=dsa-stack/largest-rectangle-histogram) | Hard | Stack of indices with increasing heights. When a shorter bar arrives, pop: height = h[pop], width = i - newTop - 1. Add a 0 sentinel at the end. |
-| 8 | [Next Greater Element I](#lesson=dsa-stack/next-greater-element) | Easy | Monotonic stack over nums2 fills map[value] = next greater. Then answer nums1 from the map. |
+| 2 | [Next Greater Element I](#lesson=dsa-stack/next-greater-element) | Easy | Monotonic stack over nums2 fills map[value] = next greater. Then answer nums1 from the map. |
+| 3 | [Implement Queue using Stacks](#lesson=dsa-stack/queue-using-stacks) | Easy | Two stacks: push goes to in. For pop/peek, if out is empty, move all of in to out (reversing the order), then use out's top. |
+| 4 | [Implement Stack using Queues](#lesson=dsa-stack/stack-using-queues) | Easy | One queue: after offer(x), poll and re-offer the previous size elements, so x moves to the front. pop and top are then O(1). |
+| 5 | [Min Stack](#lesson=dsa-stack/min-stack) | Medium | Push pairs [value, min so far]. getMin reads the top pair's min. |
+| 6 | [Evaluate Reverse Polish Notation](#lesson=dsa-stack/evaluate-rpn) | Medium | Stack: number → push; operator → b = pop, a = pop, push a op b. |
+| 7 | [Generate Parentheses](#lesson=dsa-stack/generate-parentheses) | Medium | Backtracking with counts: add '(' if open < n, add ')' if close < open. The current string acts as a stack. |
+| 8 | [Daily Temperatures](#lesson=dsa-stack/daily-temperatures) | Medium | Stack of indices with decreasing temperatures. A warmer day pops colder days and sets ans[j] = i - j. |
+| 9 | [Car Fleet](#lesson=dsa-stack/car-fleet) | Medium | Sort cars by position descending. Time = (target - pos) / speed. A car forms a new fleet only if its time is greater than the fleet ahead (top of stack). |
+| 10 | [Largest Rectangle in Histogram](#lesson=dsa-stack/largest-rectangle-histogram) | Hard | Stack of indices with increasing heights. When a shorter bar arrives, pop: height = h[pop], width = i - newTop - 1. Add a 0 sentinel at the end. |
 
 ## Real project use
 

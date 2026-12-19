@@ -105,6 +105,33 @@ SELECT city FROM customer UNION SELECT city FROM supplier;       -- removes dupl
 SELECT city FROM customer UNION ALL SELECT city FROM supplier;   -- keeps all, faster
 ```
 
+### LeetCode SQL warm-ups (from the prep list)
+
+These three are easy, but each hides one trap. The other SQL problems from the list are already above: second and Nth highest salary, rank scores (DENSE_RANK), duplicate emails and employees earning more than their managers.
+
+```sql
+-- 31. Recyclable and Low Fat Products (LeetCode 1757): two conditions with AND
+SELECT product_id FROM products
+WHERE low_fats = 'Y' AND recyclable = 'Y';
+-- sample: (0,Y,N) (1,Y,Y) (2,N,Y) (3,Y,Y) (4,N,N)  →  1, 3
+
+-- 32. Find Customer Referee (LeetCode 584): the NULL trap
+SELECT name FROM customer
+WHERE referee_id IS NULL OR referee_id <> 2;
+-- WHERE referee_id <> 2 alone returns only Zack: NULL <> 2 is UNKNOWN, not TRUE,
+-- so Will, Jane and Bill (no referee) silently disappear.
+-- sample: Will(null) Jane(null) Alex(2) Bill(null) Zack(1) Mark(2)  →  Will, Jane, Bill, Zack
+
+-- 33. Big Countries (LeetCode 595): OR, or UNION of two index-friendly queries
+SELECT name, population, area FROM world
+WHERE area >= 3000000 OR population >= 25000000;
+-- with separate indexes on area and population, some databases run this faster:
+SELECT name, population, area FROM world WHERE area >= 3000000
+UNION
+SELECT name, population, area FROM world WHERE population >= 25000000;
+-- sample: Afghanistan, Albania, Algeria, Andorra, Angola  →  Afghanistan, Algeria
+```
+
 ## Real project use
 
 In a **Flipkart-like order database**, this keeps user profiles, inventory counts, and payment rows fast to search and accurate under heavy load.
@@ -123,6 +150,10 @@ DENSE_RANK() OVER (ORDER BY salary DESC) and filter rank = N, or SELECT DISTINCT
 
 <details><summary>How do you delete duplicate rows but keep one?</summary>
 Keep MIN(id) per duplicate key: DELETE … WHERE id NOT IN (SELECT MIN(id) … GROUP BY key), or rank with ROW_NUMBER() and delete rn > 1.
+</details>
+
+<details><summary>Why does WHERE referee_id <> 2 skip customers with no referee?</summary>
+SQL uses three-valued logic. NULL <> 2 is UNKNOWN, and WHERE keeps only rows that are TRUE. Add OR referee_id IS NULL, or use COALESCE(referee_id, 0) <> 2 (PostgreSQL also has IS DISTINCT FROM 2).
 </details>
 
 <details><summary>Explain SQL Interview Queries & Client Commands in simple words.</summary>

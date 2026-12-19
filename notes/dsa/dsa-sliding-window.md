@@ -87,12 +87,16 @@ public class Main {
 | # | Problem | Difficulty | Core idea |
 |---|---|---|---|
 | 1 | [Best Time to Buy and Sell Stock](#lesson=dsa-sliding-window/best-time-stock) | Easy | Keep minPrice so far; profit today = price - minPrice; keep the max. |
-| 2 | [Longest Substring Without Repeating Characters](#lesson=dsa-sliding-window/longest-substring-no-repeat) | Medium | Store the last index of each char. For each r, if s[r] was seen at index >= l, move l to lastIndex + 1. Answer = max(r - l + 1). |
-| 3 | [Longest Repeating Character Replacement](#lesson=dsa-sliding-window/longest-repeating-replacement) | Medium | Grow right, update count and maxCount. While (window length - maxCount) > k, shrink left. Track the best length. |
-| 4 | [Permutation in String](#lesson=dsa-sliding-window/permutation-in-string) | Medium | Count letters of s1. Slide a window of size |s1| over s2 updating counts; keep a 'matches' counter of letters whose counts agree. |
-| 5 | [Minimum Window Substring](#lesson=dsa-sliding-window/minimum-window-substring) | Hard | need map from t, formed counter of satisfied chars. Grow right; when formed == required, record and shrink left until it breaks. |
-| 6 | [Sliding Window Maximum](#lesson=dsa-sliding-window/sliding-window-maximum) | Hard | Deque of indices with decreasing values. Pop back while smaller than the new value, pop front if out of window, front is the max. |
-| 7 | [Max Consecutive Ones III](#lesson=dsa-sliding-window/max-consecutive-ones-iii) | Medium | Grow right counting zeros; while zeros > k, move left and un-count. Track max length. |
+| 2 | [Maximum Average Subarray I](#lesson=dsa-sliding-window/max-average-subarray) | Easy | Sum the first k values, then slide: sum += nums[i] - nums[i - k], tracking the maximum sum. Divide once at the end. |
+| 3 | [Longest Substring Without Repeating Characters](#lesson=dsa-sliding-window/longest-substring-no-repeat) | Medium | Store the last index of each char. For each r, if s[r] was seen at index >= l, move l to lastIndex + 1. Answer = max(r - l + 1). |
+| 4 | [Longest Repeating Character Replacement](#lesson=dsa-sliding-window/longest-repeating-replacement) | Medium | Grow right, update count and maxCount. While (window length - maxCount) > k, shrink left. Track the best length. |
+| 5 | [Permutation in String](#lesson=dsa-sliding-window/permutation-in-string) | Medium | Count letters of s1. Slide a window of size |s1| over s2 updating counts; keep a 'matches' counter of letters whose counts agree. |
+| 6 | [Max Consecutive Ones III](#lesson=dsa-sliding-window/max-consecutive-ones-iii) | Medium | Grow right counting zeros; while zeros > k, move left and un-count. Track max length. |
+| 7 | [Maximum Number of Vowels in a Substring of Given Length](#lesson=dsa-sliding-window/max-vowels-substring) | Medium | Count vowels in the first k chars, then for each new char add 1 if it is a vowel and subtract 1 if the char leaving is a vowel. |
+| 8 | [Minimum Size Subarray Sum](#lesson=dsa-sliding-window/min-size-subarray-sum) | Medium | Variable window: add nums[r]; while sum ≥ target, record r - l + 1 and remove nums[l++]. |
+| 9 | [Find All Anagrams in a String](#lesson=dsa-sliding-window/find-all-anagrams) | Medium | Keep int[26] counts for p and for the current window of size |p|; slide one char at a time and compare (or track how many letters still differ). |
+| 10 | [Minimum Window Substring](#lesson=dsa-sliding-window/minimum-window-substring) | Hard | need map from t, formed counter of satisfied chars. Grow right; when formed == required, record and shrink left until it breaks. |
+| 11 | [Sliding Window Maximum](#lesson=dsa-sliding-window/sliding-window-maximum) | Hard | Deque of indices with decreasing values. Pop back while smaller than the new value, pop front if out of window, front is the max. |
 
 ## Real project use
 

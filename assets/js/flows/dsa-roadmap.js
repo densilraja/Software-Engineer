@@ -59,7 +59,7 @@ FLOWS["dsa-roadmap"] = {
           "vars": {
             "stage": 1
           },
-          "code": "public class Main {\n    public static void main(String[] args) {\n        String[][] stages = {\n            {\"Foundations\", \"Arrays & Hashing, Two Pointers, Sliding Window, Prefix Sum & Kadane, Stack, Binary Search\"},\n            {\"Linked structures\", \"Linked List, Trees, Tries, Heap\"},\n            {\"Search\", \"Backtracking, Graphs, Advanced Graphs\"},\n            {\"Optimisation\", \"1-D DP, 2-D DP, Greedy, Intervals\"},\n            {\"Toolbox\", \"Math & Matrix, Bit Manipulation, Sorting & Basics\"}\n        };\n        for (int i = 0; i < stages.length; i++) System.out.println((i + 1) + \". \" + stages[i][0] + \": \" + stages[i][1]);\n        System.out.println(\"Per problem: read, brute force, spot the pattern, optimise, code, dry run, test edge cases.\");\n    }\n}"
+          "code": "public class Main {\n    public static void main(String[] args) {\n        String[][] stages = {\n            {\"Foundations\", \"Arrays & Hashing, Strings, Two Pointers, Sliding Window, Prefix Sum & Kadane, Stack, Binary Search\"},\n            {\"Linked structures\", \"Linked List, Trees, Tries, Heap\"},\n            {\"Search\", \"Backtracking, Graphs, Advanced Graphs\"},\n            {\"Optimisation\", \"1-D DP, 2-D DP, Greedy, Intervals\"},\n            {\"Toolbox\", \"Math & Matrix, Bit Manipulation, Sorting & Basics\"}\n        };\n        for (int i = 0; i < stages.length; i++) System.out.println((i + 1) + \". \" + stages[i][0] + \": \" + stages[i][1]);\n        System.out.println(\"Per problem: read, brute force, spot the pattern, optimise, code, dry run, test edge cases.\");\n    }\n}"
         },
         {
           "from": "l",
@@ -69,7 +69,7 @@ FLOWS["dsa-roadmap"] = {
           "vars": {
             "stage": 2
           },
-          "code": "public class Main {\n    public static void main(String[] args) {\n        String[][] stages = {\n            {\"Foundations\", \"Arrays & Hashing, Two Pointers, Sliding Window, Prefix Sum & Kadane, Stack, Binary Search\"},\n            {\"Linked structures\", \"Linked List, Trees, Tries, Heap\"},\n            {\"Search\", \"Backtracking, Graphs, Advanced Graphs\"},\n            {\"Optimisation\", \"1-D DP, 2-D DP, Greedy, Intervals\"},\n            {\"Toolbox\", \"Math & Matrix, Bit Manipulation, Sorting & Basics\"}\n        };\n        for (int i = 0; i < stages.length; i++) System.out.println((i + 1) + \". \" + stages[i][0] + \": \" + stages[i][1]);\n        System.out.println(\"Per problem: read, brute force, spot the pattern, optimise, code, dry run, test edge cases.\");\n    }\n}"
+          "code": "public class Main {\n    public static void main(String[] args) {\n        String[][] stages = {\n            {\"Foundations\", \"Arrays & Hashing, Strings, Two Pointers, Sliding Window, Prefix Sum & Kadane, Stack, Binary Search\"},\n            {\"Linked structures\", \"Linked List, Trees, Tries, Heap\"},\n            {\"Search\", \"Backtracking, Graphs, Advanced Graphs\"},\n            {\"Optimisation\", \"1-D DP, 2-D DP, Greedy, Intervals\"},\n            {\"Toolbox\", \"Math & Matrix, Bit Manipulation, Sorting & Basics\"}\n        };\n        for (int i = 0; i < stages.length; i++) System.out.println((i + 1) + \". \" + stages[i][0] + \": \" + stages[i][1]);\n        System.out.println(\"Per problem: read, brute force, spot the pattern, optimise, code, dry run, test edge cases.\");\n    }\n}"
         },
         {
           "from": "s",
@@ -80,7 +80,7 @@ FLOWS["dsa-roadmap"] = {
           "vars": {
             "stage": 3
           },
-          "code": "public class Main {\n    public static void main(String[] args) {\n        String[][] stages = {\n            {\"Foundations\", \"Arrays & Hashing, Two Pointers, Sliding Window, Prefix Sum & Kadane, Stack, Binary Search\"},\n            {\"Linked structures\", \"Linked List, Trees, Tries, Heap\"},\n            {\"Search\", \"Backtracking, Graphs, Advanced Graphs\"},\n            {\"Optimisation\", \"1-D DP, 2-D DP, Greedy, Intervals\"},\n            {\"Toolbox\", \"Math & Matrix, Bit Manipulation, Sorting & Basics\"}\n        };\n        for (int i = 0; i < stages.length; i++) System.out.println((i + 1) + \". \" + stages[i][0] + \": \" + stages[i][1]);\n        System.out.println(\"Per problem: read, brute force, spot the pattern, optimise, code, dry run, test edge cases.\");\n    }\n}"
+          "code": "public class Main {\n    public static void main(String[] args) {\n        String[][] stages = {\n            {\"Foundations\", \"Arrays & Hashing, Strings, Two Pointers, Sliding Window, Prefix Sum & Kadane, Stack, Binary Search\"},\n            {\"Linked structures\", \"Linked List, Trees, Tries, Heap\"},\n            {\"Search\", \"Backtracking, Graphs, Advanced Graphs\"},\n            {\"Optimisation\", \"1-D DP, 2-D DP, Greedy, Intervals\"},\n            {\"Toolbox\", \"Math & Matrix, Bit Manipulation, Sorting & Basics\"}\n        };\n        for (int i = 0; i < stages.length; i++) System.out.println((i + 1) + \". \" + stages[i][0] + \": \" + stages[i][1]);\n        System.out.println(\"Per problem: read, brute force, spot the pattern, optimise, code, dry run, test edge cases.\");\n    }\n}"
         },
         {
           "from": "o",
@@ -91,7 +91,7 @@ FLOWS["dsa-roadmap"] = {
           "vars": {
             "stage": 4
           },
-          "code": "public class Main {\n    public static void main(String[] args) {\n        String[][] stages = {\n            {\"Foundations\", \"Arrays & Hashing, Two Pointers, Sliding Window, Prefix Sum & Kadane, Stack, Binary Search\"},\n            {\"Linked structures\", \"Linked List, Trees, Tries, Heap\"},\n            {\"Search\", \"Backtracking, Graphs, Advanced Graphs\"},\n            {\"Optimisation\", \"1-D DP, 2-D DP, Greedy, Intervals\"},\n            {\"Toolbox\", \"Math & Matrix, Bit Manipulation, Sorting & Basics\"}\n        };\n        for (int i = 0; i < stages.length; i++) System.out.println((i + 1) + \". \" + stages[i][0] + \": \" + stages[i][1]);\n        System.out.println(\"Per problem: read, brute force, spot the pattern, optimise, code, dry run, test edge cases.\");\n    }\n}"
+          "code": "public class Main {\n    public static void main(String[] args) {\n        String[][] stages = {\n            {\"Foundations\", \"Arrays & Hashing, Strings, Two Pointers, Sliding Window, Prefix Sum & Kadane, Stack, Binary Search\"},\n            {\"Linked structures\", \"Linked List, Trees, Tries, Heap\"},\n            {\"Search\", \"Backtracking, Graphs, Advanced Graphs\"},\n            {\"Optimisation\", \"1-D DP, 2-D DP, Greedy, Intervals\"},\n            {\"Toolbox\", \"Math & Matrix, Bit Manipulation, Sorting & Basics\"}\n        };\n        for (int i = 0; i < stages.length; i++) System.out.println((i + 1) + \". \" + stages[i][0] + \": \" + stages[i][1]);\n        System.out.println(\"Per problem: read, brute force, spot the pattern, optimise, code, dry run, test edge cases.\");\n    }\n}"
         }
       ]
     }

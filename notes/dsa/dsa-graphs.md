@@ -83,7 +83,9 @@ BFS distances from 0: [0, 1, 1, 2, 2, 3]
 | 10 | [Graph Valid Tree](#lesson=dsa-graphs/graph-valid-tree) | Medium | If edges != n - 1 return false. Union-Find: if two endpoints already share a root, it's a cycle. |
 | 11 | [Number of Connected Components](#lesson=dsa-graphs/connected-components) | Medium | Union-Find with path compression and union by rank; components = n - successful unions. |
 | 12 | [Redundant Connection](#lesson=dsa-graphs/redundant-connection) | Medium | Union-Find in input order; return the first edge whose endpoints already share a root. |
-| 13 | [Word Ladder](#lesson=dsa-graphs/word-ladder) | Hard | BFS from beginWord. For each word try changing each position to a-z; if in the set, enqueue and remove it from the set. |
+| 13 | [Number of Provinces](#lesson=dsa-graphs/number-of-provinces) | Medium | For each unvisited city, start a DFS that marks its whole province, and count how many DFS starts you made. |
+| 14 | [Shortest Path in Binary Matrix](#lesson=dsa-graphs/shortest-path-binary-matrix) | Medium | BFS from (0,0), marking cells visited when they are enqueued; each BFS level is one more step. Return the level when (n-1, n-1) is dequeued. |
+| 15 | [Word Ladder](#lesson=dsa-graphs/word-ladder) | Hard | BFS from beginWord. For each word try changing each position to a-z; if in the set, enqueue and remove it from the set. |
 
 ## Real project use
 

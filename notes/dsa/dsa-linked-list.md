@@ -92,14 +92,15 @@ public class Main {
 | 1 | [Reverse Linked List](#lesson=dsa-linked-list/reverse-linked-list) | Easy | Iterate with prev = null, cur = head: save next, point cur.next to prev, advance both. |
 | 2 | [Merge Two Sorted Lists](#lesson=dsa-linked-list/merge-two-sorted-lists) | Easy | Dummy tail; attach the smaller head and advance it; attach the leftover list at the end. |
 | 3 | [Linked List Cycle](#lesson=dsa-linked-list/linked-list-cycle) | Easy | slow moves 1, fast moves 2. If they meet, there's a cycle; if fast hits null, there isn't. |
-| 4 | [Reorder List](#lesson=dsa-linked-list/reorder-list) | Medium | 1) fast/slow to find the middle; 2) reverse the second half; 3) merge alternately. |
-| 5 | [Remove Nth Node From End of List](#lesson=dsa-linked-list/remove-nth-from-end) | Medium | Dummy before head. Move fast n + 1 steps, then move fast and slow together until fast is null. slow.next is the node to remove. |
-| 6 | [Copy List with Random Pointer](#lesson=dsa-linked-list/copy-list-random-pointer) | Medium | Pass 1: map each old node to a new node. Pass 2: copy.next = map(old.next), copy.random = map(old.random). |
-| 7 | [Add Two Numbers](#lesson=dsa-linked-list/add-two-numbers) | Medium | Walk both lists with carry; node value = sum % 10, carry = sum / 10; keep going while either list or carry remains. |
-| 8 | [Find the Duplicate Number](#lesson=dsa-linked-list/find-duplicate-number) | Medium | i → nums[i] forms a linked list with a cycle. Floyd: find the meeting point, then reset one pointer to 0 and move both by 1 until they meet. |
-| 9 | [LRU Cache](#lesson=dsa-linked-list/lru-cache) | Medium | HashMap key → node; doubly linked list ordered by recency with dummy head and tail. get/put move the node to the front; evict tail.prev. |
-| 10 | [Merge K Sorted Lists](#lesson=dsa-linked-list/merge-k-sorted-lists) | Hard | PriorityQueue of the k heads by value. Pop the smallest, attach it, push its next. |
-| 11 | [Reverse Nodes in k-Group](#lesson=dsa-linked-list/reverse-nodes-k-group) | Hard | groupPrev starts at a dummy. Find the k-th node; if missing, stop. Reverse the block, link groupPrev to the new first, and move groupPrev to the old first. |
+| 4 | [Middle of the Linked List](#lesson=dsa-linked-list/middle-of-linked-list) | Easy | Slow and fast pointers: slow = slow.next, fast = fast.next.next while fast and fast.next exist. |
+| 5 | [Reorder List](#lesson=dsa-linked-list/reorder-list) | Medium | 1) fast/slow to find the middle; 2) reverse the second half; 3) merge alternately. |
+| 6 | [Remove Nth Node From End of List](#lesson=dsa-linked-list/remove-nth-from-end) | Medium | Dummy before head. Move fast n + 1 steps, then move fast and slow together until fast is null. slow.next is the node to remove. |
+| 7 | [Copy List with Random Pointer](#lesson=dsa-linked-list/copy-list-random-pointer) | Medium | Pass 1: map each old node to a new node. Pass 2: copy.next = map(old.next), copy.random = map(old.random). |
+| 8 | [Add Two Numbers](#lesson=dsa-linked-list/add-two-numbers) | Medium | Walk both lists with carry; node value = sum % 10, carry = sum / 10; keep going while either list or carry remains. |
+| 9 | [Find the Duplicate Number](#lesson=dsa-linked-list/find-duplicate-number) | Medium | i → nums[i] forms a linked list with a cycle. Floyd: find the meeting point, then reset one pointer to 0 and move both by 1 until they meet. |
+| 10 | [LRU Cache](#lesson=dsa-linked-list/lru-cache) | Medium | HashMap key → node; doubly linked list ordered by recency with dummy head and tail. get/put move the node to the front; evict tail.prev. |
+| 11 | [Merge K Sorted Lists](#lesson=dsa-linked-list/merge-k-sorted-lists) | Hard | PriorityQueue of the k heads by value. Pop the smallest, attach it, push its next. |
+| 12 | [Reverse Nodes in k-Group](#lesson=dsa-linked-list/reverse-nodes-k-group) | Hard | groupPrev starts at a dummy. Find the k-th node; if missing, stop. Reverse the block, link groupPrev to the new first, and move groupPrev to the old first. |
 
 ## Real project use
 

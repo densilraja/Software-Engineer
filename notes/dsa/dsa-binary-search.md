@@ -83,13 +83,15 @@ public class Main {
 | # | Problem | Difficulty | Core idea |
 |---|---|---|---|
 | 1 | [Binary Search](#lesson=dsa-binary-search/binary-search) | Easy | lo/hi with mid = lo + (hi - lo) / 2; move lo or hi past mid. |
-| 2 | [Search a 2D Matrix](#lesson=dsa-binary-search/search-2d-matrix) | Medium | Binary search index 0..m·n-1 and map mid to matrix[mid / n][mid % n]. |
-| 3 | [Koko Eating Bananas](#lesson=dsa-binary-search/koko-eating-bananas) | Medium | Binary search k in [1, max(piles)]. hours(k) = sum of ceil(p / k). Find the first k with hours <= h. |
-| 4 | [Find Minimum in Rotated Sorted Array](#lesson=dsa-binary-search/find-min-rotated) | Medium | If nums[mid] > nums[hi], the drop is right of mid: lo = mid + 1. Else hi = mid. |
-| 5 | [Search in Rotated Sorted Array](#lesson=dsa-binary-search/search-rotated) | Medium | If nums[lo] <= nums[mid], left half is sorted: go left if lo-value <= target < mid-value, else right. Otherwise right half is sorted: mirror the check. |
-| 6 | [Time Based Key-Value Store](#lesson=dsa-binary-search/time-based-key-value) | Medium | Map<key, List<(time, value)>>. Lists are sorted because timestamps increase. get: binary search for the last time <= t. |
-| 7 | [Median of Two Sorted Arrays](#lesson=dsa-binary-search/median-two-sorted) | Hard | Binary search i in the smaller array; j = half - i. Valid when A[i-1] <= B[j] and B[j-1] <= A[i]. Median from the max of lefts and min of rights. |
-| 8 | [Find First and Last Position of Element](#lesson=dsa-binary-search/first-last-position) | Medium | first = lowerBound(target); last = lowerBound(target + 1) - 1; check first is valid. |
+| 2 | [Search Insert Position](#lesson=dsa-binary-search/search-insert-position) | Easy | Binary search with lo = 0, hi = n: if nums[mid] < target move lo = mid + 1, else hi = mid. Return lo. |
+| 3 | [First Bad Version](#lesson=dsa-binary-search/first-bad-version) | Easy | lo = 1, hi = n; if isBadVersion(mid) then hi = mid else lo = mid + 1; return lo. |
+| 4 | [Search a 2D Matrix](#lesson=dsa-binary-search/search-2d-matrix) | Medium | Binary search index 0..m·n-1 and map mid to matrix[mid / n][mid % n]. |
+| 5 | [Koko Eating Bananas](#lesson=dsa-binary-search/koko-eating-bananas) | Medium | Binary search k in [1, max(piles)]. hours(k) = sum of ceil(p / k). Find the first k with hours <= h. |
+| 6 | [Find Minimum in Rotated Sorted Array](#lesson=dsa-binary-search/find-min-rotated) | Medium | If nums[mid] > nums[hi], the drop is right of mid: lo = mid + 1. Else hi = mid. |
+| 7 | [Search in Rotated Sorted Array](#lesson=dsa-binary-search/search-rotated) | Medium | If nums[lo] <= nums[mid], left half is sorted: go left if lo-value <= target < mid-value, else right. Otherwise right half is sorted: mirror the check. |
+| 8 | [Time Based Key-Value Store](#lesson=dsa-binary-search/time-based-key-value) | Medium | Map<key, List<(time, value)>>. Lists are sorted because timestamps increase. get: binary search for the last time <= t. |
+| 9 | [Find First and Last Position of Element](#lesson=dsa-binary-search/first-last-position) | Medium | first = lowerBound(target); last = lowerBound(target + 1) - 1; check first is valid. |
+| 10 | [Median of Two Sorted Arrays](#lesson=dsa-binary-search/median-two-sorted) | Hard | Binary search i in the smaller array; j = half - i. Valid when A[i-1] <= B[j] and B[j-1] <= A[i]. Median from the max of lefts and min of rights. |
 
 ## Real project use
 

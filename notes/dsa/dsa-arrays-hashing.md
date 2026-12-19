@@ -83,14 +83,17 @@ false
 | 2 | [Contains Duplicate](#lesson=dsa-arrays-hashing/contains-duplicate) | Easy | Add each number to a HashSet; if add() returns false, it was already there. |
 | 3 | [Valid Anagram](#lesson=dsa-arrays-hashing/valid-anagram) | Easy | Count letters with an int[26]: +1 for each char of s, -1 for each char of t; all zeros means anagram. |
 | 4 | [Majority Element](#lesson=dsa-arrays-hashing/majority-element) | Easy | Boyer-Moore voting: keep a candidate and a counter; same value +1, different value -1, and pick a new candidate when the counter hits 0. |
-| 5 | [Group Anagrams](#lesson=dsa-arrays-hashing/group-anagrams) | Medium | Map each word to a key (its sorted letters, or a 26-count signature) and collect words in a HashMap<key, list>. |
-| 6 | [Top K Frequent Elements](#lesson=dsa-arrays-hashing/top-k-frequent) | Medium | Count with a HashMap, then bucket sort: bucket[f] holds numbers seen f times; walk buckets from high to low until k are collected. |
-| 7 | [Product of Array Except Self](#lesson=dsa-arrays-hashing/product-except-self) | Medium | First pass stores the product of everything to the left in answer[i]; second pass multiplies in a running product of everything to the right. |
-| 8 | [Valid Sudoku](#lesson=dsa-arrays-hashing/valid-sudoku) | Medium | One pass over the cells; record strings like "5 in row 0", "5 in col 3", "5 in box 0-1" in a single HashSet; a failed add means a repeat. |
-| 9 | [Longest Consecutive Sequence](#lesson=dsa-arrays-hashing/longest-consecutive) | Medium | Put all numbers in a HashSet; for each x where x - 1 is NOT in the set, count x, x+1, x+2... while they exist. |
-| 10 | [Encode and Decode Strings](#lesson=dsa-arrays-hashing/encode-decode-strings) | Medium | Write each string as length + '#' + string; when decoding, read digits up to '#', then take exactly that many characters. |
-| 11 | [Sort Colors (Dutch National Flag)](#lesson=dsa-arrays-hashing/sort-colors) | Medium | Dutch National Flag: pointers low, mid, high; 0 swaps to low, 2 swaps to high, 1 just moves mid. |
-| 12 | [Next Permutation](#lesson=dsa-arrays-hashing/next-permutation) | Medium | From the right, find the first i with a[i] < a[i+1]; swap a[i] with the rightmost element bigger than it; reverse the suffix after i. |
+| 5 | [Find the Number of Good Pairs I](#lesson=dsa-arrays-hashing/good-pairs-i) | Easy | The same double loop is already optimal for n, m ≤ 50 (at most 2,500 checks). |
+| 6 | [Group Anagrams](#lesson=dsa-arrays-hashing/group-anagrams) | Medium | Map each word to a key (its sorted letters, or a 26-count signature) and collect words in a HashMap<key, list>. |
+| 7 | [Top K Frequent Elements](#lesson=dsa-arrays-hashing/top-k-frequent) | Medium | Count with a HashMap, then bucket sort: bucket[f] holds numbers seen f times; walk buckets from high to low until k are collected. |
+| 8 | [Product of Array Except Self](#lesson=dsa-arrays-hashing/product-except-self) | Medium | First pass stores the product of everything to the left in answer[i]; second pass multiplies in a running product of everything to the right. |
+| 9 | [Valid Sudoku](#lesson=dsa-arrays-hashing/valid-sudoku) | Medium | One pass over the cells; record strings like "5 in row 0", "5 in col 3", "5 in box 0-1" in a single HashSet; a failed add means a repeat. |
+| 10 | [Longest Consecutive Sequence](#lesson=dsa-arrays-hashing/longest-consecutive) | Medium | Put all numbers in a HashSet; for each x where x - 1 is NOT in the set, count x, x+1, x+2... while they exist. |
+| 11 | [Encode and Decode Strings](#lesson=dsa-arrays-hashing/encode-decode-strings) | Medium | Write each string as length + '#' + string; when decoding, read digits up to '#', then take exactly that many characters. |
+| 12 | [Sort Colors (Dutch National Flag)](#lesson=dsa-arrays-hashing/sort-colors) | Medium | Dutch National Flag: pointers low, mid, high; 0 swaps to low, 2 swaps to high, 1 just moves mid. |
+| 13 | [Next Permutation](#lesson=dsa-arrays-hashing/next-permutation) | Medium | From the right, find the first i with a[i] < a[i+1]; swap a[i] with the rightmost element bigger than it; reverse the suffix after i. |
+| 14 | [Find the Number of Good Pairs II](#lesson=dsa-arrays-hashing/good-pairs-ii) | Medium | Keep only nums1 values divisible by k and store cnt[a / k]. For each distinct value b in nums2, add cnt[b] + cnt[2b] + cnt[3b] + ... up to the max, times how often b appears. |
+| 15 | [Minimum Array Changes to Make Differences Equal](#lesson=dsa-arrays-hashing/min-array-changes) | Medium | For each pair with d = |a-b| and reach = max(max(a,b), k - min(a,b)): X = d costs 0, X ≤ reach costs 1, larger X costs 2. Count d values, and count how many pairs have reach < X with a prefix sum, then cost(X) = pairs - same[X] + tooFar(X). |
 
 ## Real project use
 
