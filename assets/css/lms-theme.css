@@ -1845,3 +1845,13 @@ html[data-theme="dark"] .iso-stage {
     padding: 24px 10px 16px;
   }
 }
+
+/* Phones: fit all 7 nav tabs without sideways scrolling (Progress was hidden
+   behind the search button). The Home tab replaces the logo link here. */
+@media (max-width: 560px) {
+  .topbar .brand { display: none; }
+  .topbar { gap: 4px; padding: 0 6px; }
+  .top-nav { gap: 0; margin-left: 0; }
+  .nav-tab { padding: 7px 6px; }
+  .search-trigger { min-width: 32px; width: 32px; max-width: 32px; }
+}
