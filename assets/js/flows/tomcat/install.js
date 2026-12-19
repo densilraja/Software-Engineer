@@ -49,26 +49,38 @@ FLOWS["tomcat/install"] = {
         {
           "at": "java",
           "label": "install Java",
-          "note": "Tomcat is Java code, so the JDK or JRE comes first."
+          "note": "Tomcat is Java code, so the JDK or JRE comes first.",
+          "vars": {
+            "Java": "21"
+          }
         },
         {
           "from": "java",
           "to": "user",
           "label": "create user",
-          "note": "A system user with no login shell will own the files."
+          "note": "A system user with no login shell will own the files.",
+          "vars": {
+            "User": "tomcat (no login)"
+          }
         },
         {
           "from": "user",
           "to": "tar",
           "label": "unpack + chown",
-          "note": "The tarball goes to /opt/tomcat and the tomcat user owns it."
+          "note": "The tarball goes to /opt/tomcat and the tomcat user owns it.",
+          "vars": {
+            "Path": "/opt/tomcat"
+          }
         },
         {
           "from": "tar",
           "to": "unit",
           "label": "enable --now",
           "note": "systemd starts it now and on every boot.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Service": "running, on boot"
+          }
         },
         {
           "from": "unit",
@@ -77,7 +89,10 @@ FLOWS["tomcat/install"] = {
           "note": "Open the firewall and check the welcome page answers.",
           "kind": "ok",
           "code": "sudo systemctl enable --now tomcat\ncurl -I http://localhost:8080",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Port_8080": "welcome page"
+          }
         }
       ]
     }

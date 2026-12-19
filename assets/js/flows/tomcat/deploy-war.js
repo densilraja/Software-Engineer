@@ -50,19 +50,29 @@ FLOWS["tomcat/deploy-war"] = {
           "from": "git",
           "to": "mvn",
           "label": "checkout",
-          "note": "CI pulls the code."
+          "note": "CI pulls the code.",
+          "vars": {
+            "Commit": "a1b2c3"
+          }
         },
         {
           "from": "mvn",
           "to": "war",
           "label": "build WAR",
-          "note": "Tests run and Maven writes target/shop.war."
+          "note": "Tests run and Maven writes target/shop.war.",
+          "vars": {
+            "Tests": "passed",
+            "WAR": "shop.war"
+          }
         },
         {
           "from": "war",
           "to": "mgr",
           "label": "curl -T",
-          "note": "The WAR is uploaded with the manager-script user."
+          "note": "The WAR is uploaded with the manager-script user.",
+          "vars": {
+            "Uploaded": "yes"
+          }
         },
         {
           "from": "mgr",
@@ -71,7 +81,10 @@ FLOWS["tomcat/deploy-war"] = {
           "note": "Tomcat unpacks it and starts the context at /shop.",
           "kind": "ok",
           "code": "mvn clean package\ncurl -u deployer:$PASS -T target/shop.war \"http://server:8080/manager/text/deploy?path=/shop&update=true\"",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Live": "/shop v1.4"
+          }
         }
       ]
     }

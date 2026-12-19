@@ -50,20 +50,29 @@ FLOWS["azure/app-service"] = {
           "from": "ci",
           "to": "stg",
           "label": "az webapp deploy",
-          "note": "The new jar goes to staging only."
+          "note": "The new jar goes to staging only.",
+          "vars": {
+            "Staging": "v1.5"
+          }
         },
         {
           "from": "test",
           "to": "stg",
           "label": "health check",
           "note": "Tests hit the staging URL.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Health": "200"
+          }
         },
         {
           "from": "stg",
           "to": "prod",
           "label": "swap",
-          "note": "Azure swaps the slots after warm up."
+          "note": "Azure swaps the slots after warm up.",
+          "vars": {
+            "Production": "v1.5"
+          }
         },
         {
           "from": "users",
@@ -72,7 +81,10 @@ FLOWS["azure/app-service"] = {
           "note": "Users now get the new release with no downtime.",
           "kind": "ok",
           "code": "az webapp deployment slot swap -g rg-demo -n shop-api --slot staging --target-slot production",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Downtime": "0"
+          }
         }
       ]
     }

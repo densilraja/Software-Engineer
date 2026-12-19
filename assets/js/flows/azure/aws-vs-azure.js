@@ -50,20 +50,29 @@ FLOWS["azure/aws-vs-azure"] = {
           "from": "app",
           "to": "eks",
           "label": "run on AWS",
-          "note": "Image from ECR, pods on EKS."
+          "note": "Image from ECR, pods on EKS.",
+          "vars": {
+            "AWS": "ECR + EKS"
+          }
         },
         {
           "from": "eks",
           "to": "rds",
           "label": "data",
-          "note": "Database on RDS."
+          "note": "Database on RDS.",
+          "vars": {
+            "AWS_DB": "RDS MySQL"
+          }
         },
         {
           "from": "app",
           "to": "aks",
           "label": "run on Azure",
           "note": "Image from ACR, pods on AKS. Same YAML.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Azure": "ACR + AKS"
+          }
         },
         {
           "from": "aks",
@@ -72,7 +81,10 @@ FLOWS["azure/aws-vs-azure"] = {
           "note": "Database on Azure Database for MySQL.",
           "kind": "ok",
           "code": "aws eks update-kubeconfig -n shop\naz aks get-credentials -g rg-shop -n shop",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Azure_DB": "Azure Database for MySQL"
+          }
         }
       ]
     }

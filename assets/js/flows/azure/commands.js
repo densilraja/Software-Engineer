@@ -42,13 +42,19 @@ FLOWS["azure/commands"] = {
           "from": "you",
           "to": "login",
           "label": "sign in",
-          "note": "The CLI gets a token for your account."
+          "note": "The CLI gets a token for your account.",
+          "vars": {
+            "Token": "ok"
+          }
         },
         {
           "from": "you",
           "to": "arm",
           "label": "az vm create",
-          "note": "Every command becomes a REST call to Azure Resource Manager."
+          "note": "Every command becomes a REST call to Azure Resource Manager.",
+          "vars": {
+            "Call": "REST to ARM"
+          }
         },
         {
           "from": "arm",
@@ -57,7 +63,10 @@ FLOWS["azure/commands"] = {
           "note": "ARM creates the resource in the group.",
           "kind": "ok",
           "code": "az login\naz group list -o table",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Created": "VM in rg-demo"
+          }
         }
       ]
     }

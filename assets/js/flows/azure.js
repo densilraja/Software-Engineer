@@ -1,5 +1,5 @@
 FLOWS["azure"] = {
-  "title": "How Azure is organised",
+  "title": "Putting the food app's first VM on Azure",
   "nodes": [
     {
       "id": "tenant",
@@ -58,26 +58,38 @@ FLOWS["azure"] = {
           "from": "tenant",
           "to": "mg",
           "label": "sign in",
-          "note": "You sign in to the tenant with an Entra ID account."
+          "note": "You sign in to the tenant with an Entra ID account.",
+          "vars": {
+            "Signed_in": "tenant"
+          }
         },
         {
           "from": "mg",
           "to": "sub",
           "label": "pick subscription",
-          "note": "Policies from the management group apply to it."
+          "note": "Policies from the management group apply to it.",
+          "vars": {
+            "Subscription": "prod"
+          }
         },
         {
           "from": "sub",
           "to": "rg",
           "label": "az group create",
-          "note": "The resource group is created in a region."
+          "note": "The resource group is created in a region.",
+          "vars": {
+            "Group": "rg-food-app, Central India"
+          }
         },
         {
           "from": "rg",
           "to": "vm",
           "label": "az vm create",
           "note": "ARM builds the VM, disk, NIC and public IP inside the group.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "VM": "vm-api-1 running"
+          }
         },
         {
           "from": "rg",
@@ -85,7 +97,10 @@ FLOWS["azure"] = {
           "label": "storage",
           "note": "Related resources go in the same group so they can be deleted together.",
           "code": "az group create -n rg-demo -l centralindia\naz vm create -g rg-demo -n vm1 --image Ubuntu2404 --generate-ssh-keys",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Storage": "same group"
+          }
         }
       ]
     }

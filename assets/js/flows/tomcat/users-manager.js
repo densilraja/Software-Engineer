@@ -57,13 +57,19 @@ FLOWS["tomcat/users-manager"] = {
           "to": "blocked",
           "label": "default: localhost only",
           "note": "On a fresh install your IP is not in the list.",
-          "kind": "err"
+          "kind": "err",
+          "vars": {
+            "Result": "403 (not localhost)"
+          }
         },
         {
           "from": "valve",
           "to": "auth",
           "label": "IP added",
-          "note": "After you edit context.xml, your IP passes."
+          "note": "After you edit context.xml, your IP passes.",
+          "vars": {
+            "Jenkins_IP": "allowed"
+          }
         },
         {
           "from": "auth",
@@ -72,7 +78,11 @@ FLOWS["tomcat/users-manager"] = {
           "note": "The user and password match a user with the script role.",
           "kind": "ok",
           "code": "curl -u deployer:secret http://server:8080/manager/text/list",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Role": "manager-script",
+            "Result": "list ok"
+          }
         }
       ]
     }

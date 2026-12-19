@@ -58,26 +58,38 @@ FLOWS["azure/virtual-machines"] = {
           "from": "users",
           "to": "lb",
           "label": "requests",
-          "note": "Traffic hits the load balancer."
+          "note": "Traffic hits the load balancer.",
+          "vars": {
+            "Requests": "dinner rush"
+          }
         },
         {
           "from": "lb",
           "to": "vm1",
           "label": "spread",
-          "note": "It sends requests to healthy VMs."
+          "note": "It sends requests to healthy VMs.",
+          "vars": {
+            "VM_1": "CPU 85%"
+          }
         },
         {
           "from": "lb",
           "to": "vm2",
           "label": "spread",
-          "note": "Both VMs share the load."
+          "note": "Both VMs share the load.",
+          "vars": {
+            "VMs": "2"
+          }
         },
         {
           "from": "rule",
           "to": "vm3",
           "label": "add instance",
           "note": "CPU stays high, so the scale set adds a VM from the same image.",
-          "kind": "warn"
+          "kind": "warn",
+          "vars": {
+            "VMs": "3"
+          }
         },
         {
           "from": "lb",
@@ -86,7 +98,10 @@ FLOWS["azure/virtual-machines"] = {
           "note": "Once its health probe passes, it gets traffic too.",
           "kind": "ok",
           "code": "az vmss scale -g rg-demo -n web-ss --new-capacity 3",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "VM_3": "in service"
+          }
         }
       ]
     }

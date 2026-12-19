@@ -50,26 +50,38 @@ FLOWS["azure/aks-acr"] = {
           "from": "dev",
           "to": "acr",
           "label": "docker push",
-          "note": "The image is pushed with a version tag."
+          "note": "The image is pushed with a version tag.",
+          "vars": {
+            "Image": "shop-api:1.4"
+          }
         },
         {
           "from": "dev",
           "to": "api",
           "label": "kubectl apply",
-          "note": "The deployment is sent to the managed API server."
+          "note": "The deployment is sent to the managed API server.",
+          "vars": {
+            "Deployment": "sent"
+          }
         },
         {
           "from": "api",
           "to": "node1",
           "label": "schedule pod",
-          "note": "Pods are placed on nodes in the pool."
+          "note": "Pods are placed on nodes in the pool.",
+          "vars": {
+            "Pods": "3 scheduled"
+          }
         },
         {
           "from": "node1",
           "to": "acr",
           "label": "pull image",
           "note": "Nodes pull from ACR using the attached identity.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Pulled": "from ACR"
+          }
         },
         {
           "from": "lb",
@@ -78,7 +90,10 @@ FLOWS["azure/aks-acr"] = {
           "note": "An Azure LB sends traffic to the pods.",
           "kind": "ok",
           "code": "az aks get-credentials -g rg-demo -n aks-shop\nkubectl get pods -o wide",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Public_IP": "Azure LB"
+          }
         }
       ]
     }

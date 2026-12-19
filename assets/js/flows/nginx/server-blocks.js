@@ -58,20 +58,29 @@ FLOWS["nginx/server-blocks"] = {
           "from": "req",
           "to": "srv",
           "label": "Host header",
-          "note": "nginx picks the server block whose server_name matches."
+          "note": "nginx picks the server block whose server_name matches.",
+          "vars": {
+            "Server": "shop.example"
+          }
         },
         {
           "from": "srv",
           "to": "exact",
           "label": "not /health",
-          "note": "No exact match."
+          "note": "No exact match.",
+          "vars": {
+            "Exact_match": "no"
+          }
         },
         {
           "from": "srv",
           "to": "pre",
           "label": "longest prefix ^~",
           "note": "/assets/ matches with ^~, so regex rules are skipped.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Matched": "^~ /assets/"
+          }
         },
         {
           "from": "pre",
@@ -80,7 +89,10 @@ FLOWS["nginx/server-blocks"] = {
           "note": "The file is returned with a 30 day expiry.",
           "kind": "ok",
           "code": "curl -I -H 'Host: shop.example.com' http://SERVER_IP/assets/a.js",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Cache": "30 days"
+          }
         }
       ]
     }

@@ -58,26 +58,39 @@ FLOWS["tomcat"] = {
           "from": "user",
           "to": "conn",
           "label": "HTTP request",
-          "note": "The connector accepts the TCP connection on port 8080 and parses HTTP."
+          "note": "The connector accepts the TCP connection on port 8080 and parses HTTP.",
+          "vars": {
+            "Request": "GET /shop/items (Ravi)"
+          }
         },
         {
           "from": "conn",
           "to": "host",
           "label": "pick host",
-          "note": "The engine matches the Host header to a virtual host."
+          "note": "The engine matches the Host header to a virtual host.",
+          "vars": {
+            "Host": "shop.example"
+          }
         },
         {
           "from": "host",
           "to": "ctx",
           "label": "/shop",
-          "note": "The first part of the path picks the deployed app."
+          "note": "The first part of the path picks the deployed app.",
+          "vars": {
+            "App": "/shop"
+          }
         },
         {
           "from": "ctx",
           "to": "servlet",
           "label": "dispatch",
           "note": "The context finds the servlet mapped to /items and calls it.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Servlet": "ItemsServlet",
+            "Status": "200"
+          }
         },
         {
           "from": "mgr",
@@ -85,7 +98,10 @@ FLOWS["tomcat"] = {
           "label": "deploy / reload",
           "note": "The manager app can replace this context without restarting Tomcat.",
           "code": "ls /opt/tomcat/webapps\ncurl -I http://localhost:8080/shop/",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Redeploy": "no restart"
+          }
         }
       ]
     }

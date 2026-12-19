@@ -1,5 +1,5 @@
 FLOWS["tomcat/config-tuning"] = {
-  "title": "Under load",
+  "title": "8 PM dinner rush hits the Tomcat running the shop app",
   "nodes": [
     {
       "id": "clients",
@@ -51,21 +51,32 @@ FLOWS["tomcat/config-tuning"] = {
           "to": "pool",
           "label": "free threads",
           "note": "Normal traffic: each request gets a worker thread at once.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Busy_threads": "120 of 200"
+          }
         },
         {
           "from": "clients",
           "to": "queue",
           "label": "all busy",
           "note": "When all 200 threads are busy, new connections wait in the accept queue.",
-          "kind": "warn"
+          "kind": "warn",
+          "vars": {
+            "Busy_threads": "200",
+            "Queue": "60 of 100"
+          }
         },
         {
           "from": "queue",
           "to": "reject",
           "label": "queue full",
           "note": "Past acceptCount, the OS refuses connections.",
-          "kind": "err"
+          "kind": "err",
+          "vars": {
+            "Queue": "100 (full)",
+            "Refused": "new connections"
+          }
         },
         {
           "from": "pool",
@@ -74,7 +85,10 @@ FLOWS["tomcat/config-tuning"] = {
           "note": "Every busy thread uses heap; too small a heap means long GC pauses.",
           "kind": "warn",
           "code": "grep -n 'Connector' /opt/tomcat/conf/server.xml\ncat /opt/tomcat/bin/setenv.sh",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Heap": "1.8 of 2 GB, long GC"
+          }
         }
       ]
     }

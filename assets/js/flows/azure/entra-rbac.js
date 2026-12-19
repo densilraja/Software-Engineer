@@ -50,20 +50,29 @@ FLOWS["azure/entra-rbac"] = {
           "from": "app",
           "to": "entra",
           "label": "token request",
-          "note": "The app asks for a token as its managed identity."
+          "note": "The app asks for a token as its managed identity.",
+          "vars": {
+            "Identity": "managed"
+          }
         },
         {
           "from": "app",
           "to": "kv",
           "label": "get secret",
-          "note": "It calls Key Vault with the token."
+          "note": "It calls Key Vault with the token.",
+          "vars": {
+            "Asked": "db-password"
+          }
         },
         {
           "from": "kv",
           "to": "rbac",
           "label": "check role",
           "note": "Key Vault checks the identity has Key Vault Secrets User on this vault.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Role": "Key Vault Secrets User"
+          }
         },
         {
           "from": "app",
@@ -72,7 +81,10 @@ FLOWS["azure/entra-rbac"] = {
           "note": "The app uses the secret; no password lives in code or settings.",
           "kind": "ok",
           "code": "az keyvault secret show --vault-name kv-shop-demo -n db-password",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Passwords_in_code": "0"
+          }
         }
       ]
     }

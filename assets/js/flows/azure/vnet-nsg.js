@@ -51,19 +51,28 @@ FLOWS["azure/vnet-nsg"] = {
           "to": "nsgw",
           "label": ":443",
           "note": "Priority 100 allows HTTPS.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Rule": "100 allow 443"
+          }
         },
         {
           "from": "nsgw",
           "to": "web",
           "label": "to VM",
-          "note": "The request reaches the web VM."
+          "note": "The request reaches the web VM.",
+          "vars": {
+            "Reached": "web VM"
+          }
         },
         {
           "from": "web",
           "to": "nsgd",
           "label": ":3306",
-          "note": "The app connects to the DB subnet."
+          "note": "The app connects to the DB subnet.",
+          "vars": {
+            "To": "DB port 3306"
+          }
         },
         {
           "from": "nsgd",
@@ -72,7 +81,10 @@ FLOWS["azure/vnet-nsg"] = {
           "note": "Only the web subnet is allowed in. Internet traffic to 3306 is denied by default.",
           "kind": "ok",
           "code": "az network nsg rule list -g rg-demo --nsg-name nsg-web -o table",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Internet_to_3306": "blocked"
+          }
         }
       ]
     }

@@ -50,20 +50,29 @@ FLOWS["nginx/install-basics"] = {
           "from": "conf",
           "to": "master",
           "label": "nginx -t, reload",
-          "note": "The master re-reads and checks the config."
+          "note": "The master re-reads and checks the config.",
+          "vars": {
+            "Config": "valid"
+          }
         },
         {
           "from": "master",
           "to": "w1",
           "label": "new workers",
-          "note": "It starts new workers with the new config."
+          "note": "It starts new workers with the new config.",
+          "vars": {
+            "New_workers": "2"
+          }
         },
         {
           "from": "master",
           "to": "w2",
           "label": "old workers finish",
           "note": "Old workers stop taking new connections and exit once their requests finish.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Old_workers": "finishing"
+          }
         },
         {
           "from": "conns",
@@ -72,7 +81,10 @@ FLOWS["nginx/install-basics"] = {
           "note": "Clients never see a gap.",
           "kind": "ok",
           "code": "sudo nginx -t && sudo systemctl reload nginx",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Downtime": "0"
+          }
         }
       ]
     }

@@ -50,20 +50,29 @@ FLOWS["nginx/reverse-proxy"] = {
           "from": "user",
           "to": "nginx",
           "label": "GET /api/orders",
-          "note": "The client only knows nginx."
+          "note": "The client only knows nginx.",
+          "vars": {
+            "Request": "GET /api/orders (Ravi)"
+          }
         },
         {
           "from": "nginx",
           "to": "app",
           "label": "proxy_pass + X-Forwarded-For",
-          "note": "nginx forwards and adds the real client IP and scheme."
+          "note": "nginx forwards and adds the real client IP and scheme.",
+          "vars": {
+            "X-Forwarded-For": "Ravi's IP"
+          }
         },
         {
           "from": "app",
           "to": "log",
           "label": "real IP logged",
           "note": "The app reads the headers, so logs and rate limits use the real client.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Log": "real client IP"
+          }
         },
         {
           "from": "nginx",
@@ -72,7 +81,10 @@ FLOWS["nginx/reverse-proxy"] = {
           "note": "If nothing listens on 8080, nginx returns 502.",
           "kind": "err",
           "code": "curl -i http://localhost/api/health",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "App_down": "502"
+          }
         }
       ]
     }

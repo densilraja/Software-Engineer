@@ -50,25 +50,37 @@ FLOWS["nginx/load-balancing"] = {
           "from": "users",
           "to": "lb",
           "label": "requests",
-          "note": "All traffic arrives at nginx."
+          "note": "All traffic arrives at nginx.",
+          "vars": {
+            "Requests": "400 per sec"
+          }
         },
         {
           "from": "lb",
           "to": "a",
           "label": "3 of every 4",
-          "note": "Weight 3 sends most traffic to the bigger server."
+          "note": "Weight 3 sends most traffic to the bigger server.",
+          "vars": {
+            "App_A": "300 per sec"
+          }
         },
         {
           "from": "lb",
           "to": "b",
           "label": "1 of 4",
-          "note": "B gets the rest."
+          "note": "B gets the rest.",
+          "vars": {
+            "App_B": "100 per sec"
+          }
         },
         {
           "at": "b",
           "label": "errors",
           "note": "B times out three times, so nginx skips it for 30 seconds.",
-          "kind": "err"
+          "kind": "err",
+          "vars": {
+            "App_B": "skipped 30s"
+          }
         },
         {
           "from": "lb",
@@ -77,7 +89,10 @@ FLOWS["nginx/load-balancing"] = {
           "note": "If both A and B are unavailable, the backup takes the traffic.",
           "kind": "warn",
           "code": "for i in $(seq 1 6); do curl -s http://localhost/whoami; done",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Backup": "only if A and B fail"
+          }
         }
       ]
     }

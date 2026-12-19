@@ -50,19 +50,28 @@ FLOWS["tomcat/commands"] = {
           "from": "ops",
           "to": "svc",
           "label": "systemctl restart",
-          "note": "systemd stops and starts Tomcat cleanly."
+          "note": "systemd stops and starts Tomcat cleanly.",
+          "vars": {
+            "Tomcat": "restarted"
+          }
         },
         {
           "from": "ops",
           "to": "web",
           "label": "cp app.war",
-          "note": "Auto deploy picks up the new WAR."
+          "note": "Auto deploy picks up the new WAR.",
+          "vars": {
+            "Copied": "shop.war"
+          }
         },
         {
           "from": "web",
           "to": "tc",
           "label": "deploy",
-          "note": "Tomcat unpacks and starts the app."
+          "note": "Tomcat unpacks and starts the app.",
+          "vars": {
+            "App": "/shop started"
+          }
         },
         {
           "from": "tc",
@@ -71,7 +80,10 @@ FLOWS["tomcat/commands"] = {
           "note": "Read the log to confirm the app started without SEVERE lines.",
           "kind": "ok",
           "code": "sudo systemctl restart tomcat\ntail -f /opt/tomcat/logs/catalina.out",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "SEVERE_lines": "0"
+          }
         }
       ]
     }

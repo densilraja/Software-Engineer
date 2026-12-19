@@ -50,20 +50,29 @@ FLOWS["nginx/ssl-certbot"] = {
           "from": "certbot",
           "to": "le",
           "label": "request cert",
-          "note": "Certbot asks for a certificate for the domain."
+          "note": "Certbot asks for a certificate for the domain.",
+          "vars": {
+            "Domain": "shop.example"
+          }
         },
         {
           "from": "le",
           "to": "nginx",
           "label": "HTTP-01 challenge",
-          "note": "The CA fetches a token from http://domain/.well-known/ to prove you control it."
+          "note": "The CA fetches a token from http://domain/.well-known/ to prove you control it.",
+          "vars": {
+            "Proof": "token fetched"
+          }
         },
         {
           "from": "certbot",
           "to": "certs",
           "label": "save + edit config",
           "note": "Certs are saved and nginx gets a 443 block and redirect.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Cert": "valid 90 days"
+          }
         },
         {
           "from": "user",
@@ -72,7 +81,10 @@ FLOWS["nginx/ssl-certbot"] = {
           "note": "Browsers now get a trusted padlock.",
           "kind": "ok",
           "code": "sudo certbot --nginx -d shop.example.com\nsudo certbot renew --dry-run",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Padlock": "yes"
+          }
         }
       ]
     }

@@ -50,20 +50,29 @@ FLOWS["azure/storage"] = {
           "from": "vm",
           "to": "entra",
           "label": "get token",
-          "note": "The VM's managed identity asks Entra ID for a token. No keys on disk."
+          "note": "The VM's managed identity asks Entra ID for a token. No keys on disk.",
+          "vars": {
+            "Token": "from managed identity"
+          }
         },
         {
           "from": "vm",
           "to": "acct",
           "label": "upload blob",
           "note": "With the token and RBAC role, the upload is allowed.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Uploaded": "orders-2026-12-19.sql.gz"
+          }
         },
         {
           "from": "acct",
           "to": "hot",
           "label": "stored",
-          "note": "The blob lands in the Cool tier container."
+          "note": "The blob lands in the Cool tier container.",
+          "vars": {
+            "Tier": "Cool"
+          }
         },
         {
           "from": "hot",
@@ -72,7 +81,10 @@ FLOWS["azure/storage"] = {
           "note": "After 90 days a rule moves it to Archive.",
           "kind": "ok",
           "code": "az login --identity\naz storage blob upload --account-name stshop -c backups -f db.sql.gz -n db.sql.gz --auth-mode login",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "After_90_days": "Archive"
+          }
         }
       ]
     }

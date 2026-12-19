@@ -50,20 +50,29 @@ FLOWS["nginx/commands"] = {
           "from": "edit",
           "to": "test",
           "label": "test first",
-          "note": "nginx reads every file and checks syntax."
+          "note": "nginx reads every file and checks syntax.",
+          "vars": {
+            "Check": "running"
+          }
         },
         {
           "from": "test",
           "to": "fail",
           "label": "typo",
           "note": "A typo is caught here and the running server is untouched.",
-          "kind": "err"
+          "kind": "err",
+          "vars": {
+            "Result": "error line 14, old config still live"
+          }
         },
         {
           "from": "test",
           "to": "reload",
           "label": "ok",
-          "note": "Once the test passes, reload."
+          "note": "Once the test passes, reload.",
+          "vars": {
+            "Result": "ok"
+          }
         },
         {
           "from": "reload",
@@ -72,7 +81,10 @@ FLOWS["nginx/commands"] = {
           "note": "New workers use the new config.",
           "kind": "ok",
           "code": "sudo nginx -t && sudo systemctl reload nginx",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Live": "new config, 0 dropped requests"
+          }
         }
       ]
     }

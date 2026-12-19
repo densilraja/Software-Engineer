@@ -1,5 +1,5 @@
 FLOWS["nginx/performance-security"] = {
-  "title": "Protecting the login",
+  "title": "A bot tries passwords on the food app login",
   "nodes": [
     {
       "id": "bot",
@@ -50,20 +50,29 @@ FLOWS["nginx/performance-security"] = {
           "from": "bot",
           "to": "nginx",
           "label": "5 tries",
-          "note": "The first requests fit the rate plus burst."
+          "note": "The first requests fit the rate plus burst.",
+          "vars": {
+            "Tries": "5 (allowed)"
+          }
         },
         {
           "from": "nginx",
           "to": "app",
           "label": "forwarded",
-          "note": "They reach the app normally."
+          "note": "They reach the app normally.",
+          "vars": {
+            "App_saw": "5"
+          }
         },
         {
           "from": "nginx",
           "to": "r429",
           "label": "9th try",
           "note": "Over the limit, nginx answers 429 without touching the app.",
-          "kind": "err"
+          "kind": "err",
+          "vars": {
+            "Try_9": "429"
+          }
         },
         {
           "from": "nginx",
@@ -72,7 +81,10 @@ FLOWS["nginx/performance-security"] = {
           "note": "Product lists come from the nginx cache for 60 seconds.",
           "kind": "ok",
           "code": "for i in $(seq 1 10); do curl -s -o /dev/null -w '%{http_code} ' -X POST http://localhost/api/auth/login; done",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Menu_list": "cached 60s"
+          }
         }
       ]
     }
