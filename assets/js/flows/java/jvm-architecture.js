@@ -1,14 +1,5 @@
 FLOWS["java/jvm-architecture"] = {
   "title": "Class loading with parent delegation, then execution",
-  "groups": [
-    {
-      "label": "Class loader subsystem",
-      "x": 260,
-      "y": 20,
-      "w": 300,
-      "h": 490
-    }
-  ],
   "nodes": [
     {
       "id": "jar",
@@ -91,7 +82,10 @@ FLOWS["java/jvm-architecture"] = {
           "from": "jar",
           "to": "app",
           "label": "need OrderService",
-          "note": "The first time code uses OrderService, the Application class loader is asked to load it."
+          "note": "The first time code uses OrderService, the Application class loader is asked to load it.",
+          "vars": {
+            "Need": "OrderService"
+          }
         },
         {
           "from": "app",
@@ -123,7 +117,10 @@ FLOWS["java/jvm-architecture"] = {
           "at": "app",
           "label": "found in app.jar",
           "kind": "ok",
-          "note": "Now the Application loader loads it itself."
+          "note": "Now the Application loader loads it itself.",
+          "vars": {
+            "Loaded_by": "Application loader"
+          }
         },
         {
           "from": "app",
@@ -135,7 +132,10 @@ FLOWS["java/jvm-architecture"] = {
           "from": "link",
           "to": "init",
           "label": "<clinit>",
-          "note": "Initialisation: static initialisers run, once."
+          "note": "Initialisation: static initialisers run, once.",
+          "vars": {
+            "Static_init": "done once"
+          }
         },
         {
           "from": "init",
@@ -177,7 +177,10 @@ FLOWS["java/jvm-architecture"] = {
           "at": "boot",
           "label": "loaded by Bootstrap",
           "kind": "ok",
-          "note": "Bootstrap owns java.lang, so the trusted JDK version is always used, even if someone ships a fake java/lang/String.class in a jar."
+          "note": "Bootstrap owns java.lang, so the trusted JDK version is always used, even if someone ships a fake java/lang/String.class in a jar.",
+          "vars": {
+            "Loaded_by": "Bootstrap"
+          }
         }
       ]
     }

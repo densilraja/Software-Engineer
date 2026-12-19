@@ -19,12 +19,22 @@ Think of `this` as pointing at yourself ('my phone') and `super` as pointing at 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Constructor: super(...)**
+
 1. **Caller** → **Manager part** (`Manager(name, 4)`): The Manager constructor starts…
 2. **Manager part** → **Employee part** (`super(name)`): …and its first statement initialises the Employee part of the SAME object.
 3. **Employee part** (`this.name = "Ravi"`): Inside Employee's constructor, this.name means the field, not the parameter.
 4. **Employee part** → **Manager part** (`back`): Control returns to the Manager constructor.
 5. **this** → **Manager part** (`this.teamSize = 4`): This refers to the current object.
+
+**Method: super.bonus()**
+
 6. **Caller** → **Manager part** (`m.bonus()`): Manager overrides bonus().
+7. **super** → **Employee part** (`super.bonus()`): Super.bonus() skips the override and runs the parent's version…
+8. **Employee part** → **Manager part** (`1000`): …which returns 1000.
+9. **Manager part** (`1000 + 4 × 500`): The override extends the parent's result instead of duplicating its logic.
+10. **Manager part** → **Result** (`3000.0`): Final bonus.
+11. **this** → **Result** (`return this`): Fluent APIs return this so calls can be chained: product.withPrice(10).withName("Pen").
 
 ## Small example
 

@@ -80,28 +80,40 @@ FLOWS["java/abstraction"] = {
           "to": "iface",
           "label": "sender.send(to, msg)",
           "note": "OrderService only knows the interface.",
-          "code": "class OrderService {\n  private final NotificationSender sender;\n  OrderService(NotificationSender s) { sender = s; }\n}"
+          "code": "class OrderService {\n  private final NotificationSender sender;\n  OrderService(NotificationSender s) { sender = s; }\n}",
+          "vars": {
+            "Message": "Order 48213 confirmed"
+          }
         },
         {
           "from": "iface",
           "to": "email",
           "label": "prod config",
           "kind": "ok",
-          "note": "In production an EmailSender is injected."
+          "note": "In production an EmailSender is injected.",
+          "vars": {
+            "Sent_by": "Email"
+          }
         },
         {
           "from": "iface",
           "to": "sms",
           "label": "switch to SMS",
           "kind": "ok",
-          "note": "Switching to SMS means injecting a different implementation."
+          "note": "Switching to SMS means injecting a different implementation.",
+          "vars": {
+            "Sent_by": "SMS"
+          }
         },
         {
           "from": "iface",
           "to": "fake",
           "label": "unit test",
           "kind": "ok",
-          "note": "Tests inject a fake that just records messages: fast, no network."
+          "note": "Tests inject a fake that just records messages: fast, no network.",
+          "vars": {
+            "Sent_by": "fake (test)"
+          }
         }
       ]
     },
@@ -119,7 +131,10 @@ FLOWS["java/abstraction"] = {
           "from": "abstract",
           "to": "pdf",
           "label": "fetchData(req)",
-          "note": "Steps that vary are abstract; the concrete subclass fills them in."
+          "note": "Steps that vary are abstract; the concrete subclass fills them in.",
+          "vars": {
+            "Data": "tonight's 312 orders"
+          }
         },
         {
           "from": "pdf",
@@ -131,7 +146,10 @@ FLOWS["java/abstraction"] = {
           "from": "abstract",
           "to": "pdf",
           "label": "render(rows)",
-          "note": "Next varying step."
+          "note": "Next varying step.",
+          "vars": {
+            "Pages": "4"
+          }
         },
         {
           "at": "abstract",
@@ -143,7 +161,10 @@ FLOWS["java/abstraction"] = {
           "to": "client",
           "label": "PDF bytes",
           "kind": "ok",
-          "note": "New ReportGenerator() is impossible; you always work with a concrete subclass through the abstract type."
+          "note": "New ReportGenerator() is impossible; you always work with a concrete subclass through the abstract type.",
+          "vars": {
+            "Output": "daily-sales.pdf"
+          }
         }
       ]
     }

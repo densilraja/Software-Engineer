@@ -19,12 +19,21 @@ Generics are like labelling your kitchen jars 'Sugar' and 'Salt'. Without labels
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Compile time vs runtime**
+
 1. **Source** → **javac** (`names.add("Asha")`): The compiler knows names holds Strings.
 2. **javac** (`String ✓`): Type matches.
 3. **Source** → **javac** (`names.add(42)`): Adding an Integer to a List…
 4. **javac** → **Compile error** (`incompatible types`): …is caught at compile time instead of blowing up later with ClassCastException.
 5. **javac** → **Bytecode** (`type erasure`): After checking, the compiler ERASES type arguments: List becomes plain List and a (String) cast is inserted at get().
 6. **Bytecode** → **JVM at runtime** (`List`): At runtime List and List are the same class.
+
+**PECS wildcards**
+
+7. **List<Integer>** → **sum(List<? extends Number>)** (`pass List<Integer>`): Sum() only READS numbers, so it accepts ?
+8. **sum(List<? extends Number>)** (`read as Number ✓`): Producer Extends: you can read Numbers, but you can't add to it (it might be a List).
+9. **sum(List<? extends Number>)** → **List<Object>** (`addAll into ? super Integer`): A method that WRITES Integers takes List: List, List or List.
+10. **List<Object>** (`add Integer ✓`): Consumer Super.
 
 ## Small example
 

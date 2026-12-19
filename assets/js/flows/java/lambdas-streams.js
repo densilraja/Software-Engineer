@@ -1,5 +1,5 @@
 FLOWS["java/lambdas-streams"] = {
-  "title": "A stream pipeline processes one element at a time",
+  "title": "Tonight's orders: total of the first 2 paid ones, one element at a time",
   "nodes": [
     {
       "id": "src",
@@ -74,7 +74,10 @@ FLOWS["java/lambdas-streams"] = {
           "to": "lazy",
           "label": "build pipeline",
           "note": "Filter/map/limit only describe the work.",
-          "code": "List<Double> r = orders.stream()\n    .filter(o -> o.status() == PAID)\n    .map(Order::total)\n    .limit(2)\n    .toList();"
+          "code": "List<Double> r = orders.stream()\n    .filter(o -> o.status() == PAID)\n    .map(Order::total)\n    .limit(2)\n    .toList();",
+          "vars": {
+            "Ran": "nothing yet"
+          }
         },
         {
           "at": "collect",
@@ -85,7 +88,10 @@ FLOWS["java/lambdas-streams"] = {
           "from": "src",
           "to": "filter",
           "label": "#1 PAID ₹500",
-          "note": "Element 1 enters filter… it's PAID."
+          "note": "Element 1 enters filter… it's PAID.",
+          "vars": {
+            "Read": "#1 PAID ₹500"
+          }
         },
         {
           "from": "filter",
@@ -104,7 +110,10 @@ FLOWS["java/lambdas-streams"] = {
           "to": "collect",
           "label": "500.0",
           "kind": "ok",
-          "note": "First result collected (1 of 2)."
+          "note": "First result collected (1 of 2).",
+          "vars": {
+            "Collected": "1 of 2"
+          }
         },
         {
           "from": "src",
@@ -117,7 +126,10 @@ FLOWS["java/lambdas-streams"] = {
           "to": "trash",
           "label": "rejected",
           "kind": "err",
-          "note": "…fails the predicate and goes no further."
+          "note": "…fails the predicate and goes no further.",
+          "vars": {
+            "Dropped": "#2 CANCELLED"
+          }
         },
         {
           "from": "src",
@@ -142,13 +154,19 @@ FLOWS["java/lambdas-streams"] = {
           "to": "collect",
           "label": "1200.0",
           "kind": "ok",
-          "note": "Second result: limit(2) is satisfied."
+          "note": "Second result: limit(2) is satisfied.",
+          "vars": {
+            "Collected": "2 of 2"
+          }
         },
         {
           "at": "limit",
           "label": "stop!",
           "kind": "warn",
-          "note": "Short-circuit: elements #4 and #5 are never read."
+          "note": "Short-circuit: elements #4 and #5 are never read.",
+          "vars": {
+            "Never_read": "#4, #5"
+          }
         }
       ]
     },

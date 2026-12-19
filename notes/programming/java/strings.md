@@ -19,12 +19,25 @@ A Java `String` is like a printed railway ticket: you cannot erase a station nam
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Pool & ==**
+
 1. **a = "java"** → **"java"** (`literal`): The literal "java" is placed in the String Pool once.
 2. **b = "java"** → **"java"** (`same literal → reused`): A second identical literal reuses the pooled object.
 3. **c = new String(…)** → **"java" copy** (`new String("java")`): New always creates a separate object, so a == c is false even though a.equals(c) is true.
 4. **"java" copy** → **"java"** (`c.intern()`): Intern() returns the pooled instance.
+
+**Immutability**
+
 5. **s = "hello"** → **"hello"** (`s = "hello"`): S points to "hello".
 6. **"hello"** → **"HELLO"** (`s.toUpperCase()`): "Modifying" methods never change the original; they build a NEW String.
+7. **"hello"** (`still "hello"`): The original object is unchanged.
+8. **s = "hello"** → **"HELLO"** (`s = s.toUpperCase()`): Only reassigning the variable makes s point to the new text.
+
+**Concatenation in loops**
+
+9. **s = "hello"** → **"hello"** (`result += w (×1000)`): Each += in a loop copies the whole string into a new object: O(n²) time and lots of garbage.
+10. **s = "hello"** → **StringBuilder** (`sb.append(w)`): StringBuilder appends into one resizable buffer: O(n).
+11. **StringBuilder** → **"HELLO"** (`toString()`): One final String at the end.
 
 ## Small example
 

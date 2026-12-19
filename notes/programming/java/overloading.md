@@ -19,12 +19,31 @@ Overloading is like calling a friend named Rahul: you can call him by phone, sen
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Match by arguments**
+
 1. **Call site** → **Compiler** (`add(2, 3)`): The compiler looks at the number and static types of the arguments.
 2. **Compiler** → **add(int, int)** (`(int, int) exact`): Exact match: add(int, int).
 3. **Call site** → **Compiler** (`add(2, 3, 4)`): Three ints…
 4. **Compiler** → **add(int, int, int)** (`3 params`): …match the 3-parameter version.
 5. **Call site** → **Compiler** (`add(2.5, 3.1)`): Two doubles…
 6. **Compiler** → **add(double, double)** (`(double, double)`): …match add(double, double).
+7. **Call site** → **Compiler** (`add("a", "b")`): Two Strings…
+8. **Compiler** → **add(String, String)** (`(String, String)`): …match the String version: returns "ab".
+9. **Call site** → **Compiler** (`add(1, 2, 3, 4, 5)`): Five ints: no fixed-arity method takes 5…
+10. **Compiler** → **add(int... nums)** (`varargs (last resort)`): …so the varargs version is used.
+
+**Widening vs boxing**
+
+11. **Call site** → **Compiler** (`add(2, 3L)`): An int and a long.
+12. **Compiler** (`phase 1: widening`): Phase 1 allows primitive widening (int → long → float → double), no boxing, no varargs.
+13. **Compiler** → **add(double, double)** (`→ (double, double)`): Both widen to double, so add(double, double) is chosen.
+
+**Invalid overloads**
+
+14. **Call site** → **Compiler** (`long add(int, int)`): Someone adds a method that differs only by return type.
+15. **Compiler** → **Compile error** (`already defined`): Return type isn't part of the signature, so this is a duplicate method.
+16. **Call site** → **Compiler** (`show(null)`): With show(String) and show(Integer), null fits both equally.
+17. **Compiler** → **Compile error** (`ambiguous call`): Neither is more specific, so the compiler refuses.
 
 ## Small example
 

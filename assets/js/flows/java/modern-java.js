@@ -105,14 +105,20 @@ FLOWS["java/modern-java"] = {
           "to": "upi",
           "label": "p is Upi",
           "kind": "ok",
-          "note": "Record pattern: vpa is extracted directly; no cast, no getter call."
+          "note": "Record pattern: vpa is extracted directly; no cast, no getter call.",
+          "vars": {
+            "Paid_by": "UPI ravi@okbank"
+          }
         },
         {
           "from": "switch",
           "to": "card",
           "label": "p is Card",
           "kind": "ok",
-          "note": "Each case binds the components it needs."
+          "note": "Each case binds the components it needs.",
+          "vars": {
+            "Paid_by": "card ending 4821"
+          }
         },
         {
           "from": "switch",
@@ -126,7 +132,10 @@ FLOWS["java/modern-java"] = {
           "to": "compiler",
           "label": "no default needed",
           "kind": "ok",
-          "note": "Because Payment is sealed, the compiler knows every case is covered."
+          "note": "Because Payment is sealed, the compiler knows every case is covered.",
+          "vars": {
+            "Default_needed": "no"
+          }
         }
       ]
     },
@@ -138,13 +147,19 @@ FLOWS["java/modern-java"] = {
           "to": "vthreads",
           "label": "newVirtualThreadPerTaskExecutor()",
           "note": "Create one cheap virtual thread per task: 10,000 is fine (platform threads would need ~10 GB of stacks).",
-          "code": "try (var exec = Executors.newVirtualThreadPerTaskExecutor()) {\n  IntStream.range(0, 10_000)\n         .forEach(i -> exec.submit(() -> callRemoteApi(i)));\n}"
+          "code": "try (var exec = Executors.newVirtualThreadPerTaskExecutor()) {\n  IntStream.range(0, 10_000)\n         .forEach(i -> exec.submit(() -> callRemoteApi(i)));\n}",
+          "vars": {
+            "Tasks": "10,000 order lookups"
+          }
         },
         {
           "from": "vthreads",
           "to": "carriers",
           "label": "mount & run",
-          "note": "The JVM mounts virtual threads onto a few carrier (platform) threads."
+          "note": "The JVM mounts virtual threads onto a few carrier (platform) threads.",
+          "vars": {
+            "Carriers": "8 OS threads"
+          }
         },
         {
           "from": "carriers",
@@ -157,7 +172,10 @@ FLOWS["java/modern-java"] = {
           "at": "carriers",
           "label": "high throughput",
           "kind": "ok",
-          "note": "Simple blocking code with async-level scalability."
+          "note": "Simple blocking code with async-level scalability.",
+          "vars": {
+            "Throughput": "high, simple code"
+          }
         }
       ]
     }

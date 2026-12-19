@@ -1,21 +1,5 @@
 FLOWS["java/classes-objects"] = {
   "title": "new BankAccount(): from class blueprint to object on the heap",
-  "groups": [
-    {
-      "label": "Stack (main thread)",
-      "x": 300,
-      "y": 30,
-      "w": 200,
-      "h": 470
-    },
-    {
-      "label": "Heap",
-      "x": 560,
-      "y": 30,
-      "w": 420,
-      "h": 470
-    }
-  ],
   "nodes": [
     {
       "id": "cls",
@@ -109,7 +93,10 @@ FLOWS["java/classes-objects"] = {
         {
           "at": "obj1",
           "label": "constructor runs",
-          "note": "The constructor sets accountNo = \"AC-1\" and balance = 500."
+          "note": "The constructor sets accountNo = \"AC-1\" and balance = 500.",
+          "vars": {
+            "AC_1_balance": "500"
+          }
         },
         {
           "from": "obj1",
@@ -123,7 +110,10 @@ FLOWS["java/classes-objects"] = {
           "to": "obj2",
           "label": "second object",
           "note": "Another new creates a completely separate object with its own fields.",
-          "code": "BankAccount b = new BankAccount(\"AC-2\", 900);"
+          "code": "BankAccount b = new BankAccount(\"AC-2\", 900);",
+          "vars": {
+            "Objects": "2"
+          }
         },
         {
           "from": "obj2",
@@ -138,7 +128,10 @@ FLOWS["java/classes-objects"] = {
           "label": "c = a",
           "kind": "warn",
           "note": "Assignment copies the reference, not the object.",
-          "code": "BankAccount c = a;"
+          "code": "BankAccount c = a;",
+          "vars": {
+            "References_to_1": "a, c"
+          }
         },
         {
           "from": "c",
@@ -149,7 +142,10 @@ FLOWS["java/classes-objects"] = {
         {
           "at": "obj1",
           "label": "balance = 600",
-          "note": "…is visible through a too, because there is only one object."
+          "note": "…is visible through a too, because there is only one object.",
+          "vars": {
+            "AC_1_balance": "600"
+          }
         }
       ]
     },
@@ -160,14 +156,20 @@ FLOWS["java/classes-objects"] = {
           "at": "b",
           "label": "b = null",
           "note": "The only reference to object #2 is removed.",
-          "code": "b = null;"
+          "code": "b = null;",
+          "vars": {
+            "Object_2": "no references"
+          }
         },
         {
           "from": "gc",
           "to": "obj2",
           "label": "unreachable → collect",
           "kind": "err",
-          "note": "No reference from any GC root reaches object #2, so the garbage collector reclaims its memory."
+          "note": "No reference from any GC root reaches object #2, so the garbage collector reclaims its memory.",
+          "vars": {
+            "Objects": "1"
+          }
         },
         {
           "from": "a",

@@ -19,12 +19,28 @@ Think of Java like a universal charger adapter (the JVM). You write code once, p
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Compile & run**
+
 1. **Main.java** → **javac** (`javac Main.java`): The compiler checks syntax and types and turns source into platform-independent bytecode.
 2. **javac** → **Main.class** (`bytecode`): Output is a .class file.
 3. **Main.class** → **ClassLoader** (`java Main`): The JVM starts and the ClassLoader subsystem loads the class (Bootstrap → Platform → Application loaders, parent-first delegation).
 4. **ClassLoader** (`verify · prepare · resolve`): Linking: the verifier checks the bytecode is safe, static fields get default values, symbolic references are resolved.
 5. **ClassLoader** → **Metaspace** (`class metadata`): Class structure, method bytecode and the runtime constant pool are stored in Metaspace (native memory since Java 8).
 6. **Execution Engine** → **Thread Stack** (`push main() frame`): Every thread has its own stack.
+7. **Thread Stack** → **Eden** (`new User()`): Objects are allocated on the heap, almost always in Eden.
+8. **Execution Engine** (`interpret bytecode`): The interpreter starts executing bytecode immediately while counting how often each method runs.
+9. **Execution Engine** → **Native code** (`JIT compile`): Hot methods are compiled to optimized machine code by C1, then C2 (inlining, escape analysis, loop unrolling).
+10. **Thread Stack** (`pop frame`): When a method returns its frame is popped, so local references disappear and objects may become unreachable.
+
+**Garbage collection**
+
+11. **Eden** (`Eden full`): Allocation is fast (pointer bump) until Eden fills up.
+12. **Garbage Collector** → **Thread Stack** (`find GC roots`): GC starts from roots: stack locals, static fields, JNI references, active threads.
+13. **Eden** → **Survivor S0/S1** (`copy live objects`): Live objects are copied to a Survivor space and their age is incremented.
+14. **Survivor S0/S1** (`age++`): Objects bounce between S0 and S1 on each minor GC.
+15. **Survivor S0/S1** → **Old Gen** (`promote (age ≥ 15)`): Objects that survive enough collections are promoted to the Old Generation.
+16. **Old Gen** (`Old Gen filling`): When the old generation fills, a Major/Mixed GC runs.
+17. **Garbage Collector** → **Old Gen** (`mark · sweep · compact`): Mark reachable objects, sweep the dead ones and compact to avoid fragmentation.
 
 ## Small example
 

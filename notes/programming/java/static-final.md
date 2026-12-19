@@ -19,12 +19,21 @@ A `static` field is the notice board in your hostel: one board shared by everyon
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**static: one copy per class**
+
 1. **Class loading** → **Order class** (`static { … }`): The first time Order is used, the class loads and its static block runs, exactly once.
 2. **Your code** → **Order class** (`new Order()`): Each constructor increments the SHARED static counter…
 3. **Order class** → **Order #1** (`id = 1`): …and copies the value into its own final instance field.
 4. **Order class** → **Order #2** (`id = 2`): Second object: created is now 2 for everyone.
 5. **Order class** → **Order #3** (`id = 3`): Third object.
 6. **Your code** → **Order class** (`Order.totalCreated()`): Static methods are called on the class, no object needed.
+
+**final**
+
+7. **Your code** → **Compiler** (`MAX = 4`): A final variable can be assigned only once.
+8. **Your code** → **final List names** (`names.add("Asha")`): But a final reference to a mutable object still allows changing the object.
+9. **Your code** → **Compiler** (`names = new ArrayList<>()`): Pointing the final reference somewhere else is not allowed.
+10. **Your code** → **Compiler** (`class X extends String`): Final classes (String, Integer) can't be extended, and final methods can't be overridden.
 
 ## Small example
 

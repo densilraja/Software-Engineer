@@ -19,12 +19,20 @@ Think of it like organising a busy Indian kitchen: every jar, label, and tool ha
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**CountDownLatch**
+
 1. **main thread** → **CountDownLatch** (`await()`): Main blocks until the count reaches zero.
 2. **db warm-up** → **CountDownLatch** (`countDown() → 2`): Each worker counts down when done.
 3. **cache warm-up** → **CountDownLatch** (`countDown() → 1`): CountDown() → 1
 4. **kafka warm-up** → **CountDownLatch** (`countDown() → 0`): CountDown() → 0
 5. **CountDownLatch** → **main thread** (`released → start server`): One-shot: the latch can't be reset.
+
+**Semaphore**
+
 6. **8 request threads** → **Semaphore(5)** (`tryAcquire() × 8`): Eight threads want to call the partner.
+7. **Semaphore(5)** → **Partner API** (`5 permits granted`): Only five calls run at once (bulkhead).
+8. **Semaphore(5)** (`3 wait (or time out → 429)`): Others wait for a permit or give up after a timeout.
+9. **Partner API** → **Semaphore(5)** (`release() in finally`): Each finished call returns its permit, admitting the next waiter.
 
 ## Small example
 

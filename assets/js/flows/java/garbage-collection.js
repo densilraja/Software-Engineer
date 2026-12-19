@@ -1,21 +1,5 @@
 FLOWS["java/garbage-collection"] = {
   "title": "Generational GC: Eden → Survivor → Old, and how leaks happen",
-  "groups": [
-    {
-      "label": "Young generation",
-      "x": 250,
-      "y": 20,
-      "w": 470,
-      "h": 250
-    },
-    {
-      "label": "Old generation",
-      "x": 250,
-      "y": 300,
-      "w": 470,
-      "h": 210
-    }
-  ],
   "nodes": [
     {
       "id": "roots",
@@ -99,13 +83,19 @@ FLOWS["java/garbage-collection"] = {
           "from": "alloc",
           "to": "eden",
           "label": "allocate",
-          "note": "New objects go to Eden."
+          "note": "New objects go to Eden.",
+          "vars": {
+            "Eden": "filling"
+          }
         },
         {
           "at": "eden",
           "label": "Eden full",
           "kind": "warn",
-          "note": "Thousands of request-scoped objects later, Eden fills up and a minor GC starts."
+          "note": "Thousands of request-scoped objects later, Eden fills up and a minor GC starts.",
+          "vars": {
+            "Eden": "full"
+          }
         },
         {
           "from": "gc",
@@ -118,7 +108,10 @@ FLOWS["java/garbage-collection"] = {
           "to": "s0",
           "label": "copy survivors",
           "kind": "ok",
-          "note": "The few live objects are copied to a survivor space; Eden is wiped in one go."
+          "note": "The few live objects are copied to a survivor space; Eden is wiped in one go.",
+          "vars": {
+            "Survivors": "3% of objects"
+          }
         },
         {
           "from": "s0",
@@ -131,7 +124,10 @@ FLOWS["java/garbage-collection"] = {
           "to": "old",
           "label": "promote (age > threshold)",
           "kind": "warn",
-          "note": "Objects that keep surviving (caches, connection pools, singletons) are promoted to the old generation."
+          "note": "Objects that keep surviving (caches, connection pools, singletons) are promoted to the old generation.",
+          "vars": {
+            "Old_gen": "menu cache, Hikari pool"
+          }
         },
         {
           "from": "gc",
@@ -150,7 +146,10 @@ FLOWS["java/garbage-collection"] = {
           "label": "cache.put(id, order)",
           "kind": "warn",
           "note": "Every request adds an entry to a static map that's never cleared.",
-          "code": "static final Map<Long, Order> CACHE = new HashMap<>();\nCACHE.put(order.id(), order);  // never removed"
+          "code": "static final Map<Long, Order> CACHE = new HashMap<>();\nCACHE.put(order.id(), order);  // never removed",
+          "vars": {
+            "Cache_entries": "48,213"
+          }
         },
         {
           "from": "roots",
@@ -164,13 +163,19 @@ FLOWS["java/garbage-collection"] = {
           "to": "old",
           "label": "promoted, never freed",
           "kind": "err",
-          "note": "The entries survive every GC and pile up in the old generation."
+          "note": "The entries survive every GC and pile up in the old generation.",
+          "vars": {
+            "Old_gen": "95% full"
+          }
         },
         {
           "at": "old",
           "label": "OutOfMemoryError",
           "kind": "err",
-          "note": "Full GCs get more frequent and free almost nothing, until the heap is exhausted."
+          "note": "Full GCs get more frequent and free almost nothing, until the heap is exhausted.",
+          "vars": {
+            "Result": "OutOfMemoryError"
+          }
         }
       ]
     }

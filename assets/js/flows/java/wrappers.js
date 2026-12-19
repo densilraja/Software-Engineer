@@ -1,14 +1,5 @@
 FLOWS["java/wrappers"] = {
   "title": "Autoboxing, the Integer cache and unboxing null",
-  "groups": [
-    {
-      "label": "Integer cache: -128 … 127 (pre-created objects)",
-      "x": 470,
-      "y": 20,
-      "w": 510,
-      "h": 200
-    }
-  ],
   "nodes": [
     {
       "id": "code",
@@ -112,7 +103,10 @@ FLOWS["java/wrappers"] = {
           "to": "c127",
           "label": "same object",
           "kind": "ok",
-          "note": "…gets the SAME object, so a == b is true."
+          "note": "…gets the SAME object, so a == b is true.",
+          "vars": {
+            "a_same_as_b": "true"
+          }
         },
         {
           "from": "code",
@@ -133,14 +127,20 @@ FLOWS["java/wrappers"] = {
           "to": "n2",
           "label": "new Integer",
           "kind": "warn",
-          "note": "…and another for d."
+          "note": "…and another for d.",
+          "vars": {
+            "c_same_as_d": "false"
+          }
         },
         {
           "from": "n1",
           "to": "n2",
           "label": "equals() → true",
           "kind": "ok",
-          "note": "Always compare wrappers with equals() or unbox first."
+          "note": "Always compare wrappers with equals() or unbox first.",
+          "vars": {
+            "c_equals_d": "true"
+          }
         }
       ]
     },
@@ -152,7 +152,10 @@ FLOWS["java/wrappers"] = {
           "to": "map",
           "label": "int qty = stock.get(\"pen\")",
           "note": "The key isn't in the map, so get() returns null.",
-          "code": "int qty = stock.get(\"pen\");"
+          "code": "int qty = stock.get(\"pen\");",
+          "vars": {
+            "get": "null"
+          }
         },
         {
           "from": "map",
@@ -165,7 +168,10 @@ FLOWS["java/wrappers"] = {
           "at": "unbox",
           "label": "NullPointerException",
           "kind": "err",
-          "note": "…and throws an NPE."
+          "note": "…and throws an NPE.",
+          "vars": {
+            "Result": "NullPointerException"
+          }
         }
       ]
     }

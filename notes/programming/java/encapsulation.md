@@ -19,12 +19,24 @@ Encapsulation is like an ATM machine. You press buttons to withdraw cash or chec
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Valid withdrawal**
+
 1. **Caller** → **withdraw()** (`withdraw(200)`): Outside code can only use the public methods the class chooses to expose.
 2. **withdraw()** → **Validation** (`check rules`): The method enforces the invariants: amount must be positive and not exceed the balance.
 3. **Validation** → **balance** (`balance -= 200`): Only after validation is the private field changed.
 4. **Caller** → **getBalance()** (`getBalance()`): Reading is allowed through a getter…
 5. **balance** → **getBalance()** (`300.0`): …which returns a value, never a way to modify the field.
+
+**Rule violation**
+
 6. **Caller** → **withdraw()** (`withdraw(-5000)`): A caller passes an invalid amount.
+7. **withdraw()** → **Validation** (`check rules`): Validation runs first.
+8. **Validation** → **Caller** (`IllegalArgumentException`): The object refuses.
+
+**Direct field access**
+
+9. **Bad caller** → **Compiler** (`account.balance = -5000`): Someone tries to set the field directly.
+10. **Compiler** (`compile error`): Private fields are invisible outside the class, so this doesn't even compile.
 
 ## Small example
 

@@ -19,12 +19,24 @@ Shallow copy is giving your roommate a spare key to the same almirah: if they ea
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Shallow copy (clone)**
+
 1. **e1** → **Employee (original)** (`e1`): E1 refers to an Employee that references an Address and a skills list.
 2. **Employee (original)** → **Employee (copy)** (`super.clone()`): Object.clone() creates a NEW Employee and copies each field value.
 3. **Employee (copy)** → **Address** (`same Address ref`): The address field holds a reference, so the copy points to the SAME Address object.
 4. **Employee (copy)** → **List skills** (`same List ref`): Same for the skills list: shared.
 5. **e2** → **Employee (copy)** (`e2.address.city = "Delhi"`): Changing the city through the copy…
 6. **Employee (copy)** → **Address** (`city = Delhi`): …changes the one shared Address.
+7. **Address** → **Employee (original)** (`e1 sees Delhi!`): The original now says Delhi too.
+8. **Employee (copy)** (`e2.name = "Ravi"`): Reassigning a field of the copy itself (name) does NOT affect the original.
+
+**Deep copy**
+
+9. **Employee (original)** → **Employee (copy)** (`new Employee(e1)`): A copy constructor builds a new Employee…
+10. **Employee (copy)** → **Address (new)** (`new Address("Pune")`): …AND a new Address with the same values, so nothing mutable is shared.
+11. **e2** → **Employee (copy)** (`e2.address.city = "Delhi"`): Now change the copy's city…
+12. **Address (new)** (`city = Delhi`): …only the copy's own Address changes.
+13. **Address** → **Employee (original)** (`still Pune`): The original is untouched.
 
 ## Small example
 

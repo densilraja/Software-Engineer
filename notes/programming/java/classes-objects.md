@@ -19,12 +19,23 @@ A class is a house blueprint drawn by an architect. An object is the actual hous
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Create & share objects**
+
 1. **main()** → **BankAccount.class** (`new BankAccount(…)`): The JVM loads the class once.
 2. **BankAccount.class** → **BankAccount #1** (`allocate + defaults`): Memory for one object is allocated on the heap.
 3. **BankAccount #1** (`constructor runs`): The constructor sets accountNo = "AC-1" and balance = 500.
 4. **BankAccount #1** → **a** (`reference`): New returns a reference (think: address).
 5. **BankAccount.class** → **BankAccount #2** (`second object`): Another new creates a completely separate object with its own fields.
 6. **BankAccount #2** → **b** (`reference`): B points to object #2.
+7. **a** → **c** (`c = a`): Assignment copies the reference, not the object.
+8. **c** → **BankAccount #1** (`c.deposit(100)`): Changing the object through c…
+9. **BankAccount #1** (`balance = 600`): …is visible through a too, because there is only one object.
+
+**Object becomes garbage**
+
+10. **b** (`b = null`): The only reference to object #2 is removed.
+11. **Garbage Collector** → **BankAccount #2** (`unreachable → collect`): No reference from any GC root reaches object #2, so the garbage collector reclaims its memory.
+12. **a** → **BankAccount #1** (`still reachable`): Object #1 survives because a and c still reference it.
 
 ## Small example
 

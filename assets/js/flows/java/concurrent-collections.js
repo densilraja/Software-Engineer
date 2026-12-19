@@ -1,5 +1,5 @@
 FLOWS["java/concurrent-collections"] = {
-  "title": "Producer-consumer with a bounded BlockingQueue + ConcurrentHashMap counters",
+  "title": "Order intake: producers put orders, kitchen workers take them",
   "nodes": [
     {
       "id": "p1",
@@ -60,41 +60,59 @@ FLOWS["java/concurrent-collections"] = {
           "from": "p1",
           "to": "q",
           "label": "put(order1)",
-          "note": "Producers add work without knowing who will process it."
+          "note": "Producers add work without knowing who will process it.",
+          "vars": {
+            "Queue": "order 48213"
+          }
         },
         {
           "from": "p2",
           "to": "q",
           "label": "put(order2)",
-          "note": "The queue's internal lock makes concurrent puts safe."
+          "note": "The queue's internal lock makes concurrent puts safe.",
+          "vars": {
+            "Queue": "48213, 48214"
+          }
         },
         {
           "from": "q",
           "to": "c1",
           "label": "take() → order1",
           "kind": "ok",
-          "note": "Each item goes to exactly one consumer."
+          "note": "Each item goes to exactly one consumer.",
+          "vars": {
+            "Worker_A": "48213"
+          }
         },
         {
           "from": "q",
           "to": "c2",
           "label": "take() → order2",
           "kind": "ok",
-          "note": "Take() → order2"
+          "note": "Take() → order2",
+          "vars": {
+            "Worker_B": "48214"
+          }
         },
         {
           "from": "c1",
           "to": "map",
           "label": "merge(\"sku-9\", 1, Integer::sum)",
           "note": "Shared counters use atomic per-key operations, not get-then-put.",
-          "code": "counts.merge(sku, 1, Integer::sum);"
+          "code": "counts.merge(sku, 1, Integer::sum);",
+          "vars": {
+            "Biryani_sold": "1"
+          }
         },
         {
           "from": "c2",
           "to": "map",
           "label": "merge(\"sku-9\", 1, …)",
           "kind": "ok",
-          "note": "Different bins update in parallel; the same bin is locked briefly."
+          "note": "Different bins update in parallel; the same bin is locked briefly.",
+          "vars": {
+            "Biryani_sold": "2"
+          }
         }
       ]
     },
@@ -105,28 +123,40 @@ FLOWS["java/concurrent-collections"] = {
           "at": "q",
           "label": "queue full (3/3)",
           "kind": "warn",
-          "note": "Consumers are slower than producers."
+          "note": "Consumers are slower than producers.",
+          "vars": {
+            "Queue": "3/3 full"
+          }
         },
         {
           "from": "p1",
           "to": "q",
           "label": "put() blocks",
           "kind": "warn",
-          "note": "Bounded queue: producers wait instead of filling memory."
+          "note": "Bounded queue: producers wait instead of filling memory.",
+          "vars": {
+            "Producer_1": "waiting"
+          }
         },
         {
           "from": "q",
           "to": "c1",
           "label": "take() frees a slot",
           "kind": "ok",
-          "note": "As soon as a consumer takes an item, a producer is unblocked."
+          "note": "As soon as a consumer takes an item, a producer is unblocked.",
+          "vars": {
+            "Queue": "2/3"
+          }
         },
         {
           "from": "p2",
           "to": "q",
           "label": "offer(x, 100ms) → false",
           "kind": "err",
-          "note": "With a timeout you can reject (e.g."
+          "note": "With a timeout you can reject (e.g.",
+          "vars": {
+            "Result": "order rejected, \"try again\""
+          }
         }
       ]
     }

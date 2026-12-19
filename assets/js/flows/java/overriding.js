@@ -1,5 +1,5 @@
 FLOWS["java/overriding"] = {
-  "title": "Overriding: the object decides which send() runs",
+  "title": "Sending Ravi's OTP: the object decides which send() runs",
   "nodes": [
     {
       "id": "caller",
@@ -85,7 +85,10 @@ FLOWS["java/overriding"] = {
           "to": "out",
           "label": "Email: OTP 4821",
           "kind": "ok",
-          "note": "…so its version runs, not the parent's."
+          "note": "…so its version runs, not the parent's.",
+          "vars": {
+            "Printed": "Email: OTP 4821"
+          }
         },
         {
           "from": "caller",
@@ -98,7 +101,10 @@ FLOWS["java/overriding"] = {
           "from": "jvm",
           "to": "sms",
           "label": "SmsNotification.send",
-          "note": "Dispatch goes to the SMS override."
+          "note": "Dispatch goes to the SMS override.",
+          "vars": {
+            "Ran": "SmsNotification.send"
+          }
         },
         {
           "from": "sms",
@@ -117,7 +123,10 @@ FLOWS["java/overriding"] = {
           "to": "out",
           "label": "SMS: OTP 4821",
           "kind": "ok",
-          "note": "…then the child adds its own behaviour."
+          "note": "…then the child adds its own behaviour.",
+          "vars": {
+            "Printed": "Generic, then SMS"
+          }
         }
       ]
     },
@@ -129,7 +138,10 @@ FLOWS["java/overriding"] = {
           "to": "compiler",
           "label": "protected send()",
           "kind": "err",
-          "note": "Reducing visibility from public to protected is rejected: code using the parent type could lose access."
+          "note": "Reducing visibility from public to protected is rejected: code using the parent type could lose access.",
+          "vars": {
+            "Result": "rejected"
+          }
         },
         {
           "from": "email",
@@ -144,7 +156,10 @@ FLOWS["java/overriding"] = {
           "label": "send(Object o)",
           "kind": "warn",
           "note": "Different parameter type = an OVERLOAD, not an override.",
-          "code": "@Override\nvoid send(Object o) { … }  // ❌ method does not override"
+          "code": "@Override\nvoid send(Object o) { … }  // ❌ method does not override",
+          "vars": {
+            "Result": "overload, not override"
+          }
         },
         {
           "from": "email",

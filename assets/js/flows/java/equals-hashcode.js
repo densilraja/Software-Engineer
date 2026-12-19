@@ -1,14 +1,5 @@
 FLOWS["java/equals-hashcode"] = {
   "title": "HashSet.contains(): hashCode picks the bucket, equals confirms",
-  "groups": [
-    {
-      "label": "HashSet<Point> internal table",
-      "x": 500,
-      "y": 20,
-      "w": 480,
-      "h": 490
-    }
-  ],
   "nodes": [
     {
       "id": "caller",
@@ -79,7 +70,10 @@ FLOWS["java/equals-hashcode"] = {
           "from": "caller",
           "to": "b5",
           "label": "add(p) with p=(1,2)",
-          "note": "A mutable point is stored in bucket 5."
+          "note": "A mutable point is stored in bucket 5.",
+          "vars": {
+            "Bucket": "5"
+          }
         },
         {
           "at": "caller",
@@ -92,14 +86,20 @@ FLOWS["java/equals-hashcode"] = {
           "to": "b0",
           "label": "new hash → bucket 0",
           "kind": "err",
-          "note": "Contains(p) now looks in bucket 0…"
+          "note": "Contains(p) now looks in bucket 0…",
+          "vars": {
+            "Looked_in": "bucket 0"
+          }
         },
         {
           "from": "b0",
           "to": "result",
           "label": "false",
           "kind": "err",
-          "note": "…while the entry is stranded in bucket 5 forever."
+          "note": "…while the entry is stranded in bucket 5 forever.",
+          "vars": {
+            "contains": "false"
+          }
         }
       ]
     },
@@ -117,7 +117,10 @@ FLOWS["java/equals-hashcode"] = {
           "from": "hash",
           "to": "b5",
           "label": "hash → bucket 5",
-          "note": "The hash (spread and masked by table size) selects ONE bucket."
+          "note": "The hash (spread and masked by table size) selects ONE bucket.",
+          "vars": {
+            "Bucket": "5"
+          }
         },
         {
           "from": "b5",
@@ -130,14 +133,20 @@ FLOWS["java/equals-hashcode"] = {
           "label": "x==1 && y==2 → true",
           "kind": "ok",
           "note": "Same field values: logically equal.",
-          "code": "return o instanceof Point p && x == p.x && y == p.y;"
+          "code": "return o instanceof Point p && x == p.x && y == p.y;",
+          "vars": {
+            "Equal": "true"
+          }
         },
         {
           "from": "equals",
           "to": "result",
           "label": "true",
           "kind": "ok",
-          "note": "Found."
+          "note": "Found.",
+          "vars": {
+            "contains": "true"
+          }
         }
       ]
     },
@@ -156,7 +165,10 @@ FLOWS["java/equals-hashcode"] = {
           "to": "b9",
           "label": "hash → bucket 9",
           "kind": "err",
-          "note": "The lookup goes to the WRONG bucket (the stored point sits in bucket 5)."
+          "note": "The lookup goes to the WRONG bucket (the stored point sits in bucket 5).",
+          "vars": {
+            "Looked_in": "bucket 9"
+          }
         },
         {
           "at": "b9",
@@ -169,7 +181,10 @@ FLOWS["java/equals-hashcode"] = {
           "to": "result",
           "label": "false",
           "kind": "err",
-          "note": "Contains() returns false and add() would store a duplicate."
+          "note": "Contains() returns false and add() would store a duplicate.",
+          "vars": {
+            "contains": "false"
+          }
         }
       ]
     }

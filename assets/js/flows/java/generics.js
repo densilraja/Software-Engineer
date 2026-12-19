@@ -88,7 +88,10 @@ FLOWS["java/generics"] = {
           "at": "compiler",
           "label": "String ✓",
           "kind": "ok",
-          "note": "Type matches."
+          "note": "Type matches.",
+          "vars": {
+            "Type_check": "ok"
+          }
         },
         {
           "from": "src",
@@ -102,7 +105,10 @@ FLOWS["java/generics"] = {
           "to": "error",
           "label": "incompatible types",
           "kind": "err",
-          "note": "…is caught at compile time instead of blowing up later with ClassCastException."
+          "note": "…is caught at compile time instead of blowing up later with ClassCastException.",
+          "vars": {
+            "Result": "compile error"
+          }
         },
         {
           "from": "compiler",
@@ -114,7 +120,10 @@ FLOWS["java/generics"] = {
           "from": "bytecode",
           "to": "jvm",
           "label": "List",
-          "note": "At runtime List and List are the same class."
+          "note": "At runtime List and List are the same class.",
+          "vars": {
+            "Runtime_type": "List"
+          }
         }
       ]
     },
@@ -132,7 +141,10 @@ FLOWS["java/generics"] = {
           "at": "sum",
           "label": "read as Number ✓",
           "kind": "ok",
-          "note": "Producer Extends: you can read Numbers, but you can't add to it (it might be a List)."
+          "note": "Producer Extends: you can read Numbers, but you can't add to it (it might be a List).",
+          "vars": {
+            "Sum": "read ok"
+          }
         },
         {
           "from": "sum",
@@ -145,7 +157,10 @@ FLOWS["java/generics"] = {
           "at": "consumer",
           "label": "add Integer ✓",
           "kind": "ok",
-          "note": "Consumer Super."
+          "note": "Consumer Super.",
+          "vars": {
+            "Write": "ok"
+          }
         }
       ]
     }

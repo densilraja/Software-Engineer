@@ -19,12 +19,22 @@ A thread pool is like a prepaid auto stand at a railway station. Instead of buil
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Task flow in a pool**
+
 1. **submit(task)** → **core-1** (`task 1`): Fewer than corePoolSize threads are busy, so the task runs on a core thread.
 2. **submit(task)** → **core-2** (`task 2`): Second core thread takes task 2.
 3. **submit(task)** → **Queue** (`task 3, task 4`): All core threads busy → new tasks wait in the queue.
 4. **submit(task)** → **extra-1** (`task 5`): Queue full → the pool creates an extra thread, up to maximumPoolSize.
 5. **submit(task)** → **Rejection policy** (`task 6`): Max threads busy AND queue full → rejection.
 6. **Queue** → **core-1** (`next task`): When a worker finishes it pulls the next task from the queue.
+
+**CompletableFuture**
+
+7. **submit(task)** → **userClient.get()**, **orderClient.list()** (`supplyAsync(…, io)`): Two independent remote calls start in parallel on an I/O executor.
+8. **userClient.get()** → **thenCombine** (`User (120 ms)`): The user call finishes first.
+9. **orderClient.list()** → **thenCombine** (`Orders (180 ms)`): Total time ≈ the slower call (180 ms), not the sum (300 ms).
+10. **thenCombine** (`new Dashboard(user, orders)`): ThenCombine runs once both are done.
+11. **thenCombine** → **join()** (`Dashboard`): If either call failed or exceeded 2 s, exceptionally would supply a fallback instead.
 
 ## Small example
 

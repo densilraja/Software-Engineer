@@ -1,14 +1,5 @@
 FLOWS["java/overloading"] = {
   "title": "How the compiler picks an overloaded method",
-  "groups": [
-    {
-      "label": "class Calculator: overloaded add(...) methods",
-      "x": 600,
-      "y": 20,
-      "w": 390,
-      "h": 490
-    }
-  ],
   "nodes": [
     {
       "id": "call",
@@ -96,7 +87,10 @@ FLOWS["java/overloading"] = {
           "to": "m1",
           "label": "(int, int) exact",
           "kind": "ok",
-          "note": "Exact match: add(int, int)."
+          "note": "Exact match: add(int, int).",
+          "vars": {
+            "Picked": "add(int, int) = 5"
+          }
         },
         {
           "from": "call",
@@ -110,7 +104,10 @@ FLOWS["java/overloading"] = {
           "to": "m2",
           "label": "3 params",
           "kind": "ok",
-          "note": "…match the 3-parameter version."
+          "note": "…match the 3-parameter version.",
+          "vars": {
+            "Picked": "3 ints = 9"
+          }
         },
         {
           "from": "call",
@@ -123,7 +120,10 @@ FLOWS["java/overloading"] = {
           "to": "m3",
           "label": "(double, double)",
           "kind": "ok",
-          "note": "…match add(double, double)."
+          "note": "…match add(double, double).",
+          "vars": {
+            "Picked": "doubles = 5.6"
+          }
         },
         {
           "from": "call",
@@ -136,7 +136,10 @@ FLOWS["java/overloading"] = {
           "to": "m4",
           "label": "(String, String)",
           "kind": "ok",
-          "note": "…match the String version: returns \"ab\"."
+          "note": "…match the String version: returns \"ab\".",
+          "vars": {
+            "Picked": "Strings = \"ab\""
+          }
         },
         {
           "from": "call",
@@ -149,7 +152,10 @@ FLOWS["java/overloading"] = {
           "to": "m5",
           "label": "varargs (last resort)",
           "kind": "warn",
-          "note": "…so the varargs version is used."
+          "note": "…so the varargs version is used.",
+          "vars": {
+            "Picked": "varargs = 15"
+          }
         }
       ]
     },
@@ -173,7 +179,10 @@ FLOWS["java/overloading"] = {
           "to": "m3",
           "label": "→ (double, double)",
           "kind": "ok",
-          "note": "Both widen to double, so add(double, double) is chosen."
+          "note": "Both widen to double, so add(double, double) is chosen.",
+          "vars": {
+            "Picked": "add(double, double)"
+          }
         }
       ]
     },
@@ -193,7 +202,10 @@ FLOWS["java/overloading"] = {
           "to": "err",
           "label": "already defined",
           "kind": "err",
-          "note": "Return type isn't part of the signature, so this is a duplicate method."
+          "note": "Return type isn't part of the signature, so this is a duplicate method.",
+          "vars": {
+            "Result": "already defined"
+          }
         },
         {
           "from": "call",
@@ -207,7 +219,10 @@ FLOWS["java/overloading"] = {
           "to": "err",
           "label": "ambiguous call",
           "kind": "err",
-          "note": "Neither is more specific, so the compiler refuses."
+          "note": "Neither is more specific, so the compiler refuses.",
+          "vars": {
+            "Result": "ambiguous call"
+          }
         }
       ]
     }

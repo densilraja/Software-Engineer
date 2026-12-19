@@ -19,12 +19,25 @@ The JVM is like a restaurant. The ClassLoader brings recipes into the kitchen, t
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Load a class**
+
 1. **app.jar** → **Application** (`need OrderService`): The first time code uses OrderService, the Application class loader is asked to load it.
 2. **Application** → **Platform** (`delegate to parent`): Parent delegation: before looking itself, it asks its parent…
 3. **Platform** → **Bootstrap** (`delegate to parent`): …which asks Bootstrap, the root loader for core JDK classes.
 4. **Bootstrap** → **Platform** (`not mine`): Bootstrap doesn't have com.shop.OrderService.
 5. **Platform** → **Application** (`not mine`): Neither does Platform.
 6. **Application** (`found in app.jar`): Now the Application loader loads it itself.
+7. **Application** → **Link** (`bytecode`): Linking: the verifier checks the bytecode is safe, static fields get default values, references get resolved.
+8. **Link** → **Initialise** (`<clinit>`): Initialisation: static initialisers run, once.
+9. **Initialise** → **Metaspace** (`store metadata`): Class structure and method bytecode live in Metaspace (native memory).
+10. **Metaspace** → **Execution engine** (`run methods`): The interpreter starts executing immediately; hot methods get JIT-compiled to native code by C1 then C2.
+
+**Core class**
+
+11. **app.jar** → **Application** (`need java.lang.String`): Your code uses String.
+12. **Application** → **Platform** (`delegate`): Delegated upward…
+13. **Platform** → **Bootstrap** (`delegate`): …to Bootstrap.
+14. **Bootstrap** (`loaded by Bootstrap`): Bootstrap owns java.lang, so the trusted JDK version is always used, even if someone ships a fake java/lang/String.class in a jar.
 
 ## Small example
 

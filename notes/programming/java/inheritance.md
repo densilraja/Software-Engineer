@@ -19,12 +19,33 @@ Inheritance is like a basic smartphone and a Pro smartphone. The Pro model gets 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Method lookup**
+
 1. **Caller** → **Car extends Vehicle** (`c.accelerate(40)`): The JVM looks for accelerate() in the object's actual class first.
 2. **Car extends Vehicle** (`not in Car`): Car doesn't declare accelerate()…
 3. **Car extends Vehicle** → **Vehicle** (`go up to parent`): …so lookup continues in the superclass.
 4. **Vehicle** (`found accelerate()`): Inherited behaviour: Car reuses Vehicle's code without rewriting it.
 5. **Caller** → **Car extends Vehicle** (`c.describe()`): Now a method Car overrides.
 6. **Car extends Vehicle** (`found in Car`): The child's version wins: "Car KA-01 with 5 seats".
+7. **Caller** → **Car extends Vehicle** (`c.hashCode()`): A method neither Car nor Vehicle declares…
+8. **Car extends Vehicle** → **Vehicle** (`not here`): …isn't in Vehicle either…
+9. **Vehicle** → **Object** (`found in Object`): Every class ultimately extends java.lang.Object.
+10. **Object** → **Result** (`returns`): The chain is Car → Vehicle → Object.
+
+**Construction chain**
+
+11. **Caller** → **Car extends Vehicle** (`new Car("KA-01", 5)`): Constructing a Car…
+12. **Car extends Vehicle** → **Vehicle** (`super(number)`): …first constructs the Vehicle part…
+13. **Vehicle** → **Object** (`super()`): …which first constructs the Object part.
+14. **Object** → **Vehicle** (`done`): Then Vehicle's constructor body sets number.
+15. **Vehicle** → **Car extends Vehicle** (`done`): Then Car's body sets seats.
+
+**Hierarchical + upcast**
+
+16. **Caller** → **Vehicle** (`Vehicle v = new Bike()`): A parent reference can hold any child object (upcasting).
+17. **Vehicle** → **Bike extends Vehicle** (`v.describe()`): The call is dispatched to the actual object's class: Bike.
+18. **Bike extends Vehicle** → **Result** (`"Bike KA-09"`): Same call, different behaviour per subclass.
+19. **Caller** → **Car extends Vehicle** (`v.openSunroof()`): Compile error: the reference type Vehicle has no openSunroof().
 
 ## Small example
 

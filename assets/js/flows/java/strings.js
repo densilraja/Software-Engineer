@@ -1,21 +1,5 @@
 FLOWS["java/strings"] = {
   "title": "String literals, the String Pool and immutability",
-  "groups": [
-    {
-      "label": "String Pool (inside the heap)",
-      "x": 430,
-      "y": 20,
-      "w": 300,
-      "h": 230
-    },
-    {
-      "label": "Rest of the heap",
-      "x": 430,
-      "y": 270,
-      "w": 550,
-      "h": 240
-    }
-  ],
   "nodes": [
     {
       "id": "a",
@@ -112,7 +96,10 @@ FLOWS["java/strings"] = {
           "label": "same literal → reused",
           "kind": "ok",
           "note": "A second identical literal reuses the pooled object.",
-          "code": "String b = \"java\";  // a == b → true"
+          "code": "String b = \"java\";  // a == b → true",
+          "vars": {
+            "a_equals_b_by_ref": "true"
+          }
         },
         {
           "from": "c",
@@ -120,14 +107,20 @@ FLOWS["java/strings"] = {
           "label": "new String(\"java\")",
           "kind": "warn",
           "note": "New always creates a separate object, so a == c is false even though a.equals(c) is true.",
-          "code": "String c = new String(\"java\");\na == c       // false\na.equals(c)  // true"
+          "code": "String c = new String(\"java\");\na == c       // false\na.equals(c)  // true",
+          "vars": {
+            "a_equals_c_by_ref": "false"
+          }
         },
         {
           "from": "heapjava",
           "to": "pooled",
           "label": "c.intern()",
           "kind": "ok",
-          "note": "Intern() returns the pooled instance."
+          "note": "Intern() returns the pooled instance.",
+          "vars": {
+            "intern_equals_a": "true"
+          }
         }
       ]
     },
@@ -151,14 +144,20 @@ FLOWS["java/strings"] = {
           "at": "hello",
           "label": "still \"hello\"",
           "kind": "ok",
-          "note": "The original object is unchanged."
+          "note": "The original object is unchanged.",
+          "vars": {
+            "s": "hello"
+          }
         },
         {
           "from": "s",
           "to": "upper",
           "label": "s = s.toUpperCase()",
           "kind": "ok",
-          "note": "Only reassigning the variable makes s point to the new text."
+          "note": "Only reassigning the variable makes s point to the new text.",
+          "vars": {
+            "s": "HELLO"
+          }
         }
       ]
     },
@@ -170,7 +169,10 @@ FLOWS["java/strings"] = {
           "to": "hello",
           "label": "result += w (×1000)",
           "kind": "err",
-          "note": "Each += in a loop copies the whole string into a new object: O(n²) time and lots of garbage."
+          "note": "Each += in a loop copies the whole string into a new object: O(n²) time and lots of garbage.",
+          "vars": {
+            "Copies": "1000"
+          }
         },
         {
           "from": "s",
@@ -178,7 +180,10 @@ FLOWS["java/strings"] = {
           "label": "sb.append(w)",
           "kind": "ok",
           "note": "StringBuilder appends into one resizable buffer: O(n).",
-          "code": "StringBuilder sb = new StringBuilder();\nfor (String w : words) sb.append(w);\nString r = sb.toString();"
+          "code": "StringBuilder sb = new StringBuilder();\nfor (String w : words) sb.append(w);\nString r = sb.toString();",
+          "vars": {
+            "Copies": "1 buffer"
+          }
         },
         {
           "from": "sb",

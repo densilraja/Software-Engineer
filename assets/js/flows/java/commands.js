@@ -69,7 +69,10 @@ FLOWS["java/commands"] = {
           "from": "src",
           "to": "javac",
           "label": "javac -d out App.java",
-          "note": "Compile to bytecode."
+          "note": "Compile to bytecode.",
+          "vars": {
+            "Compiled": "out/App.class"
+          }
         },
         {
           "from": "javac",
@@ -81,14 +84,20 @@ FLOWS["java/commands"] = {
           "from": "cls",
           "to": "jar",
           "label": "jar cfe app.jar com.acme.App -C out .",
-          "note": "Package with a Main-Class."
+          "note": "Package with a Main-Class.",
+          "vars": {
+            "Jar": "app.jar"
+          }
         },
         {
           "from": "jar",
           "to": "jvm",
           "label": "java -Xmx512m -jar app.jar",
           "kind": "ok",
-          "note": "A JVM process starts."
+          "note": "A JVM process starts.",
+          "vars": {
+            "Heap_max": "512 MB"
+          }
         }
       ]
     },
@@ -99,27 +108,39 @@ FLOWS["java/commands"] = {
           "from": "jcmd",
           "to": "jvm",
           "label": "jps -l → pid 4242",
-          "note": "Find the process."
+          "note": "Find the process.",
+          "vars": {
+            "PID": "4242"
+          }
         },
         {
           "from": "jcmd",
           "to": "jvm",
           "label": "jcmd 4242 Thread.print",
           "kind": "warn",
-          "note": "Thread dump: BLOCKED threads, deadlocks."
+          "note": "Thread dump: BLOCKED threads, deadlocks.",
+          "vars": {
+            "Found": "2 BLOCKED threads"
+          }
         },
         {
           "from": "jcmd",
           "to": "jvm",
           "label": "jcmd 4242 GC.heap_dump /tmp/h.hprof",
-          "note": "Heap dump for memory leaks."
+          "note": "Heap dump for memory leaks.",
+          "vars": {
+            "Heap_dump": "/tmp/h.hprof"
+          }
         },
         {
           "from": "jvm",
           "to": "jfr",
           "label": "jcmd 4242 JFR.start duration=2m",
           "kind": "ok",
-          "note": "Low-overhead profiling of CPU, allocations, locks."
+          "note": "Low-overhead profiling of CPU, allocations, locks.",
+          "vars": {
+            "Recording": "2 min"
+          }
         }
       ]
     }

@@ -19,12 +19,19 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Build & run**
+
 1. **App.java** → **javac** (`javac -d out App.java`): Compile to bytecode.
 2. **javac** → **App.class** (`.class files`): Inspect with javap -c.
 3. **App.class** → **app.jar** (`jar cfe app.jar com.acme.App -C out .`): Package with a Main-Class.
 4. **app.jar** → **JVM process** (`java -Xmx512m -jar app.jar`): A JVM process starts.
+
+**Troubleshoot**
+
 5. **jps / jcmd** → **JVM process** (`jps -l → pid 4242`): Find the process.
 6. **jps / jcmd** → **JVM process** (`jcmd 4242 Thread.print`): Thread dump: BLOCKED threads, deadlocks.
+7. **jps / jcmd** → **JVM process** (`jcmd 4242 GC.heap_dump /tmp/h.hprof`): Heap dump for memory leaks.
+8. **JVM process** → **JFR / Mission Control** (`jcmd 4242 JFR.start duration=2m`): Low-overhead profiling of CPU, allocations, locks.
 
 ## Small example
 

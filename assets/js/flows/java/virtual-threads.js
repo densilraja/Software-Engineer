@@ -1,14 +1,5 @@
 FLOWS["java/virtual-threads"] = {
   "title": "Virtual threads unmount on blocking I/O, so 2 carriers serve thousands",
-  "groups": [
-    {
-      "label": "Carrier threads (ForkJoinPool, ≈ CPU cores)",
-      "x": 330,
-      "y": 40,
-      "w": 300,
-      "h": 250
-    }
-  ],
   "nodes": [
     {
       "id": "v1",
@@ -88,7 +79,10 @@ FLOWS["java/virtual-threads"] = {
           "from": "v1",
           "to": "k1",
           "label": "mount",
-          "note": "A virtual thread runs on a carrier platform thread."
+          "note": "A virtual thread runs on a carrier platform thread.",
+          "vars": {
+            "Carrier_1": "VT 1"
+          }
         },
         {
           "from": "k1",
@@ -101,14 +95,20 @@ FLOWS["java/virtual-threads"] = {
           "to": "heap",
           "label": "unmount VT #1, save stack",
           "kind": "ok",
-          "note": "…but the JVM parks the virtual thread on the heap and frees the carrier."
+          "note": "…but the JVM parks the virtual thread on the heap and frees the carrier.",
+          "vars": {
+            "VT_1": "parked on heap"
+          }
         },
         {
           "from": "v3",
           "to": "k1",
           "label": "mount VT #3",
           "kind": "ok",
-          "note": "The carrier immediately runs another virtual thread."
+          "note": "The carrier immediately runs another virtual thread.",
+          "vars": {
+            "Carrier_1": "VT 3"
+          }
         },
         {
           "from": "db",
@@ -121,7 +121,10 @@ FLOWS["java/virtual-threads"] = {
           "to": "k2",
           "label": "resume VT #1 on any carrier",
           "kind": "ok",
-          "note": "It continues where it left off, possibly on a different carrier."
+          "note": "It continues where it left off, possibly on a different carrier.",
+          "vars": {
+            "VT_1": "resumed on carrier 2"
+          }
         }
       ]
     },
@@ -139,7 +142,10 @@ FLOWS["java/virtual-threads"] = {
           "to": "pin",
           "label": "blocking I/O while pinned",
           "kind": "err",
-          "note": "The carrier is stuck for the whole I/O."
+          "note": "The carrier is stuck for the whole I/O.",
+          "vars": {
+            "Carrier_2": "stuck (pinned)"
+          }
         },
         {
           "at": "pin",

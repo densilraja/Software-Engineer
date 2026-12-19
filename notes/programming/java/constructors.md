@@ -19,12 +19,25 @@ A constructor is the showroom checklist when you buy a new scooter. Before you r
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Initialisation order**
+
 1. **new Child()** → **Parent static {}** (`load Parent class`): Classes load on first use.
 2. **Parent static {}** → **Child static {}** (`load Child class`): Then Child's static blocks.
 3. **new Child()** → **Heap memory** (`allocate`): Memory for ALL fields (Parent's and Child's) is allocated and set to defaults: 0, false, null.
 4. **Heap memory** → **Parent fields + {}** (`super() first`): Child() implicitly calls super() as its first statement, so the parent part is initialised first: field initialisers and instance blocks…
 5. **Parent fields + {}** → **Parent()** (`Parent() body`): …then the Parent constructor body.
 6. **Parent()** → **Child fields + {}** (`back to Child`): Now Child's field initialisers and instance blocks run.
+7. **Child fields + {}** → **Child()** (`Child() body`): Finally the Child constructor body.
+8. **Child()** → **Ready object** (`fully built`): The object is complete and its reference is returned to the caller.
+9. **Ready object** → **new Child()** (`reference`): Output order: 1 Parent static, 2 Child static, 3 Parent block, 4 Parent(), 5 Child block, 6 Child().
+
+**Constructor chaining**
+
+10. **new Child()** → **Child()** (`new Employee()`): Calling the no-arg constructor…
+11. **Child()** → **Child fields + {}** (`this(name, dept)`): …which delegates to the 2-arg constructor with this(...).
+12. **Child fields + {}** → **Parent()** (`this(name, dept, salary)`): …which delegates to the full constructor where validation and assignment live in ONE place.
+13. **Parent()** (`validate + assign`): If salary < 0 it throws, so an invalid Employee can never exist.
+14. **Parent()** → **Ready object** (`done`): Chaining avoids duplicated initialisation code.
 
 ## Small example
 

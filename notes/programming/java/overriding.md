@@ -19,12 +19,23 @@ Overriding is like your family's chai recipe. Your grandma has a default recipe 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Runtime dispatch**
+
 1. **Caller** → **JVM** (`n.send("OTP")`): The reference type is Notification, but the object is an EmailNotification.
 2. **JVM** → **EmailNotification** (`object's class first`): At runtime the JVM checks the actual object's class.
 3. **EmailNotification** → **Console** (`Email: OTP 4821`): …so its version runs, not the parent's.
 4. **Caller** → **JVM** (`n = new SmsNotification()`): Same variable, different object.
 5. **JVM** → **SmsNotification** (`SmsNotification.send`): Dispatch goes to the SMS override.
 6. **SmsNotification** → **Notification** (`super.send(msg)`): The override can reuse the parent behaviour with super.
+7. **Notification** → **Console** (`Generic: OTP 4821`): Parent version prints first…
+8. **SmsNotification** → **Console** (`SMS: OTP 4821`): …then the child adds its own behaviour.
+
+**Override rules**
+
+9. **EmailNotification** → **Compiler** (`protected send()`): Reducing visibility from public to protected is rejected: code using the parent type could lose access.
+10. **EmailNotification** → **Compiler** (`throws Exception`): Adding a broader checked exception is rejected.
+11. **EmailNotification** → **Compiler** (`send(Object o)`): Different parameter type = an OVERLOAD, not an override.
+12. **EmailNotification** → **Compiler** (`Dog adopt()`): Returning a subtype of the parent's return type is allowed (covariant return).
 
 ## Small example
 

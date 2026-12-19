@@ -19,12 +19,24 @@ A single thread is one cook making dosa, chutney, and sambar one after another. 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Life cycle**
+
 1. **NEW** (`Thread t = new Thread(task)`): The Thread object exists but no OS thread has been created yet.
 2. **NEW** → **RUNNABLE** (`t.start()`): Start() creates the real thread; it becomes RUNNABLE.
 3. **RUNNABLE** → **CPU core** (`scheduled`): The OS scheduler gives it a CPU core.
 4. **CPU core** → **TIMED_WAITING** (`Thread.sleep(500)`): Sleep pauses the thread for a time (it keeps any locks it holds).
 5. **TIMED_WAITING** → **RUNNABLE** (`time elapsed`): Back to RUNNABLE, waiting for a core again.
 6. **RUNNABLE** → **BLOCKED** (`synchronized (lock) busy`): It tries to enter a synchronized block another thread owns → BLOCKED until the lock is free.
+7. **BLOCKED** → **RUNNABLE** (`lock acquired`): The other thread exits the block; this one gets the lock.
+8. **main thread** → **WAITING** (`main calls t.join()`): Meanwhile the main thread waits for t to finish: main is WAITING.
+9. **RUNNABLE** → **TERMINATED** (`run() returns`): The task completes; t is TERMINATED and can't be restarted.
+10. **TERMINATED** → **main thread** (`join() returns`): The waiting main thread wakes up and continues.
+
+**Race condition**
+
+11. **RUNNABLE** → **CPU core** (`T1: read count = 5`): Two threads run count++ on a shared field.
+12. **BLOCKED** → **CPU core** (`T2: read count = 5`): Before T1 writes, T2 reads the same old value.
+13. **CPU core** (`T1 writes 6, T2 writes 6`): Both write 6.
 
 ## Small example
 

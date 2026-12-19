@@ -1,14 +1,5 @@
 FLOWS["java"] = {
-  "title": "How a Java program runs on the JVM",
-  "groups": [
-    {
-      "label": "JVM",
-      "x": 300,
-      "y": 30,
-      "w": 680,
-      "h": 470
-    }
-  ],
+  "title": "How the food app's order-service runs on the JVM",
   "nodes": [
     {
       "id": "src",
@@ -117,19 +108,28 @@ FLOWS["java"] = {
           "from": "src",
           "to": "javac",
           "label": "javac Main.java",
-          "note": "The compiler checks syntax and types and turns source into platform-independent bytecode."
+          "note": "The compiler checks syntax and types and turns source into platform-independent bytecode.",
+          "vars": {
+            "File": "Main.java"
+          }
         },
         {
           "from": "javac",
           "to": "cls",
           "label": "bytecode",
-          "note": "Output is a .class file."
+          "note": "Output is a .class file.",
+          "vars": {
+            "Output": "Main.class (bytecode)"
+          }
         },
         {
           "from": "cls",
           "to": "loader",
           "label": "java Main",
-          "note": "The JVM starts and the ClassLoader subsystem loads the class (Bootstrap → Platform → Application loaders, parent-first delegation)."
+          "note": "The JVM starts and the ClassLoader subsystem loads the class (Bootstrap → Platform → Application loaders, parent-first delegation).",
+          "vars": {
+            "Loaded": "Main"
+          }
         },
         {
           "at": "loader",
@@ -140,19 +140,28 @@ FLOWS["java"] = {
           "from": "loader",
           "to": "method",
           "label": "class metadata",
-          "note": "Class structure, method bytecode and the runtime constant pool are stored in Metaspace (native memory since Java 8)."
+          "note": "Class structure, method bytecode and the runtime constant pool are stored in Metaspace (native memory since Java 8).",
+          "vars": {
+            "Metaspace": "Main class info"
+          }
         },
         {
           "from": "exec",
           "to": "stack",
           "label": "push main() frame",
-          "note": "Every thread has its own stack."
+          "note": "Every thread has its own stack.",
+          "vars": {
+            "Stack": "main() frame"
+          }
         },
         {
           "from": "stack",
           "to": "eden",
           "label": "new User()",
-          "note": "Objects are allocated on the heap, almost always in Eden."
+          "note": "Objects are allocated on the heap, almost always in Eden.",
+          "vars": {
+            "Heap": "1 object"
+          }
         },
         {
           "at": "exec",
@@ -163,7 +172,10 @@ FLOWS["java"] = {
           "from": "exec",
           "to": "native",
           "label": "JIT compile",
-          "note": "Hot methods are compiled to optimized machine code by C1, then C2 (inlining, escape analysis, loop unrolling)."
+          "note": "Hot methods are compiled to optimized machine code by C1, then C2 (inlining, escape analysis, loop unrolling).",
+          "vars": {
+            "Hot_method": "calculateTotal (JIT)"
+          }
         },
         {
           "at": "stack",
@@ -178,7 +190,10 @@ FLOWS["java"] = {
         {
           "at": "eden",
           "label": "Eden full",
-          "note": "Allocation is fast (pointer bump) until Eden fills up."
+          "note": "Allocation is fast (pointer bump) until Eden fills up.",
+          "vars": {
+            "Eden": "100% full (dinner rush)"
+          }
         },
         {
           "from": "gc",
@@ -190,7 +205,10 @@ FLOWS["java"] = {
           "from": "eden",
           "to": "survivor",
           "label": "copy live objects",
-          "note": "Live objects are copied to a Survivor space and their age is incremented."
+          "note": "Live objects are copied to a Survivor space and their age is incremented.",
+          "vars": {
+            "Survivors": "Ravi's cart, session"
+          }
         },
         {
           "at": "survivor",
@@ -201,7 +219,10 @@ FLOWS["java"] = {
           "from": "survivor",
           "to": "old",
           "label": "promote (age ≥ 15)",
-          "note": "Objects that survive enough collections are promoted to the Old Generation."
+          "note": "Objects that survive enough collections are promoted to the Old Generation.",
+          "vars": {
+            "Old_gen": "menu cache"
+          }
         },
         {
           "at": "old",
@@ -213,7 +234,10 @@ FLOWS["java"] = {
           "to": "old",
           "label": "mark · sweep · compact",
           "kind": "warn",
-          "note": "Mark reachable objects, sweep the dead ones and compact to avoid fragmentation."
+          "note": "Mark reachable objects, sweep the dead ones and compact to avoid fragmentation.",
+          "vars": {
+            "Old_gen": "compacted"
+          }
         }
       ]
     }

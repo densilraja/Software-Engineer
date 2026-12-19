@@ -19,12 +19,20 @@ Polymorphism is the 'Pay' button on a Swiggy screen. You tap the same button, wh
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Compile-time (overloading)**
+
 1. **Checkout** → **Compiler** (`print(42)`): With overloading, the choice is made by the compiler from argument types.
 2. **Compiler** (`→ print(int)`): The compiler binds the call to print(int).
 3. **Checkout** → **Compiler** (`print("hi")`): Different argument type…
 4. **Compiler** (`→ print(String)`): …a different method, chosen at compile time.
-5. **Checkout** → **PaymentMethod** (`pay(499)`): Checkout only knows the interface type.
+
+**Runtime (overriding)**
+
+5. **Checkout** → **PaymentMethod** (`pay(598)`): Checkout only knows the interface type.
 6. **PaymentMethod** → **JVM dispatch** (`which pay()?`): At runtime the JVM checks the ACTUAL object behind the reference.
+7. **JVM dispatch** → **UpiPayment** (`object is UpiPayment`): Complete(new UpiPayment(), 499) → UPI's pay() runs.
+8. **JVM dispatch** → **CardPayment** (`object is CardPayment`): Same line of code, a CardPayment object → card's pay() runs.
+9. **JVM dispatch** → **WalletPayment** (`object is WalletPayment`): Add a new WalletPayment class and Checkout works with it without any change (Open/Closed principle).
 
 ## Small example
 

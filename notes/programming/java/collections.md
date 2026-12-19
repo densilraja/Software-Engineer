@@ -19,12 +19,23 @@ Collections are like kitchen containers. A `List` is a numbered tiffin stack, a 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Choosing**
+
 1. **What do you need?** → **List** (`cart items in order`): Need order and index access, duplicates allowed → List.
 2. **List** → **ArrayList** (`default: ArrayList`): ArrayList: contiguous array, O(1) get, amortised O(1) add.
 3. **What do you need?** → **Set** (`unique tags`): Need uniqueness → Set.
 4. **Set** → **HashSet / TreeSet** (`HashSet (or TreeSet sorted)`): HashSet for O(1) contains; LinkedHashSet keeps insertion order; TreeSet keeps them sorted in O(log n).
 5. **What do you need?** → **Queue / Deque** (`jobs by priority`): Need to always process the next most important task → Queue.
 6. **Queue / Deque** → **ArrayDeque / PQ** (`PriorityQueue / ArrayDeque`): PriorityQueue is a binary heap (O(log n) offer/poll).
+7. **What do you need?** → **Map** (`count words`): Need lookup by key → Map.
+8. **Map** → **HashMap / TreeMap** (`HashMap (TreeMap for ranges)`): HashMap: O(1) average.
+9. **HashMap / TreeMap** → **Concurrent*** (`shared across threads?`): The regular ones aren't thread-safe.
+
+**Fail-fast iteration**
+
+10. **What do you need?** → **ArrayList** (`for-each + list.remove()`): Removing from a list while iterating it with for-each…
+11. **ArrayList** (`ConcurrentModificationException`): …changes modCount, and the iterator detects it on the next step and throws.
+12. **What do you need?** → **ArrayList** (`names.removeIf(String::isEmpty)`): Use removeIf or iterator.remove() instead.
 
 ## Small example
 

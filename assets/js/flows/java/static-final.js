@@ -1,14 +1,5 @@
 FLOWS["java/static-final"] = {
   "title": "static is shared by the class, final can't change",
-  "groups": [
-    {
-      "label": "Heap: Order objects",
-      "x": 520,
-      "y": 20,
-      "w": 460,
-      "h": 300
-    }
-  ],
   "nodes": [
     {
       "id": "loader",
@@ -105,27 +96,39 @@ FLOWS["java/static-final"] = {
           "to": "o1",
           "label": "id = 1",
           "kind": "ok",
-          "note": "…and copies the value into its own final instance field."
+          "note": "…and copies the value into its own final instance field.",
+          "vars": {
+            "created": "1"
+          }
         },
         {
           "from": "cls",
           "to": "o2",
           "label": "id = 2",
           "kind": "ok",
-          "note": "Second object: created is now 2 for everyone."
+          "note": "Second object: created is now 2 for everyone.",
+          "vars": {
+            "created": "2"
+          }
         },
         {
           "from": "cls",
           "to": "o3",
           "label": "id = 3",
           "kind": "ok",
-          "note": "Third object."
+          "note": "Third object.",
+          "vars": {
+            "created": "3"
+          }
         },
         {
           "from": "code",
           "to": "cls",
           "label": "Order.totalCreated()",
-          "note": "Static methods are called on the class, no object needed."
+          "note": "Static methods are called on the class, no object needed.",
+          "vars": {
+            "totalCreated": "3"
+          }
         }
       ]
     },
@@ -146,14 +149,20 @@ FLOWS["java/static-final"] = {
           "label": "names.add(\"Asha\")",
           "kind": "ok",
           "note": "But a final reference to a mutable object still allows changing the object.",
-          "code": "final List<String> names = new ArrayList<>();\nnames.add(\"Asha\");  // ✅"
+          "code": "final List<String> names = new ArrayList<>();\nnames.add(\"Asha\");  // ✅",
+          "vars": {
+            "names": "[Asha]"
+          }
         },
         {
           "from": "code",
           "to": "compiler",
           "label": "names = new ArrayList<>()",
           "kind": "err",
-          "note": "Pointing the final reference somewhere else is not allowed."
+          "note": "Pointing the final reference somewhere else is not allowed.",
+          "vars": {
+            "Result": "compile error"
+          }
         },
         {
           "from": "code",

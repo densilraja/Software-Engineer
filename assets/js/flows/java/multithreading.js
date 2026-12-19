@@ -82,13 +82,19 @@ FLOWS["java/multithreading"] = {
           "at": "new",
           "label": "Thread t = new Thread(task)",
           "note": "The Thread object exists but no OS thread has been created yet.",
-          "code": "Runnable task = () -> download(url);\nThread t = new Thread(task, \"worker-1\");"
+          "code": "Runnable task = () -> download(url);\nThread t = new Thread(task, \"worker-1\");",
+          "vars": {
+            "State": "NEW"
+          }
         },
         {
           "from": "new",
           "to": "runnable",
           "label": "t.start()",
-          "note": "Start() creates the real thread; it becomes RUNNABLE."
+          "note": "Start() creates the real thread; it becomes RUNNABLE.",
+          "vars": {
+            "State": "RUNNABLE"
+          }
         },
         {
           "from": "runnable",
@@ -101,7 +107,10 @@ FLOWS["java/multithreading"] = {
           "to": "timed",
           "label": "Thread.sleep(500)",
           "kind": "warn",
-          "note": "Sleep pauses the thread for a time (it keeps any locks it holds)."
+          "note": "Sleep pauses the thread for a time (it keeps any locks it holds).",
+          "vars": {
+            "State": "TIMED_WAITING"
+          }
         },
         {
           "from": "timed",
@@ -114,27 +123,39 @@ FLOWS["java/multithreading"] = {
           "to": "blocked",
           "label": "synchronized (lock) busy",
           "kind": "warn",
-          "note": "It tries to enter a synchronized block another thread owns → BLOCKED until the lock is free."
+          "note": "It tries to enter a synchronized block another thread owns → BLOCKED until the lock is free.",
+          "vars": {
+            "State": "BLOCKED"
+          }
         },
         {
           "from": "blocked",
           "to": "runnable",
           "label": "lock acquired",
           "kind": "ok",
-          "note": "The other thread exits the block; this one gets the lock."
+          "note": "The other thread exits the block; this one gets the lock.",
+          "vars": {
+            "State": "RUNNABLE"
+          }
         },
         {
           "from": "main",
           "to": "waiting",
           "label": "main calls t.join()",
-          "note": "Meanwhile the main thread waits for t to finish: main is WAITING."
+          "note": "Meanwhile the main thread waits for t to finish: main is WAITING.",
+          "vars": {
+            "Main": "WAITING"
+          }
         },
         {
           "from": "runnable",
           "to": "term",
           "label": "run() returns",
           "kind": "ok",
-          "note": "The task completes; t is TERMINATED and can't be restarted."
+          "note": "The task completes; t is TERMINATED and can't be restarted.",
+          "vars": {
+            "State": "TERMINATED"
+          }
         },
         {
           "from": "term",
@@ -153,20 +174,29 @@ FLOWS["java/multithreading"] = {
           "to": "cpu",
           "label": "T1: read count = 5",
           "note": "Two threads run count++ on a shared field.",
-          "code": "count++;  // read, add 1, write: NOT atomic"
+          "code": "count++;  // read, add 1, write: NOT atomic",
+          "vars": {
+            "T1_read": "5"
+          }
         },
         {
           "from": "blocked",
           "to": "cpu",
           "label": "T2: read count = 5",
           "kind": "warn",
-          "note": "Before T1 writes, T2 reads the same old value."
+          "note": "Before T1 writes, T2 reads the same old value.",
+          "vars": {
+            "T2_read": "5"
+          }
         },
         {
           "at": "cpu",
           "label": "T1 writes 6, T2 writes 6",
           "kind": "err",
-          "note": "Both write 6."
+          "note": "Both write 6.",
+          "vars": {
+            "count": "6 (should be 7)"
+          }
         }
       ]
     }

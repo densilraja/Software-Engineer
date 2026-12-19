@@ -19,12 +19,27 @@ A Stream is like a factory conveyor belt for mangoes. First you filter out bruis
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Lazy, element by element**
+
 1. **orders.stream()** → **Nothing runs yet** (`build pipeline`): Filter/map/limit only describe the work.
 2. **toList()** (`toList() called`): The terminal operation starts pulling elements through the pipeline.
 3. **orders.stream()** → **filter** (`#1 PAID ₹500`): Element 1 enters filter… it's PAID.
 4. **filter** → **map** (`#1 passes`): …goes straight on to map.
 5. **map** → **limit(2)** (`500.0`): Mapped to its total.
 6. **limit(2)** → **toList()** (`500.0`): First result collected (1 of 2).
+7. **orders.stream()** → **filter** (`#2 CANCELLED`): Element 2…
+8. **filter** → **dropped** (`rejected`): …fails the predicate and goes no further.
+9. **orders.stream()** → **filter** (`#3 PAID ₹1200`): Element 3 is PAID.
+10. **filter** → **map** (`#3 passes`): → map
+11. **map** → **limit(2)** (`1200.0`): → limit
+12. **limit(2)** → **toList()** (`1200.0`): Second result: limit(2) is satisfied.
+13. **limit(2)** (`stop!`): Short-circuit: elements #4 and #5 are never read.
+
+**Lambda = functional interface**
+
+14. **filter** → **Nothing runs yet** (`o -> o.status() == PAID`): The lambda passed to filter IS an implementation of Predicate: one abstract method, boolean test(Order).
+15. **map** → **Nothing runs yet** (`Order::total`): A method reference is shorthand for o -> o.total(), a Function.
+16. **Nothing runs yet** (`effectively final`): Lambdas may capture local variables only if they're never reassigned.
 
 ## Small example
 

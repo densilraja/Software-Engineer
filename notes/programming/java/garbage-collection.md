@@ -19,12 +19,22 @@ Garbage collection is like a waiter at a crowded Udupi restaurant. Once nobody i
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Minor GC & promotion**
+
 1. **new Order()** → **Eden** (`allocate`): New objects go to Eden.
 2. **Eden** (`Eden full`): Thousands of request-scoped objects later, Eden fills up and a minor GC starts.
 3. **Garbage collector** → **GC roots** (`mark from roots`): The GC follows references from the roots.
 4. **Eden** → **Survivor S0** (`copy survivors`): The few live objects are copied to a survivor space; Eden is wiped in one go.
 5. **Survivor S0** → **Survivor S1** (`next minor GC (age++)`): Survivors bounce between S0 and S1, getting older each time.
 6. **Survivor S1** → **Old gen** (`promote (age > threshold)`): Objects that keep surviving (caches, connection pools, singletons) are promoted to the old generation.
+7. **Garbage collector** → **Old gen** (`mixed / major GC`): The old gen is collected less often.
+
+**Memory leak**
+
+8. **new Order()** → **static Map cache** (`cache.put(id, order)`): Every request adds an entry to a static map that's never cleared.
+9. **GC roots** → **static Map cache** (`static field = root`): Static fields are GC roots, so everything in the map stays reachable forever.
+10. **static Map cache** → **Old gen** (`promoted, never freed`): The entries survive every GC and pile up in the old generation.
+11. **Old gen** (`OutOfMemoryError`): Full GCs get more frequent and free almost nothing, until the heap is exhausted.
 
 ## Small example
 

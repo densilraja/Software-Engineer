@@ -19,12 +19,27 @@ A `HashMap` is like a hostel letterbox with 16 numbered slots. A quick math tric
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**put new key**
+
 1. **put(key, value)** → **hash()** (`"pen".hashCode()`): Get the key's hashCode and spread its high bits into the low bits.
 2. **hash()** → **index** (`hash & 15`): With 16 buckets, index = hash & 15.
 3. **index** → **bucket 7** (`bucket 7 empty`): The bucket is empty, so a new Node(hash, key, value, next=null) goes straight in.
+
+**Treeify & resize**
+
 4. **bucket 12** (`9th node in one bucket`): With many collisions a chain gets long (O(n) lookups).
 5. **bucket 12** (`treeify (table ≥ 64)`): Past 8 nodes, Java 8+ converts the bucket into a red-black tree: worst case O(log n).
 6. **index** → **resize()** (`size 13 > 16 × 0.75`): When size exceeds capacity × load factor (12 for 16 buckets), the table doubles.
+7. **resize()** → **bucket 3** (`redistribute`): Each entry either stays at its index or moves to index + 16, decided by a single bit.
+
+**Collision & update**
+
+8. **put(key, value)** → **hash()** (`put("ink", 4)`): Another key.
+9. **index** → **bucket 3** (`bucket 3 (occupied)`): It maps to bucket 3, which already holds "pen": a collision.
+10. **bucket 3** → **equals()** (`compare hash + equals`): The chain is walked: same hash AND equals()?
+11. **equals()** → **bucket 3** (`append to chain`): …so a new node is linked at the tail: pen → ink.
+12. **put(key, value)** → **bucket 3** (`put("pen", 12)`): Now put an EXISTING key.
+13. **bucket 3** → **equals()** (`equals("pen") → true`): Match found: the value is REPLACED (10 → 12), the old value is returned and size doesn't change.
 
 ## Small example
 

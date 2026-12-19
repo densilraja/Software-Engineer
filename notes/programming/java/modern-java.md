@@ -19,12 +19,21 @@ Think of it like organising a busy Indian kitchen: every jar, label, and tool ha
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Sealed + records + switch**
+
 1. **sealed Payment** (`closed hierarchy`): A sealed interface lists ALL its implementations.
 2. **sealed Payment** → **switch (p)** (`describe(p)`): A switch expression matches on the type and deconstructs the record in one step.
 3. **switch (p)** → **case Upi(vpa)** (`p is Upi`): Record pattern: vpa is extracted directly; no cast, no getter call.
 4. **switch (p)** → **case Card(last4)** (`p is Card`): Each case binds the components it needs.
 5. **switch (p)** → **case Wallet w when …** (`p is Wallet + guard`): When adds a condition to a case.
 6. **switch (p)** → **Compiler** (`no default needed`): Because Payment is sealed, the compiler knows every case is covered.
+
+**Virtual threads (21)**
+
+7. **10,000 tasks** → **Virtual threads** (`newVirtualThreadPerTaskExecutor()`): Create one cheap virtual thread per task: 10,000 is fine (platform threads would need ~10 GB of stacks).
+8. **Virtual threads** → **Carrier threads** (`mount & run`): The JVM mounts virtual threads onto a few carrier (platform) threads.
+9. **Carrier threads** → **Virtual threads** (`blocking I/O → unmount`): When a virtual thread blocks on I/O, it's unmounted and its carrier immediately runs another one.
+10. **Carrier threads** (`high throughput`): Simple blocking code with async-level scalability.
 
 ## Small example
 

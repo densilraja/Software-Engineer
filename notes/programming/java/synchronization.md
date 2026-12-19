@@ -19,12 +19,24 @@ Synchronization is the latch on a train washroom door. Only one person goes insi
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Mutual exclusion**
+
 1. **Thread 1** → **Monitor lock** (`acquire`): Thread 1 enters the synchronized block and owns the monitor.
 2. **Thread 2** → **Monitor lock** (`acquire`): Thread 2 arrives at the same block…
 3. **Thread 2** (`BLOCKED`): …and must wait: only one thread may hold a monitor.
 4. **Monitor lock** → **stock["pen"]** (`T1: 4 - 2 = 2`): Thread 1 checks and updates as one atomic unit.
 5. **Monitor lock** → **Thread 1** (`release`): Leaving the block releases the lock and publishes the write (visibility guarantee).
 6. **Thread 2** → **Monitor lock** (`acquire`): Thread 2 now gets the lock…
+7. **Monitor lock** → **stock["pen"]** (`T2: 2 < 3 → reject`): …and sees the UPDATED value 2, so it correctly refuses.
+
+**Deadlock**
+
+8. **Thread 1** → **Lock A** (`lock(A)`): Thread 1 transfers #1 → #2: it locks A first…
+9. **Thread 2** → **Lock B** (`lock(B)`): Thread 2 transfers #2 → #1: it locks B first.
+10. **Thread 1** → **Lock B** (`wait for B`): Thread 1 now needs B, which Thread 2 holds…
+11. **Thread 2** → **Lock A** (`wait for A`): …and Thread 2 needs A, which Thread 1 holds.
+12. **jstack** → **Lock A** (`Found one Java-level deadlock`): A thread dump shows the cycle.
+13. **Lock A** (`fix: always lock lower id first`): If every thread locks accounts in the same order (by id), the cycle can't form.
 
 ## Small example
 

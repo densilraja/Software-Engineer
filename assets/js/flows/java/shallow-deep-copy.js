@@ -1,14 +1,5 @@
 FLOWS["java/shallow-deep-copy"] = {
   "title": "Shallow vs deep copy: who shares the Address?",
-  "groups": [
-    {
-      "label": "Heap",
-      "x": 260,
-      "y": 20,
-      "w": 720,
-      "h": 490
-    }
-  ],
   "nodes": [
     {
       "id": "e1ref",
@@ -90,7 +81,10 @@ FLOWS["java/shallow-deep-copy"] = {
           "to": "emp2",
           "label": "super.clone()",
           "note": "Object.clone() creates a NEW Employee and copies each field value.",
-          "code": "Employee e2 = e1.clone();  // shallow"
+          "code": "Employee e2 = e1.clone();  // shallow",
+          "vars": {
+            "Employees": "2"
+          }
         },
         {
           "from": "emp2",
@@ -104,7 +98,10 @@ FLOWS["java/shallow-deep-copy"] = {
           "to": "skills",
           "label": "same List ref",
           "kind": "warn",
-          "note": "Same for the skills list: shared."
+          "note": "Same for the skills list: shared.",
+          "vars": {
+            "Shared": "Address, skills"
+          }
         },
         {
           "from": "e2ref",
@@ -126,13 +123,19 @@ FLOWS["java/shallow-deep-copy"] = {
           "to": "emp1",
           "label": "e1 sees Delhi!",
           "kind": "err",
-          "note": "The original now says Delhi too."
+          "note": "The original now says Delhi too.",
+          "vars": {
+            "e1_city": "Delhi (surprise)"
+          }
         },
         {
           "at": "emp2",
           "label": "e2.name = \"Ravi\"",
           "kind": "ok",
-          "note": "Reassigning a field of the copy itself (name) does NOT affect the original."
+          "note": "Reassigning a field of the copy itself (name) does NOT affect the original.",
+          "vars": {
+            "e1_name": "unchanged"
+          }
         }
       ]
     },
@@ -151,7 +154,10 @@ FLOWS["java/shallow-deep-copy"] = {
           "to": "addr2",
           "label": "new Address(\"Pune\")",
           "kind": "ok",
-          "note": "…AND a new Address with the same values, so nothing mutable is shared."
+          "note": "…AND a new Address with the same values, so nothing mutable is shared.",
+          "vars": {
+            "Addresses": "2"
+          }
         },
         {
           "from": "e2ref",
@@ -170,7 +176,10 @@ FLOWS["java/shallow-deep-copy"] = {
           "to": "emp1",
           "label": "still Pune",
           "kind": "ok",
-          "note": "The original is untouched."
+          "note": "The original is untouched.",
+          "vars": {
+            "e1_city": "Pune"
+          }
         }
       ]
     }

@@ -77,32 +77,47 @@ FLOWS["java/coordination-utilities"] = {
           "to": "latch",
           "label": "await()",
           "kind": "warn",
-          "note": "Main blocks until the count reaches zero."
+          "note": "Main blocks until the count reaches zero.",
+          "vars": {
+            "Latch": "3"
+          }
         },
         {
           "from": "w1",
           "to": "latch",
           "label": "countDown() → 2",
-          "note": "Each worker counts down when done."
+          "note": "Each worker counts down when done.",
+          "vars": {
+            "Latch": "2"
+          }
         },
         {
           "from": "w2",
           "to": "latch",
           "label": "countDown() → 1",
-          "note": "CountDown() → 1"
+          "note": "CountDown() → 1",
+          "vars": {
+            "Latch": "1"
+          }
         },
         {
           "from": "w3",
           "to": "latch",
           "label": "countDown() → 0",
-          "note": "CountDown() → 0"
+          "note": "CountDown() → 0",
+          "vars": {
+            "Latch": "0"
+          }
         },
         {
           "from": "latch",
           "to": "main",
           "label": "released → start server",
           "kind": "ok",
-          "note": "One-shot: the latch can't be reset."
+          "note": "One-shot: the latch can't be reset.",
+          "vars": {
+            "Server": "accepting orders"
+          }
         }
       ]
     },
@@ -120,20 +135,29 @@ FLOWS["java/coordination-utilities"] = {
           "to": "api",
           "label": "5 permits granted",
           "kind": "ok",
-          "note": "Only five calls run at once (bulkhead)."
+          "note": "Only five calls run at once (bulkhead).",
+          "vars": {
+            "Calls_to_payment_partner": "5"
+          }
         },
         {
           "at": "sem",
           "label": "3 wait (or time out → 429)",
           "kind": "warn",
-          "note": "Others wait for a permit or give up after a timeout."
+          "note": "Others wait for a permit or give up after a timeout.",
+          "vars": {
+            "Waiting": "3"
+          }
         },
         {
           "from": "api",
           "to": "sem",
           "label": "release() in finally",
           "kind": "ok",
-          "note": "Each finished call returns its permit, admitting the next waiter."
+          "note": "Each finished call returns its permit, admitting the next waiter.",
+          "vars": {
+            "Permits_free": "1"
+          }
         }
       ]
     }

@@ -90,13 +90,19 @@ FLOWS["java/constructors"] = {
           "to": "pstatic",
           "label": "load Parent class",
           "note": "Classes load on first use.",
-          "code": "static { System.out.println(\"1. Parent static\"); }"
+          "code": "static { System.out.println(\"1. Parent static\"); }",
+          "vars": {
+            "Printed": "1 Parent static"
+          }
         },
         {
           "from": "pstatic",
           "to": "cstatic",
           "label": "load Child class",
-          "note": "Then Child's static blocks."
+          "note": "Then Child's static blocks.",
+          "vars": {
+            "Printed": "2 Child static"
+          }
         },
         {
           "from": "code",
@@ -115,7 +121,10 @@ FLOWS["java/constructors"] = {
           "from": "pinit",
           "to": "pctor",
           "label": "Parent() body",
-          "note": "…then the Parent constructor body."
+          "note": "…then the Parent constructor body.",
+          "vars": {
+            "Printed": "3, 4 (Parent)"
+          }
         },
         {
           "from": "pctor",
@@ -127,7 +136,10 @@ FLOWS["java/constructors"] = {
           "from": "cinit",
           "to": "cctor",
           "label": "Child() body",
-          "note": "Finally the Child constructor body."
+          "note": "Finally the Child constructor body.",
+          "vars": {
+            "Printed": "5, 6 (Child)"
+          }
         },
         {
           "from": "cctor",
@@ -171,7 +183,10 @@ FLOWS["java/constructors"] = {
         {
           "at": "pctor",
           "label": "validate + assign",
-          "note": "If salary < 0 it throws, so an invalid Employee can never exist."
+          "note": "If salary < 0 it throws, so an invalid Employee can never exist.",
+          "vars": {
+            "Salary_check": "ok"
+          }
         },
         {
           "from": "pctor",

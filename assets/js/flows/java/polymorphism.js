@@ -1,5 +1,5 @@
 FLOWS["java/polymorphism"] = {
-  "title": "One call, many forms: method.pay(total)",
+  "title": "Ravi pays ₹598 at checkout: one call, many payment methods",
   "nodes": [
     {
       "id": "checkout",
@@ -78,7 +78,10 @@ FLOWS["java/polymorphism"] = {
           "at": "compiler",
           "label": "→ print(int)",
           "kind": "ok",
-          "note": "The compiler binds the call to print(int)."
+          "note": "The compiler binds the call to print(int).",
+          "vars": {
+            "Picked": "print(int)"
+          }
         },
         {
           "from": "checkout",
@@ -90,7 +93,10 @@ FLOWS["java/polymorphism"] = {
           "at": "compiler",
           "label": "→ print(String)",
           "kind": "ok",
-          "note": "…a different method, chosen at compile time."
+          "note": "…a different method, chosen at compile time.",
+          "vars": {
+            "Picked": "print(String)"
+          }
         }
       ]
     },
@@ -100,9 +106,12 @@ FLOWS["java/polymorphism"] = {
         {
           "from": "checkout",
           "to": "iface",
-          "label": "pay(499)",
+          "label": "pay(598)",
           "note": "Checkout only knows the interface type.",
-          "code": "void complete(PaymentMethod method, double total) {\n    method.pay(total);\n}"
+          "code": "void complete(PaymentMethod method, double total) {\n    method.pay(total);\n}",
+          "vars": {
+            "Total": "₹598"
+          }
         },
         {
           "from": "iface",
@@ -115,21 +124,30 @@ FLOWS["java/polymorphism"] = {
           "to": "upi",
           "label": "object is UpiPayment",
           "kind": "ok",
-          "note": "Complete(new UpiPayment(), 499) → UPI's pay() runs."
+          "note": "Complete(new UpiPayment(), 499) → UPI's pay() runs.",
+          "vars": {
+            "Paid_by": "UPI"
+          }
         },
         {
           "from": "jvm",
           "to": "card",
           "label": "object is CardPayment",
           "kind": "ok",
-          "note": "Same line of code, a CardPayment object → card's pay() runs."
+          "note": "Same line of code, a CardPayment object → card's pay() runs.",
+          "vars": {
+            "Paid_by": "card"
+          }
         },
         {
           "from": "jvm",
           "to": "wallet",
           "label": "object is WalletPayment",
           "kind": "ok",
-          "note": "Add a new WalletPayment class and Checkout works with it without any change (Open/Closed principle)."
+          "note": "Add a new WalletPayment class and Checkout works with it without any change (Open/Closed principle).",
+          "vars": {
+            "Paid_by": "wallet (new class)"
+          }
         }
       ]
     }

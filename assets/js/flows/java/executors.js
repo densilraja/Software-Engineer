@@ -1,14 +1,5 @@
 FLOWS["java/executors"] = {
-  "title": "ThreadPoolExecutor: core threads, queue, max threads, rejection",
-  "groups": [
-    {
-      "label": "ThreadPoolExecutor (core 2, max 3, queue capacity 2)",
-      "x": 260,
-      "y": 20,
-      "w": 720,
-      "h": 330
-    }
-  ],
+  "title": "Order-service thread pool at 8 PM, then one parallel dashboard call",
   "nodes": [
     {
       "id": "client",
@@ -110,34 +101,49 @@ FLOWS["java/executors"] = {
           "to": "core1",
           "label": "task 1",
           "note": "Fewer than corePoolSize threads are busy, so the task runs on a core thread.",
-          "code": "new ThreadPoolExecutor(2, 3, 60, SECONDS,\n    new ArrayBlockingQueue<>(2),\n    new ThreadPoolExecutor.CallerRunsPolicy());"
+          "code": "new ThreadPoolExecutor(2, 3, 60, SECONDS,\n    new ArrayBlockingQueue<>(2),\n    new ThreadPoolExecutor.CallerRunsPolicy());",
+          "vars": {
+            "Core_busy": "1 of 2"
+          }
         },
         {
           "from": "client",
           "to": "core2",
           "label": "task 2",
-          "note": "Second core thread takes task 2."
+          "note": "Second core thread takes task 2.",
+          "vars": {
+            "Core_busy": "2 of 2"
+          }
         },
         {
           "from": "client",
           "to": "queue",
           "label": "task 3, task 4",
           "kind": "warn",
-          "note": "All core threads busy → new tasks wait in the queue."
+          "note": "All core threads busy → new tasks wait in the queue.",
+          "vars": {
+            "Queue": "2 of 2"
+          }
         },
         {
           "from": "client",
           "to": "extra",
           "label": "task 5",
           "kind": "warn",
-          "note": "Queue full → the pool creates an extra thread, up to maximumPoolSize."
+          "note": "Queue full → the pool creates an extra thread, up to maximumPoolSize.",
+          "vars": {
+            "Threads": "3 (max)"
+          }
         },
         {
           "from": "client",
           "to": "reject",
           "label": "task 6",
           "kind": "err",
-          "note": "Max threads busy AND queue full → rejection."
+          "note": "Max threads busy AND queue full → rejection.",
+          "vars": {
+            "Rejected": "task 6"
+          }
         },
         {
           "from": "queue",
@@ -159,7 +165,10 @@ FLOWS["java/executors"] = {
           ],
           "label": "supplyAsync(…, io)",
           "note": "Two independent remote calls start in parallel on an I/O executor.",
-          "code": "var user   = supplyAsync(() -> userClient.get(id), io);\nvar orders = supplyAsync(() -> orderClient.list(id), io);\nvar dash   = user.thenCombine(orders, Dashboard::new)\n                 .orTimeout(2, SECONDS)\n                 .exceptionally(ex -> Dashboard.fallback(id));"
+          "code": "var user   = supplyAsync(() -> userClient.get(id), io);\nvar orders = supplyAsync(() -> orderClient.list(id), io);\nvar dash   = user.thenCombine(orders, Dashboard::new)\n                 .orTimeout(2, SECONDS)\n                 .exceptionally(ex -> Dashboard.fallback(id));",
+          "vars": {
+            "Calls": "user + orders in parallel"
+          }
         },
         {
           "from": "cf1",
@@ -173,7 +182,10 @@ FLOWS["java/executors"] = {
           "to": "combine",
           "label": "Orders (180 ms)",
           "kind": "ok",
-          "note": "Total time ≈ the slower call (180 ms), not the sum (300 ms)."
+          "note": "Total time ≈ the slower call (180 ms), not the sum (300 ms).",
+          "vars": {
+            "Took": "180 ms (not 300)"
+          }
         },
         {
           "at": "combine",
@@ -185,7 +197,10 @@ FLOWS["java/executors"] = {
           "to": "result",
           "label": "Dashboard",
           "kind": "ok",
-          "note": "If either call failed or exceeded 2 s, exceptionally would supply a fallback instead."
+          "note": "If either call failed or exceeded 2 s, exceptionally would supply a fallback instead.",
+          "vars": {
+            "Result": "Ravi's dashboard"
+          }
         }
       ]
     }

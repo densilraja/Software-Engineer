@@ -19,12 +19,27 @@ Think of a college library. `hashCode()` tells you which rack number to walk to.
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Mutable key ✗**
+
 1. **Caller** → **bucket 5** (`add(p) with p=(1,2)`): A mutable point is stored in bucket 5.
 2. **Caller** (`p.setX(5)`): Then its field changes, so its hashCode changes.
 3. **hashCode()** → **bucket 0** (`new hash → bucket 0`): Contains(p) now looks in bucket 0…
 4. **bucket 0** → **Result** (`false`): …while the entry is stranded in bucket 5 forever.
+
+**Both overridden ✓**
+
 5. **Caller** → **hashCode()** (`hashCode()`): First the set computes the hash of the object you're looking for.
 6. **hashCode()** → **bucket 5** (`hash → bucket 5`): The hash (spread and masked by table size) selects ONE bucket.
+7. **bucket 5** → **equals()** (`candidate Point(1,2)`): Inside the bucket, entries are compared with equals().
+8. **equals()** (`x==1 && y==2 → true`): Same field values: logically equal.
+9. **equals()** → **Result** (`true`): Found.
+
+**Only equals overridden ✗**
+
+10. **Caller** → **hashCode()** (`Object.hashCode()`): Without overriding hashCode, two equal points get unrelated identity hashes.
+11. **hashCode()** → **bucket 9** (`hash → bucket 9`): The lookup goes to the WRONG bucket (the stored point sits in bucket 5).
+12. **bucket 9** (`empty`): Equals() is never even called, because there is nothing in this bucket to compare against.
+13. **bucket 9** → **Result** (`false`): Contains() returns false and add() would store a duplicate.
 
 ## Small example
 

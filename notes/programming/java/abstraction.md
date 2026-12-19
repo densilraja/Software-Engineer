@@ -19,12 +19,21 @@ Abstraction is driving a car. You only see the steering wheel, brake, and accele
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Interface**
+
 1. **OrderService** → **NotificationSender** (`sender.send(to, msg)`): OrderService only knows the interface.
 2. **NotificationSender** → **EmailSender** (`prod config`): In production an EmailSender is injected.
 3. **NotificationSender** → **SmsSender** (`switch to SMS`): Switching to SMS means injecting a different implementation.
 4. **NotificationSender** → **FakeSender** (`unit test`): Tests inject a fake that just records messages: fast, no network.
+
+**Abstract class (template)**
+
 5. **Report job** → **ReportGenerator** (`generate(request)`): The abstract class owns the algorithm skeleton (final generate()) and shared state like the clock.
 6. **ReportGenerator** → **PdfReport** (`fetchData(req)`): Steps that vary are abstract; the concrete subclass fills them in.
+7. **PdfReport** → **ReportGenerator** (`rows`): Data comes back to the skeleton.
+8. **ReportGenerator** → **PdfReport** (`render(rows)`): Next varying step.
+9. **ReportGenerator** (`addFooter() shared`): Common logic lives once in the abstract class.
+10. **ReportGenerator** → **Report job** (`PDF bytes`): New ReportGenerator() is impossible; you always work with a concrete subclass through the abstract type.
 
 ## Small example
 

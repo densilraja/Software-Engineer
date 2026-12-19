@@ -19,12 +19,21 @@ Think of it like organising a busy Indian kitchen: every jar, label, and tool ha
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Hand-off**
+
 1. **Producer 1** → **ArrayBlockingQueue** (`put(order1)`): Producers add work without knowing who will process it.
 2. **Producer 2** → **ArrayBlockingQueue** (`put(order2)`): The queue's internal lock makes concurrent puts safe.
 3. **ArrayBlockingQueue** → **Consumer A** (`take() → order1`): Each item goes to exactly one consumer.
 4. **ArrayBlockingQueue** → **Consumer B** (`take() → order2`): Take() → order2
 5. **Consumer A** → **ConcurrentHashMap** (`merge("sku-9", 1, Integer::sum)`): Shared counters use atomic per-key operations, not get-then-put.
 6. **Consumer B** → **ConcurrentHashMap** (`merge("sku-9", 1, …)`): Different bins update in parallel; the same bin is locked briefly.
+
+**Backpressure**
+
+7. **ArrayBlockingQueue** (`queue full (3/3)`): Consumers are slower than producers.
+8. **Producer 1** → **ArrayBlockingQueue** (`put() blocks`): Bounded queue: producers wait instead of filling memory.
+9. **ArrayBlockingQueue** → **Consumer A** (`take() frees a slot`): As soon as a consumer takes an item, a producer is unblocked.
+10. **Producer 2** → **ArrayBlockingQueue** (`offer(x, 100ms) → false`): With a timeout you can reject (e.g.
 
 ## Small example
 

@@ -1,14 +1,5 @@
 FLOWS["java/this-super"] = {
   "title": "this points to the current object, super to its parent part",
-  "groups": [
-    {
-      "label": "One Manager object on the heap",
-      "x": 330,
-      "y": 30,
-      "w": 400,
-      "h": 460
-    }
-  ],
   "nodes": [
     {
       "id": "caller",
@@ -84,7 +75,10 @@ FLOWS["java/this-super"] = {
         {
           "at": "emp",
           "label": "this.name = \"Ravi\"",
-          "note": "Inside Employee's constructor, this.name means the field, not the parameter."
+          "note": "Inside Employee's constructor, this.name means the field, not the parameter.",
+          "vars": {
+            "name": "Ravi"
+          }
         },
         {
           "from": "emp",
@@ -97,7 +91,10 @@ FLOWS["java/this-super"] = {
           "to": "mgr",
           "label": "this.teamSize = 4",
           "kind": "ok",
-          "note": "This refers to the current object."
+          "note": "This refers to the current object.",
+          "vars": {
+            "teamSize": "4"
+          }
         }
       ]
     },
@@ -121,7 +118,10 @@ FLOWS["java/this-super"] = {
           "from": "emp",
           "to": "mgr",
           "label": "1000",
-          "note": "…which returns 1000."
+          "note": "…which returns 1000.",
+          "vars": {
+            "Parent_bonus": "1000"
+          }
         },
         {
           "at": "mgr",
@@ -133,7 +133,10 @@ FLOWS["java/this-super"] = {
           "to": "out",
           "label": "3000.0",
           "kind": "ok",
-          "note": "Final bonus."
+          "note": "Final bonus.",
+          "vars": {
+            "Bonus": "3000.0"
+          }
         },
         {
           "from": "thisref",

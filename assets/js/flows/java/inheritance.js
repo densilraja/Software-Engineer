@@ -82,7 +82,10 @@ FLOWS["java/inheritance"] = {
           "at": "vehicle",
           "label": "found accelerate()",
           "kind": "ok",
-          "note": "Inherited behaviour: Car reuses Vehicle's code without rewriting it."
+          "note": "Inherited behaviour: Car reuses Vehicle's code without rewriting it.",
+          "vars": {
+            "Ran": "Vehicle.accelerate"
+          }
         },
         {
           "from": "caller",
@@ -94,7 +97,10 @@ FLOWS["java/inheritance"] = {
           "at": "car",
           "label": "found in Car",
           "kind": "ok",
-          "note": "The child's version wins: \"Car KA-01 with 5 seats\"."
+          "note": "The child's version wins: \"Car KA-01 with 5 seats\".",
+          "vars": {
+            "Ran": "Car.describe"
+          }
         },
         {
           "from": "caller",
@@ -113,7 +119,10 @@ FLOWS["java/inheritance"] = {
           "to": "object",
           "label": "found in Object",
           "kind": "ok",
-          "note": "Every class ultimately extends java.lang.Object."
+          "note": "Every class ultimately extends java.lang.Object.",
+          "vars": {
+            "Ran": "Object.hashCode"
+          }
         },
         {
           "from": "object",
@@ -158,7 +167,10 @@ FLOWS["java/inheritance"] = {
           "to": "car",
           "label": "done",
           "kind": "ok",
-          "note": "Then Car's body sets seats."
+          "note": "Then Car's body sets seats.",
+          "vars": {
+            "Car": "KA-01, 5 seats"
+          }
         }
       ]
     },
@@ -183,14 +195,20 @@ FLOWS["java/inheritance"] = {
           "to": "result",
           "label": "\"Bike KA-09\"",
           "kind": "ok",
-          "note": "Same call, different behaviour per subclass."
+          "note": "Same call, different behaviour per subclass.",
+          "vars": {
+            "Printed": "Bike KA-09"
+          }
         },
         {
           "from": "caller",
           "to": "car",
           "label": "v.openSunroof()",
           "kind": "err",
-          "note": "Compile error: the reference type Vehicle has no openSunroof()."
+          "note": "Compile error: the reference type Vehicle has no openSunroof().",
+          "vars": {
+            "Result": "compile error"
+          }
         }
       ]
     }

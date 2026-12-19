@@ -19,12 +19,26 @@ Exceptions are like a safety net under a trapeze artist, or a fuse in your home 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Throw → catch → translate**
+
 1. **HTTP request** → **OrderController** (`request`): A request arrives and calls down the stack: controller → service → repository.
-2. **OrderController** → **OrderService** (`load(42)`): The service tries to read the order.
-3. **OrderService** → **FileRepository** (`read(42)`): The repository asks the file system.
+2. **OrderController** → **OrderService** (`load(48213)`): The service tries to read the order.
+3. **OrderService** → **FileRepository** (`read(48213)`): The repository asks the file system.
 4. **FileRepository** → **Disk** (`readString()`): The file does not exist.
 5. **Disk** → **FileRepository** (`throw NoSuchFileException`): A checked IOException subtype is thrown.
 6. **FileRepository** → **OrderService** (`propagates`): FileRepository has no catch, so the exception travels to its caller (it declared throws IOException).
+7. **OrderService** → **catch block** (`matching catch`): The service's catch for NoSuchFileException matches (catch blocks are checked top-down, most specific first).
+8. **catch block** → **finally** (`throw OrderNotFoundException(48213, e)`): It translates to a domain exception and keeps the original as the cause.
+9. **finally** (`metrics++`): Finally always runs: success, exception or return.
+10. **finally** → **OrderController** (`propagates`): The new unchecked exception continues up; the controller doesn't catch it.
+11. **OrderController** → **@ControllerAdvice** (`handled centrally`): Spring routes it to the @ExceptionHandler for OrderNotFoundException.
+12. **@ControllerAdvice** → **HTTP request** (`404 Not Found`): The client gets a clean 404 ProblemDetail instead of a stack trace.
+
+**Unhandled**
+
+13. **FileRepository** → **OrderService** (`NullPointerException`): A bug throws an unchecked exception nobody expects.
+14. **OrderService** → **OrderController** (`no catch`): It propagates through every frame without a matching catch.
+15. **OrderController** → **HTTP request** (`500 Internal Server Error`): In a web app the framework returns 500 and logs the stack trace; in a plain program the thread dies.
 
 ## Small example
 

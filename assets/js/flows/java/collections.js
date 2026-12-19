@@ -100,7 +100,10 @@ FLOWS["java/collections"] = {
           "to": "list",
           "label": "cart items in order",
           "note": "Need order and index access, duplicates allowed → List.",
-          "code": "List<Item> cart = new ArrayList<>();"
+          "code": "List<Item> cart = new ArrayList<>();",
+          "vars": {
+            "Cart": "Biryani, Raita, Biryani"
+          }
         },
         {
           "from": "list",
@@ -114,7 +117,10 @@ FLOWS["java/collections"] = {
           "to": "set",
           "label": "unique tags",
           "note": "Need uniqueness → Set.",
-          "code": "Set<String> tags = new HashSet<>(List.of(\"java\", \"aws\", \"java\")); // {java, aws}"
+          "code": "Set<String> tags = new HashSet<>(List.of(\"java\", \"aws\", \"java\")); // {java, aws}",
+          "vars": {
+            "Tags": "veg, spicy"
+          }
         },
         {
           "from": "set",
@@ -128,7 +134,10 @@ FLOWS["java/collections"] = {
           "to": "queue",
           "label": "jobs by priority",
           "note": "Need to always process the next most important task → Queue.",
-          "code": "PriorityQueue<Job> pq = new PriorityQueue<>(comparing(Job::priority));"
+          "code": "PriorityQueue<Job> pq = new PriorityQueue<>(comparing(Job::priority));",
+          "vars": {
+            "Next": "express delivery first"
+          }
         },
         {
           "from": "queue",
@@ -142,7 +151,10 @@ FLOWS["java/collections"] = {
           "to": "map",
           "label": "count words",
           "note": "Need lookup by key → Map.",
-          "code": "map.merge(word, 1, Integer::sum);"
+          "code": "map.merge(word, 1, Integer::sum);",
+          "vars": {
+            "Counts": "Biryani 2, Raita 1"
+          }
         },
         {
           "from": "map",
@@ -175,7 +187,10 @@ FLOWS["java/collections"] = {
           "at": "arraylist",
           "label": "ConcurrentModificationException",
           "kind": "err",
-          "note": "…changes modCount, and the iterator detects it on the next step and throws."
+          "note": "…changes modCount, and the iterator detects it on the next step and throws.",
+          "vars": {
+            "Error": "ConcurrentModificationException"
+          }
         },
         {
           "from": "need",
@@ -183,7 +198,10 @@ FLOWS["java/collections"] = {
           "label": "names.removeIf(String::isEmpty)",
           "kind": "ok",
           "note": "Use removeIf or iterator.remove() instead.",
-          "code": "names.removeIf(String::isEmpty);"
+          "code": "names.removeIf(String::isEmpty);",
+          "vars": {
+            "Cart": "empty names removed safely"
+          }
         }
       ]
     }

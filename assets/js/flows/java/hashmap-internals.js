@@ -1,14 +1,5 @@
 FLOWS["java/hashmap-internals"] = {
   "title": "Inside map.put(\"pen\", 10)",
-  "groups": [
-    {
-      "label": "table[] (capacity 16, load factor 0.75)",
-      "x": 560,
-      "y": 20,
-      "w": 420,
-      "h": 490
-    }
-  ],
   "nodes": [
     {
       "id": "put",
@@ -97,14 +88,20 @@ FLOWS["java/hashmap-internals"] = {
           "from": "hash",
           "to": "index",
           "label": "hash & 15",
-          "note": "With 16 buckets, index = hash & 15."
+          "note": "With 16 buckets, index = hash & 15.",
+          "vars": {
+            "Index": "7 of 16"
+          }
         },
         {
           "from": "index",
           "to": "b7",
           "label": "bucket 7 empty",
           "kind": "ok",
-          "note": "The bucket is empty, so a new Node(hash, key, value, next=null) goes straight in."
+          "note": "The bucket is empty, so a new Node(hash, key, value, next=null) goes straight in.",
+          "vars": {
+            "Size": "1"
+          }
         }
       ]
     },
@@ -121,14 +118,20 @@ FLOWS["java/hashmap-internals"] = {
           "at": "tree",
           "label": "treeify (table ≥ 64)",
           "kind": "ok",
-          "note": "Past 8 nodes, Java 8+ converts the bucket into a red-black tree: worst case O(log n)."
+          "note": "Past 8 nodes, Java 8+ converts the bucket into a red-black tree: worst case O(log n).",
+          "vars": {
+            "Bucket_12": "tree"
+          }
         },
         {
           "from": "index",
           "to": "resize",
           "label": "size 13 > 16 × 0.75",
           "kind": "warn",
-          "note": "When size exceeds capacity × load factor (12 for 16 buckets), the table doubles."
+          "note": "When size exceeds capacity × load factor (12 for 16 buckets), the table doubles.",
+          "vars": {
+            "Buckets": "32"
+          }
         },
         {
           "from": "resize",
@@ -152,7 +155,10 @@ FLOWS["java/hashmap-internals"] = {
           "to": "b3",
           "label": "bucket 3 (occupied)",
           "kind": "warn",
-          "note": "It maps to bucket 3, which already holds \"pen\": a collision."
+          "note": "It maps to bucket 3, which already holds \"pen\": a collision.",
+          "vars": {
+            "Bucket_3": "pen, ink"
+          }
         },
         {
           "from": "b3",
@@ -165,7 +171,10 @@ FLOWS["java/hashmap-internals"] = {
           "to": "b3",
           "label": "append to chain",
           "kind": "ok",
-          "note": "…so a new node is linked at the tail: pen → ink."
+          "note": "…so a new node is linked at the tail: pen → ink.",
+          "vars": {
+            "Size": "2"
+          }
         },
         {
           "from": "put",
@@ -178,7 +187,10 @@ FLOWS["java/hashmap-internals"] = {
           "to": "eq",
           "label": "equals(\"pen\") → true",
           "kind": "ok",
-          "note": "Match found: the value is REPLACED (10 → 12), the old value is returned and size doesn't change."
+          "note": "Match found: the value is REPLACED (10 → 12), the old value is returned and size doesn't change.",
+          "vars": {
+            "pen": "12 (was 10)"
+          }
         }
       ]
     }

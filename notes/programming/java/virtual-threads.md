@@ -19,12 +19,20 @@ Platform threads are like reserving one full waiter per table, even while the fa
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Mount / unmount**
+
 1. **VT #1** → **carrier-1** (`mount`): A virtual thread runs on a carrier platform thread.
 2. **carrier-1** → **DB / HTTP** (`JDBC query (blocking)`): Code looks blocking and sequential…
 3. **carrier-1** → **Heap** (`unmount VT #1, save stack`): …but the JVM parks the virtual thread on the heap and frees the carrier.
 4. **VT #3…#10000** → **carrier-1** (`mount VT #3`): The carrier immediately runs another virtual thread.
 5. **DB / HTTP** → **Heap** (`result ready`): When I/O completes, VT #1 becomes runnable.
 6. **Heap** → **carrier-2** (`resume VT #1 on any carrier`): It continues where it left off, possibly on a different carrier.
+
+**Pinning**
+
+7. **VT #2** → **carrier-2** (`enters synchronized block`): On Java 21, holding a monitor prevents unmounting.
+8. **carrier-2** → **synchronized + I/O** (`blocking I/O while pinned`): The carrier is stuck for the whole I/O.
+9. **synchronized + I/O** (`use ReentrantLock (or Java 24+)`): ReentrantLock lets the VT unmount.
 
 ## Small example
 

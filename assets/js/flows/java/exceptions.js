@@ -1,14 +1,5 @@
 FLOWS["java/exceptions"] = {
-  "title": "An exception propagating up the call stack",
-  "groups": [
-    {
-      "label": "Call stack (top = most recent call)",
-      "x": 250,
-      "y": 20,
-      "w": 330,
-      "h": 490
-    }
-  ],
+  "title": "Ravi opens an old order that's missing: exception up the stack",
   "nodes": [
     {
       "id": "client",
@@ -92,19 +83,22 @@ FLOWS["java/exceptions"] = {
           "from": "client",
           "to": "controller",
           "label": "request",
-          "note": "A request arrives and calls down the stack: controller → service → repository."
+          "note": "A request arrives and calls down the stack: controller → service → repository.",
+          "vars": {
+            "Request": "GET /orders/48213"
+          }
         },
         {
           "from": "controller",
           "to": "service",
-          "label": "load(42)",
+          "label": "load(48213)",
           "note": "The service tries to read the order.",
           "code": "try {\n  return repo.read(id);\n} catch (NoSuchFileException e) {\n  throw new OrderNotFoundException(id, e);\n} finally {\n  metrics.increment(\"order.load\");\n}"
         },
         {
           "from": "service",
           "to": "repo",
-          "label": "read(42)",
+          "label": "read(48213)",
           "note": "The repository asks the file system."
         },
         {
@@ -118,7 +112,10 @@ FLOWS["java/exceptions"] = {
           "to": "repo",
           "label": "throw NoSuchFileException",
           "kind": "err",
-          "note": "A checked IOException subtype is thrown."
+          "note": "A checked IOException subtype is thrown.",
+          "vars": {
+            "Thrown": "NoSuchFileException"
+          }
         },
         {
           "from": "repo",
@@ -137,14 +134,20 @@ FLOWS["java/exceptions"] = {
         {
           "from": "catch",
           "to": "finally",
-          "label": "throw OrderNotFoundException(42, e)",
+          "label": "throw OrderNotFoundException(48213, e)",
           "kind": "err",
-          "note": "It translates to a domain exception and keeps the original as the cause."
+          "note": "It translates to a domain exception and keeps the original as the cause.",
+          "vars": {
+            "Thrown": "OrderNotFoundException"
+          }
         },
         {
           "at": "finally",
           "label": "metrics++",
-          "note": "Finally always runs: success, exception or return."
+          "note": "Finally always runs: success, exception or return.",
+          "vars": {
+            "Errors_metric": "1"
+          }
         },
         {
           "from": "finally",
@@ -165,7 +168,10 @@ FLOWS["java/exceptions"] = {
           "to": "client",
           "label": "404 Not Found",
           "kind": "ok",
-          "note": "The client gets a clean 404 ProblemDetail instead of a stack trace."
+          "note": "The client gets a clean 404 ProblemDetail instead of a stack trace.",
+          "vars": {
+            "Response": "404"
+          }
         }
       ]
     },
@@ -177,7 +183,10 @@ FLOWS["java/exceptions"] = {
           "to": "service",
           "label": "NullPointerException",
           "kind": "err",
-          "note": "A bug throws an unchecked exception nobody expects."
+          "note": "A bug throws an unchecked exception nobody expects.",
+          "vars": {
+            "Thrown": "NullPointerException"
+          }
         },
         {
           "from": "service",
@@ -191,7 +200,10 @@ FLOWS["java/exceptions"] = {
           "to": "client",
           "label": "500 Internal Server Error",
           "kind": "err",
-          "note": "In a web app the framework returns 500 and logs the stack trace; in a plain program the thread dies."
+          "note": "In a web app the framework returns 500 and logs the stack trace; in a plain program the thread dies.",
+          "vars": {
+            "Response": "500"
+          }
         }
       ]
     }

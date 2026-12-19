@@ -1,14 +1,5 @@
 FLOWS["java/encapsulation"] = {
   "title": "Encapsulation: every change goes through a guarded method",
-  "groups": [
-    {
-      "label": "Account object (private state is unreachable from outside)",
-      "x": 380,
-      "y": 40,
-      "w": 590,
-      "h": 440
-    }
-  ],
   "nodes": [
     {
       "id": "client",
@@ -91,7 +82,10 @@ FLOWS["java/encapsulation"] = {
           "to": "balance",
           "label": "balance -= 200",
           "kind": "ok",
-          "note": "Only after validation is the private field changed."
+          "note": "Only after validation is the private field changed.",
+          "vars": {
+            "Balance": "300"
+          }
         },
         {
           "from": "client",
@@ -104,7 +98,10 @@ FLOWS["java/encapsulation"] = {
           "to": "getter",
           "label": "300.0",
           "kind": "ok",
-          "note": "…which returns a value, never a way to modify the field."
+          "note": "…which returns a value, never a way to modify the field.",
+          "vars": {
+            "Read": "300.0"
+          }
         }
       ]
     },
@@ -129,7 +126,10 @@ FLOWS["java/encapsulation"] = {
           "to": "client",
           "label": "IllegalArgumentException",
           "kind": "err",
-          "note": "The object refuses."
+          "note": "The object refuses.",
+          "vars": {
+            "Balance": "300 (unchanged)"
+          }
         }
       ]
     },
@@ -148,7 +148,10 @@ FLOWS["java/encapsulation"] = {
           "at": "compiler",
           "label": "compile error",
           "kind": "err",
-          "note": "Private fields are invisible outside the class, so this doesn't even compile."
+          "note": "Private fields are invisible outside the class, so this doesn't even compile.",
+          "vars": {
+            "Result": "compile error"
+          }
         }
       ]
     }

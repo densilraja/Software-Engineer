@@ -19,12 +19,22 @@ Primitives (`int`) are loose 10-rupee coins in your pocket: fast and light. Wrap
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Cache and ==**
+
 1. **Your code** → **Integer.valueOf()** (`Integer a = 127`): Assigning an int to an Integer compiles to Integer.valueOf(127).
 2. **Integer.valueOf()** → **Integer(127)** (`in cache range`): 127 is in -128..127, so the pre-created cached object is returned.
 3. **Your code** → **Integer.valueOf()** (`Integer b = 127`): Another 127…
 4. **Integer.valueOf()** → **Integer(127)** (`same object`): …gets the SAME object, so a == b is true.
 5. **Your code** → **Integer.valueOf()** (`Integer c = 128`): Now 128, outside the cache.
 6. **Integer.valueOf()** → **Integer(128) #1** (`new Integer`): A new object is allocated…
+7. **Integer.valueOf()** → **Integer(128) #2** (`new Integer`): …and another for d.
+8. **Integer(128) #1** → **Integer(128) #2** (`equals() → true`): Always compare wrappers with equals() or unbox first.
+
+**Unboxing null**
+
+9. **Your code** → **map.get("pen")** (`int qty = stock.get("pen")`): The key isn't in the map, so get() returns null.
+10. **map.get("pen")** → **intValue()** (`null.intValue()`): Assigning to an int forces unboxing, which calls intValue() on null…
+11. **intValue()** (`NullPointerException`): …and throws an NPE.
 
 ## Small example
 
