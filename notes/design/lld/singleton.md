@@ -19,12 +19,21 @@ Think of a design pattern like a standard travel plug adapter: a proven, reusabl
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Broken lazy init**
+
 1. **Thread 1** → **if (instance == null)** (`null → create`): Thread 1 sees no instance.
 2. **Thread 2** → **if (instance == null)** (`null → create`): Thread 2 checks before Thread 1 assigns.
 3. **Thread 1** → **Registry #1** (`new Registry()`): First instance.
 4. **Thread 2** → **Registry #2** (`new Registry()`): Second instance: the singleton guarantee is broken.
+
+**Double-checked locking**
+
 5. **Thread 1** → **if (instance == null)** (`null`): Fast path check without locking.
 6. **Thread 1** → **synchronized block** (`enter lock`): Only one thread inside.
+7. **Thread 2** → **synchronized block** (`waits`): Thread 2 also saw null and now blocks.
+8. **synchronized block** → **Registry #1** (`check again → null → create`): Volatile ensures the fully constructed object is published.
+9. **Thread 2** → **synchronized block** (`enter: check again → not null`): The second check prevents a duplicate.
+10. **Thread 2** → **Registry #1** (`same instance`): Later calls take the fast path without locking.
 
 ## Small example
 

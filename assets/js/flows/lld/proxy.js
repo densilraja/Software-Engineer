@@ -61,7 +61,10 @@ FLOWS["lld/proxy"] = {
           "to": "client",
           "label": "AccessDenied",
           "kind": "err",
-          "note": "The real object is never reached: the same idea as @PreAuthorize."
+          "note": "The real object is never reached: the same idea as @PreAuthorize.",
+          "vars": {
+            "Result": "AccessDenied"
+          }
         }
       ]
     },
@@ -79,7 +82,10 @@ FLOWS["lld/proxy"] = {
           "to": "cache",
           "label": "lookup USDINR → miss",
           "kind": "warn",
-          "note": "Nothing cached yet."
+          "note": "Nothing cached yet.",
+          "vars": {
+            "Cache": "miss"
+          }
         },
         {
           "from": "proxy",
@@ -91,13 +97,20 @@ FLOWS["lld/proxy"] = {
           "from": "real",
           "to": "proxy",
           "label": "83.12 (200 ms)",
-          "note": "Slow remote result."
+          "note": "Slow remote result.",
+          "vars": {
+            "Rate": "83.12",
+            "Took": "200 ms"
+          }
         },
         {
           "from": "proxy",
           "to": "cache",
           "label": "store 60 s",
-          "note": "Cached for later calls."
+          "note": "Cached for later calls.",
+          "vars": {
+            "Cached_for": "60s"
+          }
         },
         {
           "from": "client",
@@ -110,7 +123,10 @@ FLOWS["lld/proxy"] = {
           "to": "client",
           "label": "83.12 (0.01 ms)",
           "kind": "ok",
-          "note": "Served without touching the real service."
+          "note": "Served without touching the real service.",
+          "vars": {
+            "Took": "0.01 ms"
+          }
         }
       ]
     }

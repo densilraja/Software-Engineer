@@ -19,12 +19,20 @@ Think of a design pattern like a standard travel plug adapter: a proven, reusabl
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Protection**
+
 1. **PricingService** → **Permission check** (`setRate() by non-admin`): A protection proxy wraps the write method.
 2. **Permission check** → **PricingService** (`AccessDenied`): The real object is never reached: the same idea as @PreAuthorize.
+
+**Cache miss then hit**
+
 3. **PricingService** → **CachingExchangeRates** (`rate(USD, INR)`): The client can't tell it's talking to a proxy.
 4. **CachingExchangeRates** → **Cache** (`lookup USDINR → miss`): Nothing cached yet.
 5. **CachingExchangeRates** → **HttpExchangeRates** (`forward call`): The proxy calls the real subject.
 6. **HttpExchangeRates** → **CachingExchangeRates** (`83.12 (200 ms)`): Slow remote result.
+7. **CachingExchangeRates** → **Cache** (`store 60 s`): Cached for later calls.
+8. **PricingService** → **CachingExchangeRates** (`rate(USD, INR) again`): A second call within a minute.
+9. **Cache** → **PricingService** (`83.12 (0.01 ms)`): Served without touching the real service.
 
 ## Small example
 

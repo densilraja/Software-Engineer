@@ -80,7 +80,10 @@ FLOWS["lld/ocp"] = {
           "to": "regress",
           "label": "redeploy + retest every branch",
           "kind": "err",
-          "note": "A typo could break Premium or Employee discounts."
+          "note": "A typo could break Premium or Employee discounts.",
+          "vars": {
+            "Retest": "every discount"
+          }
         }
       ]
     },
@@ -92,7 +95,10 @@ FLOWS["lld/ocp"] = {
           "to": "festival",
           "label": "new class implements DiscountPolicy",
           "kind": "ok",
-          "note": "No existing file changes."
+          "note": "No existing file changes.",
+          "vars": {
+            "Files_changed": "0"
+          }
         },
         {
           "from": "festival",
@@ -104,14 +110,20 @@ FLOWS["lld/ocp"] = {
           "from": "calc",
           "to": "premium",
           "label": "supports(order)?",
-          "note": "Each policy decides if it applies."
+          "note": "Each policy decides if it applies.",
+          "vars": {
+            "Premium": "no"
+          }
         },
         {
           "from": "calc",
           "to": "festival",
           "label": "supports → 15%",
           "kind": "ok",
-          "note": "The best applicable discount wins."
+          "note": "The best applicable discount wins.",
+          "vars": {
+            "Discount": "15% festival"
+          }
         }
       ]
     }

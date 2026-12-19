@@ -19,12 +19,18 @@ Think of LLD like drawing a neat room plan before buying furniture, so you can s
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Fat interface**
+
 1. **BasicPrinter** → **interface Machine** (`implements Machine`): A simple printer must implement scan() and fax().
 2. **BasicPrinter** (`scan() → UnsupportedOperation`): Fake methods that throw at runtime.
 3. **PayslipService** → **interface Machine** (`depends on whole Machine`): A change to fax() forces PayslipService to rebuild and its mocks to grow.
+
+**Segregated**
+
 4. **PayslipService** → **Printer** (`depends on Printer only`): The client sees exactly what it needs.
 5. **BasicPrinter** → **Printer** (`implements Printer`): No fake methods.
 6. **OfficeMachine** → **Scanner** (`implements Printer, Scanner, Fax`): Richer devices implement several roles.
+7. **PayslipService** → **OfficeMachine** (`also works (it's a Printer)`): Any Printer can be injected.
 
 ## Small example
 

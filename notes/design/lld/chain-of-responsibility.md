@@ -19,12 +19,19 @@ Think of LLD like drawing a neat room plan before buying furniture, so you can s
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Passes all**
+
 1. **Request** → **RateLimitHandler** (`handle(req)`): The request enters the first handler.
 2. **RateLimitHandler** → **AuthHandler** (`within limit → next`): Each handler does one check, then passes along.
 3. **AuthHandler** → **ValidationHandler** (`token valid → next`): Handlers don't know who comes after them.
 4. **ValidationHandler** → **Controller** (`body valid → next`): Reaches the end of the chain.
+
+**Stopped**
+
 5. **Request** → **RateLimitHandler** (`handle(req)`): Same chain.
 6. **RateLimitHandler** → **AuthHandler** (`ok → next`): Rate limit passes.
+7. **AuthHandler** (`token expired`): AuthHandler decides to stop.
+8. **AuthHandler** → **Response** (`401, chain ends`): Validation and controller never run: cheap rejection.
 
 ## Small example
 

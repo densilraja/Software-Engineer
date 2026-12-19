@@ -80,7 +80,10 @@ FLOWS["lld/design-patterns-catalog"] = {
           "to": "c1",
           "label": "5 patterns",
           "kind": "ok",
-          "note": "Singleton, Factory Method, Abstract Factory, Builder and Prototype."
+          "note": "Singleton, Factory Method, Abstract Factory, Builder and Prototype.",
+          "vars": {
+            "Family": "Creational (5)"
+          }
         },
         {
           "from": "problem",
@@ -93,7 +96,10 @@ FLOWS["lld/design-patterns-catalog"] = {
           "to": "s1",
           "label": "7 patterns",
           "kind": "ok",
-          "note": "Adapter, Bridge, Composite, Decorator, Facade, Flyweight and Proxy."
+          "note": "Adapter, Bridge, Composite, Decorator, Facade, Flyweight and Proxy.",
+          "vars": {
+            "Family": "Structural (7)"
+          }
         },
         {
           "from": "problem",
@@ -106,7 +112,10 @@ FLOWS["lld/design-patterns-catalog"] = {
           "to": "b1",
           "label": "11 patterns",
           "kind": "ok",
-          "note": "Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method and Visitor."
+          "note": "Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method and Visitor.",
+          "vars": {
+            "Family": "Behavioral (11)"
+          }
         }
       ]
     }

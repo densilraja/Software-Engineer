@@ -1,5 +1,5 @@
 FLOWS["lld/chain-of-responsibility"] = {
-  "title": "A request through rate limit, auth and validation handlers",
+  "title": "Ravi's POST /orders through rate limit, auth and validation",
   "nodes": [
     {
       "id": "client",
@@ -70,21 +70,30 @@ FLOWS["lld/chain-of-responsibility"] = {
           "to": "auth",
           "label": "within limit → next",
           "kind": "ok",
-          "note": "Each handler does one check, then passes along."
+          "note": "Each handler does one check, then passes along.",
+          "vars": {
+            "Rate": "12 of 100 per min"
+          }
         },
         {
           "from": "auth",
           "to": "valid",
           "label": "token valid → next",
           "kind": "ok",
-          "note": "Handlers don't know who comes after them."
+          "note": "Handlers don't know who comes after them.",
+          "vars": {
+            "User": "Ravi"
+          }
         },
         {
           "from": "valid",
           "to": "ctrl",
           "label": "body valid → next",
           "kind": "ok",
-          "note": "Reaches the end of the chain."
+          "note": "Reaches the end of the chain.",
+          "vars": {
+            "Result": "order placed"
+          }
         }
       ]
     },
@@ -108,14 +117,21 @@ FLOWS["lld/chain-of-responsibility"] = {
           "at": "auth",
           "label": "token expired",
           "kind": "err",
-          "note": "AuthHandler decides to stop."
+          "note": "AuthHandler decides to stop.",
+          "vars": {
+            "Token": "expired"
+          }
         },
         {
           "from": "auth",
           "to": "reject",
           "label": "401, chain ends",
           "kind": "warn",
-          "note": "Validation and controller never run: cheap rejection."
+          "note": "Validation and controller never run: cheap rejection.",
+          "vars": {
+            "Result": "401",
+            "Handlers_run": "2"
+          }
         }
       ]
     }

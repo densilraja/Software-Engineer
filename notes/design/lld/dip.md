@@ -19,10 +19,15 @@ Think of LLD like drawing a neat room plan before buying furniture, so you can s
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Wiring**
+
 1. **OrderService** → **OrderRepository** (`uses abstraction`): The service only knows the interface its own module defines.
 2. **JpaOrderRepository** → **OrderRepository** (`implements`): The source dependency points inward: infrastructure depends on the domain.
 3. **SesNotifier** → **Notifier** (`implements`): Same for notifications.
 4. **OrderService** → **Notifier** (`orderPlaced()`): At runtime calls flow outward through the interface.
+
+**Swap in tests**
+
 5. **InMemoryRepository** → **OrderRepository** (`implements`): A fake repository for unit tests.
 6. **OrderService** → **InMemoryRepository** (`save() in memory`): No database needed; the service code is unchanged.
 

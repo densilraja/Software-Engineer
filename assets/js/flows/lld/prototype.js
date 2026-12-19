@@ -61,7 +61,10 @@ FLOWS["lld/prototype"] = {
           "from": "reg",
           "to": "proto",
           "label": "template",
-          "note": "The template already has all its rules and limits set."
+          "note": "The template already has all its rules and limits set.",
+          "vars": {
+            "Template": "diwali"
+          }
         },
         {
           "from": "proto",
@@ -74,14 +77,20 @@ FLOWS["lld/prototype"] = {
           "at": "copy",
           "label": "setCode(\"DIWALI-7Q2\")",
           "kind": "ok",
-          "note": "Only the fields that differ are changed on the copy."
+          "note": "Only the fields that differ are changed on the copy.",
+          "vars": {
+            "Code": "DIWALI-7Q2"
+          }
         },
         {
           "from": "copy",
           "to": "shared",
           "label": "shallow copy shares list",
           "kind": "err",
-          "note": "If the copy is shallow, changing its excluded categories also changes the template. Deep-copy mutable fields."
+          "note": "If the copy is shallow, changing its excluded categories also changes the template. Deep-copy mutable fields.",
+          "vars": {
+            "Bug": "template list changed too"
+          }
         }
       ]
     }

@@ -19,12 +19,20 @@ Think of a design pattern like a standard travel plug adapter: a proven, reusabl
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Build**
+
 1. **Client code** → **Builder** (`builder(url)`): Required parameters go to the builder's constructor.
 2. **Defaults** → **Builder** (`pre-filled`): Optional fields start with sensible defaults.
 3. **Client code** → **Builder** (`.method("POST")`): Each step returns the builder for chaining.
 4. **Client code** → **Builder** (`.header(…).timeout(2s).body(json)`): Named steps are self-documenting.
 5. **Builder** → **build() validation** (`.build()`): Rules across fields are checked once.
 6. **build() validation** → **HttpRequestSpec** (`new HttpRequestSpec(this)`): Fields are copied into a final, immutable object.
+
+**Invalid**
+
+7. **Client code** → **Builder** (`.method("GET").body("…")`): An inconsistent combination.
+8. **Builder** → **build() validation** (`.build()`): Validation runs.
+9. **build() validation** → **Client code** (`IllegalStateException`): A half-valid object never exists, unlike with setters.
 
 ## Small example
 

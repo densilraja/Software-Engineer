@@ -59,7 +59,10 @@ FLOWS["lld/decorator"] = {
         {
           "at": "comp",
           "label": "compress (2 KB → 600 B)",
-          "note": "The outer decorator adds its behaviour…"
+          "note": "The outer decorator adds its behaviour…",
+          "vars": {
+            "Size": "600 B (was 2 KB)"
+          }
         },
         {
           "from": "comp",
@@ -70,7 +73,10 @@ FLOWS["lld/decorator"] = {
         {
           "at": "enc",
           "label": "AES encrypt",
-          "note": "The next layer adds encryption."
+          "note": "The next layer adds encryption.",
+          "vars": {
+            "Data": "encrypted"
+          }
         },
         {
           "from": "enc",
@@ -83,7 +89,10 @@ FLOWS["lld/decorator"] = {
           "to": "disk",
           "label": "bytes",
           "kind": "ok",
-          "note": "Three objects, one interface, behaviour composed at runtime."
+          "note": "Three objects, one interface, behaviour composed at runtime.",
+          "vars": {
+            "Written": "secrets.dat"
+          }
         }
       ]
     },
@@ -112,14 +121,20 @@ FLOWS["lld/decorator"] = {
           "from": "enc",
           "to": "comp",
           "label": "decrypted",
-          "note": "Decrypt on the way out."
+          "note": "Decrypt on the way out.",
+          "vars": {
+            "Data": "decrypted"
+          }
         },
         {
           "from": "comp",
           "to": "client",
           "label": "decompressed text",
           "kind": "ok",
-          "note": "The client gets the original string."
+          "note": "The client gets the original string.",
+          "vars": {
+            "Data": "original text"
+          }
         }
       ]
     }

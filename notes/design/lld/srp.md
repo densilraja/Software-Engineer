@@ -19,12 +19,18 @@ Think of LLD like drawing a neat room plan before buying furniture, so you can s
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**God class**
+
 1. **Change request** → **Invoice (god class)** (`edit toPdf()`): The PDF code lives next to tax and DB code.
 2. **Invoice (god class)** (`shared fields changed`): A helper field used by both PDF and total() is modified.
 3. **Invoice (god class)** → **All invoice tests** (`re-test everything`): A layout tweak breaks the tax calculation.
+
+**SRP**
+
 4. **Change request** → **InvoicePdfRenderer** (`edit renderer only`): Presentation has its own class.
 5. **InvoicePdfRenderer** → **Invoice** (`reads total()`): The renderer depends on the domain, not the other way round.
 6. **InvoiceMailer** (`no change`): Mailer and repository code are untouched.
+7. **Invoice** (`tax tests unaffected`): Only renderer tests need to change.
 
 ## Small example
 

@@ -64,7 +64,10 @@ FLOWS["lld/interpreter"] = {
           "from": "admin",
           "to": "parser",
           "label": "parse",
-          "note": "A marketing admin writes a rule as text. The parser turns it into a tree of small expression objects."
+          "note": "A marketing admin writes a rule as text. The parser turns it into a tree of small expression objects.",
+          "vars": {
+            "Rule": "\"total > 500 AND city == BLR\""
+          }
         },
         {
           "from": "parser",
@@ -84,20 +87,29 @@ FLOWS["lld/interpreter"] = {
           "to": "gt",
           "label": "interpret",
           "kind": "ok",
-          "note": "740 > 500 is true."
+          "note": "740 > 500 is true.",
+          "vars": {
+            "total_over_500": "true (₹740)"
+          }
         },
         {
           "from": "and",
           "to": "eq",
           "label": "interpret",
           "kind": "ok",
-          "note": "BLR == BLR is true."
+          "note": "BLR == BLR is true.",
+          "vars": {
+            "city_is_BLR": "true"
+          }
         },
         {
           "at": "and",
           "label": "true AND true",
           "kind": "ok",
-          "note": "Each class knows how to evaluate itself, and the tree combines the answers. New operators are new small classes."
+          "note": "Each class knows how to evaluate itself, and the tree combines the answers. New operators are new small classes.",
+          "vars": {
+            "Discount": "applies"
+          }
         }
       ]
     }

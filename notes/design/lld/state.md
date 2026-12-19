@@ -19,12 +19,18 @@ Think of it like writing your shop's daily sales in a physical ledger (disk) ins
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Happy path**
+
 1. **Order (context)** → **Created** (`pay()`): Order delegates to its current state object.
 2. **Created** → **Paid** (`capture payment → Paid`): The state performs the action and returns the next state.
 3. **Paid** → **Shipped** (`ship() → Shipped`): Each state only implements the transitions it allows.
 4. **Shipped** → **Delivered** (`deliver() → Delivered`): Final state.
+
+**Cancel & invalid**
+
 5. **Paid** → **Cancelled** (`cancel() → refund → Cancelled`): Paid knows it must refund when cancelled; Created wouldn't.
 6. **Order (context)** → **Cancelled** (`ship()`): Someone tries to ship a cancelled order.
+7. **Cancelled** (`IllegalStateException`): Cancelled doesn't override ship(), so the default throws.
 
 ## Small example
 

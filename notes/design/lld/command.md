@@ -19,12 +19,21 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Execute & undo**
+
 1. **User** → **Editor** (`type "Hello"`): The UI creates a command object with all parameters.
 2. **Editor** → **InsertText cmd** (`run(cmd)`): The invoker doesn't know what the command does.
 3. **InsertText cmd** → **Document** (`doc.insert(0, "Hello")`): Execute() calls the receiver.
 4. **Editor** → **Undo stack** (`push cmd`): Executed commands are remembered.
 5. **User** → **Editor** (`Ctrl+Z`): Undo requested.
 6. **Undo stack** → **InsertText cmd** (`pop → undo()`): The command knows how to reverse itself.
+7. **InsertText cmd** → **Document** (`doc.delete(0, 5)`): Text removed.
+8. **Editor** → **Redo stack** (`push cmd`): Ctrl+Y would execute it again.
+
+**Queue**
+
+9. **Editor** → **InsertText cmd** (`save as job`): Commands are plain objects, so they can be queued, serialized or scheduled.
+10. **InsertText cmd** (`executor.submit(runnable)`): Runnable tasks in a thread pool are the same pattern: requests packaged for later execution.
 
 ## Small example
 

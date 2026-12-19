@@ -71,27 +71,39 @@ FLOWS["lld/visitor"] = {
           "to": "gst",
           "label": "v.visit(this)",
           "kind": "ok",
-          "note": "The book calls visit with itself, so Java picks visit(Book). That second call is the double dispatch."
+          "note": "The book calls visit with itself, so Java picks visit(Book). That second call is the double dispatch.",
+          "vars": {
+            "Book_GST": "0%"
+          }
         },
         {
           "from": "elec",
           "to": "gst",
           "label": "v.visit(this)",
           "kind": "ok",
-          "note": "Electronics gets 18% GST."
+          "note": "Electronics gets 18% GST.",
+          "vars": {
+            "Electronics_GST": "18%"
+          }
         },
         {
           "from": "food",
           "to": "gst",
           "label": "v.visit(this)",
           "kind": "ok",
-          "note": "Fresh groceries get 0%."
+          "note": "Fresh groceries get 0%.",
+          "vars": {
+            "Groceries_GST": "0%"
+          }
         },
         {
           "from": "cart",
           "to": "ship",
           "label": "accept(shipping)",
-          "note": "A new operation (shipping cost) is a new visitor class. Book, Electronics and Grocery don't change."
+          "note": "A new operation (shipping cost) is a new visitor class. Book, Electronics and Grocery don't change.",
+          "vars": {
+            "New_operation": "shipping, no item changes"
+          }
         },
         {
           "at": "gst",

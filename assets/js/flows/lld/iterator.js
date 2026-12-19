@@ -52,27 +52,39 @@ FLOWS["lld/iterator"] = {
           "from": "iter",
           "to": "api",
           "label": "fetch page 0",
-          "note": "The buffer is empty, so the iterator loads the first page lazily."
+          "note": "The buffer is empty, so the iterator loads the first page lazily.",
+          "vars": {
+            "Page": "0"
+          }
         },
         {
           "from": "api",
           "to": "buf",
           "label": "100 orders",
           "kind": "ok",
-          "note": "The page is kept in memory."
+          "note": "The page is kept in memory.",
+          "vars": {
+            "Buffer": "100 orders"
+          }
         },
         {
           "from": "iter",
           "to": "client",
           "label": "next() ×100",
           "kind": "ok",
-          "note": "The client gets orders one by one from the buffer."
+          "note": "The client gets orders one by one from the buffer.",
+          "vars": {
+            "Read": "100"
+          }
         },
         {
           "from": "iter",
           "to": "api",
           "label": "fetch page 1",
-          "note": "When the buffer runs out, the next page is loaded."
+          "note": "When the buffer runs out, the next page is loaded.",
+          "vars": {
+            "Page": "1"
+          }
         },
         {
           "from": "api",
@@ -86,7 +98,10 @@ FLOWS["lld/iterator"] = {
           "to": "client",
           "label": "hasNext() = false",
           "kind": "ok",
-          "note": "The loop stops. The same client code would work for a list, a file or a database cursor."
+          "note": "The loop stops. The same client code would work for a list, a file or a database cursor.",
+          "vars": {
+            "Done": "yes"
+          }
         }
       ]
     }

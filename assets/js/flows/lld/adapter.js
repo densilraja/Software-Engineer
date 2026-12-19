@@ -55,7 +55,10 @@ FLOWS["lld/adapter"] = {
           "from": "checkout",
           "to": "iface",
           "label": "charge(₹499, tok_123)",
-          "note": "The service speaks our domain language."
+          "note": "The service speaks our domain language.",
+          "vars": {
+            "Amount": "₹499"
+          }
         },
         {
           "from": "iface",
@@ -67,7 +70,10 @@ FLOWS["lld/adapter"] = {
           "from": "adapter",
           "to": "sdk",
           "label": "createCharge(49900, \"INR\", tok_123, {})",
-          "note": "It converts Money to paise and fills vendor-specific arguments."
+          "note": "It converts Money to paise and fills vendor-specific arguments.",
+          "vars": {
+            "Vendor_amount": "49900 paise"
+          }
         },
         {
           "from": "sdk",
@@ -81,7 +87,10 @@ FLOWS["lld/adapter"] = {
           "to": "checkout",
           "label": "PaymentResult.ok(id)",
           "kind": "ok",
-          "note": "Translated back; no Stripe types leak into the domain."
+          "note": "Translated back; no Stripe types leak into the domain.",
+          "vars": {
+            "Result": "ok, charge id returned"
+          }
         }
       ]
     },
@@ -99,7 +108,10 @@ FLOWS["lld/adapter"] = {
           "to": "rzp",
           "label": "same calls",
           "kind": "ok",
-          "note": "CheckoutService code doesn't change; only configuration selects the adapter."
+          "note": "CheckoutService code doesn't change; only configuration selects the adapter.",
+          "vars": {
+            "Checkout_changes": "0 lines"
+          }
         }
       ]
     }

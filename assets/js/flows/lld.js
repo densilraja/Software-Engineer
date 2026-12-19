@@ -85,7 +85,10 @@ FLOWS["lld"] = {
           "from": "client",
           "to": "lot",
           "label": "park(vehicle)",
-          "note": "Client code talks to one entry point."
+          "note": "Client code talks to one entry point.",
+          "vars": {
+            "Vehicle": "KA-01-1234 (car)"
+          }
         },
         {
           "from": "lot",
@@ -104,7 +107,11 @@ FLOWS["lld"] = {
           "to": "lot",
           "label": "Slot F1-S07",
           "kind": "ok",
-          "note": "A free compatible slot is returned and marked occupied (synchronized to avoid two cars getting the same slot)."
+          "note": "A free compatible slot is returned and marked occupied (synchronized to avoid two cars getting the same slot).",
+          "vars": {
+            "Slot": "F1-S07",
+            "Free_slots": "41"
+          }
         },
         {
           "from": "lot",
@@ -116,13 +123,19 @@ FLOWS["lld"] = {
           "from": "factory",
           "to": "ticket",
           "label": "new Ticket(T-1001)",
-          "note": "Ticket is a plain entity with a single responsibility: it records who parked where and when."
+          "note": "Ticket is a plain entity with a single responsibility: it records who parked where and when.",
+          "vars": {
+            "Ticket": "T-1001 at 10:02"
+          }
         },
         {
           "from": "lot",
           "to": "display",
           "label": "slotChanged event",
-          "note": "Observer pattern: display boards subscribe to slot changes, so ParkingLot doesn't need to know how many boards exist."
+          "note": "Observer pattern: display boards subscribe to slot changes, so ParkingLot doesn't need to know how many boards exist.",
+          "vars": {
+            "Board": "41 free"
+          }
         },
         {
           "from": "ticket",
@@ -140,7 +153,10 @@ FLOWS["lld"] = {
           "from": "client",
           "to": "lot",
           "label": "unpark(T-1001)",
-          "note": "Exit gate presents the ticket."
+          "note": "Exit gate presents the ticket.",
+          "vars": {
+            "Exit_at": "13:40"
+          }
         },
         {
           "from": "lot",
@@ -152,7 +168,10 @@ FLOWS["lld"] = {
           "from": "pricing",
           "to": "lot",
           "label": "₹120",
-          "note": "Fee computed from entry time, exit time and vehicle type."
+          "note": "Fee computed from entry time, exit time and vehicle type.",
+          "vars": {
+            "Fee": "₹120"
+          }
         },
         {
           "from": "lot",
@@ -165,7 +184,10 @@ FLOWS["lld"] = {
           "to": "lot",
           "label": "SUCCESS",
           "kind": "ok",
-          "note": "Payment succeeds."
+          "note": "Payment succeeds.",
+          "vars": {
+            "Payment": "SUCCESS"
+          }
         },
         {
           "from": "lot",
@@ -177,7 +199,10 @@ FLOWS["lld"] = {
           "from": "lot",
           "to": "display",
           "label": "slotChanged event",
-          "note": "Boards update the free count again."
+          "note": "Boards update the free count again.",
+          "vars": {
+            "Board": "42 free"
+          }
         }
       ]
     }

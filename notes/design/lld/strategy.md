@@ -19,12 +19,18 @@ Think of a design pattern like a standard travel plug adapter: a proven, reusabl
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Standard**
+
 1. **Customer** → **Checkout** (`Standard, 2 kg`): The context is configured with a strategy.
 2. **Checkout** → **ShippingStrategy** (`shipping.cost(parcel)`): Checkout only knows the interface.
 3. **Checkout** → **StandardShipping** (`delegate`): ₹40 + 2×₹10 = ₹60.
+
+**Swap at runtime**
+
 4. **Customer** → **Checkout** (`switch to Express`): SetShipping(new ExpressShipping()).
 5. **Checkout** → **ExpressShipping** (`delegate`): ₹120 + 2×₹25 = ₹170.
 6. **Customer** → **Checkout** (`cart now ₹1,200, promo on`): Marketing adds a new rule.
+7. **Checkout** → **FreeOverThreshold** (`delegate`): A new strategy class, zero changes to Checkout.
 
 ## Small example
 

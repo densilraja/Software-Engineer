@@ -19,12 +19,18 @@ Think of a design pattern like a standard travel plug adapter: a proven, reusabl
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Notify**
+
 1. **Checkout** → **OrderService** (`place(order #9002)`): The subject changes state.
 2. **OrderService** (`save, then notify all`): It loops over registered listeners via the OrderListener interface.
-3. **OrderService** → **EmailReceipt, LoyaltyPoints, Analytics** (`onOrderPlaced(order)`): Each observer reacts independently.
+3. **OrderService** → **EmailReceipt**, **LoyaltyPoints**, **Analytics** (`onOrderPlaced(order)`): Each observer reacts independently.
+
+**Subscribe**
+
 4. **SmsAlert** → **OrderService** (`subscribe(this)`): A new observer registers at runtime.
 5. **Checkout** → **OrderService** (`place(order #9003)`): Next state change.
-6. **OrderService** → **EmailReceipt, LoyaltyPoints, Analytics, SmsAlert** (`notify 4 observers`): OrderService code never changed.
+6. **OrderService** → **EmailReceipt**, **LoyaltyPoints**, **Analytics**, **SmsAlert** (`notify 4 observers`): OrderService code never changed.
+7. **Analytics** (`throws?`): Synchronous observers can slow or break the subject: use async events or isolate errors.
 
 ## Small example
 

@@ -19,8 +19,13 @@ Think of LLD like drawing a neat room plan before buying furniture, so you can s
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Rectangle**
+
 1. **resize(Rectangle r)** → **Rectangle** (`setWidth(5); setHeight(4)`): The client relies on width and height being independent.
 2. **Rectangle** → **assert area == 20** (`area = 20`): The contract holds.
+
+**Square substituted**
+
 3. **resize(Rectangle r)** → **Square extends Rectangle** (`setWidth(5)`): Square sets w = h = 5.
 4. **resize(Rectangle r)** → **Square extends Rectangle** (`setHeight(4)`): Square sets w = h = 4, silently changing width too.
 5. **Square extends Rectangle** → **assert area == 20** (`area = 16`): The subtype broke the base type's postcondition: LSP violated.

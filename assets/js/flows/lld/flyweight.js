@@ -62,28 +62,41 @@ FLOWS["lld/flyweight"] = {
           "to": "grocery",
           "label": "create once",
           "kind": "ok",
-          "note": "The first request loads the image and caches it."
+          "note": "The first request loads the image and caches it.",
+          "vars": {
+            "Icon_objects": "1"
+          }
         },
         {
           "from": "map",
           "to": "factory",
           "label": "icon(\"grocery\") ×7,000",
           "kind": "ok",
-          "note": "Later requests get the same object back. 7,000 grocery markers share one image."
+          "note": "Later requests get the same object back. 7,000 grocery markers share one image.",
+          "vars": {
+            "Markers": "7,000",
+            "Icon_objects": "1"
+          }
         },
         {
           "from": "factory",
           "to": "pharma",
           "label": "create once",
           "kind": "ok",
-          "note": "Pharmacy markers share their own single icon."
+          "note": "Pharmacy markers share their own single icon.",
+          "vars": {
+            "Icon_objects": "2"
+          }
         },
         {
           "from": "map",
           "to": "marker",
           "label": "draw(icon, lat, lng)",
           "kind": "ok",
-          "note": "Position is extrinsic state passed in at draw time. Memory drops from about 2 GB to a few MB plus small marker objects."
+          "note": "Position is extrinsic state passed in at draw time. Memory drops from about 2 GB to a few MB plus small marker objects.",
+          "vars": {
+            "Memory": "2 images, not 7,000"
+          }
         }
       ]
     }

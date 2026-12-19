@@ -76,7 +76,10 @@ FLOWS["lld/srp"] = {
           "to": "tests",
           "label": "re-test everything",
           "kind": "err",
-          "note": "A layout tweak breaks the tax calculation."
+          "note": "A layout tweak breaks the tax calculation.",
+          "vars": {
+            "Broken": "tax calculation"
+          }
         }
       ]
     },
@@ -88,7 +91,10 @@ FLOWS["lld/srp"] = {
           "to": "pdf",
           "label": "edit renderer only",
           "kind": "ok",
-          "note": "Presentation has its own class."
+          "note": "Presentation has its own class.",
+          "vars": {
+            "Changed": "InvoicePdfRenderer only"
+          }
         },
         {
           "from": "pdf",
@@ -106,7 +112,10 @@ FLOWS["lld/srp"] = {
           "at": "domain",
           "label": "tax tests unaffected",
           "kind": "ok",
-          "note": "Only renderer tests need to change."
+          "note": "Only renderer tests need to change.",
+          "vars": {
+            "Tax_tests": "still green"
+          }
         }
       ]
     }

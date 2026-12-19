@@ -19,12 +19,22 @@ Think of a design pattern like a standard travel plug adapter: a proven, reusabl
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Write**
+
 1. **Client** → **CompressionDecorator** (`write("salary=…")`): The client only knows the DataSource interface.
 2. **CompressionDecorator** (`compress (2 KB → 600 B)`): The outer decorator adds its behaviour…
 3. **CompressionDecorator** → **EncryptionDecorator** (`inner.write(compressed)`): …then delegates to the wrapped object.
 4. **EncryptionDecorator** (`AES encrypt`): The next layer adds encryption.
 5. **EncryptionDecorator** → **FileDataSource** (`inner.write(encrypted)`): The core object does the real I/O.
 6. **FileDataSource** → **secrets.dat** (`bytes`): Three objects, one interface, behaviour composed at runtime.
+
+**Read**
+
+7. **Client** → **CompressionDecorator** (`read()`): Reading unwinds in reverse.
+8. **CompressionDecorator** → **EncryptionDecorator** (`inner.read()`): Delegates inward first.
+9. **EncryptionDecorator** → **FileDataSource** (`inner.read()`): Raw bytes from disk.
+10. **EncryptionDecorator** → **CompressionDecorator** (`decrypted`): Decrypt on the way out.
+11. **CompressionDecorator** → **Client** (`decompressed text`): The client gets the original string.
 
 ## Small example
 

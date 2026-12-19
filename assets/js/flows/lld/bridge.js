@@ -1,5 +1,5 @@
 FLOWS["lld/bridge"] = {
-  "title": "Two hierarchies that vary independently",
+  "title": "Order alerts: what to say vs how to send it",
   "nodes": [
     {
       "id": "client",
@@ -73,13 +73,20 @@ FLOWS["lld/bridge"] = {
           "from": "client",
           "to": "alert",
           "label": "new UrgentAlert(sms)",
-          "note": "The client picks what kind of message (UrgentAlert) and how it travels (SMS) separately."
+          "note": "The client picks what kind of message (UrgentAlert) and how it travels (SMS) separately.",
+          "vars": {
+            "Type": "UrgentAlert",
+            "Channel": "SMS"
+          }
         },
         {
           "from": "alert",
           "to": "abs",
           "label": "extends Notification",
-          "note": "UrgentAlert decides the content: prefix \"URGENT\", retry three times."
+          "note": "UrgentAlert decides the content: prefix \"URGENT\", retry three times.",
+          "vars": {
+            "Text": "\"URGENT: rider is waiting\""
+          }
         },
         {
           "from": "abs",
@@ -92,14 +99,20 @@ FLOWS["lld/bridge"] = {
           "to": "sms",
           "label": "SMS gateway",
           "kind": "ok",
-          "note": "The SMS implementation does the actual sending."
+          "note": "The SMS implementation does the actual sending.",
+          "vars": {
+            "Sent_via": "SMS"
+          }
         },
         {
           "from": "remind",
           "to": "email",
           "label": "Reminder + Email",
           "kind": "ok",
-          "note": "Any notification type works with any channel. 2 types × 2 channels need 4 small classes, not 4 combined subclasses (and adding WhatsApp adds one class, not two)."
+          "note": "Any notification type works with any channel. 2 types × 2 channels need 4 small classes, not 4 combined subclasses (and adding WhatsApp adds one class, not two).",
+          "vars": {
+            "Combos": "4 from 4 classes"
+          }
         }
       ]
     }

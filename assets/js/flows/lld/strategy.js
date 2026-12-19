@@ -75,7 +75,10 @@ FLOWS["lld/strategy"] = {
           "to": "std",
           "label": "delegate",
           "kind": "ok",
-          "note": "₹40 + 2×₹10 = ₹60."
+          "note": "₹40 + 2×₹10 = ₹60.",
+          "vars": {
+            "Shipping": "₹60"
+          }
         }
       ]
     },
@@ -93,7 +96,10 @@ FLOWS["lld/strategy"] = {
           "to": "exp",
           "label": "delegate",
           "kind": "ok",
-          "note": "₹120 + 2×₹25 = ₹170."
+          "note": "₹120 + 2×₹25 = ₹170.",
+          "vars": {
+            "Shipping": "₹170"
+          }
         },
         {
           "from": "user",
@@ -106,7 +112,10 @@ FLOWS["lld/strategy"] = {
           "to": "free",
           "label": "delegate",
           "kind": "ok",
-          "note": "A new strategy class, zero changes to Checkout."
+          "note": "A new strategy class, zero changes to Checkout.",
+          "vars": {
+            "Shipping": "₹0 (free)"
+          }
         }
       ]
     }

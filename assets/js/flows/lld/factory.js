@@ -76,14 +76,20 @@ FLOWS["lld/factory"] = {
           "to": "sms",
           "label": "return SmsNotifier",
           "kind": "ok",
-          "note": "Returned as the Notifier interface."
+          "note": "Returned as the Notifier interface.",
+          "vars": {
+            "Got": "SmsNotifier"
+          }
         },
         {
           "from": "client",
           "to": "sms",
           "label": "send(\"+91…\", \"Order shipped\")",
           "kind": "ok",
-          "note": "OrderService never mentions SmsNotifier."
+          "note": "OrderService never mentions SmsNotifier.",
+          "vars": {
+            "SMS": "\"Order shipped\""
+          }
         }
       ]
     },
@@ -100,13 +106,19 @@ FLOWS["lld/factory"] = {
           "to": "factory",
           "label": "registered at startup",
           "kind": "ok",
-          "note": "The registry factory collects all Notifier beans; no edits."
+          "note": "The registry factory collects all Notifier beans; no edits.",
+          "vars": {
+            "Channels": "SMS, Email, WhatsApp"
+          }
         },
         {
           "from": "client",
           "to": "factory",
           "label": "get(WHATSAPP)",
-          "note": "Existing callers get the new channel automatically."
+          "note": "Existing callers get the new channel automatically.",
+          "vars": {
+            "Got": "WhatsAppNotifier"
+          }
         }
       ]
     }

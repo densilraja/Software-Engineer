@@ -61,7 +61,10 @@ FLOWS["lld/lsp"] = {
           "to": "assert",
           "label": "area = 20",
           "kind": "ok",
-          "note": "The contract holds."
+          "note": "The contract holds.",
+          "vars": {
+            "Area": "20 (ok)"
+          }
         }
       ]
     },
@@ -72,28 +75,42 @@ FLOWS["lld/lsp"] = {
           "from": "client",
           "to": "square",
           "label": "setWidth(5)",
-          "note": "Square sets w = h = 5."
+          "note": "Square sets w = h = 5.",
+          "vars": {
+            "w": "5",
+            "h": "5"
+          }
         },
         {
           "from": "client",
           "to": "square",
           "label": "setHeight(4)",
           "kind": "warn",
-          "note": "Square sets w = h = 4, silently changing width too."
+          "note": "Square sets w = h = 4, silently changing width too.",
+          "vars": {
+            "w": "4",
+            "h": "4"
+          }
         },
         {
           "from": "square",
           "to": "assert",
           "label": "area = 16",
           "kind": "err",
-          "note": "The subtype broke the base type's postcondition: LSP violated."
+          "note": "The subtype broke the base type's postcondition: LSP violated.",
+          "vars": {
+            "Area": "16 (broken)"
+          }
         },
         {
           "from": "square",
           "to": "shape",
           "label": "fix: both implement Shape",
           "kind": "ok",
-          "note": "Immutable Rectangle and Square records share only area(), so no false promise is made."
+          "note": "Immutable Rectangle and Square records share only area(), so no false promise is made.",
+          "vars": {
+            "Fix": "shared Shape interface"
+          }
         }
       ]
     }

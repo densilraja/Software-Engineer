@@ -19,12 +19,26 @@ LLD is like deciding where the kitchen, bedrooms, switches, and pipes go inside 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Car enters**
+
 1. **EntryGate** → **ParkingLot** (`park(vehicle)`): Client code talks to one entry point.
 2. **ParkingLot** → **SlotStrategy** (`findSlot(CAR)`): Slot selection is behind an interface.
 3. **SlotStrategy** → **ParkingFloor** (`getFreeSlots(CAR)`): Each floor owns its slots (composition).
 4. **ParkingFloor** → **ParkingLot** (`Slot F1-S07`): A free compatible slot is returned and marked occupied (synchronized to avoid two cars getting the same slot).
 5. **ParkingLot** → **TicketFactory** (`create(vehicle, slot)`): Object creation is centralized: id generation, timestamps and validation live in one place.
 6. **TicketFactory** → **Ticket** (`new Ticket(T-1001)`): Ticket is a plain entity with a single responsibility: it records who parked where and when.
+7. **ParkingLot** → **DisplayBoard** (`slotChanged event`): Observer pattern: display boards subscribe to slot changes, so ParkingLot doesn't need to know how many boards exist.
+8. **Ticket** → **EntryGate** (`T-1001`): Driver gets the ticket.
+
+**Car exits**
+
+9. **EntryGate** → **ParkingLot** (`unpark(T-1001)`): Exit gate presents the ticket.
+10. **ParkingLot** → **PricingStrategy** (`calculate(ticket)`): Pricing is a Strategy too.
+11. **PricingStrategy** → **ParkingLot** (`₹120`): Fee computed from entry time, exit time and vehicle type.
+12. **ParkingLot** → **PaymentProcessor** (`pay(₹120)`): ParkingLot depends on the PaymentProcessor interface, not on UPI or Card classes: Dependency Inversion.
+13. **PaymentProcessor** → **ParkingLot** (`SUCCESS`): Payment succeeds.
+14. **ParkingLot** → **ParkingFloor** (`free(F1-S07)`): Slot is released.
+15. **ParkingLot** → **DisplayBoard** (`slotChanged event`): Boards update the free count again.
 
 ## Small example
 

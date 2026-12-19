@@ -1,5 +1,5 @@
 FLOWS["lld/facade"] = {
-  "title": "One call to place an order, many subsystems behind it",
+  "title": "Placing a ₹1,499 order: one call, four services behind it",
   "nodes": [
     {
       "id": "ctrl",
@@ -64,42 +64,60 @@ FLOWS["lld/facade"] = {
           "from": "ctrl",
           "to": "facade",
           "label": "placeOrder(cart)",
-          "note": "The controller makes one simple call. It doesn't know which services exist or in what order to call them."
+          "note": "The controller makes one simple call. It doesn't know which services exist or in what order to call them.",
+          "vars": {
+            "Cart": "3 items, ₹1,499"
+          }
         },
         {
           "from": "facade",
           "to": "inv",
           "label": "reserve items",
           "kind": "ok",
-          "note": "The facade reserves stock first."
+          "note": "The facade reserves stock first.",
+          "vars": {
+            "Stock": "reserved"
+          }
         },
         {
           "from": "facade",
           "to": "pay",
           "label": "charge ₹1,499",
           "kind": "ok",
-          "note": "Then it charges the customer."
+          "note": "Then it charges the customer.",
+          "vars": {
+            "Charged": "₹1,499"
+          }
         },
         {
           "from": "facade",
           "to": "ship",
           "label": "book courier",
           "kind": "ok",
-          "note": "Then it books shipping."
+          "note": "Then it books shipping.",
+          "vars": {
+            "Rider": "booked"
+          }
         },
         {
           "from": "facade",
           "to": "mail",
           "label": "send confirmation",
           "kind": "ok",
-          "note": "Then it sends the email."
+          "note": "Then it sends the email.",
+          "vars": {
+            "Email": "sent"
+          }
         },
         {
           "from": "facade",
           "to": "ctrl",
           "label": "OrderResult",
           "kind": "ok",
-          "note": "The client gets one result. If the order of steps changes, only the facade changes."
+          "note": "The client gets one result. If the order of steps changes, only the facade changes.",
+          "vars": {
+            "Result": "order placed"
+          }
         }
       ]
     },
@@ -111,21 +129,30 @@ FLOWS["lld/facade"] = {
           "to": "inv",
           "label": "reserve",
           "kind": "ok",
-          "note": "Stock is reserved."
+          "note": "Stock is reserved.",
+          "vars": {
+            "Stock": "reserved"
+          }
         },
         {
           "from": "facade",
           "to": "pay",
           "label": "charge",
           "kind": "err",
-          "note": "The card is declined."
+          "note": "The card is declined.",
+          "vars": {
+            "Card": "declined"
+          }
         },
         {
           "from": "facade",
           "to": "inv",
           "label": "release()",
           "kind": "warn",
-          "note": "The facade undoes the reservation. The controller never has to know about this cleanup."
+          "note": "The facade undoes the reservation. The controller never has to know about this cleanup.",
+          "vars": {
+            "Stock": "released"
+          }
         }
       ]
     }

@@ -70,34 +70,49 @@ FLOWS["lld/template-method"] = {
           "from": "base",
           "to": "read",
           "label": "1. read file",
-          "note": "Step one is provided by the subclass (local file, S3, SFTP)."
+          "note": "Step one is provided by the subclass (local file, S3, SFTP).",
+          "vars": {
+            "Read": "products.csv"
+          }
         },
         {
           "from": "base",
           "to": "parse",
           "label": "2. parse rows",
-          "note": "CsvProductImporter parses comma-separated lines; JsonProductImporter would parse JSON."
+          "note": "CsvProductImporter parses comma-separated lines; JsonProductImporter would parse JSON.",
+          "vars": {
+            "Rows": "1,200"
+          }
         },
         {
           "from": "base",
           "to": "valid",
           "label": "3. validate",
           "kind": "warn",
-          "note": "A hook method: the base class has a default, and subclasses override it only if they need to."
+          "note": "A hook method: the base class has a default, and subclasses override it only if they need to.",
+          "vars": {
+            "Invalid": "14"
+          }
         },
         {
           "from": "base",
           "to": "save",
           "label": "4. save batch",
           "kind": "ok",
-          "note": "Saving is the same for every importer, so it lives in the base class."
+          "note": "Saving is the same for every importer, so it lives in the base class.",
+          "vars": {
+            "Saved": "1,186"
+          }
         },
         {
           "from": "base",
           "to": "client",
           "label": "ImportReport",
           "kind": "ok",
-          "note": "The skeleton is written once; only the varying steps are duplicated per format."
+          "note": "The skeleton is written once; only the varying steps are duplicated per format.",
+          "vars": {
+            "Report": "1,186 ok, 14 skipped"
+          }
         }
       ]
     }

@@ -63,7 +63,10 @@ FLOWS["lld/observer"] = {
           "from": "client",
           "to": "subject",
           "label": "place(order #9002)",
-          "note": "The subject changes state."
+          "note": "The subject changes state.",
+          "vars": {
+            "Order": "#9002"
+          }
         },
         {
           "at": "subject",
@@ -79,7 +82,10 @@ FLOWS["lld/observer"] = {
           ],
           "label": "onOrderPlaced(order)",
           "kind": "ok",
-          "note": "Each observer reacts independently."
+          "note": "Each observer reacts independently.",
+          "vars": {
+            "Notified": "email, loyalty, analytics"
+          }
         }
       ]
     },
@@ -90,7 +96,10 @@ FLOWS["lld/observer"] = {
           "from": "sms",
           "to": "subject",
           "label": "subscribe(this)",
-          "note": "A new observer registers at runtime."
+          "note": "A new observer registers at runtime.",
+          "vars": {
+            "Observers": "4"
+          }
         },
         {
           "from": "client",
@@ -108,7 +117,11 @@ FLOWS["lld/observer"] = {
           ],
           "label": "notify 4 observers",
           "kind": "ok",
-          "note": "OrderService code never changed."
+          "note": "OrderService code never changed.",
+          "vars": {
+            "Notified": "4",
+            "Service_changes": "0"
+          }
         },
         {
           "at": "analytics",

@@ -64,7 +64,10 @@ FLOWS["lld/abstract-factory"] = {
           "from": "cfg",
           "to": "client",
           "label": "provider = razorpay",
-          "note": "At startup the config says which provider this deployment uses."
+          "note": "At startup the config says which provider this deployment uses.",
+          "vars": {
+            "Provider": "Razorpay"
+          }
         },
         {
           "from": "client",
@@ -84,21 +87,30 @@ FLOWS["lld/abstract-factory"] = {
           "to": "prod",
           "label": "createClient(), createRefunds(), createVerifier()",
           "kind": "ok",
-          "note": "Every object it makes belongs to the same provider, so you can never mix a Razorpay client with a Stripe webhook verifier by mistake."
+          "note": "Every object it makes belongs to the same provider, so you can never mix a Razorpay client with a Stripe webhook verifier by mistake.",
+          "vars": {
+            "Family": "Razorpay client, refunds, verifier"
+          }
         },
         {
           "from": "prod",
           "to": "client",
           "label": "use via interfaces",
           "kind": "ok",
-          "note": "CheckoutService only sees PaymentClient, RefundClient and WebhookVerifier."
+          "note": "CheckoutService only sees PaymentClient, RefundClient and WebhookVerifier.",
+          "vars": {
+            "Checkout_knows": "interfaces only"
+          }
         },
         {
           "from": "factory",
           "to": "st",
           "label": "switch to Stripe",
           "kind": "warn",
-          "note": "Changing provider means changing one config value. CheckoutService code stays the same."
+          "note": "Changing provider means changing one config value. CheckoutService code stays the same.",
+          "vars": {
+            "Provider": "Stripe (1 config change)"
+          }
         }
       ]
     }

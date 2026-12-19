@@ -19,12 +19,18 @@ Think of a design pattern like a standard travel plug adapter: a proven, reusabl
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Charge**
+
 1. **CheckoutService** → **PaymentGateway** (`charge(₹499, tok_123)`): The service speaks our domain language.
 2. **PaymentGateway** → **StripePaymentAdapter** (`implemented by`): The adapter implements our interface.
 3. **StripePaymentAdapter** → **StripeClient SDK** (`createCharge(49900, "INR", tok_123, {})`): It converts Money to paise and fills vendor-specific arguments.
 4. **StripeClient SDK** → **StripePaymentAdapter** (`StripeCharge{succeeded}`): The vendor returns its own type.
 5. **StripePaymentAdapter** → **CheckoutService** (`PaymentResult.ok(id)`): Translated back; no Stripe types leak into the domain.
+
+**Swap vendor**
+
 6. **RazorpayAdapter** → **PaymentGateway** (`implements PaymentGateway`): A new adapter for another provider.
+7. **CheckoutService** → **RazorpayAdapter** (`same calls`): CheckoutService code doesn't change; only configuration selects the adapter.
 
 ## Small example
 

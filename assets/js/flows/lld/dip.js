@@ -56,15 +56,6 @@ FLOWS["lld/dip"] = {
       "y": 380
     }
   ],
-  "groups": [
-    {
-      "label": "Domain module",
-      "x": 30,
-      "y": 60,
-      "w": 560,
-      "h": 390
-    }
-  ],
   "scenarios": [
     {
       "name": "Wiring",
@@ -73,7 +64,10 @@ FLOWS["lld/dip"] = {
           "from": "svc",
           "to": "port",
           "label": "uses abstraction",
-          "note": "The service only knows the interface its own module defines."
+          "note": "The service only knows the interface its own module defines.",
+          "vars": {
+            "Service_knows": "OrderRepository interface"
+          }
         },
         {
           "from": "jpa",
@@ -93,7 +87,10 @@ FLOWS["lld/dip"] = {
           "from": "svc",
           "to": "notifier",
           "label": "orderPlaced()",
-          "note": "At runtime calls flow outward through the interface."
+          "note": "At runtime calls flow outward through the interface.",
+          "vars": {
+            "Sent": "order placed email"
+          }
         }
       ]
     },
@@ -111,7 +108,10 @@ FLOWS["lld/dip"] = {
           "to": "fake",
           "label": "save() in memory",
           "kind": "ok",
-          "note": "No database needed; the service code is unchanged."
+          "note": "No database needed; the service code is unchanged.",
+          "vars": {
+            "Database_used": "none (test)"
+          }
         }
       ]
     }

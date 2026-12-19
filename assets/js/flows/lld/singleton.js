@@ -73,14 +73,20 @@ FLOWS["lld/singleton"] = {
           "from": "t1",
           "to": "inst1",
           "label": "new Registry()",
-          "note": "First instance."
+          "note": "First instance.",
+          "vars": {
+            "Instances": "1"
+          }
         },
         {
           "from": "t2",
           "to": "inst2",
           "label": "new Registry()",
           "kind": "err",
-          "note": "Second instance: the singleton guarantee is broken."
+          "note": "Second instance: the singleton guarantee is broken.",
+          "vars": {
+            "Instances": "2 (broken)"
+          }
         }
       ]
     },
@@ -97,7 +103,10 @@ FLOWS["lld/singleton"] = {
           "from": "t1",
           "to": "lock",
           "label": "enter lock",
-          "note": "Only one thread inside."
+          "note": "Only one thread inside.",
+          "vars": {
+            "Lock_owner": "Thread 1"
+          }
         },
         {
           "from": "t2",
@@ -111,7 +120,10 @@ FLOWS["lld/singleton"] = {
           "to": "inst1",
           "label": "check again → null → create",
           "kind": "ok",
-          "note": "Volatile ensures the fully constructed object is published."
+          "note": "Volatile ensures the fully constructed object is published.",
+          "vars": {
+            "Instances": "1"
+          }
         },
         {
           "from": "t2",
@@ -125,7 +137,10 @@ FLOWS["lld/singleton"] = {
           "to": "inst1",
           "label": "same instance",
           "kind": "ok",
-          "note": "Later calls take the fast path without locking."
+          "note": "Later calls take the fast path without locking.",
+          "vars": {
+            "Instances": "1 (shared)"
+          }
         }
       ]
     }

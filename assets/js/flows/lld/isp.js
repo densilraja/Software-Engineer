@@ -68,14 +68,20 @@ FLOWS["lld/isp"] = {
           "at": "basic",
           "label": "scan() → UnsupportedOperation",
           "kind": "err",
-          "note": "Fake methods that throw at runtime."
+          "note": "Fake methods that throw at runtime.",
+          "vars": {
+            "Fake_methods": "2 (scan, fax)"
+          }
         },
         {
           "from": "client",
           "to": "fat",
           "label": "depends on whole Machine",
           "kind": "warn",
-          "note": "A change to fax() forces PayslipService to rebuild and its mocks to grow."
+          "note": "A change to fax() forces PayslipService to rebuild and its mocks to grow.",
+          "vars": {
+            "Rebuilds": "on every fax change"
+          }
         }
       ]
     },
@@ -87,7 +93,10 @@ FLOWS["lld/isp"] = {
           "to": "printer",
           "label": "depends on Printer only",
           "kind": "ok",
-          "note": "The client sees exactly what it needs."
+          "note": "The client sees exactly what it needs.",
+          "vars": {
+            "Client_needs": "print only"
+          }
         },
         {
           "from": "basic",
@@ -100,7 +109,10 @@ FLOWS["lld/isp"] = {
           "from": "office",
           "to": "scanner",
           "label": "implements Printer, Scanner, Fax",
-          "note": "Richer devices implement several roles."
+          "note": "Richer devices implement several roles.",
+          "vars": {
+            "Office_roles": "Printer, Scanner, Fax"
+          }
         },
         {
           "from": "client",

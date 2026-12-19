@@ -55,7 +55,10 @@ FLOWS["lld/builder"] = {
           "from": "client",
           "to": "builder",
           "label": "builder(url)",
-          "note": "Required parameters go to the builder's constructor."
+          "note": "Required parameters go to the builder's constructor.",
+          "vars": {
+            "URL": "/api/orders"
+          }
         },
         {
           "from": "defaults",
@@ -67,13 +70,20 @@ FLOWS["lld/builder"] = {
           "from": "client",
           "to": "builder",
           "label": ".method(\"POST\")",
-          "note": "Each step returns the builder for chaining."
+          "note": "Each step returns the builder for chaining.",
+          "vars": {
+            "Method": "POST"
+          }
         },
         {
           "from": "client",
           "to": "builder",
           "label": ".header(…).timeout(2s).body(json)",
-          "note": "Named steps are self-documenting."
+          "note": "Named steps are self-documenting.",
+          "vars": {
+            "Timeout": "2s",
+            "Body": "order JSON"
+          }
         },
         {
           "from": "builder",
@@ -86,7 +96,10 @@ FLOWS["lld/builder"] = {
           "to": "product",
           "label": "new HttpRequestSpec(this)",
           "kind": "ok",
-          "note": "Fields are copied into a final, immutable object."
+          "note": "Fields are copied into a final, immutable object.",
+          "vars": {
+            "Request": "immutable, valid"
+          }
         }
       ]
     },
@@ -110,7 +123,10 @@ FLOWS["lld/builder"] = {
           "to": "client",
           "label": "IllegalStateException",
           "kind": "err",
-          "note": "A half-valid object never exists, unlike with setters."
+          "note": "A half-valid object never exists, unlike with setters.",
+          "vars": {
+            "Result": "IllegalStateException"
+          }
         }
       ]
     }

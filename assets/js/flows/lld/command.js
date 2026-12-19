@@ -59,7 +59,10 @@ FLOWS["lld/command"] = {
           "from": "user",
           "to": "editor",
           "label": "type \"Hello\"",
-          "note": "The UI creates a command object with all parameters."
+          "note": "The UI creates a command object with all parameters.",
+          "vars": {
+            "Text": "\"\""
+          }
         },
         {
           "from": "editor",
@@ -72,13 +75,19 @@ FLOWS["lld/command"] = {
           "to": "doc",
           "label": "doc.insert(0, \"Hello\")",
           "kind": "ok",
-          "note": "Execute() calls the receiver."
+          "note": "Execute() calls the receiver.",
+          "vars": {
+            "Text": "\"Hello\""
+          }
         },
         {
           "from": "editor",
           "to": "undo",
           "label": "push cmd",
-          "note": "Executed commands are remembered."
+          "note": "Executed commands are remembered.",
+          "vars": {
+            "Undo_stack": "1"
+          }
         },
         {
           "from": "user",
@@ -97,14 +106,20 @@ FLOWS["lld/command"] = {
           "to": "doc",
           "label": "doc.delete(0, 5)",
           "kind": "warn",
-          "note": "Text removed."
+          "note": "Text removed.",
+          "vars": {
+            "Text": "\"\""
+          }
         },
         {
           "from": "editor",
           "to": "redo",
           "label": "push cmd",
           "kind": "ok",
-          "note": "Ctrl+Y would execute it again."
+          "note": "Ctrl+Y would execute it again.",
+          "vars": {
+            "Redo_stack": "1"
+          }
         }
       ]
     },

@@ -19,8 +19,13 @@ Think of LLD like drawing a neat room plan before buying furniture, so you can s
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Modification**
+
 1. **New requirement** → **switch(customerType)** (`add case FESTIVAL`): The tested class is opened and edited.
 2. **switch(customerType)** → **Regression risk** (`redeploy + retest every branch`): A typo could break Premium or Employee discounts.
+
+**Extension**
+
 3. **New requirement** → **FestivalDiscount** (`new class implements DiscountPolicy`): No existing file changes.
 4. **FestivalDiscount** → **DiscountCalculator** (`auto-registered by Spring`): The calculator receives all policies as a list.
 5. **DiscountCalculator** → **PremiumDiscount** (`supports(order)?`): Each policy decides if it applies.

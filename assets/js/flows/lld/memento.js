@@ -54,7 +54,10 @@ FLOWS["lld/memento"] = {
           "from": "user",
           "to": "editor",
           "label": "type \"Hello\"",
-          "note": "The editor holds the current text and cursor."
+          "note": "The editor holds the current text and cursor.",
+          "vars": {
+            "Text": "\"Hello\""
+          }
         },
         {
           "from": "editor",
@@ -67,20 +70,29 @@ FLOWS["lld/memento"] = {
           "from": "m1",
           "to": "hist",
           "label": "push",
-          "note": "History stores snapshots but cannot read or change what is inside them."
+          "note": "History stores snapshots but cannot read or change what is inside them.",
+          "vars": {
+            "History": "1 snapshot"
+          }
         },
         {
           "from": "user",
           "to": "editor",
           "label": "type \" world\"",
-          "note": "Another change, another snapshot."
+          "note": "Another change, another snapshot.",
+          "vars": {
+            "Text": "\"Hello world\""
+          }
         },
         {
           "from": "editor",
           "to": "m2",
           "label": "save()",
           "kind": "ok",
-          "note": "Snapshot #2 is pushed too."
+          "note": "Snapshot #2 is pushed too.",
+          "vars": {
+            "History": "2 snapshots"
+          }
         },
         {
           "from": "user",
@@ -94,7 +106,10 @@ FLOWS["lld/memento"] = {
           "to": "editor",
           "label": "restore(#1)",
           "kind": "ok",
-          "note": "The editor restores itself from the snapshot. Its private fields were never exposed to History."
+          "note": "The editor restores itself from the snapshot. Its private fields were never exposed to History.",
+          "vars": {
+            "Text": "\"Hello\""
+          }
         }
       ]
     }

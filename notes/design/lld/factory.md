@@ -19,12 +19,18 @@ Think of a design pattern like a standard travel plug adapter: a proven, reusabl
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Create**
+
 1. **OrderService** → **NotifierFactory** (`get(SMS)`): The client asks for behaviour, not a concrete class.
 2. **NotifierFactory** (`lookup SMS`): The factory knows which implementation serves the channel.
 3. **NotifierFactory** → **SmsNotifier** (`return SmsNotifier`): Returned as the Notifier interface.
 4. **OrderService** → **SmsNotifier** (`send("+91…", "Order shipped")`): OrderService never mentions SmsNotifier.
+
+**Extend**
+
 5. **WhatsAppNotifier** (`@Component, channel()=WHATSAPP`): A new implementation is added.
 6. **WhatsAppNotifier** → **NotifierFactory** (`registered at startup`): The registry factory collects all Notifier beans; no edits.
+7. **OrderService** → **NotifierFactory** (`get(WHATSAPP)`): Existing callers get the new channel automatically.
 
 ## Small example
 

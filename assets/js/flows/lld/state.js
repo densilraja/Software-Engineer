@@ -1,5 +1,5 @@
 FLOWS["lld/state"] = {
-  "title": "An order moving through its states",
+  "title": "Ravi's order moves through its states",
   "nodes": [
     {
       "id": "created",
@@ -59,28 +59,40 @@ FLOWS["lld/state"] = {
           "from": "order",
           "to": "created",
           "label": "pay()",
-          "note": "Order delegates to its current state object."
+          "note": "Order delegates to its current state object.",
+          "vars": {
+            "State": "Created"
+          }
         },
         {
           "from": "created",
           "to": "paid",
           "label": "capture payment → Paid",
           "kind": "ok",
-          "note": "The state performs the action and returns the next state."
+          "note": "The state performs the action and returns the next state.",
+          "vars": {
+            "State": "Paid (₹598)"
+          }
         },
         {
           "from": "paid",
           "to": "shipped",
           "label": "ship() → Shipped",
           "kind": "ok",
-          "note": "Each state only implements the transitions it allows."
+          "note": "Each state only implements the transitions it allows.",
+          "vars": {
+            "State": "Shipped"
+          }
         },
         {
           "from": "shipped",
           "to": "delivered",
           "label": "deliver() → Delivered",
           "kind": "ok",
-          "note": "Final state."
+          "note": "Final state.",
+          "vars": {
+            "State": "Delivered"
+          }
         }
       ]
     },
@@ -92,7 +104,11 @@ FLOWS["lld/state"] = {
           "to": "cancelled",
           "label": "cancel() → refund → Cancelled",
           "kind": "warn",
-          "note": "Paid knows it must refund when cancelled; Created wouldn't."
+          "note": "Paid knows it must refund when cancelled; Created wouldn't.",
+          "vars": {
+            "State": "Cancelled",
+            "Refund": "₹598"
+          }
         },
         {
           "from": "order",
@@ -104,7 +120,10 @@ FLOWS["lld/state"] = {
           "at": "cancelled",
           "label": "IllegalStateException",
           "kind": "err",
-          "note": "Cancelled doesn't override ship(), so the default throws."
+          "note": "Cancelled doesn't override ship(), so the default throws.",
+          "vars": {
+            "Result": "IllegalStateException"
+          }
         }
       ]
     }
