@@ -19,12 +19,21 @@ Composition is like a car and its engine, or a college and its departments. A ca
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **House** → **Room-1, Room-2** (`new Room()`): Composition: the House creates its rooms inside its constructor.
+**Composition vs aggregation**
+
+1. **House** → **Room-1**, **Room-2** (`new Room()`): Composition: the House creates its rooms inside its constructor.
 2. **House** (`house = null → GC`): When the house is gone, its rooms become unreachable too: the parts share the whole's lifetime.
 3. **Player** → **Team A** (`team.add(player)`): Aggregation: the player was created elsewhere and is only referenced by the team.
 4. **Team A** → **Player** (`team disbanded`): If Team A is deleted the player still exists…
 5. **Player** → **Team B** (`joins Team B`): …and can join another team.
+
+**Composition over inheritance**
+
 6. **Duck** → **FlyBehaviour** (`performFly()`): Instead of subclassing FlyingDuck, RubberDuck… the Duck HAS a FlyBehaviour and delegates to it.
+7. **FlyBehaviour** → **FlyWithWings** (`fly()`): Currently a FlyWithWings implementation is plugged in.
+8. **Duck** → **QuackBehaviour** (`performQuack()`): Quacking is another independent part.
+9. **Duck** (`setFly(new CannotFly())`): Behaviour changes at runtime (the duck got injured).
+10. **FlyBehaviour** → **CannotFly** (`fly()`): Same Duck object, new behaviour.
 
 ## Small example
 

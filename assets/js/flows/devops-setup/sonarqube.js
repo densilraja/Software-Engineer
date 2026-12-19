@@ -51,19 +51,28 @@ FLOWS["devops-setup/sonarqube"] = {
           "to": "es",
           "label": "limits ok",
           "note": "Without these kernel limits ES exits at once.",
-          "kind": "warn"
+          "kind": "warn",
+          "vars": {
+            "Kernel_limits": "ok"
+          }
         },
         {
           "from": "sq",
           "to": "pg",
           "label": "connect",
-          "note": "The web process uses PostgreSQL for projects and settings."
+          "note": "The web process uses PostgreSQL for projects and settings.",
+          "vars": {
+            "DB": "PostgreSQL connected"
+          }
         },
         {
           "from": "sq",
           "to": "es",
           "label": "start search",
-          "note": "The compute and search processes start."
+          "note": "The compute and search processes start.",
+          "vars": {
+            "Search": "started"
+          }
         },
         {
           "from": "sq",
@@ -72,7 +81,10 @@ FLOWS["devops-setup/sonarqube"] = {
           "note": "Status turns UP and the login page loads.",
           "kind": "ok",
           "code": "curl -s localhost:9000/api/system/status",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Status": "UP"
+          }
         }
       ]
     }

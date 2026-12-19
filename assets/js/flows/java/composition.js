@@ -1,28 +1,5 @@
 FLOWS["java/composition"] = {
   "title": "HAS-A relationships and their lifetimes",
-  "groups": [
-    {
-      "label": "Composition: House owns Rooms",
-      "x": 20,
-      "y": 20,
-      "w": 470,
-      "h": 230
-    },
-    {
-      "label": "Aggregation: Team uses Players",
-      "x": 510,
-      "y": 20,
-      "w": 470,
-      "h": 230
-    },
-    {
-      "label": "Composition over inheritance: Duck delegates",
-      "x": 20,
-      "y": 270,
-      "w": 960,
-      "h": 240
-    }
-  ],
   "nodes": [
     {
       "id": "house",
@@ -130,34 +107,49 @@ FLOWS["java/composition"] = {
           ],
           "label": "new Room()",
           "note": "Composition: the House creates its rooms inside its constructor.",
-          "code": "House(int n) { for (…) rooms.add(new Room(\"Room-\" + i)); }"
+          "code": "House(int n) { for (…) rooms.add(new Room(\"Room-\" + i)); }",
+          "vars": {
+            "Rooms": "2 (owned by house)"
+          }
         },
         {
           "at": "house",
           "label": "house = null → GC",
           "kind": "err",
-          "note": "When the house is gone, its rooms become unreachable too: the parts share the whole's lifetime."
+          "note": "When the house is gone, its rooms become unreachable too: the parts share the whole's lifetime.",
+          "vars": {
+            "Rooms": "gone with the house"
+          }
         },
         {
           "from": "player",
           "to": "team",
           "label": "team.add(player)",
           "note": "Aggregation: the player was created elsewhere and is only referenced by the team.",
-          "code": "Player p = new Player(\"Rohit\");\nteamA.add(p);"
+          "code": "Player p = new Player(\"Rohit\");\nteamA.add(p);",
+          "vars": {
+            "Team_A": "has player"
+          }
         },
         {
           "from": "team",
           "to": "player",
           "label": "team disbanded",
           "kind": "warn",
-          "note": "If Team A is deleted the player still exists…"
+          "note": "If Team A is deleted the player still exists…",
+          "vars": {
+            "Player": "still exists"
+          }
         },
         {
           "from": "player",
           "to": "team2",
           "label": "joins Team B",
           "kind": "ok",
-          "note": "…and can join another team."
+          "note": "…and can join another team.",
+          "vars": {
+            "Team_B": "has player"
+          }
         }
       ]
     },
@@ -176,7 +168,10 @@ FLOWS["java/composition"] = {
           "to": "wings",
           "label": "fly()",
           "kind": "ok",
-          "note": "Currently a FlyWithWings implementation is plugged in."
+          "note": "Currently a FlyWithWings implementation is plugged in.",
+          "vars": {
+            "Fly": "FlyWithWings"
+          }
         },
         {
           "from": "duck",
@@ -189,7 +184,10 @@ FLOWS["java/composition"] = {
           "label": "setFly(new CannotFly())",
           "kind": "warn",
           "note": "Behaviour changes at runtime (the duck got injured).",
-          "code": "duck.setFly(new CannotFly());"
+          "code": "duck.setFly(new CannotFly());",
+          "vars": {
+            "Fly": "CannotFly (runtime swap)"
+          }
         },
         {
           "from": "fly",

@@ -58,31 +58,46 @@ FLOWS["kubernetes/cluster-setup"] = {
           "from": "prep",
           "to": "cp",
           "label": "kubeadm init",
-          "note": "Certificates, etcd, API server, scheduler and controller manager start as static pods."
+          "note": "Certificates, etcd, API server, scheduler and controller manager start as static pods.",
+          "vars": {
+            "Control_plane": "initialised"
+          }
         },
         {
           "at": "cp",
           "label": "NotReady",
           "note": "Without a pod network the node is NotReady.",
-          "kind": "warn"
+          "kind": "warn",
+          "vars": {
+            "Node_status": "NotReady"
+          }
         },
         {
           "from": "cp",
           "to": "cni",
           "label": "apply CNI",
-          "note": "Calico gives pods IPs and routes between nodes."
+          "note": "Calico gives pods IPs and routes between nodes.",
+          "vars": {
+            "Pod_network": "Calico"
+          }
         },
         {
           "from": "cp",
           "to": "w1",
           "label": "join token",
-          "note": "Workers join using the token and CA hash."
+          "note": "Workers join using the token and CA hash.",
+          "vars": {
+            "Nodes": "2"
+          }
         },
         {
           "from": "cp",
           "to": "w2",
           "label": "join",
-          "note": "Same command on each worker."
+          "note": "Same command on each worker.",
+          "vars": {
+            "Nodes": "3"
+          }
         },
         {
           "from": "cni",
@@ -91,7 +106,10 @@ FLOWS["kubernetes/cluster-setup"] = {
           "note": "Every node reports Ready.",
           "kind": "ok",
           "code": "sudo kubeadm init --pod-network-cidr=192.168.0.0/16\nkubeadm token create --print-join-command\nkubectl get nodes",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Ready": "3 of 3"
+          }
         }
       ]
     }

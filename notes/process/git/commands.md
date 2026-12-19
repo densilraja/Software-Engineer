@@ -19,12 +19,21 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Save & share**
+
 1. **Working tree** → **Staging area** (`git add`): Choose what goes into the next commit.
 2. **Staging area** → **Local repo** (`git commit -m`): A snapshot is saved locally with a message.
 3. **Local repo** → **Remote** (`git push`): Share commits with others.
 4. **Remote** → **Local repo** (`git fetch`): Download others' commits without touching your files.
 5. **Local repo** → **Working tree** (`git pull (= fetch + rebase/merge)`): Bring them into your branch and files.
+
+**Undo**
+
 6. **Staging area** → **Working tree** (`git restore --staged`): Unstage, keep the edit.
+7. **Local repo** → **Staging area** (`git reset --soft HEAD~1`): Undo the commit but keep changes staged (unpushed only).
+8. **Local repo** → **Remote** (`git revert <sha> + push`): On shared branches, add an undo commit instead of rewriting history.
+9. **Working tree** → **Stash** (`git stash`): Shelve unfinished work…
+10. **Stash** → **Working tree** (`git stash pop`): …and bring it back later.
 
 ## Small example
 

@@ -58,25 +58,37 @@ FLOWS["devops-setup"] = {
           "from": "ec2",
           "to": "prep",
           "label": "update and basics",
-          "note": "Patch the OS and install curl, wget, unzip, gnupg."
+          "note": "Patch the OS and install curl, wget, unzip, gnupg.",
+          "vars": {
+            "Server": "Ubuntu 24.04, patched"
+          }
         },
         {
           "from": "prep",
           "to": "repo",
           "label": "add repo",
-          "note": "Add the vendor's signing key and apt source."
+          "note": "Add the vendor's signing key and apt source.",
+          "vars": {
+            "Repo": "added with key"
+          }
         },
         {
           "from": "repo",
           "to": "svc",
           "label": "apt install",
-          "note": "The package installs and registers a service."
+          "note": "The package installs and registers a service.",
+          "vars": {
+            "Service": "running"
+          }
         },
         {
           "from": "svc",
           "to": "port",
           "label": "open port",
-          "note": "Allow the port in the security group and ufw."
+          "note": "Allow the port in the security group and ufw.",
+          "vars": {
+            "Port": "open in SG and ufw"
+          }
         },
         {
           "from": "port",
@@ -85,7 +97,10 @@ FLOWS["devops-setup"] = {
           "note": "The tool answers.",
           "kind": "ok",
           "code": "sudo apt update && sudo apt upgrade -y\nsudo ufw allow 8080/tcp",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "UI": "answers"
+          }
         }
       ]
     }

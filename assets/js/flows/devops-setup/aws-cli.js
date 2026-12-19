@@ -50,20 +50,29 @@ FLOWS["devops-setup/aws-cli"] = {
           "from": "cli",
           "to": "env",
           "label": "check env",
-          "note": "Nothing set in the environment."
+          "note": "Nothing set in the environment.",
+          "vars": {
+            "Env_keys": "none"
+          }
         },
         {
           "from": "cli",
           "to": "prof",
           "label": "check files",
-          "note": "No profile on this server."
+          "note": "No profile on this server.",
+          "vars": {
+            "Profile": "none"
+          }
         },
         {
           "from": "cli",
           "to": "role",
           "label": "instance role",
           "note": "Found the EC2 role, temporary keys.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Using": "EC2 role"
+          }
         },
         {
           "from": "cli",
@@ -72,7 +81,10 @@ FLOWS["devops-setup/aws-cli"] = {
           "note": "The call is signed and sent.",
           "kind": "ok",
           "code": "aws sts get-caller-identity",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Call": "signed, ok"
+          }
         }
       ]
     }

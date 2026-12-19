@@ -50,20 +50,29 @@ FLOWS["devops-setup/docker"] = {
           "from": "old",
           "to": "key",
           "label": "clean and trust",
-          "note": "Remove conflicting packages and store Docker's signing key."
+          "note": "Remove conflicting packages and store Docker's signing key.",
+          "vars": {
+            "Old_packages": "removed"
+          }
         },
         {
           "from": "key",
           "to": "repo",
           "label": "add source",
-          "note": "apt will now trust packages from Docker's repo."
+          "note": "apt will now trust packages from Docker's repo.",
+          "vars": {
+            "Repo": "Docker"
+          }
         },
         {
           "from": "repo",
           "to": "eng",
           "label": "apt install",
           "note": "Engine, CLI, containerd, buildx and compose install.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Installed": "engine, compose"
+          }
         },
         {
           "from": "eng",
@@ -71,7 +80,10 @@ FLOWS["devops-setup/docker"] = {
           "label": "usermod",
           "note": "Your user can run docker without sudo after logging in again.",
           "code": "docker run --rm hello-world",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "sudo_needed": "no"
+          }
         }
       ]
     }

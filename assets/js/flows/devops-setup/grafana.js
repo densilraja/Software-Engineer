@@ -42,13 +42,19 @@ FLOWS["devops-setup/grafana"] = {
           "from": "user",
           "to": "graf",
           "label": "open dashboard 1860",
-          "note": "Each panel has a PromQL query."
+          "note": "Each panel has a PromQL query.",
+          "vars": {
+            "Dashboard": "1860 Node Exporter"
+          }
         },
         {
           "from": "graf",
           "to": "prom",
           "label": "run PromQL",
-          "note": "Grafana sends the queries to the data source."
+          "note": "Grafana sends the queries to the data source.",
+          "vars": {
+            "Queries": "sent"
+          }
         },
         {
           "from": "prom",
@@ -63,7 +69,10 @@ FLOWS["devops-setup/grafana"] = {
           "note": "Results draw as graphs.",
           "kind": "ok",
           "code": "sudo systemctl enable --now grafana-server",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "CPU_web_1": "34%"
+          }
         }
       ]
     }

@@ -19,12 +19,18 @@ Think of Grafana like the live scoreboard at a cricket stadium: pulling live num
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Kubernetes sidecar**
+
 1. **Git repo** → **ConfigMap** (`Argo CD syncs ConfigMap`): In kube-prometheus-stack, dashboards can ship as ConfigMaps.
 2. **ConfigMap** → **Grafana prod** (`sidecar loads it`): A sidecar watches labelled ConfigMaps and provisions them.
 3. **Grafana prod** (`UI edit blocked → no drift`): AllowUiUpdates: false keeps Git the source of truth.
+
+**Terraform path**
+
 4. **Engineer** → **Git repo** (`commit dashboard JSON`): Dashboards live in Git like code.
 5. **Git repo** → **Pull request** (`open PR`): Reviewers see the diff; CI validates JSON and runs plan.
 6. **Pull request** → **CI** (`merge`): Merge
+7. **CI** → **Grafana prod** (`grafana_dashboard resource`): The Terraform provider updates Grafana.
 
 ## Small example
 

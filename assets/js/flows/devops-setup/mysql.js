@@ -51,20 +51,29 @@ FLOWS["devops-setup/mysql"] = {
           "to": "sg",
           "label": "TCP 3306",
           "note": "The firewall allows the app subnet only.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Port_3306": "app subnet only"
+          }
         },
         {
           "from": "sg",
           "to": "bind",
           "label": "listening?",
-          "note": "MySQL now listens on all interfaces, not just 127.0.0.1."
+          "note": "MySQL now listens on all interfaces, not just 127.0.0.1.",
+          "vars": {
+            "Listening": "0.0.0.0"
+          }
         },
         {
           "from": "bind",
           "to": "users",
           "label": "user + host check",
           "note": "The login matches the app user from that subnet.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "User": "appuser@10.0.1.%"
+          }
         },
         {
           "from": "users",
@@ -72,7 +81,10 @@ FLOWS["devops-setup/mysql"] = {
           "label": "GRANT",
           "note": "The user has rights on appdb only.",
           "code": "mysql -h 10.0.2.10 -u app -p appdb",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Rights": "appdb only"
+          }
         }
       ]
     }

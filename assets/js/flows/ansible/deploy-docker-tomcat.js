@@ -58,26 +58,38 @@ FLOWS["ansible/deploy-docker-tomcat"] = {
           "from": "jk",
           "to": "ans",
           "label": "ansible-playbook -e app_version",
-          "note": "Jenkins hands the new version to Ansible."
+          "note": "Jenkins hands the new version to Ansible.",
+          "vars": {
+            "Version": "1.4.2"
+          }
         },
         {
           "from": "ans",
           "to": "a1",
           "label": "docker_container",
-          "note": "The module sees a new image tag and recreates the container."
+          "note": "The module sees a new image tag and recreates the container.",
+          "vars": {
+            "app1": "container recreated"
+          }
         },
         {
           "from": "a1",
           "to": "reg",
           "label": "pull",
           "note": "The host pulls the image.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "app1": "image pulled"
+          }
         },
         {
           "from": "ans",
           "to": "a2",
           "label": "same task",
-          "note": "Hosts update in parallel, or one by one with serial."
+          "note": "Hosts update in parallel, or one by one with serial.",
+          "vars": {
+            "app2": "updated"
+          }
         },
         {
           "from": "ans",
@@ -86,7 +98,10 @@ FLOWS["ansible/deploy-docker-tomcat"] = {
           "note": "Tomcat restarts only because the WAR changed.",
           "kind": "ok",
           "code": "ansible-playbook -i inventory.ini deploy-docker.yml -e app_version=1.4.2",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Tomcat": "restarted (WAR changed)"
+          }
         }
       ]
     }

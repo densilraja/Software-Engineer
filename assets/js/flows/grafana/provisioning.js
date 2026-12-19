@@ -60,20 +60,29 @@ FLOWS["grafana/provisioning"] = {
           "from": "git",
           "to": "cm",
           "label": "Argo CD syncs ConfigMap",
-          "note": "In kube-prometheus-stack, dashboards can ship as ConfigMaps."
+          "note": "In kube-prometheus-stack, dashboards can ship as ConfigMaps.",
+          "vars": {
+            "ConfigMap": "orders-dashboard"
+          }
         },
         {
           "from": "cm",
           "to": "graf",
           "label": "sidecar loads it",
           "kind": "ok",
-          "note": "A sidecar watches labelled ConfigMaps and provisions them."
+          "note": "A sidecar watches labelled ConfigMaps and provisions them.",
+          "vars": {
+            "Dashboard": "loaded"
+          }
         },
         {
           "at": "graf",
           "label": "UI edit blocked → no drift",
           "kind": "warn",
-          "note": "AllowUiUpdates: false keeps Git the source of truth."
+          "note": "AllowUiUpdates: false keeps Git the source of truth.",
+          "vars": {
+            "UI_edits": "blocked"
+          }
         }
       ]
     },
@@ -84,13 +93,19 @@ FLOWS["grafana/provisioning"] = {
           "from": "dev",
           "to": "git",
           "label": "commit dashboard JSON",
-          "note": "Dashboards live in Git like code."
+          "note": "Dashboards live in Git like code.",
+          "vars": {
+            "Commit": "orders.json"
+          }
         },
         {
           "from": "git",
           "to": "pr",
           "label": "open PR",
-          "note": "Reviewers see the diff; CI validates JSON and runs plan."
+          "note": "Reviewers see the diff; CI validates JSON and runs plan.",
+          "vars": {
+            "PR": "open, CI green"
+          }
         },
         {
           "from": "pr",
@@ -103,7 +118,10 @@ FLOWS["grafana/provisioning"] = {
           "to": "graf",
           "label": "grafana_dashboard resource",
           "kind": "ok",
-          "note": "The Terraform provider updates Grafana."
+          "note": "The Terraform provider updates Grafana.",
+          "vars": {
+            "Grafana": "updated by Terraform"
+          }
         }
       ]
     }

@@ -50,20 +50,29 @@ FLOWS["devops-setup/ansible"] = {
           "from": "key",
           "to": "w1",
           "label": "copy public key",
-          "note": "The worker now trusts the control node's key."
+          "note": "The worker now trusts the control node's key.",
+          "vars": {
+            "worker_1": "trusts key"
+          }
         },
         {
           "from": "ctl",
           "to": "inv",
           "label": "read hosts",
-          "note": "Ansible reads the groups."
+          "note": "Ansible reads the groups.",
+          "vars": {
+            "Hosts": "2"
+          }
         },
         {
           "from": "ctl",
           "to": "w1",
           "label": "SSH + python",
           "note": "It connects and runs the ping module.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "worker_1": "pong"
+          }
         },
         {
           "from": "ctl",
@@ -72,7 +81,10 @@ FLOWS["devops-setup/ansible"] = {
           "note": "Same for every host in parallel.",
           "kind": "ok",
           "code": "ansible all -m ping",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "worker_2": "pong"
+          }
         }
       ]
     }

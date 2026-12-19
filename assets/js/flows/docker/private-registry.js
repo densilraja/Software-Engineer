@@ -50,20 +50,29 @@ FLOWS["docker/private-registry"] = {
           "from": "ci",
           "to": "reg",
           "label": "docker push",
-          "note": "CI logs in and pushes host:5000/shop-api:1.0."
+          "note": "CI logs in and pushes host:5000/shop-api:1.0.",
+          "vars": {
+            "Pushed": "shop-api:1.0"
+          }
         },
         {
           "from": "reg",
           "to": "vol",
           "label": "store layers",
           "note": "Layers are saved on the volume.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Layers": "5 on volume"
+          }
         },
         {
           "from": "srv",
           "to": "reg",
           "label": "docker pull",
-          "note": "A server logs in and pulls the same tag."
+          "note": "A server logs in and pulls the same tag.",
+          "vars": {
+            "Server": "pulled 1.0"
+          }
         },
         {
           "from": "k8s",
@@ -72,7 +81,10 @@ FLOWS["docker/private-registry"] = {
           "note": "The cluster pulls using a docker-registry secret.",
           "kind": "ok",
           "code": "docker tag shop-api:1.0 registry.example.com:5000/shop-api:1.0\ndocker push registry.example.com:5000/shop-api:1.0",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Cluster": "pulled with secret"
+          }
         }
       ]
     }

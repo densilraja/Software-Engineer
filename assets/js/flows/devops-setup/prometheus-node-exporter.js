@@ -50,20 +50,29 @@ FLOWS["devops-setup/prometheus-node-exporter"] = {
           "from": "prom",
           "to": "n1",
           "label": "GET /metrics",
-          "note": "Prometheus pulls the current numbers."
+          "note": "Prometheus pulls the current numbers.",
+          "vars": {
+            "web_1": "up"
+          }
         },
         {
           "from": "prom",
           "to": "n2",
           "label": "GET /metrics",
-          "note": "Same for each target in the job."
+          "note": "Same for each target in the job.",
+          "vars": {
+            "web_2": "up"
+          }
         },
         {
           "from": "prom",
           "to": "n3",
           "label": "timeout",
           "note": "A blocked port shows the target as DOWN.",
-          "kind": "err"
+          "kind": "err",
+          "vars": {
+            "web_3": "DOWN"
+          }
         },
         {
           "from": "prom",
@@ -72,7 +81,10 @@ FLOWS["devops-setup/prometheus-node-exporter"] = {
           "note": "Samples are written to the local time series database.",
           "kind": "ok",
           "code": "curl -s localhost:9100/metrics | grep node_cpu | head",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Samples": "stored"
+          }
         }
       ]
     }

@@ -59,32 +59,47 @@ FLOWS["grafana/variables"] = {
           "from": "ns",
           "to": "prom",
           "label": "label_values(kube_pod_info, namespace)",
-          "note": "Options are loaded from metric labels."
+          "note": "Options are loaded from metric labels.",
+          "vars": {
+            "namespace": "shop"
+          }
         },
         {
           "from": "svc",
           "to": "prom",
           "label": "…{namespace=\"$namespace\"}",
-          "note": "Service options depend on the chosen namespace (chained)."
+          "note": "Service options depend on the chosen namespace (chained).",
+          "vars": {
+            "service": "order-service"
+          }
         },
         {
           "from": "pod",
           "to": "prom",
           "label": "pods of $service",
-          "note": "Multi-value 'All' becomes a regex."
+          "note": "Multi-value 'All' becomes a regex.",
+          "vars": {
+            "pod": "All"
+          }
         },
         {
           "from": "pod",
           "to": "panel",
           "label": "pod=~\"$pod\"",
-          "note": "Panels substitute the selections into their queries."
+          "note": "Panels substitute the selections into their queries.",
+          "vars": {
+            "Panels": "filtered"
+          }
         },
         {
           "from": "panel",
           "to": "url",
           "label": "state in URL",
           "kind": "ok",
-          "note": "Share or link from alerts to the exact view."
+          "note": "Share or link from alerts to the exact view.",
+          "vars": {
+            "URL": "shareable view"
+          }
         }
       ]
     }

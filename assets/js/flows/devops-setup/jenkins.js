@@ -50,19 +50,28 @@ FLOWS["devops-setup/jenkins"] = {
           "from": "java",
           "to": "repo",
           "label": "prerequisites",
-          "note": "Java first, then trust the Jenkins repo."
+          "note": "Java first, then trust the Jenkins repo.",
+          "vars": {
+            "Java": "21"
+          }
         },
         {
           "from": "repo",
           "to": "svc",
           "label": "apt install jenkins",
-          "note": "The service starts on 8080."
+          "note": "The service starts on 8080.",
+          "vars": {
+            "Jenkins": ":8080"
+          }
         },
         {
           "from": "svc",
           "to": "pw",
           "label": "read secret",
-          "note": "The first password is in /var/lib/jenkins/secrets."
+          "note": "The first password is in /var/lib/jenkins/secrets.",
+          "vars": {
+            "Password": "read"
+          }
         },
         {
           "from": "pw",
@@ -71,7 +80,10 @@ FLOWS["devops-setup/jenkins"] = {
           "note": "Install suggested plugins and create the admin user.",
           "kind": "ok",
           "code": "sudo cat /var/lib/jenkins/secrets/initialAdminPassword",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Admin": "created"
+          }
         }
       ]
     }

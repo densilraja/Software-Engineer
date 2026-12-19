@@ -18,7 +18,6 @@ Think of it like a printed birthday card template with blank lines for Name and 
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **$namespace** → **Prometheus** (`label_values(kube_pod_info, namespace)`): Options are loaded from metric labels.
 2. **$service** → **Prometheus** (`…{namespace="$namespace"}`): Service options depend on the chosen namespace (chained).
 3. **$pod** → **Prometheus** (`pods of $service`): Multi-value 'All' becomes a regex.

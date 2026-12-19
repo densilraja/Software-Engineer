@@ -50,19 +50,28 @@ FLOWS["devops-setup/maven"] = {
           "from": "jdk",
           "to": "tar",
           "label": "download + unpack",
-          "note": "Maven needs a JDK, then unpack the release."
+          "note": "Maven needs a JDK, then unpack the release.",
+          "vars": {
+            "Unpacked": "yes"
+          }
         },
         {
           "from": "tar",
           "to": "link",
           "label": "ln -sfn",
-          "note": "A stable path that survives upgrades."
+          "note": "A stable path that survives upgrades.",
+          "vars": {
+            "Path": "/opt/maven"
+          }
         },
         {
           "from": "link",
           "to": "path",
           "label": "export PATH",
-          "note": "Every login shell sees mvn."
+          "note": "Every login shell sees mvn.",
+          "vars": {
+            "PATH": "has mvn"
+          }
         },
         {
           "from": "path",
@@ -71,7 +80,10 @@ FLOWS["devops-setup/maven"] = {
           "note": "mvn -v shows the Maven and Java versions.",
           "kind": "ok",
           "code": "sudo ln -sfn /opt/apache-maven-$VER /opt/maven\nmvn -v",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "mvn_-v": "ok"
+          }
         }
       ]
     }

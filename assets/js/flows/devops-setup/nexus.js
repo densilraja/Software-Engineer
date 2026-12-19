@@ -50,20 +50,29 @@ FLOWS["devops-setup/nexus"] = {
           "from": "ci",
           "to": "nexus",
           "label": "upload",
-          "note": "CI pushes the built jar to Nexus."
+          "note": "CI pushes the built jar to Nexus.",
+          "vars": {
+            "Uploaded": "shop-api jar"
+          }
         },
         {
           "from": "nexus",
           "to": "rel",
           "label": "release version",
           "note": "Fixed versions go to the releases repo.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Release": "1.0.0"
+          }
         },
         {
           "from": "nexus",
           "to": "snap",
           "label": "snapshot",
-          "note": "Work in progress versions go to snapshots."
+          "note": "Work in progress versions go to snapshots.",
+          "vars": {
+            "Snapshot": "1.1.0-SNAPSHOT"
+          }
         },
         {
           "from": "nexus",
@@ -72,7 +81,10 @@ FLOWS["devops-setup/nexus"] = {
           "note": "Dependencies are fetched once from Central and cached.",
           "kind": "ok",
           "code": "sudo systemctl enable --now nexus\nsudo cat /opt/sonatype-work/nexus3/admin.password",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Cached": "from Central"
+          }
         }
       ]
     }

@@ -1,5 +1,5 @@
 FLOWS["security/burp-suite"] = {
-  "title": "Finding an IDOR",
+  "title": "Testing the food app for an IDOR: can Ravi see Priya's order?",
   "nodes": [
     {
       "id": "br",
@@ -50,14 +50,20 @@ FLOWS["security/burp-suite"] = {
           "from": "br",
           "to": "burp",
           "label": "GET /orders/101",
-          "note": "The request passes through Burp and is recorded."
+          "note": "The request passes through Burp and is recorded.",
+          "vars": {
+            "Request": "GET /orders/101 (Ravi's)"
+          }
         },
         {
           "from": "burp",
           "to": "app",
           "label": "forwarded",
           "note": "The app returns A's own order.",
-          "kind": "ok"
+          "kind": "ok",
+          "vars": {
+            "Result": "Ravi's order"
+          }
         },
         {
           "from": "burp",
@@ -69,7 +75,10 @@ FLOWS["security/burp-suite"] = {
           "from": "rep",
           "to": "app",
           "label": "GET /orders/102",
-          "note": "Same token, different id."
+          "note": "Same token, different id.",
+          "vars": {
+            "Changed_id": "102 (Priya's)"
+          }
         },
         {
           "from": "app",
@@ -78,7 +87,10 @@ FLOWS["security/burp-suite"] = {
           "note": "The app returned another user's order: broken access control.",
           "kind": "err",
           "code": "curl -x http://127.0.0.1:8080 -k -H \"Authorization: Bearer $TOKEN_A\" https://localhost:8443/api/orders/102",
-          "lang": "bash"
+          "lang": "bash",
+          "vars": {
+            "Result": "Priya's address leaked (bug found)"
+          }
         }
       ]
     }
