@@ -1,10 +1,10 @@
 FLOWS["docker/volumes"] = {
-  "title": "Data lost in the writable layer vs kept in a named volume",
+  "title": "Upgrading MySQL without losing the food app's orders",
   "nodes": [
     {
       "id": "db1",
-      "label": "postgres v1",
-      "sub": "container",
+      "label": "mysql 8.0",
+      "sub": "old container",
       "icon": "🐘",
       "x": 120,
       "y": 120
@@ -20,7 +20,7 @@ FLOWS["docker/volumes"] = {
     },
     {
       "id": "vol",
-      "label": "Volume pgdata",
+      "label": "Volume mysqldata",
       "sub": "/var/lib/docker/volumes",
       "icon": "💾",
       "w": 200,
@@ -29,7 +29,7 @@ FLOWS["docker/volumes"] = {
     },
     {
       "id": "db2",
-      "label": "postgres v2",
+      "label": "mysql 8.4",
       "sub": "new container",
       "icon": "🐘",
       "x": 840,
@@ -52,20 +52,25 @@ FLOWS["docker/volumes"] = {
         {
           "from": "db1",
           "to": "layer",
-          "label": "INSERT … (data files)",
-          "note": "Without a volume, data lands in the container's writable layer."
+          "label": "INSERT orders",
+          "note": "Without a volume, data files go into the container's writable layer.",
+          "vars": {
+            "Orders_saved": "48,213"
+          }
         },
         {
           "at": "db1",
           "label": "docker rm db",
-          "kind": "err",
-          "note": "Removing the container deletes its writable layer…"
+          "note": "The team removes the container to upgrade."
         },
         {
           "at": "layer",
           "label": "data gone",
+          "note": "All 48,213 orders are gone with it.",
           "kind": "err",
-          "note": "…and every row with it."
+          "vars": {
+            "Orders_saved": "0"
+          }
         }
       ]
     },
@@ -75,27 +80,29 @@ FLOWS["docker/volumes"] = {
         {
           "from": "db1",
           "to": "vol",
-          "label": "-v pgdata:/var/lib/postgresql/data",
-          "note": "Data files are written to the volume instead."
+          "label": "-v mysqldata:/var/lib/mysql",
+          "note": "Data files are written to the volume instead.",
+          "vars": {
+            "Orders_saved": "48,213"
+          }
         },
         {
           "at": "db1",
           "label": "docker rm db (upgrade)",
-          "kind": "warn",
-          "note": "The container is replaced…"
+          "note": "The old container is removed."
         },
         {
           "from": "db2",
           "to": "vol",
           "label": "mount same volume",
-          "kind": "ok",
-          "note": "…and the new container sees all the data."
+          "note": "The new MySQL container sees every order.",
+          "kind": "ok"
         },
         {
           "from": "bind",
           "to": "db2",
-          "label": "read-only config from host",
-          "note": "Bind mounts are handy for local config and source code."
+          "label": "read only config from host",
+          "note": "Bind mounts suit config files and local source code."
         }
       ]
     }

@@ -1,5 +1,5 @@
 FLOWS["kubernetes/statefulsets"] = {
-  "title": "StatefulSet: ordered pods with stable names and their own disks",
+  "title": "Running Kafka for order events as a StatefulSet",
   "nodes": [
     {
       "id": "sts",
@@ -70,7 +70,10 @@ FLOWS["kubernetes/statefulsets"] = {
           "from": "sts",
           "to": "k0",
           "label": "create kafka-0",
-          "note": "Pods are created one at a time, in order."
+          "note": "Pods are created one at a time, in order.",
+          "vars": {
+            "Brokers": "1"
+          }
         },
         {
           "from": "k0",
@@ -82,7 +85,10 @@ FLOWS["kubernetes/statefulsets"] = {
           "from": "sts",
           "to": "k1",
           "label": "kafka-0 Ready → create kafka-1",
-          "note": "The next pod starts only when the previous is Ready."
+          "note": "The next pod starts only when the previous is Ready.",
+          "vars": {
+            "Brokers": "2"
+          }
         },
         {
           "from": "k1",
@@ -94,7 +100,10 @@ FLOWS["kubernetes/statefulsets"] = {
           "from": "sts",
           "to": "k2",
           "label": "create kafka-2",
-          "note": "Create kafka-2"
+          "note": "Create kafka-2",
+          "vars": {
+            "Brokers": "3"
+          }
         },
         {
           "from": "k2",
@@ -112,7 +121,10 @@ FLOWS["kubernetes/statefulsets"] = {
           "at": "k1",
           "label": "node fails",
           "kind": "err",
-          "note": "Kafka-1 is lost."
+          "note": "Kafka-1 is lost.",
+          "vars": {
+            "Brokers": "2 (kafka-1 lost)"
+          }
         },
         {
           "from": "sts",
@@ -125,7 +137,11 @@ FLOWS["kubernetes/statefulsets"] = {
           "to": "d1",
           "label": "re-attach data-kafka-1",
           "kind": "ok",
-          "note": "…and the same disk, so it rejoins with its data."
+          "note": "…and the same disk, so it rejoins with its data.",
+          "vars": {
+            "Brokers": "3",
+            "Data": "kept"
+          }
         }
       ]
     }

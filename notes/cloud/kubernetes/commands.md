@@ -18,13 +18,13 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
 1. **kubectl** → **API server** (`kubectl rollout status deploy/orders`): The rollout isn't progressing.
 2. **API server** → **deploy/orders** (`new ReplicaSet stuck`): New ReplicaSet stuck
 3. **kubectl** → **pod orders-x** (`kubectl get pods -l app=orders`): Pod is CrashLoopBackOff.
 4. **kubectl** → **pod orders-x** (`kubectl describe pod orders-x`): Events: Back-off restarting failed container, exit code 1.
-5. **pod orders-x** → **logs --previous** (`kubectl logs orders-x --previous`): The crashed container's logs show the cause.
+5. **pod orders-x** → **logs --previous** (`kubectl logs orders-x --previous`): The crashed container's logs show the cause: "Access denied for user order_app". The new version expects a secret that was never created.
 6. **kubectl** → **deploy/orders** (`kubectl rollout undo deploy/orders`): Roll back immediately, then fix the secret.
+7. **kubectl** → **svc/orders** (`kubectl port-forward svc/orders 8080:80`): Verify locally: curl localhost:8080/actuator/health.
 
 ## Small example
 

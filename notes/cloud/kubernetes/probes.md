@@ -19,12 +19,24 @@ Think of a pilot's pre-flight check: or a quick 'Are you awake?' tap on a friend
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Healthy boot**
+
 1. **kubelet** → **startupProbe** (`every 5s, up to 30×`): Until startup succeeds, liveness/readiness are paused, so a slow JVM isn't killed.
 2. **startupProbe** → **orders container** (`200 OK at 40s`): Startup succeeded.
 3. **kubelet** → **readinessProbe** (`now check readiness`): Now check readiness
 4. **readinessProbe** → **Service endpoints** (`add pod to endpoints`): Only now does the pod receive traffic.
-5. **readinessProbe** → **orders container** (`/readiness → 503`): The DB pool is down, so readiness fails.
+
+**DB down (readiness)**
+
+5. **readinessProbe** → **orders container** (`/readiness → 503`): The orders database has a 2 minute failover. The DB pool fails, so readiness returns 503.
 6. **readinessProbe** → **Service endpoints** (`remove from endpoints`): Traffic stops going to this pod.
+7. **livenessProbe** → **orders container** (`/liveness → 200`): Liveness doesn't check the DB, so the pod isn't restarted pointlessly.
+
+**Deadlock (liveness)**
+
+8. **livenessProbe** → **orders container** (`timeout ×3`): The process is stuck: liveness fails 3 times.
+9. **kubelet** → **Restart container** (`kill & restart`): Kubelet restarts the container; startup probe runs again.
+10. **Restart container** → **orders container** (`fresh process`): Self-healed.
 
 ## Small example
 

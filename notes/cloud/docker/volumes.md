@@ -19,12 +19,18 @@ Think of it like writing your shop's daily sales in a physical ledger (disk) ins
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **postgres v1** → **Writable layer** (`INSERT … (data files)`): Without a volume, data lands in the container's writable layer.
-2. **postgres v1** (`docker rm db`): Removing the container deletes its writable layer…
-3. **Writable layer** (`data gone`): …and every row with it.
-4. **postgres v1** → **Volume pgdata** (`-v pgdata:/var/lib/postgresql/data`): Data files are written to the volume instead.
-5. **postgres v1** (`docker rm db (upgrade)`): The container is replaced…
-6. **postgres v2** → **Volume pgdata** (`mount same volume`): …and the new container sees all the data.
+**No volume**
+
+1. **mysql 8.0** → **Writable layer** (`INSERT orders`): Without a volume, data files go into the container's writable layer.
+2. **mysql 8.0** (`docker rm db`): The team removes the container to upgrade.
+3. **Writable layer** (`data gone`): All 48,213 orders are gone with it.
+
+**Named volume**
+
+4. **mysql 8.0** → **Volume mysqldata** (`-v mysqldata:/var/lib/mysql`): Data files are written to the volume instead.
+5. **mysql 8.0** (`docker rm db (upgrade)`): The old container is removed.
+6. **mysql 8.4** → **Volume mysqldata** (`mount same volume`): The new MySQL container sees every order.
+7. **Bind mount** → **mysql 8.4** (`read only config from host`): Bind mounts suit config files and local source code.
 
 ## Small example
 

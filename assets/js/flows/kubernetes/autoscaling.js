@@ -1,5 +1,5 @@
 FLOWS["kubernetes/autoscaling"] = {
-  "title": "Traffic spike: HPA adds pods, Cluster Autoscaler adds a node",
+  "title": "Friday 8 PM: the order spike adds pods, then a node",
   "nodes": [
     {
       "id": "traffic",
@@ -77,21 +77,31 @@ FLOWS["kubernetes/autoscaling"] = {
           "from": "traffic",
           "to": "pods",
           "label": "load ↓",
-          "note": "Traffic drops."
+          "note": "After 11 PM orders drop.",
+          "vars": {
+            "Pods": "6",
+            "Nodes": "4"
+          }
         },
         {
           "from": "hpa",
           "to": "deploy",
           "label": "6 → 3 after 5 min window",
           "kind": "warn",
-          "note": "Scale-down waits for the stabilization window to avoid flapping."
+          "note": "Scale-down waits for the stabilization window to avoid flapping.",
+          "vars": {
+            "Pods": "3"
+          }
         },
         {
           "from": "ca",
           "to": "node",
           "label": "underused → drain & remove",
           "kind": "ok",
-          "note": "Nodes whose pods fit elsewhere are drained (respecting PDBs) and terminated."
+          "note": "Nodes whose pods fit elsewhere are drained (respecting PDBs) and terminated.",
+          "vars": {
+            "Nodes": "3"
+          }
         }
       ]
     },
@@ -102,7 +112,12 @@ FLOWS["kubernetes/autoscaling"] = {
           "from": "traffic",
           "to": "pods",
           "label": "load ↑",
-          "note": "A traffic spike raises CPU usage."
+          "note": "8 PM on Friday: orders triple and CPU on order-service pods rises.",
+          "vars": {
+            "Pods": "4",
+            "Nodes": "3",
+            "CPU": "105%"
+          }
         },
         {
           "from": "pods",
@@ -122,14 +137,20 @@ FLOWS["kubernetes/autoscaling"] = {
           "to": "deploy",
           "label": "replicas 4 → 6",
           "kind": "ok",
-          "note": "The HPA updates the Deployment's replica count."
+          "note": "The HPA updates the Deployment's replica count.",
+          "vars": {
+            "Pods": "6 wanted"
+          }
         },
         {
           "from": "deploy",
           "to": "pending",
           "label": "2 new pods",
           "kind": "warn",
-          "note": "Nodes are full, so 2 pods stay Pending."
+          "note": "Nodes are full, so 2 pods stay Pending.",
+          "vars": {
+            "Pending": "2"
+          }
         },
         {
           "from": "ca",
@@ -142,7 +163,11 @@ FLOWS["kubernetes/autoscaling"] = {
           "to": "node",
           "label": "add node (ASG +1)",
           "kind": "ok",
-          "note": "1–3 minutes later the node joins and the pods are scheduled."
+          "note": "1–3 minutes later the node joins and the pods are scheduled.",
+          "vars": {
+            "Nodes": "4",
+            "Pending": "0"
+          }
         }
       ]
     }

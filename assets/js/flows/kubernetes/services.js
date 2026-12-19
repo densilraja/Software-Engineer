@@ -1,5 +1,5 @@
 FLOWS["kubernetes/services"] = {
-  "title": "Service: DNS → virtual IP → only Ready pods",
+  "title": "checkout pod calls order-service by name",
   "nodes": [
     {
       "id": "client",
@@ -84,7 +84,10 @@ FLOWS["kubernetes/services"] = {
           "from": "dns",
           "to": "client",
           "label": "10.96.0.15",
-          "note": "The answer is the Service's stable virtual IP."
+          "note": "The answer is the Service's stable virtual IP.",
+          "vars": {
+            "orders_IP": "10.96.0.15"
+          }
         },
         {
           "from": "client",
@@ -96,14 +99,20 @@ FLOWS["kubernetes/services"] = {
           "from": "eps",
           "to": "svc",
           "label": "[10.0.1.5, 10.0.2.8]",
-          "note": "Only Ready pods matching the selector are endpoints; 10.0.3.4 is excluded."
+          "note": "Only Ready pods matching the selector are endpoints; 10.0.3.4 is excluded.",
+          "vars": {
+            "Ready_pods": "2 of 3"
+          }
         },
         {
           "from": "svc",
           "to": "p2",
           "label": "DNAT → :8080",
           "kind": "ok",
-          "note": "One Ready pod is chosen per connection."
+          "note": "One Ready pod is chosen per connection.",
+          "vars": {
+            "Served_by": "10.0.2.8"
+          }
         }
       ]
     },
@@ -126,13 +135,19 @@ FLOWS["kubernetes/services"] = {
           "to": "p1",
           "label": "→ Ready pod",
           "kind": "ok",
-          "note": "Then the same Service routing applies."
+          "note": "Then the same Service routing applies.",
+          "vars": {
+            "Served_by": "pod 1"
+          }
         },
         {
           "at": "p3",
           "label": "readiness passes",
           "kind": "ok",
-          "note": "When p3 becomes Ready it's added to the EndpointSlice and starts receiving traffic."
+          "note": "When p3 becomes Ready it's added to the EndpointSlice and starts receiving traffic.",
+          "vars": {
+            "Ready_pods": "3 of 3"
+          }
         }
       ]
     }

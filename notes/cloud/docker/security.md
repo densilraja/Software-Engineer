@@ -19,12 +19,19 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **CI build** → **Trivy scan** (`scan image`): OS packages and Java libraries are checked against CVE feeds.
-2. **Trivy scan** → **CI build** (`CRITICAL: openssl CVE in base`): Old base image.
-3. **CI build** (`bump base to patched digest`): Rebuild on a patched, minimal base.
-4. **Trivy scan** → **Registry** (`clean → sign → push`): Only scanned, signed images are deployable.
-5. **Attacker** → **Hardened container** (`exploit gives shell-less code exec`): A zero-day in the app.
-6. **Hardened container** (`write /usr/bin? read-only FS ✗`): Can't drop tools or modify binaries.
+**Build time**
+
+1. **CI build** → **Trivy scan** (`Trivy scan`): OS packages and Java libraries are checked against vulnerability lists.
+2. **Trivy scan** → **CI build** (`CRITICAL: openssl CVE in base`): The base image is 8 months old.
+3. **CI build** (`bump base image to patched digest`): Rebuild on a patched, minimal base.
+4. **Trivy scan** → **Registry** (`clean, sign, push`): Only scanned and signed images can be deployed.
+
+**Runtime**
+
+5. **Attacker** → **Hardened container** (`exploit gives code execution`): A new bug in a library lets an attacker run code.
+6. **Hardened container** (`read only filesystem`): They cannot drop tools or change binaries.
+7. **Hardened container** (`uid 10001, no capabilities`): No root, no raw sockets, no mount.
+8. **Hardened container** → **Host** (`escape attempt fails`): Without root or docker.sock the damage stays inside one container.
 
 ## Small example
 

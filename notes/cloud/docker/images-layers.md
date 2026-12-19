@@ -19,12 +19,17 @@ Think of Docker like a sealed tiffin box: your app and everything it needs trave
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Code change** → **Layer 1** (`FROM unchanged → cache`): Instruction and inputs identical: reuse.
-2. **Code change** → **Layer 2** (`pom.xml unchanged → cache`): Dependencies aren't downloaded again.
-3. **Code change** → **Layer 3** (`src changed → rebuild`): Only this layer (and any after it) is rebuilt: seconds, not minutes.
-4. **Layer 3** → **Registry** (`push: only layer 3 uploaded`): The registry already has layers 1–2.
-5. **Registry** → **Server** (`pull: download layer 3 only`): Layers are shared by digest across images and versions.
-6. **Server** → **Writable layer** (`docker run → add writable layer`): Changes at runtime go here (copy-on-write) and vanish with the container.
+**Rebuild**
+
+1. **Code change** → **Layer 1** (`base image unchanged, cached`): Same instruction and inputs, reused.
+2. **Code change** → **Layer 2** (`pom.xml unchanged, cached`): Dependencies are not downloaded again.
+3. **Code change** → **Layer 3** (`src changed, rebuilt`): A developer fixed a coupon bug. Only this layer rebuilds: 20 seconds, not 4 minutes.
+4. **Layer 3** → **Registry** (`push only layer 3`): The registry already has layers 1 and 2.
+
+**Run**
+
+5. **Registry** → **Server** (`pull only layer 3`): Servers download 6 MB, not 210 MB.
+6. **Server** → **Writable layer** (`add a writable layer`): Runtime file changes go here and vanish with the container.
 
 ## Small example
 

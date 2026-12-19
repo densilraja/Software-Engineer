@@ -1,21 +1,5 @@
 FLOWS["kubernetes"] = {
-  "title": "kubectl apply → running, load-balanced pods",
-  "groups": [
-    {
-      "label": "Control plane",
-      "x": 200,
-      "y": 25,
-      "w": 600,
-      "h": 185
-    },
-    {
-      "label": "Worker nodes",
-      "x": 200,
-      "y": 240,
-      "w": 790,
-      "h": 265
-    }
-  ],
+  "title": "Running the food app's order-service on Kubernetes through a dinner rush",
   "nodes": [
     {
       "id": "kubectl",
@@ -131,7 +115,11 @@ FLOWS["kubernetes"] = {
           "from": "kubectl",
           "to": "api",
           "label": "Deployment replicas: 2",
-          "note": "You declare the desired state."
+          "note": "The team declares \"I want 2 copies of order-service running\". Nothing starts yet; this is just the wish.",
+          "vars": {
+            "Desired": "2 pods",
+            "Running": "0"
+          }
         },
         {
           "from": "api",
@@ -149,7 +137,10 @@ FLOWS["kubernetes"] = {
           "from": "ctrl",
           "to": "api",
           "label": "create 2 Pods (unscheduled)",
-          "note": "Pods exist now but have no node yet."
+          "note": "Pods exist now but have no node yet.",
+          "vars": {
+            "Running": "0 (2 pending)"
+          }
         },
         {
           "from": "api",
@@ -183,7 +174,10 @@ FLOWS["kubernetes"] = {
           "to": "api",
           "label": "status: Running",
           "kind": "ok",
-          "note": "Actual state now matches desired state."
+          "note": "Actual state now matches desired state.",
+          "vars": {
+            "Running": "2"
+          }
         }
       ]
     },
@@ -194,7 +188,10 @@ FLOWS["kubernetes"] = {
           "from": "user",
           "to": "ingress",
           "label": "GET /orders",
-          "note": "Ingress routes external HTTP by host and path."
+          "note": "Ravi opens his orders. Ingress routes external HTTP by host and path.",
+          "vars": {
+            "Request": "Ravi's GET /orders"
+          }
         },
         {
           "from": "ingress",
@@ -206,7 +203,10 @@ FLOWS["kubernetes"] = {
           "from": "svc",
           "to": "pod1",
           "label": "→ 10.1.0.7",
-          "note": "Kube-proxy (iptables/IPVS) load-balances across ready endpoints."
+          "note": "Kube-proxy (iptables/IPVS) load-balances across ready endpoints.",
+          "vars": {
+            "Served_by": "pod 1 (10.1.0.7)"
+          }
         },
         {
           "from": "pod1",
@@ -225,7 +225,10 @@ FLOWS["kubernetes"] = {
           "from": "ingress",
           "to": "svc",
           "label": "orders-svc:80",
-          "note": "Same Service."
+          "note": "Same Service.",
+          "vars": {
+            "Served_by": "pod 2 (10.1.0.9)"
+          }
         },
         {
           "from": "svc",
@@ -242,32 +245,47 @@ FLOWS["kubernetes"] = {
           "at": "pod1",
           "label": "OOMKilled",
           "kind": "err",
-          "note": "Pod 1 exceeds its memory limit and is killed."
+          "note": "Pod 1 exceeds its memory limit and is killed.",
+          "vars": {
+            "Running": "1 (pod 1 OOMKilled)"
+          }
         },
         {
           "from": "kubelet",
           "to": "pod1",
           "label": "restart (CrashLoopBackOff if repeated)",
           "kind": "warn",
-          "note": "Restart policy brings it back; liveness probes catch hung apps too."
+          "note": "Restart policy brings it back; liveness probes catch hung apps too.",
+          "vars": {
+            "Running": "2"
+          }
         },
         {
           "from": "hpa",
           "to": "api",
           "label": "replicas: 2 → 4",
-          "note": "The Horizontal Pod Autoscaler reads metrics-server every 15 s and updates the replica count."
+          "note": "At 8 PM CPU climbs. The Horizontal Pod Autoscaler reads metrics every 15 s and asks for 4 pods.",
+          "vars": {
+            "Desired": "4 pods (8 PM rush)"
+          }
         },
         {
           "from": "api",
           "to": "ctrl",
           "label": "scale ReplicaSet",
-          "note": "The same reconciliation loop creates 2 more pods."
+          "note": "The same reconciliation loop creates 2 more pods.",
+          "vars": {
+            "Running": "4"
+          }
         },
         {
           "from": "kubectl",
           "to": "api",
           "label": "set image orders:2.2",
-          "note": "A rolling update: new ReplicaSet scales up while the old one scales down, respecting maxSurge / maxUnavailable."
+          "note": "A rolling update: new ReplicaSet scales up while the old one scales down, respecting maxSurge / maxUnavailable.",
+          "vars": {
+            "Version": "2.2 rolling out"
+          }
         }
       ]
     }

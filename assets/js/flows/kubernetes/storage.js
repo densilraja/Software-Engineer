@@ -1,5 +1,5 @@
 FLOWS["kubernetes/storage"] = {
-  "title": "Dynamic provisioning: PVC → StorageClass → CSI → EBS disk",
+  "title": "A disk for the orders database, created on demand",
   "nodes": [
     {
       "id": "pvc",
@@ -76,13 +76,19 @@ FLOWS["kubernetes/storage"] = {
         {
           "at": "pvc",
           "label": "PVC Pending",
-          "note": "The claim waits for the first pod (WaitForFirstConsumer)."
+          "note": "The claim waits for the first pod (WaitForFirstConsumer).",
+          "vars": {
+            "PVC": "Pending"
+          }
         },
         {
           "from": "sched",
           "to": "pod",
           "label": "place pod in ap-south-1a",
-          "note": "The scheduler picks a node; now the zone is known."
+          "note": "The scheduler picks a node; now the zone is known.",
+          "vars": {
+            "Zone": "ap-south-1a"
+          }
         },
         {
           "from": "pvc",
@@ -100,14 +106,20 @@ FLOWS["kubernetes/storage"] = {
           "from": "csi",
           "to": "ebs",
           "label": "AWS API: create gp3 in 1a",
-          "note": "The disk is created in the same AZ as the node."
+          "note": "The disk is created in the same AZ as the node.",
+          "vars": {
+            "Disk": "gp3 20 GiB"
+          }
         },
         {
           "from": "csi",
           "to": "pv",
           "label": "create PV, bind PVC",
           "kind": "ok",
-          "note": "A PV object represents the disk and is bound to the claim."
+          "note": "A PV object represents the disk and is bound to the claim.",
+          "vars": {
+            "PVC": "Bound"
+          }
         },
         {
           "from": "pv",
@@ -125,7 +137,10 @@ FLOWS["kubernetes/storage"] = {
           "at": "pod",
           "label": "pod deleted",
           "kind": "warn",
-          "note": "The pod is replaced (upgrade or node drain)."
+          "note": "The pod is replaced (upgrade or node drain).",
+          "vars": {
+            "Pod": "replaced"
+          }
         },
         {
           "at": "ebs",
@@ -138,7 +153,10 @@ FLOWS["kubernetes/storage"] = {
           "to": "pod2",
           "label": "re-attach same disk",
           "kind": "ok",
-          "note": "The new pod mounts the same PVC; all data is there."
+          "note": "The new pod mounts the same PVC; all data is there.",
+          "vars": {
+            "Data": "all orders still there"
+          }
         },
         {
           "at": "pod2",

@@ -19,12 +19,22 @@ Think of it like opening a brand-new flyover next to the old road. First you sen
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Rolling update**
+
 1. **Deployment** (`image: 1.4 → 1.5`): Changing the pod template starts a rollout.
 2. **Deployment** → **ReplicaSet v2** (`create RS v2 (0 → 1)`): A new ReplicaSet is created for the new template hash.
 3. **ReplicaSet v2** → **pod v2-a** (`start v2-a`): MaxSurge 1: 4 pods for a moment.
 4. **Service** → **pod v2-a** (`Ready → receives traffic`): Readiness probe passes; traffic now goes to both versions.
 5. **ReplicaSet v1** → **pod v1-a** (`scale v1 3 → 2`): Only then is an old pod removed (maxUnavailable 0).
 6. **ReplicaSet v2** → **pod v2-b** (`v2-b Ready, v1-b removed`): Repeat…
+7. **ReplicaSet v2** → **pod v2-c** (`v2-c Ready, v1-c removed`): …until v2 has 3 pods and v1 has 0.
+
+**Bad release & rollback**
+
+8. **ReplicaSet v2** → **pod v2-a** (`start v2-a`): New version starts…
+9. **pod v2-a** (`readiness fails`): …but never becomes Ready.
+10. **Service** → **pod v1-b** (`still serving v1`): Users are not affected thanks to readiness gating.
+11. **Deployment** → **ReplicaSet v1** (`rollout undo → v1 back to 3`): Kubectl rollout undo scales the old ReplicaSet back up and v2 down.
 
 ## Small example
 

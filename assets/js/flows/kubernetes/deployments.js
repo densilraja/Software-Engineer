@@ -1,5 +1,5 @@
 FLOWS["kubernetes/deployments"] = {
-  "title": "Rolling update v1 → v2 with maxSurge 1, maxUnavailable 0",
+  "title": "Rolling out order-service 1.5 with zero downtime, then rolling back a bad one",
   "nodes": [
     {
       "id": "dep",
@@ -91,7 +91,11 @@ FLOWS["kubernetes/deployments"] = {
           "at": "dep",
           "label": "image: 1.4 → 1.5",
           "note": "Changing the pod template starts a rollout.",
-          "code": "kubectl set image deploy/orders app=orders:1.5.0"
+          "code": "kubectl set image deploy/orders app=orders:1.5.0",
+          "vars": {
+            "v1_pods": "3",
+            "v2_pods": "0"
+          }
         },
         {
           "from": "dep",
@@ -103,7 +107,10 @@ FLOWS["kubernetes/deployments"] = {
           "from": "rs2",
           "to": "b1",
           "label": "start v2-a",
-          "note": "MaxSurge 1: 4 pods for a moment."
+          "note": "MaxSurge 1: 4 pods for a moment.",
+          "vars": {
+            "v2_pods": "1"
+          }
         },
         {
           "from": "svc",
@@ -117,20 +124,31 @@ FLOWS["kubernetes/deployments"] = {
           "to": "a1",
           "label": "scale v1 3 → 2",
           "kind": "warn",
-          "note": "Only then is an old pod removed (maxUnavailable 0)."
+          "note": "Only then is an old pod removed (maxUnavailable 0).",
+          "vars": {
+            "v1_pods": "2"
+          }
         },
         {
           "from": "rs2",
           "to": "b2",
           "label": "v2-b Ready, v1-b removed",
-          "note": "Repeat…"
+          "note": "Repeat…",
+          "vars": {
+            "v1_pods": "1",
+            "v2_pods": "2"
+          }
         },
         {
           "from": "rs2",
           "to": "b3",
           "label": "v2-c Ready, v1-c removed",
           "kind": "ok",
-          "note": "…until v2 has 3 pods and v1 has 0."
+          "note": "…until v2 has 3 pods and v1 has 0.",
+          "vars": {
+            "v1_pods": "0",
+            "v2_pods": "3"
+          }
         }
       ]
     },
@@ -141,7 +159,11 @@ FLOWS["kubernetes/deployments"] = {
           "from": "rs2",
           "to": "b1",
           "label": "start v2-a",
-          "note": "New version starts…"
+          "note": "New version starts…",
+          "vars": {
+            "v1_pods": "3",
+            "v2_pods": "1 (not ready)"
+          }
         },
         {
           "at": "b1",
@@ -154,7 +176,10 @@ FLOWS["kubernetes/deployments"] = {
           "to": "a2",
           "label": "still serving v1",
           "kind": "ok",
-          "note": "Users are not affected thanks to readiness gating."
+          "note": "Users are not affected thanks to readiness gating.",
+          "vars": {
+            "Users_affected": "0"
+          }
         },
         {
           "from": "dep",
@@ -162,7 +187,11 @@ FLOWS["kubernetes/deployments"] = {
           "label": "rollout undo → v1 back to 3",
           "kind": "ok",
           "note": "Kubectl rollout undo scales the old ReplicaSet back up and v2 down.",
-          "code": "kubectl rollout undo deploy/orders"
+          "code": "kubectl rollout undo deploy/orders",
+          "vars": {
+            "v1_pods": "3",
+            "v2_pods": "0"
+          }
         }
       ]
     }

@@ -1,5 +1,5 @@
 FLOWS["docker/commands"] = {
-  "title": "What each command touches: CLI → daemon → image, container, network, volume",
+  "title": "Hands-on: build, run and debug order-service",
   "nodes": [
     {
       "id": "cli",
@@ -69,83 +69,91 @@ FLOWS["docker/commands"] = {
   ],
   "scenarios": [
     {
-      "name": "Build & ship",
+      "name": "Build and ship",
       "steps": [
         {
           "from": "cli",
           "to": "daemon",
-          "label": "docker build -t orders:1.4.2 .",
-          "note": "The CLI sends the build context to the daemon."
+          "label": "docker build -t order-service:1.4.2 .",
+          "note": "Build from the Dockerfile.",
+          "vars": {
+            "Image": "order-service:1.4.2",
+            "Running": "no"
+          }
         },
         {
           "from": "daemon",
           "to": "img",
           "label": "layers created",
-          "kind": "ok",
-          "note": "The image is stored locally."
+          "note": "Stored locally."
         },
         {
           "from": "cli",
           "to": "img",
-          "label": "docker tag … ghcr.io/acme/orders:1.4.2",
-          "note": "Adds a registry name to the same image."
+          "label": "docker tag ... ghcr.io/foodapp/order-service:1.4.2",
+          "note": "Same image, registry name added."
         },
         {
           "from": "img",
           "to": "reg",
           "label": "docker push",
-          "kind": "ok",
-          "note": "Layers are uploaded; others can docker pull."
+          "note": "Now any server can pull it.",
+          "kind": "ok"
         }
       ]
     },
     {
-      "name": "Run & debug",
+      "name": "Run and debug",
       "steps": [
         {
           "from": "cli",
           "to": "net",
-          "label": "docker network create shop",
-          "note": "Docker network create shop"
+          "label": "docker network create foodapp",
+          "note": "A private network for the app and its database."
         },
         {
           "from": "cli",
           "to": "vol",
-          "label": "docker volume create pgdata",
-          "note": "Docker volume create pgdata"
+          "label": "docker volume create mysqldata",
+          "note": "Where order data will live."
         },
         {
           "from": "cli",
           "to": "ctr",
-          "label": "docker run -d -p 8080:8080 --network shop -v …",
-          "note": "Creates and starts a container from the image.",
+          "label": "docker run -d -p 8080:8080 --network foodapp",
+          "note": "Start order-service.",
+          "vars": {
+            "Running": "yes"
+          },
           "code": "docker run -d --name orders -p 8080:8080 \\\n  --network shop -v pgdata:/data orders:1.4.2"
         },
         {
           "from": "ctr",
           "to": "net",
           "label": "joined network",
-          "note": "Joined network"
+          "note": "It can reach \"db\" by name."
         },
         {
           "from": "ctr",
           "to": "vol",
           "label": "mounted volume",
-          "note": "Mounted volume"
+          "note": "Data persists."
         },
         {
           "from": "cli",
           "to": "logs",
-          "label": "docker logs -f / exec -it sh",
-          "kind": "ok",
-          "note": "Read output or open a shell inside the running container."
+          "label": "docker logs -f, exec -it sh",
+          "note": "Read the logs or open a shell inside when an order fails."
         },
         {
           "from": "cli",
           "to": "ctr",
-          "label": "docker stop → docker rm",
-          "kind": "warn",
-          "note": "Stop (SIGTERM) then remove."
+          "label": "docker stop, docker rm",
+          "note": "Stop gracefully, then remove.",
+          "kind": "ok",
+          "vars": {
+            "Running": "no"
+          }
         }
       ]
     }

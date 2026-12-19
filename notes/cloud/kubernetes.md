@@ -19,12 +19,35 @@ If Docker is a single shipping container, Kubernetes is the port captain and cra
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **kubectl** → **kube-apiserver** (`Deployment replicas: 2`): You declare the desired state.
+**Deploy**
+
+1. **kubectl** → **kube-apiserver** (`Deployment replicas: 2`): The team declares "I want 2 copies of order-service running". Nothing starts yet; this is just the wish.
 2. **kube-apiserver** → **etcd** (`persist`): Everything is stored in etcd, the only stateful control-plane component.
 3. **kube-apiserver** → **Controller mgr** (`watch: new Deployment`): Controllers watch the API server.
 4. **Controller mgr** → **kube-apiserver** (`create 2 Pods (unscheduled)`): Pods exist now but have no node yet.
 5. **kube-apiserver** → **Scheduler** (`watch: pending pods`): The scheduler filters nodes (resources, taints, affinity) then scores the rest.
 6. **Scheduler** → **kube-apiserver** (`bind pod → node-1`): It only writes the decision.
+7. **kube-apiserver** → **kubelet** (`pods for node-1`): The kubelet on that node sees pods assigned to it.
+8. **kubelet** → **Pod 1**, **Pod 2** (`pull image + start`): Via the container runtime (containerd).
+9. **kubelet** → **kube-apiserver** (`status: Running`): Actual state now matches desired state.
+
+**Traffic**
+
+10. **User** → **Ingress** (`GET /orders`): Ravi opens his orders. Ingress routes external HTTP by host and path.
+11. **Ingress** → **Service** (`orders-svc:80`): A Service gives pods a stable virtual IP and DNS name, because pod IPs change.
+12. **Service** → **Pod 1** (`→ 10.1.0.7`): Kube-proxy (iptables/IPVS) load-balances across ready endpoints.
+13. **Pod 1** → **Service** (`200`): Response returns.
+14. **User** → **Ingress** (`GET /orders`): The next request…
+15. **Ingress** → **Service** (`orders-svc:80`): Same Service.
+16. **Service** → **Pod 2** (`→ 10.1.0.9`): …can land on the other pod.
+
+**Self-healing & scaling**
+
+17. **Pod 1** (`OOMKilled`): Pod 1 exceeds its memory limit and is killed.
+18. **kubelet** → **Pod 1** (`restart (CrashLoopBackOff if repeated)`): Restart policy brings it back; liveness probes catch hung apps too.
+19. **HPA** → **kube-apiserver** (`replicas: 2 → 4`): At 8 PM CPU climbs. The Horizontal Pod Autoscaler reads metrics every 15 s and asks for 4 pods.
+20. **kube-apiserver** → **Controller mgr** (`scale ReplicaSet`): The same reconciliation loop creates 2 more pods.
+21. **kubectl** → **kube-apiserver** (`set image orders:2.2`): A rolling update: new ReplicaSet scales up while the old one scales down, respecting maxSurge / maxUnavailable.
 
 ## Small example
 

@@ -19,12 +19,20 @@ Think of it like writing your shop's daily sales in a physical ledger (disk) ins
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Ordered start**
+
 1. **StatefulSet kafka** → **kafka-0** (`create kafka-0`): Pods are created one at a time, in order.
 2. **kafka-0** → **data-kafka-0** (`own PVC`): VolumeClaimTemplates gives each pod its own claim.
 3. **StatefulSet kafka** → **kafka-1** (`kafka-0 Ready → create kafka-1`): The next pod starts only when the previous is Ready.
 4. **kafka-1** → **data-kafka-1** (`own PVC`): Own PVC
 5. **StatefulSet kafka** → **kafka-2** (`create kafka-2`): Create kafka-2
 6. **kafka-2** → **data-kafka-2** (`own PVC`): Each broker has a stable DNS name for peers and clients.
+
+**Pod replaced**
+
+7. **kafka-1** (`node fails`): Kafka-1 is lost.
+8. **StatefulSet kafka** → **kafka-1** (`recreate kafka-1 (same name)`): Unlike a Deployment, it comes back with the same identity…
+9. **kafka-1** → **data-kafka-1** (`re-attach data-kafka-1`): …and the same disk, so it rejoins with its data.
 
 ## Small example
 

@@ -1,5 +1,5 @@
 FLOWS["docker/images-layers"] = {
-  "title": "Layer cache on a rebuild, and sharing layers on pull",
+  "title": "A one line code fix: only one layer changes",
   "nodes": [
     {
       "id": "src",
@@ -71,30 +71,37 @@ FLOWS["docker/images-layers"] = {
         {
           "from": "src",
           "to": "l1",
-          "label": "FROM unchanged → cache",
-          "kind": "ok",
-          "note": "Instruction and inputs identical: reuse."
+          "label": "base image unchanged, cached",
+          "note": "Same instruction and inputs, reused.",
+          "vars": {
+            "Rebuilt": "0 layers",
+            "Uploaded": "-"
+          }
         },
         {
           "from": "src",
           "to": "l2",
-          "label": "pom.xml unchanged → cache",
-          "kind": "ok",
-          "note": "Dependencies aren't downloaded again."
+          "label": "pom.xml unchanged, cached",
+          "note": "Dependencies are not downloaded again."
         },
         {
           "from": "src",
           "to": "l3",
-          "label": "src changed → rebuild",
-          "kind": "warn",
-          "note": "Only this layer (and any after it) is rebuilt: seconds, not minutes."
+          "label": "src changed, rebuilt",
+          "note": "A developer fixed a coupon bug. Only this layer rebuilds: 20 seconds, not 4 minutes.",
+          "vars": {
+            "Rebuilt": "1 layer"
+          }
         },
         {
           "from": "l3",
           "to": "reg",
-          "label": "push: only layer 3 uploaded",
+          "label": "push only layer 3",
+          "note": "The registry already has layers 1 and 2.",
           "kind": "ok",
-          "note": "The registry already has layers 1–2."
+          "vars": {
+            "Uploaded": "6 MB"
+          }
         }
       ]
     },
@@ -104,15 +111,15 @@ FLOWS["docker/images-layers"] = {
         {
           "from": "reg",
           "to": "node",
-          "label": "pull: download layer 3 only",
-          "kind": "ok",
-          "note": "Layers are shared by digest across images and versions."
+          "label": "pull only layer 3",
+          "note": "Servers download 6 MB, not 210 MB."
         },
         {
           "from": "node",
           "to": "rw",
-          "label": "docker run → add writable layer",
-          "note": "Changes at runtime go here (copy-on-write) and vanish with the container."
+          "label": "add a writable layer",
+          "note": "Runtime file changes go here and vanish with the container.",
+          "kind": "ok"
         }
       ]
     }

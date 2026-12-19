@@ -1,5 +1,5 @@
 FLOWS["kubernetes/configmaps-secrets"] = {
-  "title": "Config injected as env vars (fixed) vs mounted files (live)",
+  "title": "Feeding settings and the DB password to order-service pods",
   "nodes": [
     {
       "id": "dev",
@@ -77,13 +77,19 @@ FLOWS["kubernetes/configmaps-secrets"] = {
           "from": "dev",
           "to": "cm",
           "label": "apply ConfigMap",
-          "note": "Non-sensitive settings live in a ConfigMap."
+          "note": "Non-sensitive settings live in a ConfigMap.",
+          "vars": {
+            "max_cart_items": "50"
+          }
         },
         {
           "from": "vault",
           "to": "sec",
           "label": "sync secret",
-          "note": "External Secrets Operator copies DB_PASSWORD from the cloud vault into a Secret."
+          "note": "External Secrets Operator copies DB_PASSWORD from the cloud vault into a Secret.",
+          "vars": {
+            "DB_PASSWORD": "from cloud secret store"
+          }
         },
         {
           "from": "cm",
@@ -114,7 +120,10 @@ FLOWS["kubernetes/configmaps-secrets"] = {
           "to": "app",
           "label": "read config",
           "kind": "ok",
-          "note": "The app starts with its configuration; the image stays the same across environments."
+          "note": "The app starts with its configuration; the image stays the same across environments.",
+          "vars": {
+            "App": "started"
+          }
         }
       ]
     },
@@ -125,20 +134,29 @@ FLOWS["kubernetes/configmaps-secrets"] = {
           "from": "dev",
           "to": "cm",
           "label": "max-items: 50 → 80",
-          "note": "Someone updates the ConfigMap."
+          "note": "For a festival sale the team raises max cart items from 50 to 80.",
+          "vars": {
+            "max_cart_items": "80 in ConfigMap"
+          }
         },
         {
           "from": "cm",
           "to": "file",
           "label": "file refreshed (~60s)",
           "kind": "ok",
-          "note": "Mounted files are updated by kubelet; the app can hot-reload."
+          "note": "Mounted files are updated by kubelet; the app can hot-reload.",
+          "vars": {
+            "Mounted_file": "80"
+          }
         },
         {
           "at": "env",
           "label": "env var still old",
           "kind": "warn",
-          "note": "Environment variables never change in a running container."
+          "note": "Environment variables never change in a running container.",
+          "vars": {
+            "Env_var": "still 50"
+          }
         },
         {
           "from": "dev",
@@ -146,7 +164,10 @@ FLOWS["kubernetes/configmaps-secrets"] = {
           "label": "rollout restart",
           "kind": "ok",
           "note": "Restart pods (or use a config checksum annotation) to pick up env changes.",
-          "code": "kubectl rollout restart deploy/orders"
+          "code": "kubectl rollout restart deploy/orders",
+          "vars": {
+            "Env_var": "80 after restart"
+          }
         }
       ]
     }

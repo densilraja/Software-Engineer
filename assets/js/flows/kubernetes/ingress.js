@@ -1,5 +1,5 @@
 FLOWS["kubernetes/ingress"] = {
-  "title": "One load balancer, many services: host/path routing with TLS",
+  "title": "One load balancer for the food app: web, API and admin",
   "nodes": [
     {
       "id": "user",
@@ -85,7 +85,11 @@ FLOWS["kubernetes/ingress"] = {
           "from": "user",
           "to": "lb",
           "label": "GET /api/orders/42",
-          "note": "DNS points shop.example.com at the cloud LB."
+          "note": "DNS points shop.example.com at the cloud LB.",
+          "vars": {
+            "Host": "foodapp.in",
+            "Path": "/api/orders/48213"
+          }
         },
         {
           "from": "lb",
@@ -104,14 +108,20 @@ FLOWS["kubernetes/ingress"] = {
           "to": "orders",
           "label": "prefix /api/orders",
           "kind": "ok",
-          "note": "Path matches → orders Service → a Ready pod."
+          "note": "Path matches → orders Service → a Ready pod.",
+          "vars": {
+            "Routed_to": "order-service"
+          }
         },
         {
           "from": "ic",
           "to": "web",
           "label": "everything else /",
           "kind": "ok",
-          "note": "Other paths fall through to the web frontend."
+          "note": "Other paths fall through to the web frontend.",
+          "vars": {
+            "Routed_to": "web frontend"
+          }
         }
       ]
     },
@@ -122,7 +132,10 @@ FLOWS["kubernetes/ingress"] = {
           "from": "user",
           "to": "lb",
           "label": "GET admin.example.com",
-          "note": "Same LB, different Host header."
+          "note": "Same LB, different Host header.",
+          "vars": {
+            "Host": "admin.foodapp.in"
+          }
         },
         {
           "from": "lb",
@@ -135,13 +148,19 @@ FLOWS["kubernetes/ingress"] = {
           "to": "admin",
           "label": "host rule match",
           "kind": "ok",
-          "note": "Host-based rules send it to the admin Service."
+          "note": "Host-based rules send it to the admin Service.",
+          "vars": {
+            "Routed_to": "admin service"
+          }
         },
         {
           "at": "ic",
           "label": "no rule? → 404 default backend",
           "kind": "warn",
-          "note": "Unknown hosts/paths get the default backend."
+          "note": "Unknown hosts/paths get the default backend.",
+          "vars": {
+            "Routed_to": "404 default backend"
+          }
         }
       ]
     }

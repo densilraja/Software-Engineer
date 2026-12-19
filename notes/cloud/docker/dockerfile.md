@@ -19,12 +19,18 @@ Think of Docker like a sealed tiffin box: your app and everything it needs trave
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Build context** → **BuildKit** (`send context (jar only, no .git)`): .dockerignore keeps it small and free of secrets.
-2. **Dockerfile** → **BuildKit** (`FROM, RUN adduser, COPY, USER, ENTRYPOINT`): Each filesystem-changing instruction becomes a layer.
-3. **BuildKit** → **Image orders:1.4.2** (`image + metadata`): Entrypoint, user, exposed port, env and healthcheck are config, not layers.
-4. **Image orders:1.4.2** → **Container** (`docker run -p 8080:8080`): Runs as non-root user app.
-5. **docker stop** → **Container** (`SIGTERM to PID 1`): Exec-form ENTRYPOINT means java receives the signal directly.
-6. **Container** (`finish in-flight requests`): Spring's graceful shutdown completes active requests.
+**Build and run**
+
+1. **Build context** → **BuildKit** (`send context (jar only, no .git)`): .dockerignore keeps it small and keeps secrets out.
+2. **Dockerfile** → **BuildKit** (`FROM, RUN adduser, COPY, USER, ENTRYPOINT`): Each step that changes files becomes a layer.
+3. **BuildKit** → **Image orders:1.4.2** (`image + metadata`): Entrypoint, user and port are saved in the image config.
+4. **Image orders:1.4.2** → **Container** (`docker run -p 8080:8080`): It runs as user app, not root.
+
+**Graceful stop during a deploy**
+
+5. **docker stop** → **Container** (`SIGTERM to PID 1`): Exec form ENTRYPOINT means java gets the signal directly.
+6. **Container** (`finish in-flight orders`): Spring's graceful shutdown completes the 12 orders being placed.
+7. **docker stop** (`shell form? killed after 10 s`): With shell form the shell is PID 1 and may not pass the signal on, so Docker kills it and those orders fail.
 
 ## Small example
 

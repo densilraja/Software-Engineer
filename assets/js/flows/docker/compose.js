@@ -1,5 +1,5 @@
 FLOWS["docker/compose"] = {
-  "title": "docker compose up starting a Spring app with its dependencies",
+  "title": "One command starts the whole food app on a laptop",
   "nodes": [
     {
       "id": "dev",
@@ -72,51 +72,61 @@ FLOWS["docker/compose"] = {
           "from": "dev",
           "to": "net",
           "label": "create network",
-          "note": "All services join one network with DNS by service name."
+          "note": "A new developer clones the repo and runs docker compose up -d.",
+          "vars": {
+            "Services_up": "0"
+          }
         },
         {
           "from": "dev",
           "to": "db",
           "label": "start db",
-          "note": "Dependencies start first."
+          "note": "The database starts first.",
+          "vars": {
+            "Services_up": "1"
+          }
         },
         {
           "from": "db",
           "to": "vol",
-          "label": "mount pgdata",
+          "label": "mount data volume",
           "note": "Data survives compose down (unless -v)."
         },
         {
           "from": "dev",
           "to": "redis",
           "label": "start redis",
-          "note": "Started in parallel."
+          "note": "In parallel.",
+          "vars": {
+            "Services_up": "2"
+          }
         },
         {
           "at": "db",
-          "label": "pg_isready ✓ → healthy",
-          "kind": "ok",
-          "note": "Depends_on: condition: service_healthy waits for this."
+          "label": "ready check passes",
+          "note": "depends_on condition: service_healthy waits for this."
         },
         {
           "from": "dev",
           "to": "orders",
-          "label": "start orders",
-          "note": "Built from the local Dockerfile."
+          "label": "start order-service",
+          "note": "Built from the local Dockerfile.",
+          "vars": {
+            "Services_up": "3"
+          }
         },
         {
           "from": "orders",
           "to": "db",
-          "label": "jdbc:postgresql://db:5432",
-          "kind": "ok",
-          "note": "Service names are hostnames."
+          "label": "jdbc via service name db",
+          "note": "Names are hostnames on the compose network."
         },
         {
           "from": "browser",
           "to": "orders",
-          "label": "ports 8080:8080",
-          "kind": "ok",
-          "note": "Only the app is published to the host."
+          "label": "localhost:8080",
+          "note": "The app is running in about a minute, no local DB install needed.",
+          "kind": "ok"
         }
       ]
     }

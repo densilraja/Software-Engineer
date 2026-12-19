@@ -1,21 +1,5 @@
 FLOWS["kubernetes/architecture"] = {
-  "title": "kubectl apply → pod running: every component reacts via the API server",
-  "groups": [
-    {
-      "label": "Control plane",
-      "x": 200,
-      "y": 30,
-      "w": 600,
-      "h": 250
-    },
-    {
-      "label": "Worker node",
-      "x": 200,
-      "y": 330,
-      "w": 790,
-      "h": 170
-    }
-  ],
+  "title": "kubectl apply for order-service: every component reacts through the API server",
   "nodes": [
     {
       "id": "user",
@@ -100,7 +84,11 @@ FLOWS["kubernetes/architecture"] = {
           "to": "api",
           "label": "POST Deployment",
           "note": "Kubectl sends the object; the API server authenticates, authorizes and validates it.",
-          "code": "kubectl apply -f deploy.yaml"
+          "code": "kubectl apply -f deploy.yaml",
+          "vars": {
+            "Desired": "3",
+            "Running": "0"
+          }
         },
         {
           "from": "api",
@@ -112,13 +100,19 @@ FLOWS["kubernetes/architecture"] = {
           "from": "ctrl",
           "to": "api",
           "label": "watch → create RS + 3 Pods",
-          "note": "Deployment and ReplicaSet controllers see the new object and create Pod objects (no node yet)."
+          "note": "Deployment and ReplicaSet controllers see the new object and create Pod objects (no node yet).",
+          "vars": {
+            "Pods_created": "3"
+          }
         },
         {
           "from": "sched",
           "to": "api",
           "label": "bind pod → node-1",
-          "note": "The scheduler watches unscheduled pods and binds each to a node."
+          "note": "The scheduler watches unscheduled pods and binds each to a node.",
+          "vars": {
+            "Scheduled": "1 to node-1"
+          }
         },
         {
           "from": "kubelet",
@@ -137,14 +131,20 @@ FLOWS["kubernetes/architecture"] = {
           "to": "pod",
           "label": "Running",
           "kind": "ok",
-          "note": "The pod is running and kubelet reports status back."
+          "note": "The pod is running and kubelet reports status back.",
+          "vars": {
+            "Running": "1"
+          }
         },
         {
           "from": "proxy",
           "to": "pod",
           "label": "add to Service routing",
           "kind": "ok",
-          "note": "Once Ready, the pod IP joins Service endpoints and kube-proxy routes traffic to it."
+          "note": "Once Ready, the pod IP joins Service endpoints and kube-proxy routes traffic to it.",
+          "vars": {
+            "In_service": "yes"
+          }
         }
       ]
     },
@@ -155,7 +155,10 @@ FLOWS["kubernetes/architecture"] = {
           "at": "pod",
           "label": "node crashes",
           "kind": "err",
-          "note": "The node and its pod disappear."
+          "note": "node-2 has a hardware fault at 9 PM and its order-service pod is gone.",
+          "vars": {
+            "Running": "2 (node lost)"
+          }
         },
         {
           "from": "ctrl",
@@ -175,7 +178,10 @@ FLOWS["kubernetes/architecture"] = {
           "to": "api",
           "label": "bind to healthy node",
           "kind": "ok",
-          "note": "The scheduler places it on another node; kubelet there starts it."
+          "note": "The scheduler places it on another node; kubelet there starts it.",
+          "vars": {
+            "Running": "3"
+          }
         }
       ]
     }

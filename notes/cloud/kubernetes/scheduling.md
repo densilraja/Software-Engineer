@@ -19,12 +19,20 @@ Think of Kubernetes like a smart building manager who keeps the right number of 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Filter & score**
+
 1. **Pending pod** → **Scheduler** (`unscheduled pod`): The scheduler watches pods with no nodeName.
 2. **Scheduler** → **node-1** (`✗ insufficient cpu`): Requests (2 CPU) don't fit in the unrequested capacity.
 3. **Scheduler** → **node-2** (`✗ untolerated taint`): Taint dedicated=db repels pods without a matching toleration.
 4. **Scheduler** → **node-3** (`✓ feasible, score 71`): Feasible nodes are scored: spread, balance, image locality, preferred affinity.
 5. **Scheduler** → **node-4 (gpu)** (`✓ feasible, score 88`): Anti-affinity prefers a zone without another replica, so node-4 scores higher.
 6. **Scheduler** → **API server** (`bind pod → node-4`): The binding is written; kubelet on node-4 starts the pod.
+
+**Nothing fits**
+
+7. **Pending pod** → **Scheduler** (`pod requests 8 CPU`): Bigger request this time.
+8. **Scheduler** → **node-4 (gpu)** (`✗ every node filtered`): No node has 8 CPU free.
+9. **Pending pod** (`Pending: 0/4 nodes available`): Kubectl describe shows why each node was rejected; Cluster Autoscaler may add a node.
 
 ## Small example
 

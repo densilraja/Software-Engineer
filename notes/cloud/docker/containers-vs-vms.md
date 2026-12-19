@@ -18,13 +18,13 @@ A VM is like renting a whole independent bungalow with its own water tank and ge
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **docker CLI** → **dockerd** (`POST /containers/create`): The CLI talks to the Docker daemon's API.
-2. **dockerd** → **containerd** (`pull image, create task`): Containerd manages images and container lifecycles.
-3. **containerd** → **runc** (`OCI bundle`): Runc does the low-level work.
-4. **runc** → **Namespaces** (`unshare namespaces`): The process gets its own PID tree, network stack and filesystem view.
-5. **runc** → **cgroups** (`apply limits`): Memory and CPU limits enforced by the kernel.
-6. **runc** → **nginx process** (`exec nginx`): Starts in milliseconds: no OS to boot.
+1. **docker CLI** → **dockerd** (`POST /containers/create`): The CLI calls the Docker API.
+2. **dockerd** → **containerd** (`pull image, create task`): containerd manages images and containers.
+3. **containerd** → **runc** (`OCI bundle`): runc does the low level work.
+4. **runc** → **Namespaces** (`new namespaces`): The process gets its own process list, network and filesystem view.
+5. **runc** → **cgroups** (`apply limits`): 1 CPU and 512 MB, enforced by the kernel.
+6. **runc** → **nginx process** (`exec java -jar app.jar`): Starts in milliseconds; there is no OS to boot, unlike a VM that takes a minute.
+7. **nginx process** → **Host kernel** (`same host kernel`): All containers share one kernel. That is why 20 fit where 3 VMs would.
 
 ## Small example
 

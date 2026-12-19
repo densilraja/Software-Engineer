@@ -18,13 +18,14 @@ Think of Docker like a sealed tiffin box: your app and everything it needs trave
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **docker compose up -d** → **Project network** (`create network`): All services join one network with DNS by service name.
-2. **docker compose up -d** → **db (postgres)** (`start db`): Dependencies start first.
-3. **db (postgres)** → **Volume pgdata** (`mount pgdata`): Data survives compose down (unless -v).
-4. **docker compose up -d** → **redis** (`start redis`): Started in parallel.
-5. **db (postgres)** (`pg_isready ✓ → healthy`): Depends_on: condition: service_healthy waits for this.
-6. **docker compose up -d** → **orders (Spring)** (`start orders`): Built from the local Dockerfile.
+1. **docker compose up -d** → **Project network** (`create network`): A new developer clones the repo and runs docker compose up -d.
+2. **docker compose up -d** → **db (postgres)** (`start db`): The database starts first.
+3. **db (postgres)** → **Volume pgdata** (`mount data volume`): Data survives compose down (unless -v).
+4. **docker compose up -d** → **redis** (`start redis`): In parallel.
+5. **db (postgres)** (`ready check passes`): depends_on condition: service_healthy waits for this.
+6. **docker compose up -d** → **orders (Spring)** (`start order-service`): Built from the local Dockerfile.
+7. **orders (Spring)** → **db (postgres)** (`jdbc via service name db`): Names are hostnames on the compose network.
+8. **Browser** → **orders (Spring)** (`localhost:8080`): The app is running in about a minute, no local DB install needed.
 
 ## Small example
 

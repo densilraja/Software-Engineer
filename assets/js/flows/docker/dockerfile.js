@@ -1,5 +1,5 @@
 FLOWS["docker/dockerfile"] = {
-  "title": "docker build reading the Dockerfile, then docker run with signals",
+  "title": "Building order-service and stopping it gracefully",
   "nodes": [
     {
       "id": "ctx",
@@ -55,56 +55,71 @@ FLOWS["docker/dockerfile"] = {
   ],
   "scenarios": [
     {
-      "name": "Build & run",
+      "name": "Build and run",
       "steps": [
         {
           "from": "ctx",
           "to": "bk",
           "label": "send context (jar only, no .git)",
-          "note": ".dockerignore keeps it small and free of secrets."
+          "note": ".dockerignore keeps it small and keeps secrets out.",
+          "vars": {
+            "Layers": "0",
+            "User": "-"
+          }
         },
         {
           "from": "df",
           "to": "bk",
           "label": "FROM, RUN adduser, COPY, USER, ENTRYPOINT",
-          "note": "Each filesystem-changing instruction becomes a layer."
+          "note": "Each step that changes files becomes a layer.",
+          "vars": {
+            "Layers": "4"
+          }
         },
         {
           "from": "bk",
           "to": "img",
           "label": "image + metadata",
-          "kind": "ok",
-          "note": "Entrypoint, user, exposed port, env and healthcheck are config, not layers."
+          "note": "Entrypoint, user and port are saved in the image config."
         },
         {
           "from": "img",
           "to": "ctr",
           "label": "docker run -p 8080:8080",
+          "note": "It runs as user app, not root.",
           "kind": "ok",
-          "note": "Runs as non-root user app."
+          "vars": {
+            "User": "app (uid 10001)"
+          }
         }
       ]
     },
     {
-      "name": "Graceful stop",
+      "name": "Graceful stop during a deploy",
       "steps": [
         {
           "from": "stop",
           "to": "ctr",
           "label": "SIGTERM to PID 1",
-          "note": "Exec-form ENTRYPOINT means java receives the signal directly."
+          "note": "Exec form ENTRYPOINT means java gets the signal directly.",
+          "vars": {
+            "In_flight_orders": "12"
+          }
         },
         {
           "at": "ctr",
-          "label": "finish in-flight requests",
+          "label": "finish in-flight orders",
+          "note": "Spring's graceful shutdown completes the 12 orders being placed.",
           "kind": "ok",
-          "note": "Spring's graceful shutdown completes active requests."
+          "vars": {
+            "In_flight_orders": "0"
+          }
         },
         {
           "at": "stop",
-          "label": "shell form? signal lost → SIGKILL after 10 s",
-          "kind": "err",
-          "note": "With ENTRYPOINT java -jar app.jar the shell is PID 1 and may not forward SIGTERM."
+          "label": "shell form? killed after 10 s",
+          "note": "With shell form the shell is PID 1 and may not pass the signal on, so Docker kills it and those orders fail.",
+          "kind": "err"
         }
       ]
     }

@@ -19,12 +19,17 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Browser** → **Host iptables** (`GET localhost:8080`): The request hits the host's published port.
+**Inbound**
+
+1. **Browser** → **Host iptables** (`GET localhost:8080/orders`): The request hits the host's published port.
 2. **Host iptables** → **orders container** (`NAT to container port`): -p 8080:8080 created this rule.
-3. **orders container** → **Embedded DNS** (`resolve "db"`): User-defined networks provide DNS by container name.
-4. **Embedded DNS** → **orders container** (`172.18.0.2`): IPs can change; names stay stable.
-5. **orders container** → **db container** (`jdbc:postgresql://db:5432`): Direct traffic on the private network; the DB port isn't exposed to the host.
-6. **orders container** (`using localhost:5432 instead?`): That points at the orders container itself: connection refused.
+
+**Container to container**
+
+3. **orders container** → **Embedded DNS** (`resolve "db"`): User defined networks give DNS by container name.
+4. **Embedded DNS** → **orders container** (`172.18.0.2`): IPs can change, names stay stable.
+5. **orders container** → **db container** (`jdbc:mysql://db:3306`): Private network traffic. The DB port is not exposed to the internet.
+6. **orders container** (`using localhost:3306 instead?`): Inside a container, localhost is the container itself: connection refused. A very common first bug.
 
 ## Small example
 

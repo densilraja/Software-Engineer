@@ -19,12 +19,19 @@ Think of Docker like a sealed tiffin box: your app and everything it needs trave
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **created** → **running** (`docker start`): Docker run = create + start.
-2. **logs / exec** → **running** (`docker logs -f / exec -it sh`): Read stdout/stderr or open a shell inside.
-3. **running** → **paused** (`docker pause`): Processes frozen via cgroups; unpause resumes.
-4. **running** → **exited** (`docker stop → SIGTERM → exit 143/0`): The app shuts down gracefully within the timeout.
-5. **exited** → **removed** (`docker rm`): The writable layer is deleted: use volumes for data.
-6. **running** (`heap grows past --memory 512m`): The cgroup memory limit is reached.
+**Normal**
+
+1. **created** → **running** (`docker start`): docker run is create plus start.
+2. **logs / exec** → **running** (`docker logs -f`): Read what it prints, or exec in to look around.
+3. **running** → **paused** (`docker pause`): Processes are frozen; unpause resumes.
+4. **running** → **exited** (`docker stop: SIGTERM, exit 143`): order-service finishes the orders in progress and stops cleanly.
+5. **exited** → **removed** (`docker rm`): The writable layer is deleted. Keep data in volumes.
+
+**Out of memory at dinner rush**
+
+6. **running** (`heap grows past 512 MB limit`): A memory leak plus Friday traffic hits the container limit.
+7. **running** → **exited** (`killed, exit 137`): SIGKILL: no graceful shutdown. Orders in flight fail.
+8. **Restart policy** → **running** (`restart (attempt 1 of 5)`): The restart policy brings it back. Then fix the cause: memory limit and -XX:MaxRAMPercentage.
 
 ## Small example
 

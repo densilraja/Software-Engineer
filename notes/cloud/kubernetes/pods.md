@@ -19,12 +19,23 @@ Think of Kubernetes like a smart building manager who keeps the right number of 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Start up**
+
 1. **kubelet** → **init: migrate** (`start init container`): Init containers run first, one at a time, and must exit 0.
 2. **init: migrate** → **Database** (`run migrations`): Example: schema migration before the app starts.
 3. **kubelet** → **app container** (`start app`): Only after init succeeds do app containers start.
 4. **kubelet** → **sidecar** (`start sidecar`): Sidecars run alongside the app for the pod's lifetime.
 5. **app container** → **emptyDir /logs** (`write logs`): Containers share volumes…
 6. **sidecar** → **emptyDir /logs** (`tail & ship`): …and the same network namespace (localhost).
+7. **Service** → **app container** (`Ready → traffic`): When the readiness probe passes, the pod is added to Service endpoints.
+
+**Crash & shutdown**
+
+8. **app container** (`exit 1`): The app crashes (e.g.
+9. **kubelet** → **app container** (`restart (back-off 10s, 20s, 40s…)`): RestartPolicy Always restarts it with growing delays → CrashLoopBackOff.
+10. **Service** → **app container** (`remove from endpoints`): On deletion the pod is first removed from Services.
+11. **kubelet** → **app container** (`preStop + SIGTERM`): PreStop hook, then SIGTERM: finish in-flight requests.
+12. **app container** (`SIGKILL after 30s grace`): If still running after terminationGracePeriodSeconds, it's killed.
 
 ## Small example
 

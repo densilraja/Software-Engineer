@@ -19,12 +19,22 @@ A Docker container is a standard shipping container. Whether it travels on a shi
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **docker CLI** → **dockerd** (`docker build -t api:1.0 .`): The CLI sends the build context (minus .dockerignore) to the daemon over a REST API.
-2. **Dockerfile** → **dockerd** (`FROM eclipse-temurin:21-jre`): Each instruction (FROM, COPY, RUN) creates a layer.
-3. **dockerd** → **Image** (`layers + manifest`): Multi-stage builds compile in a big JDK image and copy only the jar into a slim JRE image.
-4. **docker CLI** → **Registry** (`docker push`): Only layers the registry doesn't have yet are uploaded (content-addressed by SHA256).
-5. **docker CLI** → **dockerd** (`docker run -p 8080:8080 api:1.0`): Ask the engine to start a container.
-6. **Registry** → **dockerd** (`pull missing layers`): If the image isn't local it's pulled first.
+**Build and push**
+
+1. **docker CLI** → **dockerd** (`docker build -t order-service:1.4 .`): The team packages order-service. The CLI sends the project folder (minus .dockerignore) to the Docker engine.
+2. **Dockerfile** → **dockerd** (`FROM eclipse-temurin:21-jre`): Each instruction adds a layer: base JRE, the app user, then the jar.
+3. **dockerd** → **Image** (`layers + manifest`): A multi stage build compiles in a big JDK image and keeps only the jar and JRE.
+4. **docker CLI** → **Registry** (`docker push`): Only layers the registry does not have are uploaded, so the push takes seconds.
+
+**Run on a server**
+
+5. **docker CLI** → **dockerd** (`docker run -p 8080:8080 order-service:1.4`): On the production server.
+6. **Registry** → **dockerd** (`pull missing layers`): The server already had the JRE layer from v1.3, so only the new jar layer is downloaded.
+7. **dockerd** → **containerd + runc** (`create`): dockerd hands over to containerd and runc.
+8. **containerd + runc** → **Container: api** (`start order-service`): Just a Linux process, isolated with namespaces and limited with cgroups. Starts in about 3 seconds.
+9. **containerd + runc** → **Container: db** (`start MySQL`): A second container on the same network.
+10. **Volume** → **Container: db** (`mount /var/lib/mysql`): Order data lives on a volume, so it survives container replacement.
+11. **Container: api** → **Container: db** (`jdbc:mysql://db:3306`): order-service finds the database by name. Ravi's order is saved.
 
 ## Small example
 

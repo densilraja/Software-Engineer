@@ -1,5 +1,5 @@
 FLOWS["docker/containers-vs-vms"] = {
-  "title": "docker run: from CLI to an isolated process",
+  "title": "What really happens on docker run order-service",
   "nodes": [
     {
       "id": "cli",
@@ -79,45 +79,50 @@ FLOWS["docker/containers-vs-vms"] = {
           "from": "cli",
           "to": "dockerd",
           "label": "POST /containers/create",
-          "note": "The CLI talks to the Docker daemon's API."
+          "note": "The CLI calls the Docker API.",
+          "vars": {
+            "Boot_time": "-"
+          }
         },
         {
           "from": "dockerd",
           "to": "containerd",
           "label": "pull image, create task",
-          "note": "Containerd manages images and container lifecycles."
+          "note": "containerd manages images and containers."
         },
         {
           "from": "containerd",
           "to": "runc",
           "label": "OCI bundle",
-          "note": "Runc does the low-level work."
+          "note": "runc does the low level work."
         },
         {
           "from": "runc",
           "to": "ns",
-          "label": "unshare namespaces",
-          "note": "The process gets its own PID tree, network stack and filesystem view."
+          "label": "new namespaces",
+          "note": "The process gets its own process list, network and filesystem view."
         },
         {
           "from": "runc",
           "to": "cg",
           "label": "apply limits",
-          "note": "Memory and CPU limits enforced by the kernel."
+          "note": "1 CPU and 512 MB, enforced by the kernel."
         },
         {
           "from": "runc",
           "to": "proc",
-          "label": "exec nginx",
-          "kind": "ok",
-          "note": "Starts in milliseconds: no OS to boot."
+          "label": "exec java -jar app.jar",
+          "note": "Starts in milliseconds; there is no OS to boot, unlike a VM that takes a minute.",
+          "vars": {
+            "Boot_time": "~0.5 s (VM ~60 s)"
+          }
         },
         {
           "from": "proc",
           "to": "kernel",
-          "label": "syscalls → same kernel",
-          "kind": "warn",
-          "note": "All containers share the host kernel; that's the efficiency and the isolation trade-off."
+          "label": "same host kernel",
+          "note": "All containers share one kernel. That is why 20 fit where 3 VMs would.",
+          "kind": "ok"
         }
       ]
     }

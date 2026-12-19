@@ -1,5 +1,5 @@
 FLOWS["docker/networking"] = {
-  "title": "Port publishing from outside and DNS between containers",
+  "title": "Reaching order-service from a browser, and order-service reaching MySQL",
   "nodes": [
     {
       "id": "browser",
@@ -46,15 +46,6 @@ FLOWS["docker/networking"] = {
       "y": 300
     }
   ],
-  "groups": [
-    {
-      "label": "user-defined bridge network: shop (172.18.0.0/16)",
-      "x": 570,
-      "y": 50,
-      "w": 425,
-      "h": 465
-    }
-  ],
   "scenarios": [
     {
       "name": "Inbound",
@@ -62,15 +53,18 @@ FLOWS["docker/networking"] = {
         {
           "from": "browser",
           "to": "host",
-          "label": "GET localhost:8080",
-          "note": "The request hits the host's published port."
+          "label": "GET localhost:8080/orders",
+          "note": "The request hits the host's published port.",
+          "vars": {
+            "Path": "browser to host"
+          }
         },
         {
           "from": "host",
           "to": "orders",
           "label": "NAT to container port",
-          "kind": "ok",
-          "note": "-p 8080:8080 created this rule."
+          "note": "-p 8080:8080 created this rule.",
+          "kind": "ok"
         }
       ]
     },
@@ -81,26 +75,32 @@ FLOWS["docker/networking"] = {
           "from": "orders",
           "to": "dns",
           "label": "resolve \"db\"",
-          "note": "User-defined networks provide DNS by container name."
+          "note": "User defined networks give DNS by container name.",
+          "vars": {
+            "db_ip": "-"
+          }
         },
         {
           "from": "dns",
           "to": "orders",
           "label": "172.18.0.2",
-          "note": "IPs can change; names stay stable."
+          "note": "IPs can change, names stay stable.",
+          "vars": {
+            "db_ip": "172.18.0.2"
+          }
         },
         {
           "from": "orders",
           "to": "db",
-          "label": "jdbc:postgresql://db:5432",
-          "kind": "ok",
-          "note": "Direct traffic on the private network; the DB port isn't exposed to the host."
+          "label": "jdbc:mysql://db:3306",
+          "note": "Private network traffic. The DB port is not exposed to the internet.",
+          "kind": "ok"
         },
         {
           "at": "orders",
-          "label": "using localhost:5432 instead?",
-          "kind": "err",
-          "note": "That points at the orders container itself: connection refused."
+          "label": "using localhost:3306 instead?",
+          "note": "Inside a container, localhost is the container itself: connection refused. A very common first bug.",
+          "kind": "err"
         }
       ]
     }

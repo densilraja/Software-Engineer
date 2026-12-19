@@ -19,12 +19,20 @@ Think of Kubernetes like a smart building manager who keeps the right number of 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Upgrade**
+
 1. **Chart orders** → **helm** (`templates`): Templates use Go templating ({{ .Values.x }}).
 2. **values-prod.yaml** → **helm** (`values`): Environment-specific values override the defaults.
 3. **helm** → **API server** (`rendered YAML`): Helm renders plain manifests and sends them to the cluster.
 4. **API server** → **Deployment etc.** (`rolling update`): Kubernetes rolls out the changes.
 5. **helm** → **Release secret** (`save revision 5`): The release (manifests + values) is stored in the namespace.
+
+**Rollback**
+
 6. **Deployment etc.** (`v1.5.0 errors`): The new release misbehaves.
+7. **Release secret** → **helm** (`load revision 4`): Load revision 4
+8. **helm** → **API server** (`re-apply rev 4 as rev 6`): The old manifests are applied again as a new revision.
+9. **API server** → **Deployment etc.** (`back to 1.4.2`): --atomic would have done this automatically on a failed upgrade.
 
 ## Small example
 

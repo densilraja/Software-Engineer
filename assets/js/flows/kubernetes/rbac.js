@@ -1,5 +1,5 @@
 FLOWS["kubernetes/rbac"] = {
-  "title": "Request path: authenticate → RBAC → admission, plus NetworkPolicy",
+  "title": "What the order-service pod may do in the cluster and on the network",
   "nodes": [
     {
       "id": "pod",
@@ -76,7 +76,10 @@ FLOWS["kubernetes/rbac"] = {
           "from": "pod",
           "to": "authn",
           "label": "GET configmaps (token)",
-          "note": "The pod calls the API with its ServiceAccount token."
+          "note": "The pod calls the API with its ServiceAccount token.",
+          "vars": {
+            "Identity": "sa orders"
+          }
         },
         {
           "from": "authn",
@@ -89,7 +92,10 @@ FLOWS["kubernetes/rbac"] = {
           "to": "adm",
           "label": "get configmaps: allowed",
           "kind": "ok",
-          "note": "A RoleBinding grants Role config-reader to this SA."
+          "note": "A RoleBinding grants Role config-reader to this SA.",
+          "vars": {
+            "configmaps": "allowed"
+          }
         },
         {
           "from": "adm",
@@ -103,7 +109,10 @@ FLOWS["kubernetes/rbac"] = {
           "to": "rbac",
           "label": "GET secrets",
           "kind": "err",
-          "note": "No rule allows it → 403 Forbidden."
+          "note": "No rule allows it → 403 Forbidden.",
+          "vars": {
+            "secrets": "403"
+          }
         }
       ]
     },
@@ -121,14 +130,20 @@ FLOWS["kubernetes/rbac"] = {
           "to": "db",
           "label": "allowed",
           "kind": "ok",
-          "note": "The policy allows ingress from app=orders."
+          "note": "The policy allows ingress from app=orders.",
+          "vars": {
+            "DB_from_orders": "allowed"
+          }
         },
         {
           "from": "bad",
           "to": "np",
           "label": "connect :5432",
           "kind": "err",
-          "note": "Any other pod is dropped by the CNI (Calico/Cilium)."
+          "note": "Any other pod is dropped by the CNI (Calico/Cilium).",
+          "vars": {
+            "DB_from_other_pod": "blocked"
+          }
         }
       ]
     }

@@ -19,12 +19,23 @@ Think of Kubernetes like a smart building manager who keeps the right number of 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Apply a Deployment**
+
 1. **kubectl** → **API server** (`POST Deployment`): Kubectl sends the object; the API server authenticates, authorizes and validates it.
 2. **API server** → **etcd** (`persist`): The desired state is stored in etcd.
 3. **Controllers** → **API server** (`watch → create RS + 3 Pods`): Deployment and ReplicaSet controllers see the new object and create Pod objects (no node yet).
 4. **Scheduler** → **API server** (`bind pod → node-1`): The scheduler watches unscheduled pods and binds each to a node.
 5. **kubelet** → **API server** (`watch: pod for me`): Kubelet on node-1 sees a pod assigned to it.
 6. **kubelet** → **containerd** (`CRI: run containers`): Kubelet asks containerd to pull the image and start containers.
+7. **containerd** → **Pod** (`Running`): The pod is running and kubelet reports status back.
+8. **kube-proxy** → **Pod** (`add to Service routing`): Once Ready, the pod IP joins Service endpoints and kube-proxy routes traffic to it.
+
+**Self-healing**
+
+9. **Pod** (`node crashes`): node-2 has a hardware fault at 9 PM and its order-service pod is gone.
+10. **Controllers** → **API server** (`observed 2 < desired 3`): The ReplicaSet controller notices fewer pods than desired…
+11. **Controllers** → **API server** (`create replacement pod`): …and creates a new Pod object.
+12. **Scheduler** → **API server** (`bind to healthy node`): The scheduler places it on another node; kubelet there starts it.
 
 ## Small example
 

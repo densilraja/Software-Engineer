@@ -1,5 +1,5 @@
 FLOWS["kubernetes/helm"] = {
-  "title": "helm upgrade --install: render, apply, record a revision, roll back",
+  "title": "helm upgrade order-service to 1.5.0, then roll back",
   "nodes": [
     {
       "id": "chart",
@@ -67,7 +67,11 @@ FLOWS["kubernetes/helm"] = {
           "to": "helm",
           "label": "values",
           "note": "Environment-specific values override the defaults.",
-          "code": "helm upgrade --install orders ./orders -n shop -f values-prod.yaml --atomic"
+          "code": "helm upgrade --install orders ./orders -n shop -f values-prod.yaml --atomic",
+          "vars": {
+            "Image": "1.5.0",
+            "Replicas": "4"
+          }
         },
         {
           "from": "helm",
@@ -86,7 +90,10 @@ FLOWS["kubernetes/helm"] = {
           "from": "helm",
           "to": "rel",
           "label": "save revision 5",
-          "note": "The release (manifests + values) is stored in the namespace."
+          "note": "The release (manifests + values) is stored in the namespace.",
+          "vars": {
+            "Revision": "5"
+          }
         }
       ]
     },
@@ -97,7 +104,10 @@ FLOWS["kubernetes/helm"] = {
           "at": "deploy",
           "label": "v1.5.0 errors",
           "kind": "err",
-          "note": "The new release misbehaves."
+          "note": "The new release misbehaves.",
+          "vars": {
+            "Errors": "12%"
+          }
         },
         {
           "from": "rel",
@@ -111,14 +121,21 @@ FLOWS["kubernetes/helm"] = {
           "to": "api",
           "label": "re-apply rev 4 as rev 6",
           "kind": "ok",
-          "note": "The old manifests are applied again as a new revision."
+          "note": "The old manifests are applied again as a new revision.",
+          "vars": {
+            "Revision": "6 (copy of 4)"
+          }
         },
         {
           "from": "api",
           "to": "deploy",
           "label": "back to 1.4.2",
           "kind": "ok",
-          "note": "--atomic would have done this automatically on a failed upgrade."
+          "note": "--atomic would have done this automatically on a failed upgrade.",
+          "vars": {
+            "Image": "1.4.2",
+            "Errors": "0%"
+          }
         }
       ]
     }

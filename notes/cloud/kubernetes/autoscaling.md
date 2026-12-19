@@ -19,12 +19,21 @@ Think of Kubernetes like a smart building manager who keeps the right number of 
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **Traffic ×3** → **orders pods** (`load ↓`): Traffic drops.
+**Scale in**
+
+1. **Traffic ×3** → **orders pods** (`load ↓`): After 11 PM orders drop.
 2. **HPA** → **Deployment** (`6 → 3 after 5 min window`): Scale-down waits for the stabilization window to avoid flapping.
 3. **Cluster Autoscaler** → **new node** (`underused → drain & remove`): Nodes whose pods fit elsewhere are drained (respecting PDBs) and terminated.
-4. **Traffic ×3** → **orders pods** (`load ↑`): A traffic spike raises CPU usage.
+
+**Scale out**
+
+4. **Traffic ×3** → **orders pods** (`load ↑`): 8 PM on Friday: orders triple and CPU on order-service pods rises.
 5. **orders pods** → **metrics-server** (`usage samples`): Kubelet → metrics-server: average CPU is 105% of requests.
 6. **metrics-server** → **HPA** (`105% vs 70%`): Desired = ceil(4 × 105/70) = 6
+7. **HPA** → **Deployment** (`replicas 4 → 6`): The HPA updates the Deployment's replica count.
+8. **Deployment** → **2 pods Pending** (`2 new pods`): Nodes are full, so 2 pods stay Pending.
+9. **Cluster Autoscaler** → **2 pods Pending** (`sees unschedulable pods`): Cluster Autoscaler simulates: would a new node fit them?
+10. **Cluster Autoscaler** → **new node** (`add node (ASG +1)`): 1–3 minutes later the node joins and the pods are scheduled.
 
 ## Small example
 

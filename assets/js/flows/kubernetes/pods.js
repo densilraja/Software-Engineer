@@ -1,14 +1,5 @@
 FLOWS["kubernetes/pods"] = {
-  "title": "Pod lifecycle: init container, app + sidecar, graceful shutdown",
-  "groups": [
-    {
-      "label": "Pod (shared IP 10.0.1.23, shared volumes)",
-      "x": 230,
-      "y": 60,
-      "w": 540,
-      "h": 300
-    }
-  ],
+  "title": "An order-service pod: migrate, run with a log sidecar, shut down cleanly",
   "nodes": [
     {
       "id": "kubelet",
@@ -78,20 +69,29 @@ FLOWS["kubernetes/pods"] = {
           "to": "init",
           "label": "start init container",
           "note": "Init containers run first, one at a time, and must exit 0.",
-          "code": "initContainers:\n  - name: migrate\n    image: flyway:10"
+          "code": "initContainers:\n  - name: migrate\n    image: flyway:10",
+          "vars": {
+            "Phase": "Init"
+          }
         },
         {
           "from": "init",
           "to": "db",
           "label": "run migrations",
           "kind": "ok",
-          "note": "Example: schema migration before the app starts."
+          "note": "Example: schema migration before the app starts.",
+          "vars": {
+            "Schema": "V7 applied"
+          }
         },
         {
           "from": "kubelet",
           "to": "app",
           "label": "start app",
-          "note": "Only after init succeeds do app containers start."
+          "note": "Only after init succeeds do app containers start.",
+          "vars": {
+            "Phase": "Running"
+          }
         },
         {
           "from": "kubelet",
@@ -116,7 +116,10 @@ FLOWS["kubernetes/pods"] = {
           "to": "app",
           "label": "Ready → traffic",
           "kind": "ok",
-          "note": "When the readiness probe passes, the pod is added to Service endpoints."
+          "note": "When the readiness probe passes, the pod is added to Service endpoints.",
+          "vars": {
+            "Ready": "yes"
+          }
         }
       ]
     },
@@ -127,33 +130,48 @@ FLOWS["kubernetes/pods"] = {
           "at": "app",
           "label": "exit 1",
           "kind": "err",
-          "note": "The app crashes (e.g."
+          "note": "The app crashes (e.g.",
+          "vars": {
+            "Restarts": "1"
+          }
         },
         {
           "from": "kubelet",
           "to": "app",
           "label": "restart (back-off 10s, 20s, 40s…)",
           "kind": "warn",
-          "note": "RestartPolicy Always restarts it with growing delays → CrashLoopBackOff."
+          "note": "RestartPolicy Always restarts it with growing delays → CrashLoopBackOff.",
+          "vars": {
+            "Restarts": "3 (back-off 40 s)"
+          }
         },
         {
           "from": "svc",
           "to": "app",
           "label": "remove from endpoints",
           "kind": "warn",
-          "note": "On deletion the pod is first removed from Services."
+          "note": "On deletion the pod is first removed from Services.",
+          "vars": {
+            "Ready": "no (terminating)"
+          }
         },
         {
           "from": "kubelet",
           "to": "app",
           "label": "preStop + SIGTERM",
-          "note": "PreStop hook, then SIGTERM: finish in-flight requests."
+          "note": "PreStop hook, then SIGTERM: finish in-flight requests.",
+          "vars": {
+            "In_flight_orders": "finishing"
+          }
         },
         {
           "at": "app",
           "label": "SIGKILL after 30s grace",
           "kind": "err",
-          "note": "If still running after terminationGracePeriodSeconds, it's killed."
+          "note": "If still running after terminationGracePeriodSeconds, it's killed.",
+          "vars": {
+            "Phase": "killed if over 30 s"
+          }
         }
       ]
     }

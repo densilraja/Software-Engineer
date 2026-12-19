@@ -19,12 +19,22 @@ Think of it like writing your shop's daily sales in a physical ledger (disk) ins
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Provision**
+
 1. **PVC pgdata** (`PVC Pending`): The claim waits for the first pod (WaitForFirstConsumer).
 2. **Scheduler** → **postgres pod** (`place pod in ap-south-1a`): The scheduler picks a node; now the zone is known.
 3. **PVC pgdata** → **StorageClass gp3** (`use class gp3`): The StorageClass says which provisioner and parameters.
 4. **StorageClass gp3** → **EBS CSI driver** (`CreateVolume 20Gi`): CreateVolume 20Gi
 5. **EBS CSI driver** → **EBS volume** (`AWS API: create gp3 in 1a`): The disk is created in the same AZ as the node.
 6. **EBS CSI driver** → **PV** (`create PV, bind PVC`): A PV object represents the disk and is bound to the claim.
+7. **PV** → **postgres pod** (`attach + mount`): Kubelet attaches the volume to the node and mounts it into the container.
+
+**Pod moves**
+
+8. **postgres pod** (`pod deleted`): The pod is replaced (upgrade or node drain).
+9. **EBS volume** (`data stays on disk`): The PVC and disk outlive the pod.
+10. **PV** → **new postgres pod** (`re-attach same disk`): The new pod mounts the same PVC; all data is there.
+11. **new postgres pod** (`must be in 1a (zonal EBS)`): EBS is zonal: the pod can only run in that AZ.
 
 ## Small example
 

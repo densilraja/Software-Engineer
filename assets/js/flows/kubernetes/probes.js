@@ -1,5 +1,5 @@
 FLOWS["kubernetes/probes"] = {
-  "title": "Startup, liveness and readiness probes and what each failure does",
+  "title": "order-service probes: slow start, DB outage, and a stuck pod",
   "nodes": [
     {
       "id": "kubelet",
@@ -66,14 +66,21 @@ FLOWS["kubernetes/probes"] = {
           "from": "kubelet",
           "to": "startup",
           "label": "every 5s, up to 30×",
-          "note": "Until startup succeeds, liveness/readiness are paused, so a slow JVM isn't killed."
+          "note": "Until startup succeeds, liveness/readiness are paused, so a slow JVM isn't killed.",
+          "vars": {
+            "Startup": "checking",
+            "Ready": "no"
+          }
         },
         {
           "from": "startup",
           "to": "app",
           "label": "200 OK at 40s",
           "kind": "ok",
-          "note": "Startup succeeded."
+          "note": "Startup succeeded.",
+          "vars": {
+            "Startup": "passed at 40 s"
+          }
         },
         {
           "from": "kubelet",
@@ -86,7 +93,10 @@ FLOWS["kubernetes/probes"] = {
           "to": "svc",
           "label": "add pod to endpoints",
           "kind": "ok",
-          "note": "Only now does the pod receive traffic."
+          "note": "Only now does the pod receive traffic.",
+          "vars": {
+            "Ready": "yes"
+          }
         }
       ]
     },
@@ -98,7 +108,10 @@ FLOWS["kubernetes/probes"] = {
           "to": "app",
           "label": "/readiness → 503",
           "kind": "warn",
-          "note": "The DB pool is down, so readiness fails."
+          "note": "The orders database has a 2 minute failover. The DB pool fails, so readiness returns 503.",
+          "vars": {
+            "Ready": "no (DB down)"
+          }
         },
         {
           "from": "ready",
@@ -112,7 +125,10 @@ FLOWS["kubernetes/probes"] = {
           "to": "app",
           "label": "/liveness → 200",
           "kind": "ok",
-          "note": "Liveness doesn't check the DB, so the pod isn't restarted pointlessly."
+          "note": "Liveness doesn't check the DB, so the pod isn't restarted pointlessly.",
+          "vars": {
+            "Restarted": "no"
+          }
         }
       ]
     },
@@ -124,7 +140,10 @@ FLOWS["kubernetes/probes"] = {
           "to": "app",
           "label": "timeout ×3",
           "kind": "err",
-          "note": "The process is stuck: liveness fails 3 times."
+          "note": "The process is stuck: liveness fails 3 times.",
+          "vars": {
+            "Live": "failing x3"
+          }
         },
         {
           "from": "kubelet",
@@ -138,7 +157,10 @@ FLOWS["kubernetes/probes"] = {
           "to": "app",
           "label": "fresh process",
           "kind": "ok",
-          "note": "Self-healed."
+          "note": "Self-healed.",
+          "vars": {
+            "Restarted": "yes"
+          }
         }
       ]
     }

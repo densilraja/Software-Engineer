@@ -19,12 +19,22 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Inject at start**
+
 1. **kubectl / GitOps** → **ConfigMap** (`apply ConfigMap`): Non-sensitive settings live in a ConfigMap.
 2. **Secrets Manager** → **Secret** (`sync secret`): External Secrets Operator copies DB_PASSWORD from the cloud vault into a Secret.
 3. **ConfigMap** → **kubelet** (`envFrom`): Kubelet reads referenced ConfigMaps/Secrets when starting the pod.
 4. **Secret** → **kubelet** (`secretKeyRef`): SecretKeyRef
 5. **kubelet** → **Env vars** (`SPRING_PROFILES_ACTIVE, DB_PASSWORD`): Values become environment variables…
 6. **kubelet** → **/config/app.yaml** (`mount files`): …or files in a volume.
+7. **Env vars** → **orders app** (`read config`): The app starts with its configuration; the image stays the same across environments.
+
+**Change a value**
+
+8. **kubectl / GitOps** → **ConfigMap** (`max-items: 50 → 80`): For a festival sale the team raises max cart items from 50 to 80.
+9. **ConfigMap** → **/config/app.yaml** (`file refreshed (~60s)`): Mounted files are updated by kubelet; the app can hot-reload.
+10. **Env vars** (`env var still old`): Environment variables never change in a running container.
+11. **kubectl / GitOps** → **orders app** (`rollout restart`): Restart pods (or use a config checksum annotation) to pick up env changes.
 
 ## Small example
 

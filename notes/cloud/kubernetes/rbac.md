@@ -19,12 +19,19 @@ Think of it like an office ID badge. An intern's badge opens the lobby and cafet
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**API access**
+
 1. **orders pod** → **Authentication** (`GET configmaps (token)`): The pod calls the API with its ServiceAccount token.
 2. **Authentication** → **RBAC** (`user = system:serviceaccount:shop:orders`): Identity established.
 3. **RBAC** → **Admission** (`get configmaps: allowed`): A RoleBinding grants Role config-reader to this SA.
 4. **Admission** → **Stored** (`proceed`): Reads pass; writes also go through admission policies.
 5. **orders pod** → **RBAC** (`GET secrets`): No rule allows it → 403 Forbidden.
+
+**Network policy**
+
 6. **orders pod** → **NetworkPolicy** (`connect :5432`): Orders → postgres.
+7. **NetworkPolicy** → **postgres** (`allowed`): The policy allows ingress from app=orders.
+8. **random pod** → **NetworkPolicy** (`connect :5432`): Any other pod is dropped by the CNI (Calico/Cilium).
 
 ## Small example
 

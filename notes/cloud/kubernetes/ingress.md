@@ -19,12 +19,21 @@ Think of it like a gated apartment colony with a public lobby (public subnet) fo
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
+**Route by path**
+
 1. **Ingress rules** → **Ingress controller** (`watch Ingress objects`): The controller turns Ingress objects into proxy config.
 2. **Browser** → **Cloud LB** (`GET /api/orders/42`): DNS points shop.example.com at the cloud LB.
 3. **Cloud LB** → **Ingress controller** (`forward :443`): The LB sends traffic to the ingress controller pods.
 4. **Secret shop-tls** → **Ingress controller** (`TLS cert`): TLS terminates here using the certificate Secret.
 5. **Ingress controller** → **Service orders** (`prefix /api/orders`): Path matches → orders Service → a Ready pod.
 6. **Ingress controller** → **Service web** (`everything else /`): Other paths fall through to the web frontend.
+
+**Route by host**
+
+7. **Browser** → **Cloud LB** (`GET admin.example.com`): Same LB, different Host header.
+8. **Cloud LB** → **Ingress controller** (`forward`): Forward
+9. **Ingress controller** → **Service admin** (`host rule match`): Host-based rules send it to the admin Service.
+10. **Ingress controller** (`no rule? → 404 default backend`): Unknown hosts/paths get the default backend.
 
 ## Small example
 

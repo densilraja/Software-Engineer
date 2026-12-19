@@ -19,12 +19,22 @@ Think of a cheat sheet like the laminated speed-dial card stuck next to a shop p
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
 
-1. **docker CLI** → **dockerd** (`docker build -t orders:1.4.2 .`): The CLI sends the build context to the daemon.
-2. **dockerd** → **Image** (`layers created`): The image is stored locally.
-3. **docker CLI** → **Image** (`docker tag … ghcr.io/acme/orders:1.4.2`): Adds a registry name to the same image.
-4. **Image** → **Registry** (`docker push`): Layers are uploaded; others can docker pull.
-5. **docker CLI** → **Network** (`docker network create shop`): Docker network create shop
-6. **docker CLI** → **Volume** (`docker volume create pgdata`): Docker volume create pgdata
+**Build and ship**
+
+1. **docker CLI** → **dockerd** (`docker build -t order-service:1.4.2 .`): Build from the Dockerfile.
+2. **dockerd** → **Image** (`layers created`): Stored locally.
+3. **docker CLI** → **Image** (`docker tag ... ghcr.io/foodapp/order-service:1.4.2`): Same image, registry name added.
+4. **Image** → **Registry** (`docker push`): Now any server can pull it.
+
+**Run and debug**
+
+5. **docker CLI** → **Network** (`docker network create foodapp`): A private network for the app and its database.
+6. **docker CLI** → **Volume** (`docker volume create mysqldata`): Where order data will live.
+7. **docker CLI** → **Container** (`docker run -d -p 8080:8080 --network foodapp`): Start order-service.
+8. **Container** → **Network** (`joined network`): It can reach "db" by name.
+9. **Container** → **Volume** (`mounted volume`): Data persists.
+10. **docker CLI** → **Logs / shell** (`docker logs -f, exec -it sh`): Read the logs or open a shell inside when an order fails.
+11. **docker CLI** → **Container** (`docker stop, docker rm`): Stop gracefully, then remove.
 
 ## Small example
 

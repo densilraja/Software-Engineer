@@ -1,5 +1,5 @@
 FLOWS["docker/security"] = {
-  "title": "A vulnerable image blocked, and a hardened container limiting an attack",
+  "title": "A risky base image blocked, and a hacked container that cannot do much",
   "nodes": [
     {
       "id": "build",
@@ -55,32 +55,45 @@ FLOWS["docker/security"] = {
   ],
   "scenarios": [
     {
-      "name": "Build-time",
+      "name": "Build time",
       "steps": [
         {
           "from": "build",
           "to": "scan",
-          "label": "scan image",
-          "note": "OS packages and Java libraries are checked against CVE feeds."
+          "label": "Trivy scan",
+          "note": "OS packages and Java libraries are checked against vulnerability lists.",
+          "vars": {
+            "Critical_CVEs": "-",
+            "Deployable": "no"
+          }
         },
         {
           "from": "scan",
           "to": "build",
           "label": "CRITICAL: openssl CVE in base",
+          "note": "The base image is 8 months old.",
           "kind": "err",
-          "note": "Old base image."
+          "vars": {
+            "Critical_CVEs": "1"
+          }
         },
         {
           "at": "build",
-          "label": "bump base to patched digest",
-          "note": "Rebuild on a patched, minimal base."
+          "label": "bump base image to patched digest",
+          "note": "Rebuild on a patched, minimal base.",
+          "vars": {
+            "Critical_CVEs": "0"
+          }
         },
         {
           "from": "scan",
           "to": "reg",
-          "label": "clean → sign → push",
+          "label": "clean, sign, push",
+          "note": "Only scanned and signed images can be deployed.",
           "kind": "ok",
-          "note": "Only scanned, signed images are deployable."
+          "vars": {
+            "Deployable": "yes"
+          }
         }
       ]
     },
@@ -90,28 +103,25 @@ FLOWS["docker/security"] = {
         {
           "from": "attacker",
           "to": "ctr",
-          "label": "exploit gives shell-less code exec",
-          "kind": "err",
-          "note": "A zero-day in the app."
+          "label": "exploit gives code execution",
+          "note": "A new bug in a library lets an attacker run code."
         },
         {
           "at": "ctr",
-          "label": "write /usr/bin? read-only FS ✗",
-          "kind": "ok",
-          "note": "Can't drop tools or modify binaries."
+          "label": "read only filesystem",
+          "note": "They cannot drop tools or change binaries."
         },
         {
           "at": "ctr",
           "label": "uid 10001, no capabilities",
-          "kind": "ok",
-          "note": "No raw sockets, no mount, no privilege escalation."
+          "note": "No root, no raw sockets, no mount."
         },
         {
           "from": "ctr",
           "to": "host",
-          "label": "escape attempt",
-          "kind": "warn",
-          "note": "Without root or docker.sock the blast radius stays inside one container."
+          "label": "escape attempt fails",
+          "note": "Without root or docker.sock the damage stays inside one container.",
+          "kind": "ok"
         }
       ]
     }

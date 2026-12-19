@@ -1,5 +1,5 @@
 FLOWS["docker/multi-stage"] = {
-  "title": "Build stage produces the jar; runtime stage keeps only what runs",
+  "title": "order-service image: 650 MB build, 210 MB to production",
   "nodes": [
     {
       "id": "src",
@@ -64,39 +64,44 @@ FLOWS["docker/multi-stage"] = {
           "from": "src",
           "to": "build",
           "label": "COPY pom + src",
-          "note": "The build stage has every tool needed to compile and test."
+          "note": "The build stage has the JDK and Maven.",
+          "vars": {
+            "Build_stage": "650 MB",
+            "Final": "-"
+          }
         },
         {
           "from": "cache",
           "to": "build",
-          "label": "reuse downloaded deps",
-          "kind": "ok",
-          "note": "BuildKit cache mounts keep ~/.m2 between builds."
+          "label": "reuse Maven cache",
+          "note": "BuildKit cache mounts keep ~/.m2, so dependencies are not downloaded every time."
         },
         {
           "from": "build",
           "to": "layers",
           "label": "package + extract layers",
-          "note": "The fat jar is split into rarely- and often-changing parts."
+          "note": "The jar is split into parts that change rarely and often."
         },
         {
           "from": "layers",
           "to": "runtime",
           "label": "COPY --from=build",
-          "note": "Only the artifacts cross into the slim stage."
+          "note": "Only the built app crosses into the slim JRE stage."
         },
         {
           "from": "runtime",
           "to": "final",
           "label": "USER app, ENTRYPOINT",
+          "note": "No JDK, Maven or source code in production.",
           "kind": "ok",
-          "note": "No JDK, Maven or sources in production: smaller and fewer CVEs."
+          "vars": {
+            "Final": "210 MB"
+          }
         },
         {
           "at": "build",
-          "label": "discarded",
-          "kind": "warn",
-          "note": "The build stage isn't part of the final image at all."
+          "label": "thrown away",
+          "note": "The build stage is not part of the final image."
         }
       ]
     }

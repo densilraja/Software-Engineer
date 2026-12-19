@@ -18,13 +18,12 @@ Think of Docker like a sealed tiffin box: your app and everything it needs trave
 ## How it works
 
 Follow along with the animation above: each numbered step matches one move in the diagram:
-
-1. **Source + pom.xml** → **Stage: build** (`COPY pom + src`): The build stage has every tool needed to compile and test.
-2. **Cache mount** → **Stage: build** (`reuse downloaded deps`): BuildKit cache mounts keep ~/.m2 between builds.
-3. **Stage: build** → **Extracted layers** (`package + extract layers`): The fat jar is split into rarely- and often-changing parts.
-4. **Extracted layers** → **Stage: runtime** (`COPY --from=build`): Only the artifacts cross into the slim stage.
-5. **Stage: runtime** → **Final image** (`USER app, ENTRYPOINT`): No JDK, Maven or sources in production: smaller and fewer CVEs.
-6. **Stage: build** (`discarded`): The build stage isn't part of the final image at all.
+1. **Source + pom.xml** → **Stage: build** (`COPY pom + src`): The build stage has the JDK and Maven.
+2. **Cache mount** → **Stage: build** (`reuse Maven cache`): BuildKit cache mounts keep ~/.m2, so dependencies are not downloaded every time.
+3. **Stage: build** → **Extracted layers** (`package + extract layers`): The jar is split into parts that change rarely and often.
+4. **Extracted layers** → **Stage: runtime** (`COPY --from=build`): Only the built app crosses into the slim JRE stage.
+5. **Stage: runtime** → **Final image** (`USER app, ENTRYPOINT`): No JDK, Maven or source code in production.
+6. **Stage: build** (`thrown away`): The build stage is not part of the final image.
 
 ## Small example
 

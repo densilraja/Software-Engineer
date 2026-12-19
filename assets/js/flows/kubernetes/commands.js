@@ -1,5 +1,5 @@
 FLOWS["kubernetes/commands"] = {
-  "title": "Debugging a broken deploy with kubectl, step by step",
+  "title": "order-service v1.5 will not start: debugging with kubectl",
   "nodes": [
     {
       "id": "you",
@@ -59,7 +59,10 @@ FLOWS["kubernetes/commands"] = {
           "from": "you",
           "to": "api",
           "label": "kubectl rollout status deploy/orders",
-          "note": "The rollout isn't progressing."
+          "note": "The rollout isn't progressing.",
+          "vars": {
+            "Rollout": "stuck"
+          }
         },
         {
           "from": "api",
@@ -72,7 +75,10 @@ FLOWS["kubernetes/commands"] = {
           "from": "you",
           "to": "pod",
           "label": "kubectl get pods -l app=orders",
-          "note": "Pod is CrashLoopBackOff."
+          "note": "Pod is CrashLoopBackOff.",
+          "vars": {
+            "Pod": "CrashLoopBackOff"
+          }
         },
         {
           "from": "you",
@@ -85,21 +91,30 @@ FLOWS["kubernetes/commands"] = {
           "to": "logs",
           "label": "kubectl logs orders-x --previous",
           "kind": "err",
-          "note": "The crashed container's logs show the cause."
+          "note": "The crashed container's logs show the cause: \"Access denied for user order_app\". The new version expects a secret that was never created.",
+          "vars": {
+            "Cause": "DB password secret missing"
+          }
         },
         {
           "from": "you",
           "to": "deploy",
           "label": "kubectl rollout undo deploy/orders",
           "kind": "ok",
-          "note": "Roll back immediately, then fix the secret."
+          "note": "Roll back immediately, then fix the secret.",
+          "vars": {
+            "Rollout": "undone (v1.4)"
+          }
         },
         {
           "from": "you",
           "to": "svc",
           "label": "kubectl port-forward svc/orders 8080:80",
           "kind": "ok",
-          "note": "Verify locally: curl localhost:8080/actuator/health."
+          "note": "Verify locally: curl localhost:8080/actuator/health.",
+          "vars": {
+            "Health": "UP"
+          }
         }
       ]
     }

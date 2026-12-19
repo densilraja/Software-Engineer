@@ -1,5 +1,5 @@
 FLOWS["kubernetes/scheduling"] = {
-  "title": "Scheduler: filter nodes, score the rest, bind",
+  "title": "Where does the new order-service pod go?",
   "nodes": [
     {
       "id": "pod",
@@ -77,34 +77,49 @@ FLOWS["kubernetes/scheduling"] = {
           "to": "n1",
           "label": "✗ insufficient cpu",
           "kind": "err",
-          "note": "Requests (2 CPU) don't fit in the unrequested capacity."
+          "note": "Requests (2 CPU) don't fit in the unrequested capacity.",
+          "vars": {
+            "node-1": "no (cpu)"
+          }
         },
         {
           "from": "sched",
           "to": "n2",
           "label": "✗ untolerated taint",
           "kind": "err",
-          "note": "Taint dedicated=db repels pods without a matching toleration."
+          "note": "Taint dedicated=db repels pods without a matching toleration.",
+          "vars": {
+            "node-2": "no (taint)"
+          }
         },
         {
           "from": "sched",
           "to": "n3",
           "label": "✓ feasible, score 71",
-          "note": "Feasible nodes are scored: spread, balance, image locality, preferred affinity."
+          "note": "Feasible nodes are scored: spread, balance, image locality, preferred affinity.",
+          "vars": {
+            "node-3": "71"
+          }
         },
         {
           "from": "sched",
           "to": "n4",
           "label": "✓ feasible, score 88",
           "kind": "ok",
-          "note": "Anti-affinity prefers a zone without another replica, so node-4 scores higher."
+          "note": "Anti-affinity prefers a zone without another replica, so node-4 scores higher.",
+          "vars": {
+            "node-4": "88"
+          }
         },
         {
           "from": "sched",
           "to": "api",
           "label": "bind pod → node-4",
           "kind": "ok",
-          "note": "The binding is written; kubelet on node-4 starts the pod."
+          "note": "The binding is written; kubelet on node-4 starts the pod.",
+          "vars": {
+            "Placed": "node-4"
+          }
         }
       ]
     },
@@ -128,7 +143,10 @@ FLOWS["kubernetes/scheduling"] = {
           "at": "pod",
           "label": "Pending: 0/4 nodes available",
           "kind": "warn",
-          "note": "Kubectl describe shows why each node was rejected; Cluster Autoscaler may add a node."
+          "note": "Kubectl describe shows why each node was rejected; Cluster Autoscaler may add a node.",
+          "vars": {
+            "Placed": "Pending"
+          }
         }
       ]
     }

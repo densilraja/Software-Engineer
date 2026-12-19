@@ -1,5 +1,5 @@
 FLOWS["docker/container-lifecycle"] = {
-  "title": "Run, inspect, graceful stop, and an OOM kill with restart",
+  "title": "order-service container: start, stop, and an out of memory kill",
   "nodes": [
     {
       "id": "created",
@@ -67,57 +67,82 @@ FLOWS["docker/container-lifecycle"] = {
           "from": "created",
           "to": "running",
           "label": "docker start",
-          "note": "Docker run = create + start."
+          "note": "docker run is create plus start.",
+          "vars": {
+            "State": "running",
+            "Exit_code": "-"
+          }
         },
         {
           "from": "logs",
           "to": "running",
-          "label": "docker logs -f / exec -it sh",
-          "note": "Read stdout/stderr or open a shell inside."
+          "label": "docker logs -f",
+          "note": "Read what it prints, or exec in to look around."
         },
         {
           "from": "running",
           "to": "paused",
           "label": "docker pause",
-          "note": "Processes frozen via cgroups; unpause resumes."
+          "note": "Processes are frozen; unpause resumes.",
+          "vars": {
+            "State": "paused"
+          }
         },
         {
           "from": "running",
           "to": "exited",
-          "label": "docker stop → SIGTERM → exit 143/0",
-          "kind": "ok",
-          "note": "The app shuts down gracefully within the timeout."
+          "label": "docker stop: SIGTERM, exit 143",
+          "note": "order-service finishes the orders in progress and stops cleanly.",
+          "vars": {
+            "State": "exited",
+            "Exit_code": "143"
+          }
         },
         {
           "from": "exited",
           "to": "removed",
           "label": "docker rm",
-          "note": "The writable layer is deleted: use volumes for data."
+          "note": "The writable layer is deleted. Keep data in volumes.",
+          "kind": "ok",
+          "vars": {
+            "State": "removed"
+          }
         }
       ]
     },
     {
-      "name": "OOM",
+      "name": "Out of memory at dinner rush",
       "steps": [
         {
           "at": "running",
-          "label": "heap grows past --memory 512m",
+          "label": "heap grows past 512 MB limit",
+          "note": "A memory leak plus Friday traffic hits the container limit.",
           "kind": "warn",
-          "note": "The cgroup memory limit is reached."
+          "vars": {
+            "State": "running",
+            "Exit_code": "-"
+          }
         },
         {
           "from": "running",
           "to": "exited",
-          "label": "OOM killer → exit 137",
+          "label": "killed, exit 137",
+          "note": "SIGKILL: no graceful shutdown. Orders in flight fail.",
           "kind": "err",
-          "note": "SIGKILL: no graceful shutdown."
+          "vars": {
+            "State": "exited",
+            "Exit_code": "137"
+          }
         },
         {
           "from": "policy",
           "to": "running",
-          "label": "restart (attempt 1/5)",
-          "kind": "warn",
-          "note": "On-failure restarts it; fix the root cause (limits, -XX:MaxRAMPercentage, leak)."
+          "label": "restart (attempt 1 of 5)",
+          "note": "The restart policy brings it back. Then fix the cause: memory limit and -XX:MaxRAMPercentage.",
+          "kind": "ok",
+          "vars": {
+            "State": "running"
+          }
         }
       ]
     }
